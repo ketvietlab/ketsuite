@@ -4,11 +4,12 @@ import { readForm } from '../../backend/forms.ts'
 import { optionalRead } from '../../backend/optional-read.ts'
 import { applyRowListState } from '../../backend/row-list.ts'
 import { loadListFavorites } from '../../backend/search-filter.ts'
-import { recordModalHref } from '../../../ui/record-modal.tsx'
+import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { scrapListSearch } from '../search.ts'
 import { scrapSearch } from '../scraps/search.ts'
 import { SCRAPS_PATH, scrapHref, scrapQuery } from '../scraps/shared.ts'
 import type { ScrapAnswer, ScrapRow } from '../scraps/shared.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 
 const SORTS = ['name', 'date', 'product', 'quantity'] as const
 const QUEUE = ['draft', 'done', 'reversed', 'cancel']
@@ -48,9 +49,7 @@ export const scrapsDataRoute =
         ]),
       ),
     )
-    const quantity = new Intl.NumberFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', {
-      maximumFractionDigits: 6,
-    })
+    const quantity = (value: number | string) => formatNumber(_.locale, value, 6)
     const day = new Intl.DateTimeFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', {
       dateStyle: 'short',
       timeZone: 'UTC',
@@ -74,7 +73,7 @@ export const scrapsDataRoute =
         product: productNames.get(String(row.productId)) ?? String(row.productId),
         lot: row.lotId ? (lotNames.get(String(row.lotId)) ?? String(row.lotId)) : '',
         quantity: Number(row.quantity),
-        quantityText: quantity.format(Number(row.quantity)),
+        quantityText: quantity(Number(row.quantity)),
         reason: String(row.reason),
         reasonText: _(`stock_backend.scrap.reason.${String(row.reason)}`),
         state: String(row.state),

@@ -1,4 +1,4 @@
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { marked } from 'marked'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 const guide = {
@@ -6,7 +6,7 @@ const guide = {
     title: 'Mẫu bán hàng',
     source: `Mở **Cài đặt → Mẫu bán hàng** để quản lý mẫu báo giá và nhóm hàng mẫu. Quản lý kinh doanh hoặc người có quyền cấu hình mẫu được tạo, sửa và lưu trữ. Người bán chỉ chọn được mẫu đang hoạt động cho đội của mình; không chọn đội nghĩa là mọi đội.
 
-**Mẫu báo giá** chứa sản phẩm, số lượng, đơn vị, nhóm hàng/ghi chú, sản phẩm tùy chọn, số ngày hiệu lực và điều khoản. Chọn mẫu khi tạo báo giá, hoặc dùng **Dùng báo giá mẫu** trên báo giá nháp/đã gửi. Thay dòng hiện có cần xác nhận. Giá tính theo bảng giá của đơn tại thời điểm áp dụng. Tùy chọn ký và trả trước được lưu làm yêu cầu; màn này không phát hành liên kết ký hoặc thu tiền.
+**Mẫu báo giá** chứa sản phẩm, số lượng, đơn vị, nhóm hàng/ghi chú, sản phẩm tùy chọn, số ngày hiệu lực và điều khoản. Chọn mẫu khi tạo báo giá, hoặc dùng **Dùng báo giá mẫu** trên báo giá nháp/đã gửi. Thay dòng hiện có cần xác nhận. Giá tính theo bảng giá của đơn tại thời điểm áp dụng. Khách chưa ký hay thanh toán báo giá trực tuyến được.
 
 **Nhóm hàng mẫu** là một nhóm dòng lưu lại để thêm vào báo giá khác. Nhóm chứa ít nhất một sản phẩm, có thể kèm ghi chú, không có giá, combo, dòng tự do, nhóm lồng nhau hoặc sản phẩm tùy chọn. Từ đơn chưa hủy, mở **Nhóm hàng mẫu → Lưu “tên nhóm” làm mẫu**. Mẫu thuộc người lưu. Trùng tên của chính bạn cần xác nhận ghi đè; mẫu đã lưu trữ được khôi phục cùng ID. Trùng tên của người khác vẫn là mẫu riêng.
 
@@ -18,7 +18,7 @@ const guide = {
     title: 'Sales templates',
     source: `Open **Settings → Sales templates** to manage quotation and section templates. Sales managers and users with template configuration permission may create, edit and archive them. Sellers can choose active templates for their teams; no assigned teams means every team.
 
-**Quotation templates** contain products, quantities, units, sections/notes, optional products, validity days and terms. Choose one when creating a quotation, or use **Apply quotation template** on a draft/sent quotation. Replacing existing lines asks for confirmation. Prices use the order pricelist when applied. Signature and prepayment preferences are stored requirements; this screen does not issue signing or payment links.
+**Quotation templates** contain products, quantities, units, sections/notes, optional products, validity days and terms. Choose one when creating a quotation, or use **Apply quotation template** on a draft/sent quotation. Replacing existing lines asks for confirmation. Prices use the order pricelist when applied. Customers cannot sign or pay a quotation online yet.
 
 **Section templates** require at least one product and may include notes, but no prices, combos, free lines, nested sections or optional products. On a non-cancelled order, open **Section templates → Save “section name” as template**. The saver owns the template. Reusing your own name asks before overwrite and restores the same archived template. Another person's matching name remains a separate template.
 

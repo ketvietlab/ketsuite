@@ -56,19 +56,17 @@ test('a sales line costs what its goods took out, and the rest at the average on
     .getByRole('link')
     .click()
   await settled(page)
-  // The two held are picked, then the backorder is done.
-  const picked = record(page).getByRole('grid', { name: 'Đã lấy hàng', exact: true })
-  await picked
-    .getByRole('row')
-    .filter({ hasText: SERUM })
-    .getByRole('checkbox', { name: 'Đã lấy hàng' })
-    .check()
-  await record(page).getByRole('button', { name: 'Lưu dòng' }).click()
-  await expect(picked.locator('[data-unsaved="true"]')).toHaveCount(0)
-  await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
+  // The two held are picked on their row in Sản phẩm, then the backorder is done. The company ships with
+  // carriers (M15), so a delivery to a customer is completed without one by name.
+  const products = record(page).getByRole('grid', { name: 'Sản phẩm', exact: true })
+  await products.getByRole('row').filter({ hasText: SERUM }).getByRole('checkbox', { name: 'Đã lấy' }).check()
+  await record(page).getByRole('button', { name: 'Lưu sản phẩm' }).click()
+  await expect(products.locator('[data-unsaved="true"]')).toHaveCount(0)
+  const validate = 'Hoàn tất không qua hãng vận chuyển'
+  await record(page).getByRole('button', { name: validate, exact: true }).click()
   await page
-    .getByRole('dialog', { name: 'Hoàn tất' })
-    .getByRole('button', { name: 'Hoàn tất', exact: true })
+    .getByRole('dialog', { name: validate })
+    .getByRole('button', { name: validate, exact: true })
     .click()
   await expect(record(page).locator('[data-ui="record-page-status"]')).toContainText('Hoàn tất')
   // The backorder took 2 × 120.000 ₫: the line now costs (200.000 + 240.000) ÷ 4 = 110.000 ₫ (K25),
@@ -105,18 +103,20 @@ test('a delivery done with nothing ticked goes as held; one holding nothing says
   await signIn(page, 'admin', '/admin/stock/transfers/delivery-held')
   await recordReady(page, 'HCM/OUT/0026')
   await settled(page)
-  await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
-  const confirm = page.getByRole('dialog', { name: 'Hoàn tất' })
-  await confirm.getByRole('button', { name: 'Hoàn tất', exact: true }).click()
+  // A delivery that may still go with a carrier (M15) is completed without one by name.
+  const validate = 'Hoàn tất không qua hãng vận chuyển'
+  await record(page).getByRole('button', { name: validate, exact: true }).click()
+  const confirm = page.getByRole('dialog', { name: validate })
+  await confirm.getByRole('button', { name: validate, exact: true }).click()
   await expect(record(page).locator('[data-ui="record-page-status"]')).toContainText('Hoàn tất')
   // The two held left, at the 60.000 ₫ they were counted at.
   await expect(worth(page)).toContainText('Giá trị phiếu120.000 ₫')
   await page.goto('/admin/stock/transfers/delivery-idle')
   await recordReady(page, 'HCM/OUT/0027')
   await settled(page)
-  await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
-  await confirm.getByRole('button', { name: 'Hoàn tất', exact: true }).click()
+  await record(page).getByRole('button', { name: validate, exact: true }).click()
+  await confirm.getByRole('button', { name: validate, exact: true }).click()
   await expect(record(page).getByRole('alert')).toContainText(
-    'Chưa có số lượng nào để hoàn tất: nhập Đã làm hoặc chờ có hàng.',
+    'Chưa có số lượng nào để hoàn tất: nhập số thực tế ở bảng Sản phẩm hoặc chờ có hàng.',
   )
 })

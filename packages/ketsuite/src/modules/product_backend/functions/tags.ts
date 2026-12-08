@@ -1,5 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import { TAG_READ_EFFECTS, TAG_CONTEXT_EFFECTS, searchTagsHandler, tagContextHandler } from '../tags/read.ts'
+import { tagContextHandler, TAG_CONTEXT_EFFECTS } from '../screens/tags/context.ts'
+import { TAG_READ_EFFECTS, searchTagsHandler } from '../screens/tags/read.ts'
 export const tagFunctions = {
   searchTags: defineFn({
     input: { href: 'text?', pageSize: 'int?', q: 'text?', page: 'int?' },

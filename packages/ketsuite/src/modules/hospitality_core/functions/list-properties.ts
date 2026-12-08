@@ -1,3 +1,4 @@
+import { propertyReadScope } from './property-read-scope.ts'
 import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
@@ -44,9 +45,12 @@ export const listPropertiesHandler: FnSpec['handler'] = async (ctx: Ctx, args) =
   const P = ctx.table('hospitality_core.Property')
   let query = from(P).orderBy(asc(P.name))
   if (args.includeArchived !== true) query = query.where(eq(P.active, true))
+  query = query.where(await propertyReadScope(ctx, P.id))
   const properties = await ctx.db.all(query)
   const R = ctx.table('hospitality_core.Room')
-  const rooms = await ctx.db.all(from(R).where(eq(R.active, true)))
+  const rooms = await ctx.db.all(
+    from(R).where(eq(R.active, true), await propertyReadScope(ctx, R.propertyId)),
+  )
   const attention = new Set(['dirty', 'cleaning', 'maintenance', 'out_of_order'])
   const counts = new Map<string, { rooms: number; availableRooms: number; attentionRooms: number }>()
   for (const room of rooms) {

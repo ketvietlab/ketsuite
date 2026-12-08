@@ -10,7 +10,7 @@ import { bootDeployment, callFn, defineDeployment, defineModule } from '@ketviet
 import type { Row } from '@ketvietlab/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { capabilityTone, permissionArea } from '../packages/ketsuite/src/modules/user/permission-areas.ts'
-import { ketsuitePermissionModules } from '../packages/ketsuite/src/permission-catalogue.ts'
+import { faifosuitePermissionModules } from '../packages/ketsuite/src/permission-catalogue.ts'
 
 const probe = defineModule({
   name: 'permission_probe',
@@ -171,7 +171,7 @@ test('a catalogued module is named, grouped and marked without its code', () => 
   assert.equal(capabilityTone('cash-control'), 'sensitive')
   assert.equal(capabilityTone('tender'), null)
   // Every module the shipped catalogue gives bundles to has a name, so none falls into "Khác".
-  const unnamed = Object.entries(ketsuitePermissionModules)
+  const unnamed = Object.entries(faifosuitePermissionModules)
     .filter(([, def]) => Object.keys(def.bundles ?? {}).length)
     .map(([module]) => module)
     .filter((module) => permissionArea(module, 'vi').group === 'other')

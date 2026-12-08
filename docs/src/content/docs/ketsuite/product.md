@@ -26,12 +26,19 @@ admin UI, and installing the admin adds the screens without changing the domain.
 
 ## The template and variant split
 
-The function registry is assembled in `modules/product/functions/index.ts`. Named handlers and their
-descriptors live in `templates`, `variants`, `attributes`, `packaging`, `classification`, and `costs`.
-Assembly rejects duplicate keys before merging a capability. The former `modules/product/functions.ts`
-path only re-exports the registry and its existing transactional/read helpers, so current consumers keep
-the same contracts. `test/product-function-contracts.test.ts` records the descriptors and permission
-assignments before this refactor; deliberate contract changes must update that baseline after review.
+The function registry is assembled in `modules/product/functions/index.ts`. The module is grouped by
+concern, one folder each, and each folder keeps its own handlers, policy and messages: `variant/` (the
+variant setup split into `setup-read`, `setup-input`, `setup-check` and `setup-write`), `category/`,
+`attribute/`, `import/`, `bulk/`, `company/`, `record/`, `template/`, `packaging/`, `tag/`, `combo/`,
+`identity/` and `search/`. Only `index`, `models`, `relations`, `views`, `types` and `messages` stay at the
+root, and `messages.ts` holds the shared strings and spreads each folder's `messages.ts`.
+Assembly rejects duplicate keys before merging a capability. There is no
+`modules/product/functions.ts` shim: consumers import `functions/index.ts` directly. The template and
+attribute record contexts (`template/context.ts`, `attribute/context.ts`) answer data only; the
+runtime copy and the extension tabs/islands come from a presentation the product backend registers
+when it loads (`product_backend/screens/template/presentation.ts`), so `product` never names it.
+`test/product-function-contracts.test.ts` records the descriptors and permission assignments before
+this refactor; deliberate contract changes must update that baseline after review.
 
 A `Template` is the thing a person calls a product. A `Product` is one sellable combination of it —
 what other systems call a variant. The name reads oddly and is kept deliberately, so the migration
@@ -214,6 +221,16 @@ public `ReorderList` supports drag-and-drop and move-up/down buttons; color attr
 optional `AttributeValue.htmlColor` value. Structural edits and field drafts survive view changes and
 validation refusals, and closing a changed record asks before discarding it.
 
+On the product page, the Attributes section's **Add attribute** button is a design-system `Menu` of the
+active attributes the product does not use yet; each item is a `recordStateMenuItem` that adds the line
+at once, without a choose-first field. A reader holding `product.saveAttributeDraft` and
+`product.attributeModalContext` (`permissions.manageAttributes`) also sees **Create an attribute…** at the
+end of the menu and a gear on each line; both link to `record=product.attribute:<id|new>` on the page's own
+address, so the attribute's modal opens over the page. The template definition declares
+`refreshOn: ['product.attribute']`: saving the attribute reads the page again quietly, keeping its drafts,
+and a newly created attribute becomes available in the menu. Without those grants neither entry renders,
+and both functions still check the caller.
+
 `product.attributeModalContext` checks read/create permissions and returns the complete ordered draft.
 `product.saveAttributeDraft` requires configuration permission and saves the parent and values in one
 transaction. An attribute may have no values. Supplied values must have distinct, nonblank names;
@@ -292,29 +309,39 @@ Brand and origin are template fields. Brand is a managed relation, so another mo
 catalogue without copying brand names into free text; origin remains text because no country-of-origin
 catalogue is required by the product domain.
 
-On the product page a template's variants are a card: the attribute lines with their values and
-extras, and one row per variant (thumbnail, reference, barcode, price, cost for money readers, what it
-can sell and its status). Two commands change them.
+On the product page, attribute values are tags and variants are Disclosure rows with leading
+thumbnails. Attribute choices preview combinations; the page Save changes writes the choices and
+own prices atomically through `product.saveRecord`. There is no Configure attributes dialog.
 
-**Configure attributes** (`product.configureAttributes`) takes every attribute line of the dialog in
-one call. A line is an existing attribute or a name for a new one; each may choose existing values and
-name new ones, with a signed price extra per value. The function writes the new attributes and values,
-the lines and the variants they make in one transaction, or nothing: a refusal on any line returns the
-field paths (`lines.<n>.name`, `lines.<n>.values.<m>.priceExtra`) and leaves no attribute, value or
-variant behind. A combination that already exists keeps its variant (id, codes, stock). Adding an
-attribute to a product that has variants extends them with the attribute's first value. Removing every
-attribute keeps one existing SKU as the product without variants. At most 10 lines and 50 active
-variants. The same
-variant ceiling applies to raw setup, generation and manual SKU creation, before expanding a large
-cartesian product or writing rows.
+`product.configureAttributes` remains the domain operation used inside that transaction and by
+existing API consumers. It preserves variant IDs, codes and stock for retained combinations.
+Adding an attribute extends existing variants with its first selected value; removing all attributes
+keeps one existing SKU. At most 10 lines and 50 active variants are allowed, before expanding a
+cartesian product. Legacy extra-price fields remain accepted for migration compatibility but have
+no effect on live prices. New page writes use zero extras.
 
-**Edit variant** keeps the three field groups (P28). Whoever holds `product.saveVariantSetup` sends
-the whole setup with only that variant changed, then its cost through `product.setCost` and its
-packaging barcodes when they changed. Whoever holds only the stock group sends the variant's barcode
-and HS code through `product.saveVariantStock`: one transaction, a value left out stays as saved, and
-an invalid HS code or a taken barcode writes neither. Whoever holds only the accounting group sends
-the cost through `product.setCost`. The other groups' fields stay on screen, locked, under a notice.
-All are idempotent, so a retried submit replays.
+There is no variant dialog (owner 03/12/2026). Each variant's own fields are typed on its line:
+**Sell this variant** first, then identification (reference, barcode, HS code), price (own sale price,
+cost), packaging and shipping (weight, volume, each packaging's barcode where the page has no
+packaging grid), counting, pictures and manufacturing. The page's one save sends them as
+`product.saveRecord` input `variants`, a list of `{ id, …changed fields }`; a field left out stays as
+stored, and a save without `variants` behaves as before. They are written in the save's transaction,
+after its attribute lines, through the same writers as the variant's own functions: the variant setup
+(`applyVariantSetup`, read again so a variant this save kept or created is written as it now stands),
+`saveProductCost` and the packaging barcode writer. The three field groups (P28) are kept: a changed
+reference, measure or state needs `product.saveVariantSetup`; a barcode or HS code `product.setBarcode`;
+a cost `product.setCost` and `product.listVariantCosts`; a packaging barcode
+`product.setPackagingBarcodes`. A changed value in a group the caller does not hold refuses the whole
+save with 403 before anything is written. Refusals name `variants.<id>.<field>` (packagings
+`variants.<id>.packaging.<uomId>`), the form field's own name, so the line opens on the field refused.
+Money, measures, stock levels and count ratios on the page are the design system's localized number
+fields (`type: 'decimal'` with `numberLocale`, as `MoneyField` and `NumberField` draw them): each takes
+the stored plain decimal and shows it grouped in the reader's language, and the shell's number-entry
+runtime posts the plain decimal back. The page reads a posted number with `parseNumber`
+(`screens/template/shared.ts`): a plain decimal as it is ("1.234" kg is 1.234), other text through the
+design system's `parseLocaleNumber`, and text that is no number as typed, for the save to refuse.
+A variant the same save's attribute change retired answers `product.error.variant.gone`.
+`product.saveVariantSetup`, `saveVariantStock` and `setCost` stay for API consumers.
 
 ### Variant lifecycle
 
@@ -336,11 +363,10 @@ All are idempotent, so a retried submit replays.
   same `revisionId`/`inventoryRevision` claim stock writers use, so a configuration racing a stock
   write or another configuration loses with `conflict` instead of retiring a SKU that just received
   stock.
-- **Price and customs code.** A variant sells at the template's `listPrice` plus the `priceExtra` of
-  the values it is made of, unless `listPriceOverride` is set; pricelist rules based on `list_price`
-  and orders without a rule start from that price. A `fixed` rule applied to the whole product
-  (`1_product`) adds the variant's extras (`variantPriceExtras`); a `fixed` rule for one variant does
-  not. Readers call `variantSalePrice` and declare `VARIANT_PRICE_EFFECTS`. `saveVariantSetup` accepts `listPrice` (a non-negative decimal or `null`)
+- **Price and customs code.** A variant sells at its own `listPriceOverride`, falling back to the
+  template's `listPrice` when empty. Percentage and formula rules use that price; fixed rules
+  replace it without attribute surcharges. Readers call `variantSalePrice`.
+  `saveVariantSetup` accepts `listPrice` (a non-negative decimal or `null`)
   and `hsCode` (4–10 digits after dots and spaces are dropped) per variant; omitting either keeps the
   stored value. Changing `hsCode`, like `barcode`, needs the `stock` field group.
 - **Duplicate.** `templateModalContext({ sourceId })` returns `duplicateLines` and `duplicateCount`
@@ -380,9 +406,10 @@ only a button would ship a link to a 404.
 |---|---|
 | `/admin/product/templates` | Catalogue, as a table or cards, with search, filters, grouping and saved searches |
 | `/admin/product/templates/new` | Create, on the template record page |
-| `/admin/product/templates/{id}` | Product page; `?tab=media` is the server-rendered images page |
+| `/admin/product/templates/{id}` | Product page (`product.template-page`); `?tab=variants` opens on the variants, any other tab (an earlier `?tab=media` link) on General, which holds the pictures |
 | `/admin/product/templates/{id}/context` | The product page's read (JSON), composed from the modules present |
-| `/admin/product/templates/{id}/variants/{variantId}` | Variant detail |
+| `/admin/product/templates/{id}/variants/{variantId}` | Variant page (`product.variant-page`); `?tab=media` opens its pictures |
+| `/admin/product/templates/{id}/variants/{variantId}/context` | The variant page's read (JSON) |
 | `/admin/product/attributes` | Attributes and their values |
 | `/admin/product/categories` | Category tree paths, inherited accounts and active product counts |
 | `/admin/product/images/{attachmentId}` | A product image's bytes, `?size=thumb\|medium\|large` once rendered |
@@ -392,7 +419,39 @@ page (`product.template-page`), a client-rendered `RecordPage` (see
 [Record pages](/ketsuite/record-modal/#record-pages)), wide whether new or saved. Its header carries
 Back, Duplicate, Archive or Restore, and Save changes; there is no breadcrumb and there are no tabs.
 `?record=product.template:<id>` links from the earlier modal redirect to the page. The page's guide is
-a `HelpDrawer` in the content slot (`screens/template-help.ts`), opened from the rail's Help.
+a `HelpDrawer` in the content slot (`screens/template/help.ts`), opened from the rail's Help.
+
+### Variant page
+
+A variant opens on its own client-rendered `RecordPage` (`screens/variant/`), the reference
+implementation of [Record pages on KetJS Form, Store and Mirror](/ketsuite/record-modal/#record-pages-on-ketjs-form-store-and-mirror):
+
+- `routes.ts` declares the document, the context read and the save; pictures have no route of their
+  own, the page's commands add and remove them. `../page-shell.tsx` renders the document with the page's guide (`help.ts`,
+  `HelpDrawer` `product-variant-help`), the same shell as the template page's; `page.tsx` is the
+  `client/product-variant.mjs` bundle entry.
+- General is one form of seven fields: reference, barcode, weight, volume, cost (only for a viewer
+  who reads costs), unit and the unit's barcode. Its schema (`form.ts`, `variantForm`) is declared
+  once: the page's `save` command names it, so a weight that is not a number is refused on its
+  field without a request, and the route checks it again with `formRefusal` and answers
+  `422 { ok: false, errors: [{ field, code, message }] }`. A form that posts no cost leaves the
+  cost as saved. A unit and unit barcode posted as saved are not written again: `setProductUom`
+  replaces every unit row of the variant in the company (its packaging barcodes too) and, with no
+  unit, claims the template's revision.
+- Media is the module's picture grid (`../picture-grid.tsx`), as on the template page. The context
+  answers `media: null`, and the page has no Media tab, for a viewer without `product_media.listMedia`
+  and `product_media.getMediaAttachment`; otherwise `media: { images, adds, removes, reorders }`, where `adds`
+  needs `storage.createAttachment` and `product_media.attachMedia`, `removes` needs
+  `product_media.removeMedia` and `reorders` needs `product_media.reorderMedia` (the page's
+  `reorderImages` command, with `productId`). Choosing a picture runs the page's `addImage` command (uploaded to
+  `/files` on `product.Product`, then `attachMedia` with `primary: true`, as `addVariantImage` on the
+  template page) and **Remove** runs `removeImage`, which asks first. An archived variant offers
+  neither. The page has no make-primary or reorder: the newest picture is the variant's.
+- The context (`context.ts`) names the islands filled into `variant.media` and
+  `variant.collaboration` as `[{ id, island }]`, leaving out a fill whose named function the viewer
+  may not call; the page places them with `recordIsland` on `product.Product`.
+- View state and the context live in the shared record page runtime
+  (`createRecordPageRuntime({ kind: 'product.variant' })`).
 
 ## Category lifecycle
 
@@ -424,7 +483,7 @@ in memory; bounded browser pages are not a claim of database-level pagination.
 Every Commerce screen that names a product's category uses its full path ("Skin care / Cleansing"),
 since two branches may hold the same name: the product page picker, the product and variant lists
 (column, filter and group labels), pricelist category rules and the invoicing-policy table.
-`categoryPaths(rows)` in `product/category-tree.ts` derives them; `product.listCategories` returns
+`categoryPaths(rows)` in `product/category/tree.ts` derives them; `product.listCategories` returns
 the same value as `path`.
 
 `product.category` is a native record modal with English/Vietnamese Help. Owners and sales managers
@@ -457,6 +516,19 @@ The schema is additive (Product 0.2.8) and does not backfill or rename existing 
 catalogue readers, omits archived rows by default, and retains them for `includeArchived` or explicit
 `ids` lookup. An archived tag must be restored before renaming. Tags have no cosmetic colour field.
 
+The product page's **Product tags** field is a `RelationSelect` with the tags presentation. For
+whoever holds `product.createTag` (the same catalogue configuration as `saveTag`), a typed name with
+no match offers **Create “…”**, also when the company has no tag yet: a small dialog posts
+`product.createTag` (`{ id, name, lang }`), which keeps the `saveTag` rules. The picker's
+**Search more…** dialog also offers **Edit** on each listed tag; it posts the same function with the tag's
+id and no revision, so an existing id is renamed under the revision it holds when read (a change in
+between is refused as a conflict, and an archived tag must be restored first). Refusals are thrown
+as an error in the caller's language, because the picker shows the error it is answered with and would read a
+returned `{ ok: false }` as a saved record. The new tag is chosen at once and the record is read again
+without losing the page's draft; the product's own save attaches it. `product.listTags` accepts the
+picker's `search` (accent-folded) and `limit`. Readers without the grant search the tags there are,
+with no create command.
+
 `product.saveTemplate` and the atomic `product.saveRecord` accept optional `tagIds`, an ordered array
 of at most ten distinct IDs. Omitting it preserves attachments; an empty array clears them. Assigning
 a missing, foreign-company or newly archived tag is refused. Tags already carried by that product
@@ -478,7 +550,7 @@ input; archived records must be restored before editing. Screen and record Help 
 Vietnamese and English.
 
 The product General card offers a multi-select of active tags plus archived tags already attached
-to that product. The server enforces the ten-tag limit; an invalid submit keeps all selected values
+to that product. The server enforces the twenty-tag limit; an invalid submit keeps all selected values
 and shows the field refusal. Accountants cannot submit general tag edits.
 
 Product and Variant collections search tag names with accent folding, including archived assigned
@@ -516,14 +588,14 @@ the island corrects its URL with `replaceState`; every other decision is a `push
 the URL without writing it. The search covers the name and the description, with Vietnamese accents
 folded in memory because production databases use the C collation, and the code and barcode of every
 variant and of its packagings. For the same reason the sort by name runs in memory with a Vietnamese
-collator (`compareNames` in `product/text-fold.ts`): Á sits beside A and Đ after D rather than after Z,
+collator (`compareNames` in `product/search/text-fold.ts`): Á sits beside A and Đ after D rather than after Z,
 and numbers in names compare by value. The read orders ids and names, then reads the page's rows.
 
 Each row carries the code (the default variant's; else the product's code base, which the original
 SKU keeps once it becomes the first combination; else the first variant's), category, unit, sales
 price, the selling variants, the primary image and, for a viewer with `product.listVariantCosts`, the
 margin. The price is `fromPrice`, the lowest price among the selling variants as every sale reads it
-(the variant's own price, else the list price plus its extras); `priceVaries` marks a product whose
+(the variant's own price, else the template list price); `priceVaries` marks a product whose
 variants sell at different prices, and the list then reads **From** that price. The margin averages
 the same variant prices against their costs. Sorting by the price column orders by `fromPrice`, in
 memory like the stock figure, so pages and groups follow the price the rows show; a filter on the
@@ -551,11 +623,12 @@ The category filter includes the selected category and its descendants in the cu
 Counts and pagination use that same subtree. The `category` URL parameter retains the selected ID.
 
 **Sản phẩm › Biến thể** (`/admin/product/variants`) lists one row per SKU: the item a sales order line,
-a stock operation, a lot and an invoice name. It is one client island, `product.variant-list`
-(`variants/island.tsx`), over one paged read, `product_backend.searchVariants` (`variants/read.ts`).
-The URL is the query (`q`, `type`, `category`, `status`, `sort`, `dir`, `page`); a menu, facet, sort
-header or pager link is a `pushState` and one read, typing filters after a 250 ms pause and replaces the
-entry its first pause pushed, Back shows a cached page at once and reads it again behind it, and a page
+a stock operation, a lot and an invoice name. It follows the [list standard](/ketsuite/list-and-record-modal/) in `screens/variants/`: three client
+islands (`product.variant-controls`, `-results`, `-footer`, `list.tsx`) share one paged-collection store over
+one paged read, `product_backend.searchVariants` (`read.ts`). The URL is the query (`q`, `use`, `type`,
+`category`, `tag`, `status`, `sort`, `dir`, `page`); a menu, facet, sort header or pager link is a
+`pushState` and one read, typing writes the address as it goes (the first keystroke pushes, later ones
+replace) and reads once after a 250 ms pause, Back shows a cached page at once, and a page
 past the end is corrected with `replaceState`. A refused read says so in the list's place; a failed
 read keeps the rows, hides the counts and offers a retry; offline waits for the connection.
 
@@ -569,7 +642,7 @@ no-combination row is listed while it sells: alone, or beside variants added by 
 combinations it rests inactive and is not a SKU, so the list leaves it out.
 
 Each row shows the product name with the variant's values under it, the code, the barcode, the sales
-price (the template price plus the variant's extras, or the variant's own price, as everywhere it is
+price (the variant's own price, falling back to the template price, as everywhere it is
 sold) and the status. The cost column is there only for a viewer with `product.listVariantCosts`; the
 read answers `money: false` and no cost otherwise. When stock is installed and the viewer may read it,
 the route reads through `stock_backend.searchProductVariants`, which adds **On hand** and **Available**
@@ -578,7 +651,7 @@ products that keep no stock show none. A row opens its product's page with `retu
 
 ## Product page
 
-The page reads `/admin/product/templates/{id}/context` (`modal/product-workspace-context.ts`). The
+The page reads `/admin/product/templates/{id}/context` (`screens/template/context.ts`). The
 template comes from `product.templateModalContext`; what other modules know is each module's own
 function, read only when that module is composed and the viewer may call it, so a missing one leaves
 its card out instead of refusing the page:
@@ -615,7 +688,7 @@ those SKUs, preserving variants archived individually and the dormant default SK
 template without an event keeps its existing SKU states. Same-state commands write no event. The page's context returns the latest 20
 events in company scope; the rail shows their status, timestamp and reason.
 
-`stock.setInventoryProductActive` uses the same `product/lifecycle.ts` domain service. The native
+`stock.setInventoryProductActive` uses the same `product/record/lifecycle.ts` domain service. The native
 endpoint retains its Stock configure permission and company boundary; it does not call a private
 Product handler or acquire additional caller permissions. Both entry points own a transaction and
 declare the service's complete read/write effects. Lifecycle advances both `revisionId` and Stock's
@@ -697,6 +770,55 @@ Every mutating route refuses a cross-origin POST, and the two detail screens sup
 that replaces the record header and body while chatter, activities and the save controller keep their
 DOM and their local state.
 
+### A variant's line: manufacturing, count ratio, pictures
+
+A deployment opts in per fact (`productBackendWith`); the default product backend shows none of them.
+
+- `variantManufacturing: true` reads, per variant (a product without attributes: its default variant),
+  `manufacturing.listBoms({ productIds })` (one read for every variant) and `manufacturing.listMakeToOrder`, only where manufacturing is
+  composed and the viewer may call them, and only for goods. The line shows the bill of materials in use
+  (an active one that is not a kit, else active, review, draft; never archived) as `code · version`
+  linking to `/admin/manufacturing/boms/{id}` in a new tab, its state and batch, or an empty state with
+  **Create bill of materials** for whoever may call `manufacturing.saveBom`. **Make to sales order** is a
+  switch for whoever may call `manufacturing.saveMakeToOrder`; the page save posts the changed switches as
+  `makeToOrder: { added, removed }`, written in its transaction by `productWithMakeToOrder(product)`
+  (the same seam as below), so a refusal names `makeToOrder.<productId>` and opens that line. A
+  composition that turns this option on wraps its product module with it. An active bill of materials
+  with `toOrder` decides it, so the switch is shown locked. There is no template-level manufacturing card.
+- `variantCount: { read }` names a function answering `{ data: { applicable, permissions.configure,
+  countUnits, products: [{ id, enabled, countUnitId, pieces, productWeight, state }] }, messages }` for
+  `{ id, locale }`. The line takes three fields (`variantCount.<productId>.pieces|unit|weight`) and the save
+  posts the changed ones as `variantCounts`. The deployment wraps the product module with
+  `productWithRecordSave(product, extension)`: the extension's field joins `product.saveRecord`'s input and
+  its `write(tx, templateId, value)` runs in the save's transaction after the template, under the revision
+  the save stamps; a refusal it returns rolls the whole save back. A refusal naming a line's field opens
+  that closed line, and the record runtime focuses the field.
+  The unit field is a single `RelationSelect` primed with `countUnits` (every active unit but the
+  product's own). Its first choice, labelled **Not counted** (also its empty label), has the value `''`
+  and empties it; the save still turns counting off only when all three fields are empty. With
+  `uom.listUnits` the picker browses the unit list without the product's unit (`excludeIds`); with
+  `uom.createUnit` too, a typed name that exists nowhere opens a one-field dialog that calls
+  `uom.createUnit` (a reference unit, which the count rule accepts) and chooses the new unit while the
+  record runtime keeps the page's drafts. Without that grant there is no create entry, and the function
+  refuses the call.
+- Product and variant pictures are `DropZone variant="picture-grid"`, drawn by `screens/picture-grid.tsx`
+  (`pictureGrid`, `pictureAddForm`, `pictureRemoveForm`, `pictureReorderForm`) on both the template page
+  and the variant page; each page decides who adds, who removes and who reorders. The grid sits inside the page's save
+  form, so its input names a form of its own with `form`: choosing a picture submits `addImage` (template)
+  or `addVariantImage` (`product_media.attachMedia` with `productId`) at once; **Remove** fills the remove
+  form and `removeImage` asks first. The design system's viewer previews a picture by keyboard and returns
+  focus. Whoever may not upload gets the grid `readOnly` (no add tile), not `disabled`: preview stays, and
+  **Remove** follows `removeImage` alone. The grid's Move handles (DS `onReorder`) post every saved
+  picture id once, in the new order, as `ids` (JSON) on the reorder form, whose id the grid derives
+  from its add form (`pictureReorderFormId(form)`, `<form>-reorder`): `reorderImages`
+  (`product_media.reorderMedia` with `templateId`) or `reorderVariantImages` (with the form's `productId`),
+  offered under `permissions.reorderImage` on an active product. The handler's promise settles when the
+  grid shows that order, so the DS keeps focus on the handle and announces the move only once it is saved.
+  The first picture of the saved order is the cover: `product_media.reorderMedia` (also an agent function)
+  makes it the primary and clears the flag on the others of that product, so a move to the front changes the cover.
+  A thumbnail never drags as a file, so a picture dropped on the add tile does not upload a copy. A missing
+  image in the rail links to `#product-image-file`.
+
 ## Units of measure
 
 `/admin/product/uoms` lists units by family (the reference unit at the top of a chain), smallest
@@ -715,6 +837,41 @@ is in use (P34): the modal disables its name, reference and quantity, and the ro
 (`product_backend.uom.error.inUse`) when a POST changes any of them. `uom.saveUnit` itself still
 renames, since documents hold the unit's id. A unit cannot be archived while an active product or a
 packaging uses it; an archived unit leaves the product and packaging choices.
+
+### Creating a unit from the product page
+
+The product page's unit field is a single `RelationSelect` over `uom.listUnits` (it searches with
+`search` and `limit`). Its preloaded choices are labelled by the unit's name, as the search labels
+them, so typing a unit that exists finds it rather than offering to create it again; what a derived
+unit counts (`6 Chai`) is the choice's description and stays in the read-only fact. For whoever holds `uom.createUnit` (bundle `uom.configure`, as `saveUnit`),
+a typed name that matches no unit offers **Create “…”**, which opens a small dialog with the name
+and posts `uom.createUnit` (`{ id, name, lang }`). It makes a reference unit (factor 1, no parent)
+with the `saveUnit` rules and the screen's name length, and the new unit is chosen at once; the
+record runtime reads the page again and keeps what is being edited, so a tenant with no unit yet
+can save its first product. `uom.createUnit` refuses an id that exists, with a message in the
+caller's language. The picker sets `editable: false`, so its "more" list offers no **Edit** command:
+a unit in use and its conversion stay with this screen. Packagings that count the unit are set up here as before.
+A locked unit field offers no create command, and whoever lacks the grant only chooses.
+
+### Default units
+
+`DEFAULT_UNITS` (`uom/defaults.ts`) is the basic set a deployment may give a new tenant so its first
+product saves without creating a unit. Each family is one tree with its reference first: weight
+(kg; g 0.001, tonne 1000), volume (litre; ml 0.001) and length (m; cm 0.01, mm 0.001). Counting
+units with no fixed size (unit, piece, item, set, pair, pack, box, carton) are references of their
+own: they serve as a product's unit, and a packaging of a fixed size ("box of 12") is a unit created
+under the product's unit, since packagings use the product's conversion tree. Names follow the
+tenant's locale (Vietnamese or English); ids are fixed.
+
+`planDefaultUnits(existing, locale)` returns the `uom.saveUnit` inputs still missing. A default is
+present when a unit has its id or its name in either language, and a present unit is never
+rewritten, so a rerun creates nothing and keeps renames and archives. A unit whose reference is
+archived is left out. The plan never runs by itself: the caller decides which tenants get it.
+
+Units fix the rounding precision: `uom.savePrecision` refuses a change once any unit exists. A tenant
+that receives the defaults at provision therefore keeps the default precision of 2 digits, and can
+no longer set another one (from the settings page, the API or an agent) without first removing every
+unit.
 
 ## Permissions
 
@@ -757,7 +914,8 @@ A product record has three field groups, each edited by its own bundle:
 | --- | --- | --- | --- |
 | General | name, unit (until set), category, brand, sellable/purchasable, price, description and its documents | `product.configure` | `product.saveTemplate` |
 | Stock | barcode and HS code, on the template as on each variant (stock tracking itself is `stock.configureProduct`) | `product.stock-setup` | `product.setBarcode`; `product.saveVariantStock` for one variant's barcode and HS code together |
-| Accounting | cost (tax is `account.setProductTax`) | `product.accounting` | `product.setCost` |
+| Accounting | cost | `product.accounting` | `product.setCost` |
+| Tax | sales tax and the tax for organisations (see **Tax by who buys** in the accounting guide); the sales tax alone also opens with General | Accounting's configuration | `account.setProductTax` |
 
 Grants are held per function, so a group is open to whoever holds its function.
 `product.saveTemplate`, `product.saveVariant` and `product.saveVariantSetup` accept an unchanged
@@ -786,7 +944,7 @@ also holds `product.accounting`, so nobody lost the cost.
 ## Verification
 
 ```bash
-# Run from: ketsuite/
+# Run from: faifosuite/
 npm run build
 node --test .build/test/product.test.js \
   .build/test/product-list-read.test.js \
@@ -809,14 +967,14 @@ against SQLite, and the page read over HTTP for a superuser, a reader without mo
 the read. `product-stock-e2e.test.ts` boots a real app over HTTP and walks units, variant generation,
 media upload and download, pricing and the admin routes.
 
-The browser tests (`ketsuite/e2e/product_backend`, run with `npm run test:product` from
-`ketsuite/e2e/`) drive the screens as people use them: the list (search, filters, sort, groups,
+The browser tests (`faifosuite/e2e/product_backend`, run with `npm run test:product` from
+`faifosuite/e2e/`) drive the screens as people use them: the list (search, filters, sort, groups,
 pages, cards, selection, bulk archive, saved searches), the product page (figures, rail, editing,
 required name, archive and restore, duplicate, create, the screen guide), variants, images, the
 attribute and unit screens, English, a phone width, and who may see and change what. Every test runs
 under a guard that fails it for anything a person would see go wrong (a refused request, an error on
 screen, a message key), and `sweep.spec.ts` reads every screen and dialog that way for each role,
-language and width (see `ketsuite/e2e/README.md`).
+language and width (see `faifosuite/e2e/README.md`).
 
 ## Extension points
 
@@ -824,18 +982,25 @@ language and width (see `ketsuite/e2e/README.md`).
 sales and accounting features remain owned by their modules. Other modules reach it
 through its functions and through named joints on the admin screens:
 
-- `product_backend:template.media` and `variant.media` for extra image tooling;
+- `product_backend:template.media` and `variant.media` for extra image tooling: one island placement
+  each, which the template page puts under its pictures with `{ templateId }` and the variant page under
+  its Media tab with `{ productId }`;
 - `template.recordTabs`, an island fill (`{% island "…" %}`) that the product page renders as a card
   after its form, titled by the filling module's `<module>.productTemplateTab` message and given
   `{ templateId, locale }` (a usage cycle, sales channel listings);
 - `template.collaboration` and `variant.collaboration`, which the mail and activity bridges fill. A
   fill names the functions its island opens with in its condition,
-  `{% if may.<module>.<function> %}{% island "…" %}{% endif %}`; the server page renders the joint
-  through `jointFor` (`backend/screen.ts`), which passes `may` with the viewer's answer for each name,
-  and the product page's context leaves out a fill whose named function the viewer may not call
-  (`ui/fill-needs.ts`);
-- `template.editor` and `variant.editor` for the progressive save controller;
-- `media.upload` for the upload control itself.
+  `{% if may.<module>.<function> %}{% island "…" %}{% endif %}`; the product and variant pages'
+  contexts leave out a fill whose named function the viewer may not call (`ui/fill-needs.ts`) and the
+  pages place the rest with `recordIsland`;
+- `template.page` and `variant.page`, which place the two pages' islands.
+
+Both pages are client pages, so no joint of theirs renders server markup. The joints of the earlier
+server-rendered `?tab=media` page (`template.tabs`, `template.panel`, `template.editor`, `media.upload`)
+went with it; that page's make-primary and reorder of a template's pictures are now the picture grid's Move handles:
+`product_media.reorderMedia` saves the new order and makes the first picture of that order the cover
+(the primary), so moving a picture to the front sets the cover and moving the cover back hands it to
+the new first picture.
 
 `stock` extends the template with storability and tracking through its own configuration function, so
 uninstalling it takes its fields and its part of the form with it.
@@ -879,7 +1044,7 @@ restored before editing. SKU deletion is refused while a choice still references
 Configuration uses the existing Product configure bundle; catalogue readers may read.
 
 Settings → Combo choices (`/admin/product/combos`) uses a paged list and the native
-`product.combo` modal. The public KetGrid owns item editing, keyboard navigation,
+`product.combo` modal. The public FaifoGrid owns item editing, keyboard navigation,
 reordering and draft carry. The form preserves raw names and grid changes on refusal;
 archive/restore do not validate the edit form. Read-only roles cannot edit/remove items.
 Help is available in Vietnamese and English. Suite grid translations live in
@@ -909,7 +1074,7 @@ configuration excludes combo products. Sales orders allocate combo prices to chi
 
 ## Supplier grid
 
-The product's Suppliers card uses the native KetGrid and saves independently of the product
+The product's Suppliers card uses the native FaifoGrid and saves independently of the product
 form. Company administrators, sales managers and warehouse managers can edit active,
 purchasable non-combo products. Read access does not imply write or cost access: callers
 without `product.listVariantCosts` receive no supplier prices, and posting a price requires
@@ -993,3 +1158,29 @@ Commerce opts into a native packaging grid saved with the Product record. It reu
 TemplateUom/ProductUom, validates per-variant eligibility and GS1 claims, and preserves existing
 shared-unit/barcode relationships. See [Product packagings](./product-packagings.md) for the
 API, permissions, legacy-data boundary and transaction contract.
+
+
+### Variant prices and inline attribute drafts (P27)
+
+The product page chooses attribute values with tagged relation pickers. Creating a shared
+value is a catalogue write; choosing it only previews combinations. Save changes writes
+`attributeLines` and `variantPrices` through `product.saveRecord` in its revisioned transaction.
+An invalid price, stale revision or forbidden field rolls back the entire page save.
+Attribute setup needs `product.configureAttributes`; own prices need `product.saveVariantSetup`.
+Prices are keyed by sorted attribute-value IDs, so a not-yet-persisted combination can be priced.
+The server resolves those keys only within the current product and company.
+
+`Product.listPriceOverride` is the existing nullable own-price model field: empty means the
+product's `Template.listPrice`. Attribute `priceExtra` no longer participates in pricing.
+Percentage/formula rules use this own price as their list-price base; fixed rules replace it
+without adding attribute surcharges. Each variant uses a Disclosure with a leading Thumbnail,
+an own-price field and barcode/cost/availability facts; cost remains permission filtered.
+
+Before deploying this reader to an existing database, an operator must run the exported
+`migrateVariantOwnPrices(ctx)` in each catalogue company during a write maintenance window.
+Use a privileged company-scoped context with the product attribute/configuration effects.
+It runs transactionally, locks each product, preserves existing explicit prices, converts
+non-zero legacy extras to the old exact sale price, then clears consumed template extras.
+Retries are safe, including after a later explicit reset to template pricing. No schema
+change is required because `listPriceOverride` already exists. The helper is not a public
+request function and must never run automatically during page reads or local tenant checks.

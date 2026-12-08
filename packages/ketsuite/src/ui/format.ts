@@ -1,11 +1,5 @@
-import { dateTimeFormatter } from '@ketvietlab/ketjs'
+// The suite's formatters in one import for server screens. Each lives in its own client-safe file,
+// which a page bundle imports directly.
+export { formatDateTime } from './date-format.ts'
 export { formatMoney } from './money-format.ts'
-
-const localeCode = (value: string): string => (value === 'qps' ? 'en' : value || 'vi')
-
-/** Format one instant through the shared ECMA-402 formatter cache. */
-export const formatDateTime = (
-  locale: string,
-  value: Date | number,
-  options: Intl.DateTimeFormatOptions = {},
-): string => dateTimeFormatter(localeCode(locale), options).format(value)
+export { formatNumber } from './number-format.ts'

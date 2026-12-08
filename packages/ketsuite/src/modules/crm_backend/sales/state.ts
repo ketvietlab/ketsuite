@@ -11,6 +11,7 @@ import { quotationPolicyOf } from '../../crm_sale/index.ts'
 import { defaultLostReasons } from '../../crm/reporting.ts'
 import { caseDeliveryId } from './mail.ts'
 import { fold } from './read.mjs'
+import { companyTaxPriceMode, TAX_PRICE_POLICY_EFFECTS } from '../../account/tax-price-policy.ts'
 
 export type SalesRole = 'manager' | 'agent' | 'viewer' | 'none'
 export type SalesActor = { id: string; role: SalesRole }
@@ -27,6 +28,7 @@ export type LoadedSales = {
 /** Everything `loadSalesState` reads. */
 export const salesStateEffects = [
   ...AUTHORIZATION_READ_EFFECTS,
+  ...TAX_PRICE_POLICY_EFFECTS,
   'read:company.Company',
   'read:user.User',
   'read:partner.Partner',
@@ -334,6 +336,7 @@ const recordHistory = async (ctx: Ctx, caseId: string, local: (value: unknown) =
     .map((order) => ({
       id: text(order.name) || String(order.id),
       orderRef: String(order.id),
+      taxPriceMode: order.taxPriceMode ?? null,
       caseId,
       state: QUOTE_STATES[text(order.state)],
       // The revision a person counts, from one; the order's own revision is what a command sends back.
@@ -364,6 +367,8 @@ const recordHistory = async (ctx: Ctx, caseId: string, local: (value: unknown) =
         return {
           product: text(line.productId),
           name: text(line.name),
+          netAmount: net,
+          taxAmount: num(line.priceSubtotalIncl) - net,
           quantity: num(line.productUomQty),
           price: num(line.priceUnit),
           discount: num(line.discount),
@@ -702,7 +707,19 @@ export async function loadSalesState(
   for (const row of [...cases].sort((a, b) => stamp(b.updatedAt) - stamp(a.updatedAt)))
     if (row.partnerId && text(row.contactName) && !contactOf.has(String(row.partnerId)))
       contactOf.set(String(row.partnerId), text(row.contactName))
+  const allowed = ctx.actor ? await effectiveFunctionKeys(ctx, ctx.actor) : []
+  const mayManageMembers = allowed === null || allowed.includes('crm.team.member.save')
+  const memberships =
+    mayManageMembers && ctx.scope.company
+      ? await ctx.db.select('user.Membership', { companyId: ctx.scope.company })
+      : []
+  const memberCandidates = (await allIn(ctx, 'user.User', 'id', unique(memberships.map((m) => m.userId))))
+    .filter((user) => user.active === true && user.accessKind === 'internal')
+    .map((user) => ({ id: String(user.id), name: text(user.name) || text(user.login) || String(user.id) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+
   const state: SalesState = {
+    memberCandidates,
     revision: Math.max(0, ...cases.map((row) => Date.parse(String(row.updatedAt)) || 0)),
     records,
     partners: partners.map((partner) => ({
@@ -739,6 +756,11 @@ export async function loadSalesState(
       tasks: planSteps.filter((step) => String(step.planId) === String(plan.id)),
     })),
     config: {
+      taxPriceMode: await companyTaxPriceMode(ctx),
+      legacyTaxModes: (await ctx.db.select('account.Tax', { typeTaxUse: 'sale' })).map((tax) => ({
+        amount: tax.amount,
+        included: tax.priceInclude === true,
+      })),
       teams: teams.map((team) => ({
         id: String(team.id),
         code: text(team.code),

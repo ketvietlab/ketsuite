@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   [data-ui="partner-panel"] {
     min-inline-size: 0;
     padding: var(--admin-gap-md);

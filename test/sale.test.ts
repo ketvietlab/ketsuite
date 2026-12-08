@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -25,7 +25,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
@@ -1162,4 +1161,19 @@ test('sale: a quotation goes out on a channel only under the one sending rule, a
   // A quotation past its validity does not go out on a channel.
   await adapter.run(`UPDATE sale_order SET "validityDate" = '2000-01-01' WHERE id = ?`, ['q1'])
   assert.equal(code(await send(email)), 'sale.error.quotationExpired')
+})
+
+test('confirming a quotation without product lines is refused with a translatable code', async (t) => {
+  const adapter = await boot()
+  t.after(() => adapter.close())
+  await call(
+    'sale.createOrder',
+    { id: 'empty-q', partnerId: 'customer', warehouseId: 'wh', validityDate: '2099-12-31' },
+    adapter,
+  )
+  const refused = ((await call('sale.confirmOrder', { id: 'empty-q' }, adapter)) as Row).value as Row
+  const error = (refused.errors as Row[])[0]
+  assert.equal(error.field, 'lines')
+  assert.equal(error.code, 'sale.error.quotationEmpty')
+  assert.equal(error.message, undefined)
 })

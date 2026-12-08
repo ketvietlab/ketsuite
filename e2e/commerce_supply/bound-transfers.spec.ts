@@ -12,10 +12,9 @@ const fact = (page: Page, label: string) => record(page).locator(`dt:text-is("${
 test('a sales delivery keeps its type, locations and products; its priority changes', async ({ page }) => {
   await signIn(page, 'thukho', '/admin/stock/transfers/order-bound%3Adelivery')
   await settled(page)
-  // The products are the order's: no grid to add more.
+  // The products are the order's: no row to add more, though what was picked of each is entered.
   await expect(record(page).getByText('Túi giấy quà tặng')).toBeVisible()
   await expect(record(page).getByRole('button', { name: 'Thêm sản phẩm', exact: true })).toHaveCount(0)
-  await expect(record(page).getByRole('button', { name: 'Lưu sản phẩm', exact: true })).toHaveCount(0)
 
   await record(page).getByRole('button', { name: 'Sửa', exact: true }).click()
   const edit = page.getByRole('dialog')

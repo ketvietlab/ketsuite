@@ -45,6 +45,7 @@ export const relations: Record<string, Record<string, RelationDef>> = {
   'hospitality_core.RatePlan': {
     property: { belongsTo: 'hospitality_core.Property', by: 'propertyId' },
     roomType: { belongsTo: 'hospitality_core.RoomType', by: 'roomTypeId' },
+    cancellationPolicy: { belongsTo: 'hospitality_core.CancellationPolicy', by: 'cancellationPolicyId' },
   },
   'hospitality_core.AvailabilityLedger': {
     property: { belongsTo: 'hospitality_core.Property', by: 'propertyId' },

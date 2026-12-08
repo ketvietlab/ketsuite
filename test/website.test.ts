@@ -5,7 +5,6 @@ import {
   compose,
   createTheme,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
   validateLayout,
   formatLayoutErrors,
@@ -33,7 +32,6 @@ async function boot(): Promise<{ db: Adapter; manifest: Manifest }> {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(mods)
   return { db, manifest }
 }
 

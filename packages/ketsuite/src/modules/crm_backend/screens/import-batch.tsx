@@ -15,7 +15,7 @@ import {
   Stack,
   Surface,
   Tabs,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Row } from '@ketvietlab/ketjs'
 import type { ImportRules } from '../../crm/import-contract.ts'
 import { defaultImportRules } from '../../crm/import-contract.ts'

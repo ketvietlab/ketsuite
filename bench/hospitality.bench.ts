@@ -6,14 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import type { Adapter, Ctx } from '@ketvietlab/ketjs'
 import { company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
@@ -110,7 +103,6 @@ const benchmarkAudit = defineModule({
 })
 const modules = [address, partner, company, storage, backend, uom, product, hospitalityCore, benchmarkAudit]
 const manifest = compose(modules, { headless: true, companies: true })
-registerFunctions(modules)
 
 const pgUrl = process.env.KET_BENCH_PG ?? 'postgres://dev:devpassword@127.0.0.1:5435/postgres'
 const pgBase = pgUrl.replace(/\/[^/]*$/, '')

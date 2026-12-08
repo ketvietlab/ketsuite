@@ -11,6 +11,7 @@ import { invalid, companyKey, PickingConflict, InventoryRefused } from '../inven
 import {
   trackingOf,
   mutateTransferQuant,
+  quantId,
   reservedOn,
   reserveEffects,
   updatePickingState,
@@ -46,6 +47,7 @@ import {
   reservesStock,
 } from '../reservation-policy.ts'
 import { quantityText } from '../quantity-text.ts'
+import { ALLOCATION_DELIVERY_EFFECTS, carryAllocations, deliverReceiptAllocations } from './allocations.ts'
 
 export async function listPickingsHandler(ctx: Ctx, args: Row) {
   return args.state ? ours(ctx, 'stock.Picking', { state: args.state }) : ours(ctx, 'stock.Picking')
@@ -167,7 +169,117 @@ export async function confirmPickingHandler(ctx: Ctx, args: Row) {
   return { ok: true, id: args.id }
 }
 
-export async function completePickingHandler(ctx: Ctx, args: Row) {
+/** What a move of a component issue took below zero (M11). */
+export type TakenBelowZero = { moveId: string; productId: string; quantity: string }
+
+/**
+ * Taking a quant below zero (M11, owner D-6 11-11-2026): what other transfers hold of it is given back
+ * just enough that the quant never holds more than it has. Transfers of the types in `first` (other
+ * production orders) give way before the rest (deliveries); within each, the one scheduled latest
+ * gives way first, then the latest named. A move given back waits for goods and reserves again as any
+ * waiting move does: nothing pauses it.
+ */
+async function releaseForBelowZero(
+  tx: Ctx,
+  args: { productId: unknown; locationId: unknown; short: number; pickingId: unknown; first: string[] },
+) {
+  const quant = (await ours(tx, 'stock.Quant', { id: quantId(tx, args.productId, args.locationId, null) }))[0]
+  const after = Number(quant?.quantity ?? 0) - args.short
+  let excess = Number(quant?.reservedQuantity ?? 0) - Math.max(after, 0)
+  if (excess <= 0.000001) return
+  const holders: Array<{ line: Row; move: Row; picking: Row }> = []
+  for (const line of await ours(tx, 'stock.MoveLine', {
+    productId: args.productId,
+    locationId: args.locationId,
+  })) {
+    if (line.picked || line.lotId != null || String(line.pickingId) === String(args.pickingId)) continue
+    const move = (await ours(tx, 'stock.Move', { id: line.moveId }))[0]
+    if (!move || ['done', 'cancel', 'draft'].includes(String(move.state))) continue
+    const picking = (await ours(tx, 'stock.Picking', { id: move.pickingId }))[0]
+    if (!picking || ['done', 'cancel'].includes(String(picking.state))) continue
+    holders.push({ line, move, picking })
+  }
+  const rank = (holder: { picking: Row }) =>
+    args.first.includes(String(holder.picking.pickingTypeId)) ? 0 : 1
+  holders.sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      String(b.picking.scheduledDate ?? '').localeCompare(String(a.picking.scheduledDate ?? '')) ||
+      String(b.picking.id).localeCompare(String(a.picking.id)) ||
+      String(b.line.id).localeCompare(String(a.line.id)),
+  )
+  const touched = new Set<string>()
+  for (const { line, move } of holders) {
+    if (excess <= 0.000001) break
+    const held = Number(line.quantity)
+    const given = Math.min(held, excess)
+    await mutateTransferQuant(tx, {
+      productId: args.productId,
+      locationId: args.locationId,
+      quantity: 0,
+      reserved: -given,
+    })
+    if (given + 0.000001 >= held)
+      await tx.db.del(
+        deleteFrom(tx.table('stock.MoveLine')).where(eq(tx.table('stock.MoveLine').id, line.id)),
+      )
+    else {
+      const ratio = (held - given) / held
+      await tx.db.update(
+        'stock.MoveLine',
+        { id: line.id },
+        {
+          quantity: quantityText(held - given),
+          quantityProductUom: quantityText(Number(line.quantityProductUom ?? held) * ratio),
+        },
+      )
+    }
+    excess -= given
+    touched.add(String(move.id))
+  }
+  for (const moveId of touched) {
+    const move = (await ours(tx, 'stock.Move', { id: moveId }))[0]!
+    const kept = (await ours(tx, 'stock.MoveLine', { moveId })).reduce(
+      (sum, line) => sum + Number(line.quantity),
+      0,
+    )
+    await tx.db.update(
+      'stock.Move',
+      { id: moveId },
+      {
+        state:
+          compareQty(kept, Number(move.productUomQty), 0.000001) >= 0
+            ? 'assigned'
+            : kept > 0
+              ? 'partially_available'
+              : 'confirmed',
+        quantity: quantityText(kept),
+      },
+    )
+    await updatePickingState(tx, move.pickingId)
+  }
+}
+
+/**
+ * `stock.completePicking` takes only what its input says: going below zero is for a production
+ * order's issue, through `completeIssueBelowZero`, and for a delivery a composed policy hands over
+ * short, through `completeDeliveryBelowZero`; never an extra argument to the handler.
+ */
+export async function completePickingHandler(ctx: Ctx, args: Row, options: { inTransaction?: boolean } = {}) {
+  // Only the transaction is passed on: a caller's object may carry more than its type says.
+  return completePickingWith(ctx, args, { inTransaction: options.inTransaction })
+}
+
+async function completePickingWith(
+  ctx: Ctx,
+  args: Row,
+  options: {
+    belowZero?: boolean
+    taken?: TakenBelowZero[]
+    releaseFirst?: string[]
+    inTransaction?: boolean
+  } = {},
+) {
   const completedResult = async (): Promise<Row> => {
     const backorder = (await ours(ctx, 'stock.Picking', { backorderId: args.id }))[0]
     return { ok: true, id: args.id, ...(backorder ? { backorderId: backorder.id } : {}) }
@@ -183,7 +295,12 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
   let alreadyDone = false
   let backorderId: string | null = null
   try {
-    await ctx.tx(async (tx) => {
+    // Only trusted composition supplies this option; public args never control transactions.
+    const transact = options.inTransaction
+      ? (body: (tx: Ctx) => Promise<void>) => body(ctx)
+      : (body: (tx: Ctx) => Promise<void>) => ctx.tx(body)
+    await transact(async (tx) => {
+      options.taken?.splice(0)
       const current = (await ours(tx, 'stock.Picking', { id: args.id }))[0]
       if (!current) throw new Error('transfer disappeared while completing')
       if (current.state === 'done') {
@@ -208,6 +325,8 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
       const valuing: ValuationEntry[] = []
       const remaining: Array<{ move: Row; quantity: number; unitCost: unknown }> = []
       const arrived: unknown[] = []
+      // K61: what came of each product, which the receipt's allocations take first.
+      const received = new Map<string, number>()
       for (const move of moves) {
         const tracking = await trackingOf(tx, move.productId)
         const destination = (await ours(tx, 'stock.Location', { id: move.locationDestId }))[0]!
@@ -337,6 +456,63 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
             })
           done += quantity
         }
+        // M11: a production order's component issue, or a delivery its policy hands over short, takes
+        // what an owned location lacks of a product not tracked by lot, and leaves its stock below zero.
+        // No other transfer gets here.
+        const short = Number(quantityText(Number(move.productUomQty) - done))
+        if (options.belowZero && tracking === 'none' && short > 0 && moveSource?.usage === 'internal') {
+          await releaseForBelowZero(tx, {
+            productId: move.productId,
+            locationId: move.locationId,
+            short,
+            pickingId: current.id,
+            first: options.releaseFirst ?? [],
+          })
+          const id = `${String(move.id)}:below-zero`
+          await tx.db.insertIfAbsent('stock.MoveLine', {
+            id,
+            moveId: move.id,
+            pickingId: move.pickingId,
+            productId: move.productId,
+            productUomId: move.productUomId,
+            quantity: quantityText(short),
+            quantityProductUom: quantityText(short),
+            locationId: move.locationId,
+            locationDestId: move.locationDestId,
+            lotId: null,
+            picked: true,
+          })
+          await mutateTransferQuant(tx, {
+            productId: move.productId,
+            locationId: move.locationId,
+            quantity: -short,
+            reserved: 0,
+          })
+          if (destination)
+            await mutateTransferQuant(tx, {
+              productId: move.productId,
+              locationId: move.locationDestId,
+              quantity: short,
+              reserved: 0,
+            })
+          valuing.push({
+            key: id,
+            productId: move.productId,
+            productUomId: move.productUomId,
+            moveId: move.id,
+            moveLineId: id,
+            quantity: short,
+            sourceUsage: moveSource.usage,
+            destinationUsage: destination?.usage,
+            unitCost: move.priceUnit,
+          })
+          done += short
+          options.taken?.push({
+            moveId: String(move.id),
+            productId: String(move.productId),
+            quantity: quantityText(short),
+          })
+        }
         if (!overdelivery && done > Number(move.productUomQty) + 0.000001)
           throw new InventoryRefused(stockQuantityError('stock.error.doneOverDemand'))
         await tx.db.update(
@@ -345,7 +521,10 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
           { quantity: quantityText(done), picked: true, state: 'done' },
         )
         await pushFromCompletedMove(tx, move, done)
-        if (done > 0) arrived.push(move.productId)
+        if (done > 0) {
+          arrived.push(move.productId)
+          received.set(String(move.productId), (received.get(String(move.productId)) ?? 0) + done)
+        }
         const left = Math.max(0, Number(move.productUomQty) - done)
         if (left > 0) remaining.push({ move, quantity: left, unitCost: carried })
       }
@@ -369,6 +548,8 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
         { state: 'done', dateDone: finishedAt },
       )
       if (!('dryRun' in completed) && !completed.matched) throw new PickingConflict()
+      // K61: what a receipt allocated is held for those operations before the queue takes the rest.
+      if (type?.code === 'incoming') await deliverReceiptAllocations(tx, current, received)
       // K60: what a receipt or transfer brought in goes to the transfers waiting for it.
       if (type?.code === 'incoming' || type?.code === 'internal')
         await offerFreedGoods(tx, current.id, arrived)
@@ -409,6 +590,8 @@ export async function completePickingHandler(ctx: Ctx, args: Row) {
             destinationMoveId: id,
           })
         }
+        // K61: what the receipt allocated and did not bring waits for its backorder.
+        if (type?.code === 'incoming') await carryAllocations(tx, current, backorderId, received)
       }
     })
   } catch (error) {
@@ -498,7 +681,7 @@ export async function assignPickingHandler(ctx: Ctx, args: Row) {
     const reserved = Number(result.reserved ?? 0)
     allocations.push(...(await ours(ctx, 'stock.MoveLine', { moveId: move.id })))
     const shortage = Math.max(0, Number(move.productUomQty) - reserved)
-    if (shortage) shortages.push({ moveId: move.id, quantity: String(shortage) })
+    if (shortage) shortages.push({ moveId: move.id, quantity: quantityText(shortage) })
   }
   const updated = (await ours(ctx, 'stock.Picking', { id: args.id }))[0]!
   return { ok: true, state: updated.state, allocations, shortages }
@@ -552,7 +735,7 @@ export async function unreservePickingHandler(ctx: Ctx, args: Row) {
                 : kept > 0
                   ? 'partially_available'
                   : 'confirmed',
-            quantity: String(kept),
+            quantity: quantityText(kept),
           },
         )
     }
@@ -684,6 +867,7 @@ const completePicking = defineFn({
       ...VALUATION_EFFECTS,
       ...PICKING_NAME_EFFECTS,
       ...reserveFreedEffects,
+      ...ALLOCATION_DELIVERY_EFFECTS,
       'read:stock.Picking',
       'write:stock.Picking',
       'read:stock.PickingType',
@@ -712,6 +896,42 @@ const completePicking = defineFn({
   agent: true,
   handler: completePickingHandler,
 })
+
+/**
+ * Completes a production order's component issue (M11, owner 10-11-2026): what the source lacks of
+ * a product not tracked by lot is taken anyway and the stock goes below zero; a lot-tracked product
+ * still takes only what was reserved. Transfers and the POS never reach this: it is not
+ * a function, only Manufacturing calls it, under `completePicking`'s effects. `taken` reads what
+ * each move took below zero. What other transfers hold of a quant taken below zero is given back,
+ * those of the types in `releaseFirst` first (owner D-6, 11-11-2026).
+ */
+export async function completeIssueBelowZero(
+  ctx: Ctx,
+  id: unknown,
+  releaseFirst: string[] = [],
+): Promise<Row & { taken: TakenBelowZero[] }> {
+  const taken: TakenBelowZero[] = []
+  const result = await completePickingWith(
+    ctx,
+    { id, createBackorder: false },
+    { belowZero: true, taken, releaseFirst },
+  )
+  return { ...result, taken }
+}
+
+/**
+ * Completes a customer delivery handed over short (owner 22-11-2026), through the same M11 path as a
+ * production order's issue: what the source lacks of a product not tracked by lot goes below zero on a
+ * `<moveId>:below-zero` line, and a later receipt levels quantity and value. Only Stock's hand-over
+ * calls it, when the deployment's trusted policy says the delivery may (`stockWithHandOverBelowZero`).
+ */
+export async function completeDeliveryBelowZero(
+  ctx: Ctx,
+  id: unknown,
+  options: { inTransaction?: boolean } = {},
+): Promise<Row> {
+  return completePickingWith(ctx, { id, createBackorder: false }, { ...options, belowZero: true })
+}
 
 /** It reserves every move of a transfer, so it needs what reserveMove needs. */
 const ASSIGN_EFFECTS = [

@@ -1,7 +1,7 @@
 // Measures business-domain hot paths separately from setup and migration.
 // The numbers are deliberately end-to-end through the public function boundary.
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter } from '@ketvietlab/ketjs'
 import { company, partner, pricing, product, stock, uom } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -27,7 +27,6 @@ const adapter = sqliteAdapter()
 await adapter.open()
 try {
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'bench-party', kind: 'company', name: 'Benchmark' }, adapter)
   await call('company.saveCompany', { id: 'bench', partnerId: 'bench-party', currency: 'VND' }, adapter)
   await call('uom.saveUnit', { id: 'unit', name: 'Unit', relativeFactor: '1' }, adapter)

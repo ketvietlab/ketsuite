@@ -17,15 +17,15 @@ const run = () =>
 const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
-  ['allow eleven choices', 'product/template-combos.js', 'ids.length > 10', 'ids.length > 100'],
-  ['accept archived assignments', 'product/template-combos.js', 'row.active !== false ||', 'true ||'],
-  ['allow combo variant setup', 'product/variant-setup.js', "template.type === 'combo'", 'false'],
-  ['allow combo packaging', 'product/functions/packaging.js', "if (template.type === 'combo')", 'if (false)'],
+  ['allow eleven choices', 'product/combo/template-combos.js', 'ids.length > 10', 'ids.length > 100'],
+  ['accept archived assignments', 'product/combo/template-combos.js', 'row.active !== false ||', 'true ||'],
+  ['allow combo variant setup', 'product/variant/setup.js', "template.type === 'combo'", 'false'],
+  ['allow combo packaging', 'product/packaging/functions.js', "if (template.type === 'combo')", 'if (false)'],
   ['allow combo stock setup', 'stock/functions/products.js', "template.type === 'combo' &&", 'false &&'],
   ['block allocated combo sale', 'sale/functions/lines.js', 'allowCombo: !child', 'allowCombo: false'],
   [
     'hide combo choices from General',
-    'product_backend/modal/product-modal-view.js',
+    'product_backend/screens/template/fields.js',
     "c.draft('type', c.data.record.type) === 'combo'",
     'false',
   ],

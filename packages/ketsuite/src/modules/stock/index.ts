@@ -11,11 +11,12 @@ import { productWorkspaceFunctions } from './product-workspace.ts'
 
 export default defineModule({
   name: 'stock',
-  version: '0.1.9',
+  version: '0.1.10',
   depends: ['company', 'user', 'product', 'uom'],
   // Receipt and delivery reports print the partner names. Valuation posts to accounting and
-  // delivery syncs sales and purchase lines when those modules are present.
-  optional: ['partner', 'account', 'sale', 'purchase'],
+  // delivery syncs sales and purchase lines when those modules are present. A lost or damaged parcel's claim
+  // keeps its evidence as private attachments when storage is installed.
+  optional: ['address', 'partner', 'account', 'sale', 'purchase', 'storage'],
   title: 'Kho',
   summary: 'Tồn kho, dịch chuyển và bổ sung hàng.',
   category: 'Kho vận',
@@ -40,7 +41,19 @@ export default defineModule({
   jobs: reservationJobs,
   messages: {
     vi: {
+      'error.recipientName': 'Nhập tên người nhận, tối đa 120 ký tự.',
+      'error.recipientPhone': 'Số điện thoại phải có 9–15 chữ số.',
+      'error.recipientProvince': 'Chọn tỉnh/thành phố.',
+      'error.recipientCommune': 'Chọn phường/xã thuộc tỉnh đã chọn.',
+      'error.recipientStreet': 'Nhập số nhà/đường, tối đa 200 ký tự.',
+
       'error.receiptConflict': 'Dòng nhận hàng đã được sửa. Mở lại phiếu trước khi lưu thay đổi.',
+      'error.allocationReceipt': 'Chỉ phân bổ được trên phiếu nhập từ nhà cung cấp chưa hoàn tất.',
+      'error.allocationTarget': 'Phiếu được phân bổ không còn chờ mặt hàng này. Mở lại phiếu nhập.',
+      'error.allocationInvalid': 'Số lượng phân bổ là số không âm.',
+      'error.allocationOverDemand': 'Phân bổ cho {picking} vượt số phiếu đó còn thiếu.',
+      'error.allocationOverReceipt': 'Tổng phân bổ {product} vượt số phiếu nhập mang về.',
+      'error.allocationChanged': 'Phiếu nhập vừa thay đổi. Mở lại rồi phân bổ.',
       'error.cancelReason': 'Nhập lý do hủy phiếu.',
       'error.receiptDate': 'Hạn dùng phải là ngày hợp lệ.',
       'error.receiptLotOnly': 'Chỉ chuẩn bị lô cho hàng theo lô nhập từ nhà cung cấp hoặc sản xuất vào kho.',
@@ -98,6 +111,22 @@ export default defineModule({
       'error.shipmentTrackingTaken': 'Mã vận đơn này đã có trên vận đơn khác của hãng.',
       'error.shipmentNotReady': 'Phiếu giao chưa giữ đủ hàng nên chưa bàn giao được.',
       'error.shipmentState': 'Vận đơn không còn ở trạng thái cho thao tác này.',
+      'error.shipmentClaimed':
+        'Vận đơn đang có khiếu nại mất/hư. Rút khiếu nại nếu hàng đã tìm thấy rồi mới giao, hoàn hoặc đổi cách thu.',
+      'error.claimOpen': 'Vận đơn này đã có khiếu nại mất/hư đang mở.',
+      'error.claimShipment': 'Chỉ báo mất/hư cho vận đơn đã bàn giao hãng, đang giao hoặc giao không thành.',
+      'error.claimRequired': 'Nhập nội dung cho trường này.',
+      'error.claimChoice': 'Chọn một giá trị trong danh sách.',
+      'error.claimAmount': 'Nhập số tiền lớn hơn 0, không quá 100.000.000.',
+      'error.claimAgreed': 'Số hãng đồng ý bồi thường không được lớn hơn số đã đòi.',
+      'error.claimAccounting':
+        'Chưa đủ cấu hình để ghi sổ bồi thường: chọn sổ nhật ký kho và các tài khoản Hàng mất/hư chờ xử lý, Phải thu bồi thường, Lỗ do mất/hư hàng, Thu nhập bồi thường dư ở Kế toán kho; hãng phải có đối tác.',
+      'error.claimHandler': 'Chọn người xử lý là thành viên của công ty.',
+      'error.claimMissing': 'Không tìm thấy khiếu nại.',
+      'error.claimState': 'Khiếu nại không còn ở trạng thái cho thao tác này.',
+      'error.claimReused': 'Mã yêu cầu này đã dùng cho một khiếu nại khác.',
+      'error.claimEvidence': 'Chọn ảnh PNG, JPEG, WebP hoặc PDF của khiếu nại này.',
+      'error.claimEvidenceFull': 'Mỗi khiếu nại có tối đa 10 tệp bằng chứng.',
       'error.statementMissing': 'Không tìm thấy bảng đối soát.',
       'error.statementCarrier': 'Chọn một đơn vị vận chuyển đang dùng.',
       'error.statementDateInvalid': 'Chọn ngày đối soát, không sau hôm nay.',
@@ -148,6 +177,7 @@ export default defineModule({
       'error.countProductsEmpty': 'Kho không giữ mặt hàng nào trong số đã chọn.',
       'error.countProductOutside': '{product} không thuộc phiên kiểm kê một phần này.',
       'error.countFrequency': 'Tần suất kiểm kê là số ngày nguyên từ 0 đến {max}.',
+      'error.branch': 'Chọn một chi nhánh đang hoạt động của công ty.',
       'error.reservationMethod': 'Chọn cách giữ hàng: khi xác nhận, thủ công hoặc trước ngày dự kiến.',
       'error.reservationDays': 'Số ngày giữ trước là số nguyên từ 0 đến {max}.',
       'error.warehouseUser': 'Chỉ gán được người đang làm việc ở công ty này.',
@@ -198,7 +228,8 @@ export default defineModule({
       'error.receiptName': 'Số lô bắt đầu bằng chữ hoặc số, tối đa 40 ký tự; chỉ dùng chữ, số và . _ / -.',
 
       'error.doneOverDemand': 'Chỉ phiếu xuất tới khách được giao vượt nhu cầu. Kiểm tra số lượng thực hiện.',
-      'error.nothingDone': 'Chưa có số lượng nào để hoàn tất: nhập Đã làm hoặc chờ có hàng.',
+      'error.nothingDone':
+        'Chưa có số lượng nào để hoàn tất: nhập số thực tế ở bảng Sản phẩm hoặc chờ có hàng.',
       'error.insufficientStock': 'Không đủ tồn khả dụng; số lượng đã giữ cho phiếu khác không được sử dụng.',
       'error.replenishment.product': 'Chọn biến thể đang dùng, có đơn vị tính và không phải combo.',
       'error.replenishment.vendor': 'Chọn nhà cung cấp còn hoạt động trên sản phẩm, hoặc Theo sản phẩm.',
@@ -289,7 +320,20 @@ export default defineModule({
       'report.signHint': '(Ký, họ tên)',
     },
     en: {
+      'error.recipientName': 'Enter a recipient name, up to 120 characters.',
+      'error.recipientPhone': 'The phone number must contain 9–15 digits.',
+      'error.recipientProvince': 'Choose a province or city.',
+      'error.recipientCommune': 'Choose a ward or commune in the selected province.',
+      'error.recipientStreet': 'Enter the street address, up to 200 characters.',
+
       'error.receiptConflict': 'This receipt line changed. Reopen the transfer before saving your edits.',
+      'error.allocationReceipt': 'Only a supplier receipt that is not done yet can allocate.',
+      'error.allocationTarget':
+        'An allocated operation no longer waits for this product. Reopen the receipt.',
+      'error.allocationInvalid': 'An allocated quantity is a non-negative number.',
+      'error.allocationOverDemand': 'The allocation to {picking} exceeds what it still lacks.',
+      'error.allocationOverReceipt': 'The {product} allocated exceeds what the receipt brings.',
+      'error.allocationChanged': 'The receipt has just changed. Reopen it, then allocate.',
       'error.cancelReason': 'Enter why the transfer is cancelled.',
       'error.receiptDate': 'Expiry must be a valid calendar date.',
       'error.receiptLotOnly':
@@ -351,6 +395,23 @@ export default defineModule({
       'error.shipmentTrackingTaken': 'Another shipment of this carrier has this tracking code.',
       'error.shipmentNotReady': 'The delivery does not hold all its goods yet, so it cannot be handed over.',
       'error.shipmentState': 'The shipment is no longer in a state for this action.',
+      'error.shipmentClaimed':
+        'This shipment has a lost or damaged claim open. Withdraw the claim if the parcel turned up before delivering, returning or changing how it collects.',
+      'error.claimOpen': 'This shipment already has an open lost or damaged claim.',
+      'error.claimShipment':
+        'Only a shipment handed to the carrier, on its way or failed can be reported lost or damaged.',
+      'error.claimRequired': 'Fill in this field.',
+      'error.claimChoice': 'Choose one of the listed values.',
+      'error.claimAmount': 'Enter an amount above 0 and no more than 100,000,000.',
+      'error.claimAgreed': 'The amount the carrier agreed cannot exceed the amount claimed.',
+      'error.claimAccounting':
+        'Compensation cannot post yet: choose the stock journal and the lost or damaged goods pending, compensation receivable, loss and compensation above cost accounts in Stock accounting; the carrier needs a partner.',
+      'error.claimHandler': 'Choose a handler who is a member of the company.',
+      'error.claimMissing': 'Claim not found.',
+      'error.claimState': 'The claim is no longer in a state for this action.',
+      'error.claimReused': 'This request ID was already used for another claim.',
+      'error.claimEvidence': 'Choose a PNG, JPEG, WebP or PDF attached to this claim.',
+      'error.claimEvidenceFull': 'A claim holds up to 10 evidence files.',
       'error.statementMissing': 'Statement not found.',
       'error.statementCarrier': 'Choose a carrier in use.',
       'error.statementDateInvalid': 'Choose a statement date no later than today.',
@@ -401,6 +462,7 @@ export default defineModule({
       'error.countProductsEmpty': 'The warehouse holds none of the chosen products.',
       'error.countProductOutside': '{product} is not part of this partial count.',
       'error.countFrequency': 'The count frequency is a whole number of days from 0 to {max}.',
+      'error.branch': 'Choose an active branch of the company.',
       'error.reservationMethod':
         'Choose how goods are reserved: on confirmation, manually or before the scheduled date.',
       'error.reservationDays': 'Days before is a whole number from 0 to {max}.',
@@ -454,7 +516,7 @@ export default defineModule({
         'Lot numbers start with a letter or digit, are at most 40 characters, and use letters, digits and . _ / -.',
 
       'error.doneOverDemand': 'Only customer deliveries may exceed demand. Check the done quantity.',
-      'error.nothingDone': 'Nothing to validate: enter a quantity done or wait for stock.',
+      'error.nothingDone': 'Nothing to validate: enter what was done in the Products grid or wait for stock.',
       'error.insufficientStock':
         'Insufficient available stock; quantities reserved for another transfer cannot be used.',
       'error.replenishment.product': 'Choose an active non-combo variant with a unit.',

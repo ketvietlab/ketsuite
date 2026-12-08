@@ -1,4 +1,4 @@
-import { defineRecordPageIsland, defineRecordModalIsland } from '../../ui/record-modal.tsx'
+import { defineRecordPageIsland, defineRecordModalIsland } from '../../ui/record-islands.tsx'
 import { serviceUnit } from './records/service-unit.tsx'
 import { catalogueRecords } from './records/config.ts'
 import { defineIsland } from '@ketvietlab/ketjs-view'
@@ -32,6 +32,8 @@ const props = {
   recordIdField: 'text?',
   recordQuery: 'json?',
   createHref: 'text?',
+  roomCatalogue: 'bool?',
+  cleaningQueue: 'bool?',
   query: 'json',
   defaultSort: 'text',
   defaultDirection: 'text?',
@@ -151,6 +153,16 @@ export const islands = {
     client: 'reservation-page.mjs',
     export: 'reservationPage',
   }),
+  ...Object.fromEntries(
+    ['room', 'roomType'].map((kind) => [
+      `hospitality.${kind}-page`,
+      defineRecordPageIsland({
+        kind: `hospitality.${kind}`,
+        client: 'catalogue-modal.mjs',
+        export: `${kind}Page`,
+      }),
+    ]),
+  ),
   'hospitality.service-unit': defineIsland()({
     props: {
       productId: 'text',

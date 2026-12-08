@@ -69,7 +69,7 @@ test('a combo product names its choices, sits in no category and has no variants
   await settled(page)
   const record = recordPage(page)
   await expect(record.getByRole('combobox', { name: 'Loại' })).toBeDisabled()
-  await expect(record.getByRole('button', { name: 'Nhóm sản phẩm' })).toContainText('Không thuộc nhóm')
+  await expect(record.getByRole('combobox', { name: 'Nhóm sản phẩm' })).toContainText('Không thuộc nhóm')
   const choices = record.getByRole('group', { name: 'Lựa chọn combo' })
   await expect(choices.getByRole('listitem')).toHaveText([/Tinh dầu dưỡng/, /Quà kèm/])
   for (const name of ['Biến thể', 'Đóng gói', 'Tồn kho'])
@@ -85,12 +85,14 @@ test('a new combo product needs a choice', async ({ page }) => {
   await record.getByRole('textbox', { name: 'Mã nội bộ' }).fill('CB-02')
   await record.getByRole('combobox', { name: 'Loại' }).selectOption({ label: 'Combo' })
   await record.getByRole('textbox', { name: 'Giá bán' }).fill('100000')
+  // The unit is required too and stays empty: two required pickers are missing, the choice first.
   await record.getByRole('button', { name: 'Tạo sản phẩm' }).click()
-  // Nothing is created: the page opens the empty, required choice field for the user.
-  await expect(record.getByRole('button', { name: 'Lựa chọn combo' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  )
+  // Nothing is created: the focus lands on the first empty, required field, the combo choice,
+  // and stays off the unit after it. A refused picker takes the focus without opening its list.
+  const choice = record.getByRole('button', { name: 'Lựa chọn combo' })
+  await expect(choice).toBeFocused()
+  await expect(choice).toHaveAttribute('aria-expanded', 'false')
+  await expect(record.getByRole('combobox', { name: 'Đơn vị tính', exact: true })).not.toBeFocused()
   await expect(page).toHaveURL(/\/templates\/new/)
 })
 

@@ -124,7 +124,7 @@ test('K33 the grid sits in its own form with Save counts, and Send for approval 
   assert.match(body, /data-island="backend\.ket-grid"/)
   assert.match(body, /stock_backend\.count\.saveLines/)
   // No line opens its own dialog any more.
-  assert.doesNotMatch(body, /data-ui="kt-row-select"|line:l1/)
+  assert.doesNotMatch(body, /data-ui="ft-row-select"|line:l1/)
   const submit = (changed: boolean) =>
     html(count.actions!(context({}, counter, { recordChanged: changed }))).match(
       /<button[^>]*>(?:(?!<\/button>)[\s\S])*stock_backend\.count\.submit/,

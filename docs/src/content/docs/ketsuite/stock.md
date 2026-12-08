@@ -70,19 +70,38 @@ coming operation with the stock after it and an overdue label, the drafts not ye
 totals and the rule beside them. The forecast reads with the stock (`report`); minimums, the
 below-minimum status and the rule appear only to readers of `stock.getOrderpointCollection`.
 
-## Forecast and receipts
+## Forecast and requests for quotation
 
 The forecast includes usable internal stock and confirmed incoming/outgoing demand due within
 the lead horizon. Outbound demand is not reduced by reserved stock. All draft receipts already
-on order reduce the remaining need. Below the minimum, procure towards the maximum and round
-up in the replenishment unit; movements retain the product's base unit.
+on order reduce the remaining need, and so do requests for quotation not yet confirmed (draft,
+sent or awaiting approval) for the product delivering to the rule's location, whether a rule or
+a buyer drafted them (`SupplierReplenishment.onOrder`).
+Below the minimum, procure towards the maximum and round up in the replenishment unit.
 
-Run replenishment confirms the action and opens the resulting native receipt. Zero remaining
-need returns to the rule. New quantities join a draft receipt only when company, warehouse,
-destination, operation type and supplier match. Concurrent runs serialize at the warehouse and
-product; retries with the same move ID reuse the original result and replenishment quantity.
-Receipts and their backorders retain the supplier. Receipts contain no supplier purchase price,
-and this feature does not change stock cost or valuation rules.
+Run replenishment confirms the action. A supplier rule (Purchase composed through
+`stockWithProductSuppliers()`, Commerce) asks the vendor instead of drafting a receipt (#1737): the quantity
+becomes a line of a draft `purchase.Order`, in the rule's unit and priced from the vendor price
+list like any line (`SupplierReplenishment.request`). New quantities join a draft request only
+when company, warehouse, destination, operation type and supplier match (`Order.replenishmentGroup`);
+once it is sent, the next run drafts another. The request delivers to the rule's location
+(`Order.locationDestId`), and confirming it drafts the receipt there, so the quantity stays on
+order exactly once. The run answers `orderId` and `method: 'purchase'` and stays on the rule,
+which shows it on order: a warehouse operator may not open Purchase. Purchasing finds open
+requests from rules under **Stock replenishment demands** on the purchase overview. A replenished
+scrap keeps its request in `Scrap.replenishmentOrderId`, linked for readers of `purchase.getOrder`.
+
+Zero remaining need returns to the rule. Concurrent runs serialize at the warehouse and product;
+retries with the same move ID reuse the original result and replenishment quantity, whether it
+was a receipt move or a request line (`SupplierReplenishment.requested`). Receipts and their
+backorders retain the supplier, and this feature does not change stock cost or valuation rules.
+K40 uses the same `SupplierReplenishment.planned` projection as `onOrder` (#1866). Unconfirmed
+RFQ lines count in the warehouse containing their receipt destination, converted to the product's
+unit; an explicit destination takes precedence over the receipt type's default. Draft, sent and
+awaiting-approval RFQs stay outside confirmed incoming/forecast totals. Confirmation removes the
+RFQ projection as its receipt takes over, without double counting. The detail lists RFQ numbers
+and quantities; links require `purchase.getOrder`. Without a supplier provider, Stock keeps its
+existing forecast behavior. Help is maintained in Vietnamese and English.
 
 Nullable schema additions preserve existing orderpoints, receipts and moves. No backfill rewrites
 historical records. Archived destinations, foreign scope, inactive/nonstorable products and
@@ -116,6 +135,23 @@ warehouses: the one warehouse they are assigned to, or the company's only wareho
 none. Anyone who may work in several warehouses starts with none chosen and picks one, so nothing is booked
 into the wrong warehouse. A scrap opened from a transfer keeps that transfer's warehouse. Assignment chooses
 only; it does not limit which warehouses someone may work in.
+
+A new purchase order likewise starts with the company's only receipt operation type chosen; with several,
+the buyer picks one.
+
+### The central warehouse of a new tenant
+
+There is no stored "default warehouse" field: a company's default is its only warehouse. `DEFAULT_WAREHOUSE`
+and `planDefaultWarehouse` (`stock/default-warehouse.ts`) describe the warehouse a deployment may give each
+company of a new tenant, "Kho trung tâm" (code `KTT`) or "Central warehouse" (`CW`) by the tenant's locale,
+with the fixed id `stock-default-central-<companyId>`. It is saved through `stock.saveWarehouse`, which builds
+its locations, operation types and routes, and is given the company's only active branch. The plan returns
+nothing for a company that already has a warehouse, the default renamed, re-coded, re-branched or archived
+included, so a rerun never adds a second warehouse nor rewrites one. The provisioning tool
+(`apps/faifosuite/tools/tenant-bootstrap-warehouse.ts`) gives it to the company provision creates. A resumed
+provision adds it only when the tenant has no warehouse at all, and then only to that company, so a company
+people add later, or a tenant that existed before, keeps its warehouses as they are, even none. Once the company adds another
+warehouse, people assigned to one start there and the others choose, as above.
 
 ## Lot condition
 
@@ -288,7 +324,7 @@ value, so transfers between them move none.
   200), or only those of the products in `productIds` for a partial count, and is blind by default: while counting, `getCountSession`
   and `listCountSessions` return no book quantity, difference or differing-line count.
   `saveCountLines` records each figure with who counted it and a reason, and drops the lines in
-  `removed` in the same transaction; the count modal enters every figure and reason in one KetGrid
+  `removed` in the same transaction; the count modal enters every figure and reason in one FaifoGrid
   and saves it with this call. `addCountLine` adds found goods (an existing lot for tracked
   products), `removeCountLine` drops a line and
   `submitCountSession` sends a fully counted session for approval. `approveCountSession`
@@ -339,7 +375,7 @@ value, so transfers between them move none.
   (`pickingClosed`) and receipts (`pickingNotReserving`). `/admin/stock/transfers` badges priority
   transfers and, for holders of `reservePickings`, reserves checked rows through
   `/admin/stock/transfers/bulk`.
-- **Transfer lines grid** (K24, K30): the transfer modal enters move lines in one KetGrid and
+- **Transfer lines grid** (K24, K30): the transfer modal enters move lines in one FaifoGrid and
   saves them with `savePickingLines({ id, lines })`, all or nothing. Each entry names its line `id`
   (new lines take the grid's id) and `moveId`, both of this transfer (else `pickingLineMissing`).
   With `quantity` it saves the line as `saveMoveLine` does, or as `prepareReceiptLot` for a
@@ -349,15 +385,18 @@ value, so transfers between them move none.
   The grid offers each line its product's lots, opens the receipt lot and expiry cells only on
   lot-tracked receipts, and the price cell only to holders of `setReceiptUnitCost`; completing
   waits for the grid to be saved.
-- **Transfer products grid**: the transfer modal adds products in a second KetGrid and saves them
-  with `addMoves({ pickingId, moves })`, all or nothing. Each entry is a move as `addMove` takes it
-  (`id`, `name`, `productId`, `productUomId`, `productUomQty`) and joins the transfer at its
+- **Transfer products grid**: one FaifoGrid holds the transfer's products and what was picked of each
+  (a row a product: unit, demand, the done quantity, named after the kind as **Shipped**, **Received**
+  or **Moved**, its lot and **Picked**); a product picked from several lines reads them in its row and is
+  edited in the picking detail dialog. Its one save sends the picked lines (`savePickingLines`) then the
+  products it added with `addMoves({ pickingId, moves })`, all or nothing. Each entry is a move as
+  `addMove` takes it (`id`, `name`, `productId`, `productUomId`, `productUomQty`) and joins the transfer at its
   locations, as draft on a draft transfer and confirmed otherwise. The caller must hold `addMove`
   (`E_FN_NOT_PERMITTED`). A move id another transfer already uses is refused with
   `pickingLineMissing`, a done or cancelled transfer with `pickingClosed`, and moves that are not a
   list with `pickingLinesInvalid`. Choosing a product fills in its own unit and offers only the
-  units it converts into. Saved product lines are read-only in the grid. Confirming, reserving and
-  completing wait for both grids to be saved.
+  units it converts into. A saved product keeps its product, unit and demand in the grid. Confirming,
+  reserving and completing wait for the grid to be saved.
 
 `validatePicking` (the transfer page's **Validate**) counts only the lines ticked as picked when any
 are; with none ticked it completes what is held, as the mock does, and with nothing held it
@@ -402,7 +441,7 @@ service. Its list is `/admin/stock/landed-costs`, after Scrap orders; each cost 
   receipts from `listLandableReceipts` (done, with `receipt` or `production` valuation layers, so not
   customer returns) and up to 20 costs (`stock.LandedCostLine`: name, split `quantity`, `value` or
   `equal`, an amount above 0 at the currency's scale). A save replaces the lines; the page enters them in
-  one KetGrid and posts the whole list in the grid's order (`postedCostLines`).
+  one FaifoGrid and posts the whole list in the grid's order (`postedCostLines`).
 - **Post** (`postLandedCost`, `approve`/`accounting`): each cost spreads over the valued lines of its
   receipts by the split, rounded to the currency, the last line taking the remainder. The share of a line
   is split again by what is left of it, first in, first out over the company's valued stock
@@ -440,12 +479,21 @@ part of this flow.
   draft with the default carrier, 1 kg and, for a sales order whose payment term is due at once, what is left
   of the order after its other live parcels; otherwise 0. `saveShipment` keeps weight above 0 to 50 kg with
   two decimals and cash on delivery within that limit (100 000 000 without an order). A draft shows the
-  fees its carrier's rates would charge.
+  fees its carrier's rates would charge. Given a carrier, weight, cash, note, tracking code or recipient,
+  `createShipment` starts the draft with that carrier and saves those values on it, or books it at once
+  with `book: true`, in one transaction: a refused value leaves no parcel. A parcel collects its cash the
+  company's way (`sale.CollectionPolicy.codMode`, else the carrier collecting) when its carrier does it,
+  else its carrier's first way. `getShipmentDraft` (`operate`/`transfer`) reads what a delivery's new
+  parcel would start with: its recipient from the order's address, weight, cash and limit, and every
+  active carrier, the default first, with its rates and how it would collect; null when the delivery
+  takes no new parcel. The fees are pure (`stock/shipment-fees.ts`): a page quotes with what booking
+  charges.
 - **Book** (`bookShipment`) while the delivery is open: the tracking code the carrier gave (4–40 letters,
   digits or dashes, once per carrier), or the next of the carrier's own (`GHN203000001`); the carrying and
   collecting fees are fixed from here. **Hand over** (`handOverShipment`, `handOverShipments`;
   `approve`/`transfer`) needs every good of the delivery held, completes the delivery whole (no backorder)
-  and, in Commerce, counts it on the order at once. **Deliver** (`deliverShipment`) posts cash on delivery
+  and, in Commerce, counts it on the order at once. A deployment may let some deliveries go below zero
+  instead (see **Hand-over below zero**). **Deliver** (`deliverShipment`) posts cash on delivery
   above 0 on the stock journal dated the company's today, entry `stock-shipment-cod:<id>`: debit the
   carrier's cash account with the carrier as partner, credit the customer receivable with the customer.
   **Fail** asks why; **retry** counts one attempt more; **return** opens a confirmed return of the delivery
@@ -462,11 +510,21 @@ part of this flow.
   collected (carrier payable against the carrier's cash account), the bank takes what is left, or pays
   what the fees exceed. **Cancel** drops a draft with a reason and frees its parcels.
 - **Accounts.** `saveAccountingSetting` takes `deliveryFeeAccountId` (641), `carrierPayableAccountId`
-  (331), `carrierCodAccountId` (1388) and `receivableAccountId` (131): the carrier's payable is its own
-  account, since `supplierAccountId` is often goods in transit (151). They are optional for
+  (331), `carrierCodAccountId` (the account tracking cash a carrier holds, for example 131 detailed by
+  carrier, or a separate 1388) and `receivableAccountId` (131): the carrier's payable is its own
+  account, since `supplierAccountId` is often goods in transit (151). Every line on the carrier's
+  account carries the carrier as its partner, so sharing 131 with customers keeps their balances apart. They are optional for
   stock valuation and kept when a form leaves them out; a step that would post without them refuses
   `deliveryAccountMissing`. A locked period refuses delivering, posting and settling
   (`valuationPeriodLocked`) and nothing is written. Every step answers a replay with the same result.
+- **Lost or damaged claims (#2338).** A carrier accepting a claim (`moveShipmentClaim` to `accepted`) posts
+  in the stock journal, once: `<claimId>:compensation` moves the goods' cost to `claimClearingAccountId`
+  (1381) out of the accounts the delivery's stock entry debited (632), or out of the goods account (156)
+  when it posted none; the carrier owes the agreed amount on `claimReceivableAccountId` (1388, by carrier);
+  cost above it goes to `claimLossAccountId` (811) and any excess to `claimGainAccountId` (711).
+  `<claimId>:offset` offsets the driver's advance (3388) against it by the smaller amount. Without those
+  accounts, accepting refuses `claimAccounting` and writes nothing; a replay answers `duplicate`.
+  Opening, sending, rejecting and withdrawing post nothing.
 - **Reading.** `listShipments`, `getShipment`, `listDispatchQueue` (open customer deliveries without a
   parcel or with a draft or booked one: `toHandOver`, `toBook`, `noShipment`, `waiting`) and
   `getDeliveryOverview` (per carrier: to hand over, on the way, failed, not on a statement, cash on the way,
@@ -477,9 +535,23 @@ part of this flow.
   queue, ticking deliveries into draft parcels); **Shipments** (`/admin/stock/shipments`, ticking parcels
   to hand over; a parcel's page `/admin/stock/shipments/{id}` takes each step its state allows);
   **Carrier statements** (`/admin/stock/delivery-statements`, a statement's page with Save, Post, a Settle
-  dialog and Cancel); **Carriers** behind the settings gear (`/admin/stock/carriers`, a record modal). A
-  customer delivery's page offers **Create shipment** and links its parcel; the stock accounting settings
-  take the four shipping accounts. Lists are islands read through `<path>/data`.
+  dialog and Cancel); **Carriers** behind the settings gear (`/admin/stock/carriers`, a record modal). The
+  stock accounting settings take the four shipping accounts. Lists are islands read through `<path>/data`.
+- **A customer delivery's page** leads its parcel's next step as its one primary action (`shipment.step`
+  in its context): **Create shipment** opens a dialog with the order's recipient (province and commune
+  pickers), the carriers as filter pills over their services (one standard service each for now, marked by
+  the carrier code's initials, no brand logo) priced as the weight and cash are typed, the parcel's weight,
+  cash and collection way (read-only here), its four fees, and **Save as draft** or **Book**; both wait
+  for the page's unsaved changes. A draft parcel's **Book** opens its page; a booked parcel whose goods
+  are all held is handed over from the delivery (**Hand over to the carrier**, with its revision), which
+  validates it; short of goods, the rail says it waits. While it has a live parcel the delivery is not
+  validated apart; before it has one, **Validate without a carrier** does. The **Delivery** rail card
+  reads the parcel (status, carrier, tracking code, recipient and address, cash with its way, fees, a
+  link) or what a new one would start with, with no second way to make it. Commerce leaves the delivery
+  connector's dispatch panel (`delivery.picking-panel`) off this page. The pills and service cards are the
+  kit's `ChoiceChips`/`ChoiceCards` (`ui/choice-cards.tsx`, native radios inside their labels), and the
+  four-to-a-row facts and fees its `FourAcross`; stock_backend loads their kit stylesheets
+  (`ui/client/choice-cards.css`, `four-across.css`).
 
 ## Moves analysis and stock aging
 
@@ -589,7 +661,7 @@ sessions qualify. Shortages debit 632, 1388, 334 or 811 and credit 13811; surplu
 33811 and credit 711. Compensation requires an active person. Each selected line is
 settled in full at its approved historical value, never at a later average cost.
 
-The record uses one KetGrid for the batch and a RelationSelect for the person responsible
+The record uses one FaifoGrid for the batch and a RelationSelect for the person responsible
 for its compensation lines. Separate people can be handled in separate batches. Blank
 methods remain pending. `settlementState` is `pending`, `partial` or `done`; the counts
 list has an `unsettled` preset. Monetary columns still require stock valuation access.
@@ -604,7 +676,7 @@ the valuation permission. After deploying catalogue changes, run `user.syncRoleT
 ### Inventory minutes (05-VT)
 
 While counting, `stock.saveCountDetails` saves up to 20 committee members (name,
-job title and role) and a proposed resolution. The record modal uses KetGrid for
+job title and role) and a proposed resolution. The record modal uses FaifoGrid for
 members and for `qualityGood`, `qualityPoor`, `qualityLost` on each counted line.
 Nonnegative quality quantities must sum to the count; the grid marks the edited
 cell, and save/submit validate the same invariant. Existing clients omitting all
@@ -626,3 +698,88 @@ keep the copy usable at narrow paper widths. Legacy approved counts with no valu
 snapshot print unknown values as dashes rather than recomputing current cost.
 
 After deployment, run `user.syncRoleTemplates` to provision the new grants.
+
+## Branch collections
+
+See [Collections and branch funds](./collections/) for driver advances, internal-shipper custody, cash freight, partial-delivery refunds and correcting COD after handover.
+
+### Shipment recipient
+
+A Shipment owns `recipientName`, `recipientPhone`, `recipientProvince`, `recipientCommune`
+and `recipientStreet`. Creation copies the customer contact and the order's shipping address
+(or the customer's delivery default). Codes use the bundled Vietnam 2025-07-01 catalogue.
+`stock.listRecipientDivisions` provides bounded, accent-insensitive choices sorted by short name;
+the commune picker depends on the province. The server validates both codes and their relationship.
+
+`stock.saveShipment` may change these fields only in draft. Names are required and at most 120
+characters, phone numbers contain 9–15 digits, and street addresses are required and at most 200
+characters. Booking validates and freezes the recipient in the same transaction and revision CAS
+as the parcel. Customer and sales order records are never written. Existing drafts without a
+complete recipient must be completed before booking; historical booked shipments remain readable.
+Cancel and create another shipment when a booked recipient needs to change. The native page uses
+one save for recipient and parcel, and its VI/EN Help explains this ownership.
+
+### Confirmed batch advance receipt
+
+The shipment list's **Hand over selected** action opens a native confirmation at
+`/admin/stock/shipments/handover`. The receiver supplies the handing person's name,
+actual cash and per-shipment amounts in FaifoGrid. Rows come from server-selected
+shipments; only amount patches are accepted. The receiver is the authenticated actor.
+The form preserves company, branch and language through its action and redirect.
+
+`stock.handOverShipments` accepts an optional `receiptId`, `handedBy`, `amount`,
+`allocations` and `reason`. Confirmed batches must share a carrier and fund, allocate
+exactly the actual cash, and never allocate more than a parcel's COD. A difference
+from planned advances requires a reason. Non-advance parcels allocate zero.
+Unconfirmed legacy batches cannot receive booked advance parcels.
+
+A confirmed batch holds the company collection gate before any picking locks.
+Picking completion, shipment custody entries and the handover receipt commit in
+one transaction, or all roll back. Trusted internal handler options reuse that
+transaction; request schemas expose no transaction bypass. Standalone handover with
+a fund takes the same gate before completing the picking. Repeating a receipt with
+the same payload returns its result; changing its payload is refused. The stored
+receipt records planned/actual cash, sender/receiver and source shipment/entry links.
+Later COD corrections retain the existing reversal and settlement guards.
+
+### Hand-over below zero
+
+`stockWithHandOverBelowZero(stock, policy, effects)` composes a trusted policy
+`(ctx, picking) => Promise<boolean>` into the Stock module. When it says yes for a delivery not
+fully held, `handOverShipment` and `handOverShipments` (with or without a confirmed receipt)
+complete it whole through M11's one below-zero path (`completeDeliveryBelowZero`, the same
+`completePickingWith` option as a production order's issue): what an internal source lacks of a
+product not tracked by lot goes on `<moveId>:below-zero`, the quant goes below zero and the issue is
+valued at the current cost; a later receipt levels quantity and value. `getShipment.ready` and the
+dispatch queue's `toHandOver` follow the same rule.
+
+- The policy is the server's alone. No function takes a below-zero input, and the public
+  `completePicking` handler passes on nothing but its transaction option.
+- A move of a lot- or serial-tracked product not fully held, a move waiting on another transfer,
+  or a source that is not internal keeps the parcel waiting (`shipmentNotReady`).
+- Batch hand-overs and confirmed advance receipts keep one transaction: one refused parcel rolls
+  back every other's below-zero completion and cash entry. Replays move nothing more.
+- `effects` names what the policy reads; a module it names outside Stock's closure becomes
+  optional. Compose it on the plain Stock module, before `moduleWithSaleDeliveries`; it refuses a
+  module whose hand-over functions are already wrapped.
+
+### Opening stock with an accounting opening batch
+
+`stock.postOpeningInventory` belongs to `stock.accounting`. Prepare a balanced
+`account.OpeningBatch` first, then submit its `batchId`, `expectedRevision` and
+`positions` (productId, locationId, optional lotId, quantity in the product unit,
+and value as exact decimal text in company currency). This is the command integration for opening stock;
+the ordinary accounting Post command does not import quantities.
+
+The company must have no existing quantities/reservations, completed stock moves,
+or product valuation history, and no posted amounts on its configured inventory
+account. Only a validated, unposted batch is accepted. Its inventory account debit
+must equal the sum of position values; counterpart accounts remain those of the
+full balanced batch. No separate 156/411 entry is created. Existing opening balances
+must be reconciled instead of imported again.
+
+One transaction claims the company opening and batch revision, validates company
+locations/lots, writes quantities, opening valuation layers and product average costs,
+and posts the existing batch. Failure rolls everything back. A checksum binds retries
+to the same normalized positions and batch; changed data or another opening is refused.
+The posted entry is stock-owned and cannot be reversed separately from inventory.

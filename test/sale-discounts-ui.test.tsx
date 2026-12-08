@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { html, renderToString } from '@ketvietlab/ketjs-view'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
-import { saleLineGridConfig } from '../packages/ketsuite/src/modules/sale_backend/modal/line-grid.tsx'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
+import { saleLineGridConfig } from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'
 import {
   discountAction,
   discountDialog,
   discountCommand,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/discount-dialog.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/discount-dialog.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 const context = () =>
   ({
     kind: 'sale.order',
@@ -45,7 +45,7 @@ const context = () =>
     t: (key: string) => key,
     draft: (_key: string, fallback: string) => fallback,
     fieldError: () => undefined,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 test('D31a native discount dialog gates grants and pending parent drafts', () => {
   const c = context()
   // Giảm tay is the menu's link to this dialog (C21).
@@ -86,7 +86,7 @@ test('D31a a quotation with deliveries or invoices does not offer the manual dis
 test('D31a every discount grid cell is locked while ordinary cells stay editable', () => {
   const c = context()
   const config = saleLineGridConfig(c),
-    options = ketGridOptions(config),
+    options = faifoGridOptions(config),
     row = config.rows[0]!
   for (const column of options.columns)
     assert.equal(
@@ -96,7 +96,7 @@ test('D31a every discount grid cell is locked while ordinary cells stay editable
     )
   c.data.record.lines[0]!.lineKind = null
   const ordinary = saleLineGridConfig(c),
-    editable = ketGridOptions(ordinary).columns.find((column) => column.key === 'name')!
+    editable = faifoGridOptions(ordinary).columns.find((column) => column.key === 'name')!
   assert.equal(
     typeof editable.editable === 'function' ? editable.editable(ordinary.rows[0]!) : editable.editable,
     true,

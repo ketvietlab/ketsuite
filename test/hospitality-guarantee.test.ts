@@ -3,7 +3,7 @@ import { folioBalanceEvidence } from '../packages/ketsuite/src/modules/hospitali
 import { earlyArrivalAmount } from '../packages/ketsuite/src/modules/hospitality_core/functions/arrival-fee.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import {
   account,
   address,
@@ -48,7 +48,6 @@ async function boot(arrivalOffset = 1) {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (name: string, args: Record<string, unknown>) =>
     (await roomFixtureCall(name, args, { adapter, manifest, scope })).value as Record<string, unknown>
   const must = async (name: string, args: Record<string, unknown>) => {

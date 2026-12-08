@@ -1,3 +1,4 @@
+import { propertyReadScope } from './functions/property-read-scope.ts'
 import { dateKeyIn } from './calendar.ts'
 import { readRecord } from './functions/command.ts'
 import { asc, defineFn, desc, eq, from } from '@ketvietlab/ketjs'
@@ -631,6 +632,8 @@ export const services: Record<string, FnSpec> = {
       id: 'id',
       propertyId: 'id',
       chargeType: 'text',
+      /** Native published-fee forms exclude legacy extra-bed service configuration. */
+      publishedFee: 'bool?',
       basis: 'text?',
       included: 'bool?',
       name: 'text',
@@ -653,7 +656,10 @@ export const services: Record<string, FnSpec> = {
       const amount = canonicalDecimalText(String(args.amount))
       const errors: Issue[] = []
       if (!property) errors.push(issue('propertyId', 'property_missing'))
-      if (!includes(PROPERTY_CHARGE_TYPES, args.chargeType))
+      if (
+        !includes(PROPERTY_CHARGE_TYPES, args.chargeType) ||
+        (args.publishedFee === true && args.chargeType === 'extra_bed')
+      )
         errors.push(issue('chargeType', 'property_charge_type'))
       if (!text(args.name)) errors.push(issue('name', 'required'))
       if (compareDecimals(amount, '0') < 0) errors.push(issue('amount', 'non_negative'))
@@ -675,7 +681,7 @@ export const services: Record<string, FnSpec> = {
           name: text(args.name),
           amount,
           description: text(args.description) || null,
-          active: args.active ?? true,
+          active: args.active ?? existing?.active ?? true,
         }
         if (existing) {
           const { id: _id, ...patch } = values
@@ -695,6 +701,7 @@ export const services: Record<string, FnSpec> = {
     input: { propertyId: 'id?', reservationId: 'id?', stayId: 'id?', active: 'bool?' },
     output: extraOutput,
     effects: [
+      'read:hospitality_core.Property',
       'read:hospitality_core.ExtraLine',
       'read:hospitality_core.Reservation',
       'read:hospitality_core.Stay',
@@ -710,7 +717,7 @@ export const services: Record<string, FnSpec> = {
       let query = from(E)
         .orderBy(asc(E.createdAt), asc(E.id))
         .preload('reservation', 'stay', 'folio', 'product', 'uom', 'charges')
-      if (args.propertyId) query = query.where(eq(E.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, E.propertyId, args.propertyId))
       if (args.reservationId) query = query.where(eq(E.reservationId, args.reservationId))
       if (args.stayId) query = query.where(eq(E.stayId, args.stayId))
       if (args.active != null) query = query.where(eq(E.active, args.active))

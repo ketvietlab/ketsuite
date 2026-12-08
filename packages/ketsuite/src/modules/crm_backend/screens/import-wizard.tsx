@@ -15,7 +15,7 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import { defaultImportRules, importFields, importNameKey } from '../../crm/import-contract.ts'
 import type { ImportRules } from '../../crm/import-contract.ts'

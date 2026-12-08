@@ -1,4 +1,4 @@
-import { recordModalClosedHref } from '../../ui/record-modal.tsx'
+import { recordModalClosedHref } from '../../ui/record-islands.tsx'
 const collections = new Set(['/admin/product/templates', '/admin/product/variants', '/admin/product/search'])
 const context = ['company', 'branch', 'lang'] as const
 const scoped = (source: URL, target: URL) => {

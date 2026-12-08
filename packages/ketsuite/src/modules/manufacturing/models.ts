@@ -114,7 +114,11 @@ export const models: Record<string, ModelDef> = {
     fields: {
       id: 'id',
       name: 'text',
-      bomId: 'ref:manufacturing.Bom',
+      /**
+       * Null on an order made without a BOM (M11). A database from before needs
+       * `migrateProductionWithoutBom` once: the column cannot drop NOT NULL on its own.
+       */
+      bomId: 'ref:manufacturing.Bom?',
       productId: 'ref:product.Product',
       productQty: 'decimal',
       productUomId: 'ref:uom.Unit',
@@ -182,10 +186,93 @@ export const models: Record<string, ModelDef> = {
       confirmedBy: 'text?',
       /** What a batch of output weighed (kg), when its BOM weighs output. */
       weight: 'decimal?',
+      /**
+       * On a `consumed` record: what the source lacked and was taken anyway, leaving its stock below
+       * zero (M11; products not tracked by lot only).
+       */
+      short: 'decimal?',
     },
     indexes: {
       move: { fields: ['companyId', 'moveId'], unique: true },
       production_kind: { fields: ['companyId', 'productionId', 'kind', 'sequence'] },
+    },
+  },
+  /**
+   * A product made for the sale that asks for it although it has no BOM in use (M11): confirming a
+   * sale of it drafts an order without a BOM, whose lines are added as it is made. One row a product.
+   */
+  MakeToOrder: {
+    scope: 'company',
+    timestamps: true,
+    fields: {
+      id: 'id',
+      productId: 'ref:product.Product',
+    },
+    indexes: {
+      product: { fields: ['companyId', 'productId'], unique: true },
+    },
+  },
+  /**
+   * One record of use on an order (M11): who recorded it, who on the floor reported the figures, the
+   * transfer that issued it and each line it raised, as kilograms and, when counted, pieces. Sales
+   * records for the floor and names who reported; the floor reporting for itself names itself. A
+   * save that only drops or swaps lines is recorded too, with no transfer and no line raised.
+   */
+  ConsumptionReport: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      productionId: 'ref:manufacturing.Production',
+      /** The transfer that issued the use; none when the save only changed the lines. */
+      pickingId: 'text?',
+      recordedBy: 'ref:user.User?',
+      reportedBy: 'ref:user.User?',
+      /** Recorded by sales on behalf of the floor, rather than by the floor itself. */
+      forSale: 'bool',
+      /** `[{ productId, uomId, quantity, consumed, pieces }]`: what each line rose by and its total after. */
+      lines: 'json',
+      /** `{ removed: [{ productId, uomId }], added: [{ productId, uomId }] }`: the lines dropped and added. */
+      changes: 'json?',
+      recordedAt: 'datetime',
+    },
+    indexes: {
+      production: { fields: ['companyId', 'productionId', 'recordedAt'] },
+      picking: { fields: ['companyId', 'pickingId'], unique: true },
+    },
+  },
+  /**
+   * A component added on an order beyond what its BOM asks (M11): it needs nothing and holds no
+   * stock, so it is a line to record use against. Once used, its recorded moves carry it as well.
+   */
+  AddedComponent: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      productionId: 'ref:manufacturing.Production',
+      productId: 'ref:product.Product',
+      uomId: 'ref:uom.Unit',
+      sequence: 'int',
+    },
+    indexes: {
+      production_product: { fields: ['companyId', 'productionId', 'productId'], unique: true },
+    },
+  },
+  /**
+   * The materials typed for a draft order (M11): what it will need, in `uomId`, loss included. A draft
+   * with none follows its BOM; confirming takes them as its component lines and lets them go.
+   */
+  PlannedComponent: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      productionId: 'ref:manufacturing.Production',
+      productId: 'ref:product.Product',
+      uomId: 'ref:uom.Unit',
+      quantity: 'decimal',
+      sequence: 'int',
+    },
+    indexes: {
+      production_sequence: { fields: ['companyId', 'productionId', 'sequence'] },
     },
   },
   WorkOrder: {

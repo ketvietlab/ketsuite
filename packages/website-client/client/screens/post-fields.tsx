@@ -1,4 +1,4 @@
-import { Grid, TextField, TextArea, Select, Field } from '@ketvietlab/design-system'
+import { Grid, TextField, TextArea, Select, Field } from 'faifo-design'
 import type { Entry, StudioContext, TaxonomyTerm } from '../types.ts'
 
 export const POST_KEYS = ['author', 'excerpt', 'category', 'cover', 'coverAlt', 'publishedAt'] as const

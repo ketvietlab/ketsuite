@@ -1,4 +1,4 @@
-import { deleteLineCosts, LINE_COST_EFFECTS } from '../sale/line-cost.ts'
+import { deleteLineCosts, LINE_COST_EFFECTS } from '../sale/line/line-cost.ts'
 import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import {
@@ -11,10 +11,10 @@ import {
   normalized,
   now,
 } from '../crm/index.ts'
-import { VARIANT_NAME_EFFECTS } from '../product/functions/variants.ts'
-import { functions as saleFunctions } from '../sale/functions.ts'
-import { ours } from '../sale/scope.ts'
-import { ORDER_SALES_EFFECTS } from '../sale/teams.ts'
+import { VARIANT_NAME_EFFECTS } from '../product/variant/functions.ts'
+import { functions as saleFunctions } from '../sale/functions/index.ts'
+import { ours } from '../sale/shared/scope.ts'
+import { ORDER_SALES_EFFECTS } from '../sale/team/teams.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../user/authorization.ts'
 
 export const quotationEffects = [
@@ -46,7 +46,9 @@ export const quotationEffects = [
   'read:pricing.PricelistItem',
   'read:account.PaymentTerm',
   'read:account.Tax',
+  'read:account.Defaults',
   'read:account.ProductTax',
+  'read:partner.CompanyTerms',
   'read:company.Company',
   'read:product.Product',
   'read:product.Template',

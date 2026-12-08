@@ -1,9 +1,9 @@
 import { json, text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { defineRecordPageIsland, type RecordPageIslandProps } from '../../../ui/record-modal.tsx'
+import { defineRecordPageIsland, type RecordPageIslandProps } from '../../../ui/record-islands.tsx'
 import { shell } from '../../../ui/index.ts'
 import { adminPage, inLocale } from '../../backend/screen.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 
 export const salesConfigurationIsland = defineRecordPageIsland({
@@ -27,7 +27,7 @@ export const salesConfigurationContext =
             ([key]) => key.startsWith('sale_backend.') || key.startsWith('sale.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

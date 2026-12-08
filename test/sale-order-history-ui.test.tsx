@@ -4,8 +4,8 @@ import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   saleOrderModalDefinition as definition,
   type SaleOrderModalData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const context = (history: SaleOrderModalData['history']) =>
   ({
@@ -31,7 +31,7 @@ const context = (history: SaleOrderModalData['history']) =>
     dialog: null,
     href: () => '',
     state: (_key: string, fallback = '') => fallback,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 const page = (history: SaleOrderModalData['history']) =>
   renderToString(definition.body!(context(history)) as TemplateResult)
 

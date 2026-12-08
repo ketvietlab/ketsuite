@@ -1,3 +1,6 @@
+import type { BrowserNavigation } from '@ketvietlab/ketjs'
+import { confirmNativeDraft } from './native-draft-confirm.tsx'
+
 /** Full-page native forms: the server owns draft values and the host owns navigation. */
 export const nativeFormValues = (form: HTMLFormElement): string =>
   JSON.stringify(
@@ -19,9 +22,19 @@ export const nativeFormValues = (form: HTMLFormElement): string =>
   )
 
 type DraftBaseline = { values: string; initialDraft: boolean; url: string; state: unknown }
-export const installNativeFormGuard = (document: Document, lifetime: AbortSignal): (() => void) => {
+type GuardOptions = {
+  navigation?: Pick<BrowserNavigation, 'navigate'>
+  ask?: (message: string) => Promise<boolean>
+}
+export const installNativeFormGuard = (
+  document: Document,
+  lifetime: AbortSignal,
+  options: GuardOptions = {},
+): (() => void) => {
   const baselines = new WeakMap<HTMLFormElement, DraftBaseline>()
   let approvedUnload = false
+  let pending = false
+  let approvedSubmit: HTMLFormElement | null = null
   const forms = () =>
     [...document.querySelectorAll<HTMLFormElement>('form[data-unsaved-prompt]')].filter(
       (form) => !form.closest('[role="dialog"]'),
@@ -44,10 +57,45 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
       const baseline = baselines.get(form)
       return baseline && (baseline.initialDraft || nativeFormValues(form) !== baseline.values)
     })
-  const allow = (form: HTMLFormElement) => {
-    const accepted = globalThis.confirm(form.dataset.unsavedPrompt)
-    approvedUnload = accepted
-    return accepted
+  const navigate = (href: string, replace = false) => {
+    if (options.navigation && new URL(href, location.href).origin === new URL(location.href).origin)
+      void options.navigation.navigate(href, { replace, fallback: 'reload', signal: lifetime }).catch(() => {
+        approvedUnload = false
+      })
+    else if (replace) location.replace(href)
+    else location.assign(href)
+  }
+  const ask = (form: HTMLFormElement, proceed: () => void) => {
+    if (pending || lifetime.aborted) return
+    pending = true
+    const identity = nativeFormValues(form),
+      from = location.href
+    void (
+      options.ask?.(form.dataset.unsavedPrompt ?? '') ??
+      confirmNativeDraft(document, form.dataset.unsavedPrompt ?? '', lifetime)
+    ).then(
+      (accepted) => {
+        pending = false
+        // A reply belongs to this form, its exact draft and location, never a later screen.
+        if (
+          !accepted ||
+          lifetime.aborted ||
+          form.isConnected === false ||
+          nativeFormValues(form) !== identity ||
+          location.href !== from
+        )
+          return
+        approvedUnload = true
+        proceed()
+      },
+      () => {
+        pending = false
+      },
+    )
+  }
+  const prevent = (event: Event) => {
+    event.preventDefault()
+    event.stopPropagation()
   }
   document.addEventListener(
     'click',
@@ -73,10 +121,9 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
       )
         return
       const form = draft()
-      if (form && !allow(form)) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
+      if (!form) return
+      prevent(event)
+      ask(form, () => navigate(target.href))
     },
     { capture: true, signal: lifetime },
   )
@@ -84,6 +131,10 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
     'submit',
     (event) => {
       if (event.defaultPrevented) return
+      if (approvedSubmit && event.target === approvedSubmit) {
+        approvedSubmit = null
+        return
+      }
       const form = draft()
       if (!form) return
       if (event.target === form) {
@@ -92,10 +143,20 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
         })
         return
       }
-      if (!allow(form)) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
+      prevent(event)
+      const target = event.target as HTMLFormElement,
+        submitter = event.submitter
+      ask(form, () => {
+        if (!target.isConnected || typeof target.requestSubmit !== 'function') {
+          approvedUnload = false
+          return
+        }
+        approvedSubmit = target
+        target.requestSubmit(submitter)
+        approvedSubmit = null
+        // A refused native constraint validation must keep unload protection.
+        if (!target.checkValidity()) approvedUnload = false
+      })
     },
     { capture: true, signal: lifetime },
   )
@@ -105,12 +166,12 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
       if (event.defaultPrevented) return
       const form = draft(),
         baseline = form && baselines.get(form)
-      if (form && baseline && !allow(form)) {
-        event.preventDefault()
-        event.stopPropagation()
-        // A declined history traversal keeps the mounted draft and restores its URL.
-        history.pushState(baseline.state, '', baseline.url)
-      }
+      if (!form || !baseline) return
+      const target = location.href
+      prevent(event)
+      // Keep the mounted draft at its committed location while the asynchronous question is open.
+      history.pushState(baseline.state, '', baseline.url)
+      ask(form, () => navigate(target, true))
     },
     { signal: lifetime },
   )
@@ -129,7 +190,6 @@ export const installNativeFormGuard = (document: Document, lifetime: AbortSignal
     () => {
       approvedUnload = false
       capture()
-      // Fragments mount before the shell commits history; update ownership after that commit.
       for (const form of forms()) {
         const baseline = baselines.get(form)
         if (baseline) {

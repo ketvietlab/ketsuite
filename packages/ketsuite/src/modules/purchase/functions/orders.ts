@@ -1,6 +1,6 @@
 import { createPurchaseDraft, insertPurchaseLine } from '../draft-write.ts'
 import { defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
-import { VARIANT_NAME_EFFECTS } from '../../product/functions/variants.ts'
+import { VARIANT_NAME_EFFECTS } from '../../product/variant/functions.ts'
 import { invalid, n, PurchaseRefused, claimRevision } from './shared.ts'
 
 export function createOrderHandler(ctx: Ctx, args: Record<string, unknown>) {
@@ -95,6 +95,8 @@ export const ordersFunctions: Record<string, FnSpec> = {
       'read:partner.Partner',
       'read:stock.PickingType',
       'read:company.Company',
+      'read:account.Defaults',
+      'read:account.Tax',
     ],
     idempotent: true,
     agent: true,
@@ -127,6 +129,8 @@ export const ordersFunctions: Record<string, FnSpec> = {
       'read:uom.Unit',
       'read:account.Tax',
       'read:company.Company',
+      'read:account.Defaults',
+      'read:account.Tax',
     ],
     idempotent: true,
     agent: true,

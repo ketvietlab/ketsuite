@@ -1,13 +1,15 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import type { Route, ServeContext } from '@ketvietlab/ketjs'
 import {
   CHANNEL_API_VERSION,
   bearerOf,
   channelError,
+  clientAddressOf,
   csrfTokenFor,
   defineChannelRoute,
   hostOf,
   registerChannelIdentity,
+  registerChannelOrigin,
   registerChannelRealm,
   routesOf,
   sameOrigin,
@@ -76,7 +78,7 @@ const cookieHeader = (req: Req, token: string, maxAge: number): string => {
   ].join('; ')
 }
 const rateKeyOf = (req: Req): string =>
-  sha256(`${req.socket.remoteAddress ?? 'unknown'}\n${String(req.headers['user-agent'] ?? '')}`)
+  sha256(`${clientAddressOf(req)}\n${String(req.headers['user-agent'] ?? '')}`)
 const publicAccount = (account: Account) => ({
   id: account.id,
   displayName: account.displayName,
@@ -84,33 +86,69 @@ const publicAccount = (account: Account) => ({
   phone: account.phone ?? null,
 })
 
+/** The site a hostname serves here, with the realm that signs its customers in. */
+const siteContextFor = async (ctx: ServeContext, url: URL, req: Req, host: string) => {
+  const site = (await ctx.callUnchecked('website.resolveSite', { host }, url, req)) as {
+    id?: string
+  } | null
+  if (!site?.id) return null
+  const realm = (await ctx.callUnchecked('website.customerRealmForSite', { siteId: site.id }, url, req)) as {
+    id?: string
+    key?: string
+  } | null
+  return realm?.id
+    ? { siteId: String(site.id), realmId: String(realm.id), realmKey: String(realm.key ?? realm.id) }
+    : null
+}
+
+const hostnameIn = (value: string): string => {
+  try {
+    return new URL(`http://${value.trim()}`).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+/** The hostname a caller named in `x-channel-site`, `''` when it named none, `null` when it is not a hostname. */
+const namedSiteOf = (req: Req): string | null => {
+  const raw = req.headers['x-channel-site']
+  if (raw === undefined) return ''
+  const value = String(raw).trim()
+  if (!value || value.length > 253 || /[\s/@?#]/.test(value)) return null
+  return hostnameIn(value) || null
+}
+
 /**
  * Which realm — and so which site — this request belongs to.
  *
- * The host answers for a browser. A native client has no meaningful Host, so it
- * names the realm outright and the realm's primary site answers instead. Both
- * paths are needed by every profile route that reads site-scoped data, which is
- * why this is exported rather than kept for authentication.
+ * In order: the site a caller names in `x-channel-site` (its hostname, looked up exactly as a
+ * Host would be), then the Host itself, then a realm named in `x-channel-realm`, which answers
+ * with the realm's primary site. The header is for a caller that cannot set Host — a storefront
+ * rendering on a server, calling the API on an internal address — and it only chooses among the
+ * sites this deployment serves; it grants nothing a Host could not. A named site that does not
+ * resolve is no site, never another one. A browser may name only the site it is on.
+ *
+ * Every profile route that reads site-scoped data needs this, which is why it is exported rather
+ * than kept for authentication.
  */
 export const channelRealmContext = async (ctx: ServeContext, url: URL, req: Req) => {
+  const named = namedSiteOf(req)
+  if (named === null) return null
+  if (named) {
+    const origin = String(req.headers.origin ?? '')
+    if (origin) {
+      let originHost = ''
+      try {
+        originHost = new URL(origin).hostname.toLowerCase()
+      } catch {}
+      if (originHost !== named) return null
+    }
+    return siteContextFor(ctx, url, req, named)
+  }
   const host = hostnameOf(req)
   if (host) {
-    const site = (await ctx.callUnchecked('website.resolveSite', { host }, url, req)) as {
-      id?: string
-    } | null
-    if (site?.id) {
-      const realm = (await ctx.callUnchecked(
-        'website.customerRealmForSite',
-        { siteId: site.id },
-        url,
-        req,
-      )) as {
-        id?: string
-        key?: string
-      } | null
-      if (realm?.id)
-        return { siteId: String(site.id), realmId: String(realm.id), realmKey: String(realm.key ?? realm.id) }
-    }
+    const context = await siteContextFor(ctx, url, req, host)
+    if (context) return context
   }
   const key = String(req.headers['x-channel-realm'] ?? '').trim()
   if (!key) return null
@@ -182,14 +220,21 @@ export const customerIdentity = async (ctx: ServeContext, url: URL, req: Req): P
       req,
     )) as { realmId?: string; account?: Account } | null
     if (!grant?.account || !grant.realmId) return null
-    const link = (await ctx.callUnchecked(
-      'website.primaryCustomerSiteForRealm',
-      { realmId: grant.realmId },
-      url,
-      req,
-    )) as {
-      siteId?: string
-    } | null
+    // The site the request is for, when it names one; a token only works on the sites of its realm.
+    const context = await channelRealmContext(ctx, url, req)
+    if (context && context.realmId !== String(grant.realmId)) return null
+    // A request that names a site which does not resolve is for no site, never the realm's primary one.
+    if (!context && namedSiteOf(req) !== '') return null
+    const link = context?.siteId
+      ? { siteId: context.siteId }
+      : ((await ctx.callUnchecked(
+          'website.primaryCustomerSiteForRealm',
+          { realmId: grant.realmId },
+          url,
+          req,
+        )) as {
+          siteId?: string
+        } | null)
     return {
       account: grant.account,
       accountId: grant.account.id,
@@ -223,6 +268,10 @@ registerChannelIdentity('customer', customerIdentity)
 registerChannelRealm(
   'customer',
   async (ctx, url, req) => (await channelRealmContext(ctx, url, req))?.realmId ?? null,
+)
+// A storefront on its own domain may call the API on the tenant's address: any site served here.
+registerChannelOrigin('customer', async (ctx, url, req, origin) =>
+  Boolean(await siteContextFor(ctx, url, req, origin.hostname.toLowerCase())),
 )
 
 const authFailure = (ctx: ServeContext, url: URL, req: Req, result: unknown, status = 422) => {
@@ -292,19 +341,164 @@ const authenticate = async (
     req,
   )) as { ok?: boolean; account?: Account; errors?: unknown }
   if (!result.ok || !result.account) return authFailure(ctx, url, req, result, register ? 422 : 401)
+  return signedIn(ctx, url, req, result.account, presentation, register ? 201 : 200)
+}
+
+/** Hand a customer who just proved who they are the session or the tokens their client keeps. */
+const signedIn = async (
+  ctx: ServeContext,
+  url: URL,
+  req: Req,
+  account: Account,
+  presentation: 'cookie' | 'bearer',
+  status: number,
+) => {
   if (presentation === 'cookie') {
-    const session = await startCookieSession(ctx, url, req, result.account)
+    const session = await startCookieSession(ctx, url, req, account)
     if (!session) return authFailure(ctx, url, req, {}, 401)
     return {
-      status: register ? 201 : 200,
-      data: { customer: publicAccount(result.account), csrfToken: session.csrfToken },
+      status,
+      data: { customer: publicAccount(account), csrfToken: session.csrfToken },
       headers: { 'set-cookie': session.cookie },
     }
   }
-  const tokens = await issueTokens(ctx, url, req, result.account)
+  const tokens = await issueTokens(ctx, url, req, account)
   if (!tokens) return authFailure(ctx, url, req, {}, 401)
-  return { status: register ? 201 : 200, data: { customer: publicAccount(result.account), ...tokens } }
+  return { status, data: { customer: publicAccount(account), ...tokens } }
 }
+
+/**
+ * Where a sign-in code goes out: the one live function named `<module>.sendCustomerOtp`.
+ *
+ * The platform draws the code, keeps its digest and decides who may ask; a deployment's own
+ * module carries it to the phone, over whatever channel that company already uses. It is called
+ * with `{ realmId, siteId, phone, code, purpose, expiresAt }` (`phone` in E.164, `purpose` one of
+ * `login`, `signup` or `claim` — an account with no password yet) and answers `{ sent: true }`. It must not log or store the code. None, or
+ * more than one to choose between, and there is no sign-in by code.
+ */
+export const CUSTOMER_OTP_SENDER_SUFFIX = '.sendCustomerOtp'
+const otpSenderOf = async (ctx: ServeContext, req: Req): Promise<string | null> => {
+  const senders = Object.keys((await ctx.live(req)).functions).filter((key) =>
+    key.endsWith(CUSTOMER_OTP_SENDER_SUFFIX),
+  )
+  return senders.length === 1 ? senders[0]! : null
+}
+/** Per network address alone: a client changing its user agent is still one sender of codes. */
+const networkKeyOf = (req: Req): string => sha256(`otp\n${clientAddressOf(req)}`)
+const otpCode = (): string => String(randomInt(0, 1_000_000)).padStart(6, '0')
+
+/** A refused code reads as a failed sign-in; too many tries, as a limit to wait out. */
+const otpFailure = (ctx: ServeContext, url: URL, req: Req, result: unknown) => {
+  const failure = authFailure(ctx, url, req, result, 422)
+  const key = (result as { errors?: Array<{ message?: string }> })?.errors?.[0]?.message
+  if (key === 'website.customer.error.otpAttempts') return { ...failure, status: 429 }
+  if (key === 'website.customer.error.otpInvalid' || key === 'website.customer.error.otpExpired')
+    return { ...failure, status: 401 }
+  return failure
+}
+
+const otpUnavailable = (ctx: ServeContext, url: URL, req: Req) => ({
+  status: 503,
+  error: channelError(ctx, url, req, 'website.customer.error.otpUnavailable', {
+    messageKey: 'website.customer.error.otpUnavailable',
+    retryable: true,
+  }),
+})
+
+/** The channel reached nobody at this number: asking again will not help, another way might. */
+const otpRecipientUnreachable = (ctx: ServeContext, url: URL, req: Req) => ({
+  status: 422,
+  error: channelError(ctx, url, req, 'website.customer.error.otpRecipientUnreachable', {
+    messageKey: 'website.customer.error.otpRecipientUnreachable',
+    retryable: false,
+  }),
+})
+
+const originRefused = (ctx: ServeContext, url: URL, req: Req) => ({
+  status: 403,
+  error: channelError(ctx, url, req, 'website.customer.error.originMismatch'),
+})
+const realmMissing = (ctx: ServeContext, url: URL, req: Req) => ({
+  status: 404,
+  error: channelError(ctx, url, req, 'website.customer.error.realmUnavailable'),
+})
+
+/**
+ * Answer a code: an account signs in; a new number, or an account with no password yet, gets the
+ * token that opens the account or sets its password.
+ */
+const verifyOtp = async (
+  ctx: ServeContext,
+  url: URL,
+  req: Req,
+  body: Record<string, unknown>,
+  presentation: 'cookie' | 'bearer',
+) => {
+  if (!sameOrigin(req)) return originRefused(ctx, url, req)
+  const context = await channelRealmContext(ctx, url, req)
+  if (!context) return realmMissing(ctx, url, req)
+  const verificationToken = randomBytes(32).toString('base64url')
+  const result = (await ctx.callUnchecked(
+    'website.verifyCustomerOtp',
+    {
+      realmId: context.realmId,
+      phone: body.phone,
+      code: body.code,
+      completionDigest: sha256(verificationToken),
+      rateKey: networkKeyOf(req),
+    },
+    url,
+    req,
+  )) as { ok?: boolean; purpose?: string; account?: Account; completionExpiresAt?: string }
+  if (!result?.ok) return otpFailure(ctx, url, req, result)
+  if (result.purpose === 'login' && result.account)
+    return signedIn(ctx, url, req, result.account, presentation, 200)
+  return {
+    status: 200,
+    data: {
+      nextStep: 'complete',
+      verificationToken,
+      verificationExpiresAt: result.completionExpiresAt ?? null,
+    },
+  }
+}
+
+/** Open the account a verified number asked for, or set its first password, and sign it in. */
+const completeOtpSignup = async (
+  ctx: ServeContext,
+  url: URL,
+  req: Req,
+  body: Record<string, unknown>,
+  presentation: 'cookie' | 'bearer',
+) => {
+  if (!sameOrigin(req)) return originRefused(ctx, url, req)
+  const context = await channelRealmContext(ctx, url, req)
+  if (!context) return realmMissing(ctx, url, req)
+  const result = (await ctx.callUnchecked(
+    'website.completeCustomerOtpSignup',
+    {
+      realmId: context.realmId,
+      completionDigest: sha256(String(body.verificationToken ?? '')),
+      displayName: body.displayName,
+      password: body.password,
+    },
+    url,
+    req,
+  )) as { ok?: boolean; account?: Account }
+  if (!result?.ok || !result.account) return authFailure(ctx, url, req, result, 422)
+  return signedIn(ctx, url, req, result.account, presentation, 201)
+}
+
+const phoneBody = schema({ phone: { type: 'string', maxLength: 32 } }, ['phone'])
+const otpVerifyBody = schema(
+  { phone: { type: 'string', maxLength: 32 }, code: { type: 'string', maxLength: 16 } },
+  ['phone', 'code'],
+)
+const otpCompleteBody = schema(
+  // The name is needed to open an account; setting the first password keeps the one on file.
+  { verificationToken: { type: 'string', maxLength: 128 }, displayName: string, password: string },
+  ['verificationToken', 'password'],
+)
 
 export const customerRoutes = routesOf(
   defineChannelRoute({
@@ -393,6 +587,138 @@ export const customerRoutes = routesOf(
     request: { body: authBody },
     responses: { '200': envelope },
     handler: (ctx, url, req, _params, request) => authenticate(ctx, url, req, request.body, false, 'bearer'),
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/phone/check',
+    operationId: 'customer.auth.phone.check',
+    summary: 'Say what a phone number signs in with: its password, or a code that opens an account.',
+    request: { body: phoneBody },
+    responses: { '200': envelope },
+    handler: async (ctx, url, req, _params, request) => {
+      if (!sameOrigin(req)) return originRefused(ctx, url, req)
+      const context = await channelRealmContext(ctx, url, req)
+      if (!context) return realmMissing(ctx, url, req)
+      const result = (await ctx.callUnchecked(
+        'website.checkCustomerPhone',
+        { realmId: context.realmId, phone: request.body.phone, rateKey: networkKeyOf(req) },
+        url,
+        req,
+      )) as { ok?: boolean; phone?: string; nextStep?: string }
+      if (!result?.ok) return authFailure(ctx, url, req, result, 422)
+      return { data: { phone: result.phone, nextStep: result.nextStep } }
+    },
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/otp/request',
+    operationId: 'customer.auth.otp.request',
+    summary: 'Send a one-time code to a phone number, to sign in or to open an account.',
+    request: { body: phoneBody },
+    responses: { '202': envelope },
+    /**
+     * The code goes to the sender and nowhere else: not into the answer, not into a log. A number
+     * whose account is closed hears the same answer and is sent nothing.
+     */
+    handler: async (ctx, url, req, _params, request) => {
+      if (!sameOrigin(req)) return originRefused(ctx, url, req)
+      const context = await channelRealmContext(ctx, url, req)
+      if (!context) return realmMissing(ctx, url, req)
+      const sender = await otpSenderOf(ctx, req)
+      if (!sender) return otpUnavailable(ctx, url, req)
+      const code = otpCode()
+      const challenge = (await ctx.callUnchecked(
+        'website.requestCustomerOtp',
+        {
+          id: randomUUID(),
+          realmId: context.realmId,
+          phone: request.body.phone,
+          code,
+          rateKey: networkKeyOf(req),
+        },
+        url,
+        req,
+      )) as { ok?: boolean; challengeId?: string; phone?: string; purpose?: string; expiresAt?: string }
+      if (!challenge?.ok) return authFailure(ctx, url, req, challenge, 422)
+      if (challenge.challengeId) {
+        let sent = false
+        let reason: unknown = null
+        try {
+          const delivery = (await ctx.callUnchecked(
+            sender,
+            {
+              realmId: context.realmId,
+              siteId: context.siteId,
+              phone: challenge.phone,
+              code,
+              purpose: challenge.purpose,
+              expiresAt: challenge.expiresAt,
+            },
+            url,
+            req,
+          )) as { sent?: boolean; reason?: unknown } | null
+          sent = delivery?.sent === true
+          reason = delivery?.reason ?? null
+        } catch {
+          sent = false
+        }
+        const settled = {
+          realmId: context.realmId,
+          challengeId: challenge.challengeId,
+        }
+        if (!sent) {
+          // Undelivered: the number keeps its slot and its earlier code; the sender's ask counts.
+          await ctx.callUnchecked('website.abandonCustomerOtp', settled, url, req)
+          return reason === 'recipientUnreachable'
+            ? otpRecipientUnreachable(ctx, url, req)
+            : otpUnavailable(ctx, url, req)
+        }
+        await ctx.callUnchecked('website.confirmCustomerOtpSent', settled, url, req)
+      }
+      return { status: 202, data: { accepted: true, expiresAt: challenge.expiresAt ?? null } }
+    },
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/session/otp/verify',
+    operationId: 'customer.auth.session.otp.verify',
+    summary: 'Answer a code: an account signs in with a session, a new number is told to finish.',
+    request: { body: otpVerifyBody },
+    responses: { '200': envelope },
+    handler: (ctx, url, req, _params, request) => verifyOtp(ctx, url, req, request.body, 'cookie'),
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/token/otp/verify',
+    operationId: 'customer.auth.token.otp.verify',
+    summary: 'Answer a code: an account signs in with tokens, a new number is told to finish.',
+    request: { body: otpVerifyBody },
+    responses: { '200': envelope },
+    handler: (ctx, url, req, _params, request) => verifyOtp(ctx, url, req, request.body, 'bearer'),
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/session/otp/complete',
+    operationId: 'customer.auth.session.otp.complete',
+    summary: 'Open the account a verified phone number asked for, signed in with a session.',
+    request: { body: otpCompleteBody },
+    responses: { '201': envelope },
+    handler: (ctx, url, req, _params, request) => completeOtpSignup(ctx, url, req, request.body, 'cookie'),
+  }),
+  defineChannelRoute({
+    profile: 'customer',
+    method: 'POST',
+    path: 'auth/token/otp/complete',
+    operationId: 'customer.auth.token.otp.complete',
+    summary: 'Open the account a verified phone number asked for, signed in with tokens.',
+    request: { body: otpCompleteBody },
+    responses: { '201': envelope },
+    handler: (ctx, url, req, _params, request) => completeOtpSignup(ctx, url, req, request.body, 'bearer'),
   }),
   defineChannelRoute({
     profile: 'customer',

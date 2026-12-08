@@ -16,17 +16,17 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { createRecordModal, createRecordPage, recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import { createRecordModal, createRecordPage, recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import {
-  RecordModalForm,
+  RecordFieldForm,
   RecordDialogTrigger,
   RecordCloseTrigger,
   RecordActionForm,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { stockConfigurations } from './configuration.ts'
 import { SCRAP_REASONS } from '../../stock/scrap-reasons.ts'
 import type { ConfigurationField } from './configuration.ts'
@@ -54,7 +54,7 @@ type Data = {
   storedName?: string | null
   choices: Record<string, Row[]>
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, label: string) => c.t(`stock_backend.${label}`)
 /** K37: the warehouses whose stock location holds some of the lot free of other transfers, and how much. */
@@ -131,6 +131,67 @@ const ruleFields: ConfigurationField[] = [
     defaultValue: 'make_to_stock',
   },
 ]
+/**
+ * The lookup's records, with the saved value always among them: an option the reader may not list would
+ * otherwise leave the picker empty, and saving the form untouched would clear it.
+ */
+const pickerOptions = (c: Context, field: ConfigurationField, saved: string) => {
+  const listed = (c.data.choices[field.lookup!] ?? []).map((row) => ({
+    value: String(row.id),
+    label: String(row.name),
+  }))
+  return [
+    ...(field.none ? [{ value: '', label: t(c, field.none) }] : []),
+    ...listed,
+    ...(saved && !listed.some((option) => option.value === saved) ? [{ value: saved, label: saved }] : []),
+  ]
+}
+/** One value from the field's lookup in the design system's relation picker (a searchable combobox). */
+const pickerField = (c: Context, field: ConfigurationField, record: Row): FieldProps => {
+  const id = `${c.kind}-${c.dialog?.name ?? 'record'}-${field.name}`
+  const label = t(c, field.label)
+  const error = c.fieldError(field.name)
+  const saved = String(record[field.name] ?? '')
+  return {
+    id,
+    name: field.name,
+    label,
+    span: field.span,
+    ...(field.help ? { help: t(c, field.help) } : {}),
+    error,
+    control: recordIsland('backend.relation-select', {
+      id,
+      config: {
+        name: field.name,
+        triggerId: id,
+        ariaLabel: label,
+        // As with several values, the saved value keeps the picker from remounting on every pick.
+        value: (error ? c.draft(field.name, saved) : saved) || null,
+        options: pickerOptions(c, field, saved),
+        invalid: Boolean(error),
+        describedBy: error ? `${id}-error` : undefined,
+        disabled: c.busy,
+        labels: { ...relationLabels(c), dialogTitle: label },
+      },
+    }),
+  }
+}
+const relationLabels = (c: Context) =>
+  Object.fromEntries(
+    [
+      'choose',
+      'search',
+      'more',
+      'noRecords',
+      'loading',
+      'loadError',
+      'close',
+      'select',
+      'retry',
+      'clear',
+      'chosen',
+    ].map((word) => [word, c.t(`backend.relation.${word}`)]),
+  )
 /** A field of several values: the design system's relation picker over the field's lookup. */
 const manyField = (c: Context, field: ConfigurationField, record: Row): FieldProps => {
   const id = `${c.kind}-${c.dialog?.name ?? 'record'}-${field.name}`
@@ -195,44 +256,46 @@ const formFields = (c: Context, fields: ConfigurationField[], record: Row): Fiel
   fields.map((field) =>
     field.multiple
       ? manyField(c, field, record)
-      : {
-          id: `${c.kind}-${c.dialog?.name ?? 'record'}-${field.name}`,
-          name: field.name,
-          label: t(c, field.label),
-          type: field.type,
-          locale: lang(),
-          required: field.required,
-          span: field.span,
-          ...(field.help ? { help: t(c, field.help) } : {}),
-          value: c.draft(
-            field.name,
-            field.type === 'date'
-              ? String(record[field.name] ?? '').slice(0, 10)
-              : String(record[field.name] ?? field.defaultValue ?? ''),
-          ),
-          error: c.fieldError(field.name),
-          disabled: c.busy || (field.fixed === true && !c.creating),
-          ...(field.choices
-            ? {
-                type: 'select' as const,
-                options: field.choices.map((value) => ({
-                  value,
-                  label: t(c, `${field.choiceLabel}.${value}`),
-                })),
-              }
-            : {}),
-          ...(field.lookup
-            ? {
-                type: 'select' as const,
-                options: [
-                  { value: '', label: '—' },
-                  ...(c.data.choices[field.lookup] ?? [])
-                    .filter((row) => field.name !== 'parentId' || row.id !== c.id)
-                    .map((row) => ({ value: String(row.id), label: String(row.name) })),
-                ],
-              }
-            : {}),
-        },
+      : field.picker
+        ? pickerField(c, field, record)
+        : {
+            id: `${c.kind}-${c.dialog?.name ?? 'record'}-${field.name}`,
+            name: field.name,
+            label: t(c, field.label),
+            type: field.type,
+            locale: lang(),
+            required: field.required,
+            span: field.span,
+            ...(field.help ? { help: t(c, field.help) } : {}),
+            value: c.draft(
+              field.name,
+              field.type === 'date'
+                ? String(record[field.name] ?? '').slice(0, 10)
+                : String(record[field.name] ?? field.defaultValue ?? ''),
+            ),
+            error: c.fieldError(field.name),
+            disabled: c.busy || (field.fixed === true && !c.creating),
+            ...(field.choices
+              ? {
+                  type: 'select' as const,
+                  options: field.choices.map((value) => ({
+                    value,
+                    label: t(c, `${field.choiceLabel}.${value}`),
+                  })),
+                }
+              : {}),
+            ...(field.lookup
+              ? {
+                  type: 'select' as const,
+                  options: [
+                    { value: '', label: '—' },
+                    ...(c.data.choices[field.lookup] ?? [])
+                      .filter((row) => field.name !== 'parentId' || row.id !== c.id)
+                      .map((row) => ({ value: String(row.id), label: String(row.name) })),
+                  ],
+                }
+              : {}),
+          },
   )
 const values = (form: FormData, fields: ConfigurationField[]) =>
   Object.fromEntries(
@@ -424,12 +487,12 @@ const lotFigures = (c: Context) => (
   />
 )
 
-export const stockConfigurationDefinition = (key: string): RecordModalDefinition<Data> => {
+export const stockConfigurationDefinition = (key: string): RecordDefinition<Data> => {
   if (key === 'replenishment') return replenishmentRecordDefinition
   const config = stockConfigurations[key]!
   const editForm = (c: Context) => {
     const form = (
-      <RecordModalForm
+      <RecordFieldForm
         columns={key === 'location' || (c.creating && key === 'route') ? 1 : 2}
         id={key === 'lot' ? 'stock-lot-form' : undefined}
         kind={c.kind}
@@ -456,7 +519,7 @@ export const stockConfigurationDefinition = (key: string): RecordModalDefinition
           : key === 'lot'
             ? 'large'
             : 'default',
-    labels: () => USER_RECORD_MODAL_LABELS[lang()],
+    labels: () => USER_RECORD_LABELS[lang()],
     actions:
       key === 'lot'
         ? (c) => (
@@ -794,7 +857,7 @@ export const stockConfigurationDefinition = (key: string): RecordModalDefinition
           })
           const holdings = scrapHoldings(c)
           return (
-            <RecordModalForm
+            <RecordFieldForm
               kind={c.kind}
               command="scrap"
               columns={1}
@@ -862,7 +925,7 @@ export const stockConfigurationDefinition = (key: string): RecordModalDefinition
       rule: {
         title: (c) => t(c, 'stockRoute.rule.col.name'),
         view: (c) => (
-          <RecordModalForm
+          <RecordFieldForm
             kind={c.kind}
             command="rule"
             fields={formFields(c, ruleFields, selectedRule(c) ?? {})}

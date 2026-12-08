@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -25,7 +25,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'vendor', kind: 'company', name: 'Vendor ABC' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
@@ -531,6 +530,8 @@ test('purchase: services bill ordered quantities without an empty receipt and pr
       adapter,
     )
     await call('product.saveVariant', { id: 'service-1', templateId: 'service', combinationKey: '' }, adapter)
+    // Whether a price includes tax is the company's setting, not the tax's (#2061).
+    await call('account.saveDefaults', { taxPriceMode: 'included' }, adapter)
     await call(
       'account.saveTax',
       {
@@ -539,7 +540,6 @@ test('purchase: services bill ordered quantities without an empty receipt and pr
         typeTaxUse: 'purchase',
         amountType: 'percent',
         amount: '10',
-        priceInclude: true,
       },
       adapter,
     )

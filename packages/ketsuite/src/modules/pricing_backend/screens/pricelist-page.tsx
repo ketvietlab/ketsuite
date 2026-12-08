@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import { shell } from '../../../ui/index.ts'

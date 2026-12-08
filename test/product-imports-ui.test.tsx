@@ -3,9 +3,9 @@ import { test } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import { boot } from './fixtures/sale/commerce.ts'
-import { importModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/modal/import-modal-view.tsx'
-import type { ImportModalData } from '../packages/ketsuite/src/modules/product_backend/imports/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import { importModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/imports/modal.tsx'
+import type { ImportModalData } from '../packages/ketsuite/src/modules/product_backend/screens/imports/types.ts'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 test('P52 native import form retains raw refusals and the receipt has no writable controls', () => {
   const data: ImportModalData = {
     lang: 'en',
@@ -15,7 +15,7 @@ test('P52 native import form retains raw refusals and the receipt has no writabl
     permissions: { create: true },
     download: '/admin/product/imports/export?lang=en',
   }
-  const c: RecordModalContext<ImportModalData> = {
+  const c: RecordContext<ImportModalData> = {
     id: 'import',
     kind: 'product.import',
     creating: true,

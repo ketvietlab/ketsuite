@@ -1,11 +1,11 @@
-import { ordersFunctions } from '../../sale/functions/orders.ts'
-import { variantsFunctions, queryVariants } from '../../product/functions/variants.ts'
+import { ordersFunctions } from '../../sale/order/orders-functions.ts'
+import { variantsFunctions, queryVariants } from '../../product/variant/functions.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { catalogueQuantityFunctions } from '../../sale/functions/catalogue-quantity.ts'
-import { ours } from '../../sale/scope.ts'
+import { catalogueQuantityFunctions } from '../../sale/catalogue/quantity-functions.ts'
+import { ours } from '../../sale/shared/scope.ts'
 import { SaleRefused } from '../../sale/functions/shared.ts'
-import { saleRecordResult } from '../../sale/record-result.ts'
+import { saleRecordResult } from '../../sale/order/record-result.ts'
 import { accessEffects, templateAudience } from '../access.ts'
 import {
   templateData,

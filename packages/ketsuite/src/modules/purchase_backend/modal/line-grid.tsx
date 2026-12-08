@@ -1,8 +1,8 @@
-import { Button, KET_GRID_NO_CHANGES, Notice, Stack } from '@ketvietlab/design-system'
-import type { KetGridIslandConfig } from '@ketvietlab/design-system'
-import { recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+import { Button, FAIFO_GRID_NO_CHANGES, Notice, Stack } from 'faifo-design'
+import type { FaifoGridIslandConfig } from 'faifo-design'
+import { recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 
 type Row = Record<string, unknown>
@@ -11,7 +11,7 @@ type Data = {
   permissions: Record<string, boolean>
   choices: Record<string, Row[]>
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const t = (c: Context, key: string) => c.t(`purchase_backend.${key}`)
 /** The unit tree a unit belongs to: units of one tree convert into each other. */
 const rootOf = (unit: Row | undefined) =>
@@ -20,7 +20,7 @@ const rootOf = (unit: Row | undefined) =>
     .filter(Boolean)[0] ?? ''
 const amount = (value: unknown) => (value == null || value === '' ? null : Number(value))
 
-/** The order's lines are edited in one grid (DS: document lines are a KetGrid), saved at once. */
+/** The order's lines are edited in one grid (DS: document lines are a FaifoGrid), saved at once. */
 export const PURCHASE_LINES_FORM = 'purchase-order-lines-form'
 
 /** Whether this reader edits the order's lines in the grid: an RFQ open to changes and some line right. */
@@ -31,7 +31,7 @@ export const linesInGrid = (c: Context) =>
   c.data.permissions.saveLines === true &&
   ['addLine', 'updateLine', 'removeLine'].some((fn) => c.data.permissions[fn] === true)
 
-export function purchaseLinesGridConfig(c: Context): KetGridIslandConfig {
+export function purchaseLinesGridConfig(c: Context): FaifoGridIslandConfig {
   const products = c.data.choices.variants ?? []
   const units = c.data.choices.units ?? []
   const unitById = new Map(units.map((unit) => [String(unit.id), unit]))
@@ -192,14 +192,14 @@ export function purchaseLinesGridConfig(c: Context): KetGridIslandConfig {
     visibleRows: 8,
     name: 'lines',
     form: PURCHASE_LINES_FORM,
-    carry: c.draft('lines', KET_GRID_NO_CHANGES),
+    carry: c.draft('lines', FAIFO_GRID_NO_CHANGES),
   }
 }
 
 export const PurchaseLinesGrid = ({ context: c }: { context: Context }) => {
   const error = c.fieldError('lines')
   return (
-    <RecordModalForm
+    <RecordFieldForm
       kind={c.kind}
       id={PURCHASE_LINES_FORM}
       command="saveLines"

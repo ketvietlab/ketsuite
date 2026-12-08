@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, tableNameFor } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, tableNameFor } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import {
@@ -52,7 +52,6 @@ test('pos sync PostgreSQL: concurrent duplicate claims keep one durable command'
     await admin.exec(`CREATE DATABASE "${database}"`)
     await Promise.all([first.open(), second.open()])
     await migrateOne(first, manifest)
-    registerFunctions(modules)
     const request = {
       id: 'sync-command-1',
       commandId: 'sync-command-1',

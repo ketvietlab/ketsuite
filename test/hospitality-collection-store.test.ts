@@ -4,6 +4,7 @@ import {
   collectionCellHref,
   collectionPager,
   collectionRecordHref,
+  collectionReplacementHref,
   isHospitalityCollectionNavigation,
 } from '../packages/ketsuite/src/modules/hospitality_core/collections/view.tsx'
 import { renderToString } from '@ketvietlab/ketjs-view'
@@ -248,6 +249,31 @@ const rulesProps: HospitalityCollectionProps = {
   },
 }
 
+test('Hospitality calendar-date cells never invent an arrival time or shift the day across timezones', () => {
+  const column = { key: 'arrival', field: 'arrival', label: 'Arrival', kind: 'date' as const }
+  for (const lang of ['vi', 'en'] as const)
+    for (const timezone of ['America/Los_Angeles', 'Pacific/Kiritimati']) {
+      const props = { ...rulesProps, lang, words: { ...rulesProps.words, timezone } }
+      const output = renderToString(collectionCell(props, query, column, { arrival: '2026-10-20' }) as never)
+      const expected = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', {
+        dateStyle: 'short',
+        timeZone: 'UTC',
+      }).format(new Date('2026-10-20T00:00:00Z'))
+      assert.ok(output.includes(expected))
+      assert.doesNotMatch(output, /\d{2}:\d{2}/)
+    }
+  const timestamp = '2026-10-20T12:34:00Z'
+  const zone = 'America/Los_Angeles'
+  const props = { ...rulesProps, lang: 'en' as const, words: { ...rulesProps.words, timezone: zone } }
+  const output = renderToString(collectionCell(props, query, column, { arrival: timestamp }) as never)
+  const expected = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: zone,
+  }).format(new Date(timestamp))
+  assert.ok(output.includes(expected), 'actual instants still include the property-local time')
+})
+
 test('Hospitality collection cells name what an empty value means and tone a state by its value', () => {
   // HOS-DEC-034: an account left to its default, a tax not answered and no tax at all read differently.
   const props = rulesProps
@@ -261,6 +287,11 @@ test('Hospitality collection cells name what an empty value means and tone a sta
   assert.match(cell(tax, { tax: null, taxExempt: false }), />Chưa xác nhận</)
   assert.match(cell(tax, { tax: 'GTGT 8%', taxExempt: false }), />GTGT 8%</)
   assert.match(cell({ key: 'other', field: 'other', label: 'Other' }, {}), />—</)
+  const service = { key: 'name', field: 'name', secondaryField: 'guest', label: 'Service' }
+  const grouped = cell(service, { name: 'Laundry', guest: '<Synthetic guest>' })
+  assert.match(grouped, /Laundry/)
+  assert.match(grouped, /&lt;Synthetic guest&gt;/)
+  assert.doesNotMatch(cell(service, { name: 'Laundry', guest: '' }), /data-ui="stack"/)
   const state = {
     key: 'state',
     field: 'state',
@@ -379,5 +410,65 @@ test('Stock record back links keep the selected queue and row while overriding f
   assert.equal(
     new URL(hospitalityRecordBack(unsafe.href, '/admin/hospitality/product-fulfillments'), unsafe).origin,
     unsafe.origin,
+  )
+})
+
+test('Service-to-stock Back retains the service view and row without accepting a forged scope', () => {
+  const target =
+    '/admin/hospitality/services?state=charged&q=203&company=foreign&branches=outside#row=source-1'
+  const current = `/admin/hospitality/product-fulfillments?company=hotel&branches=north&lang=en&request=request-1&returnTo=${encodeURIComponent(target)}`
+  const back = new URL(
+    hospitalityRecordBack(current, '/admin/hospitality/product-fulfillments'),
+    'http://hospitality.local',
+  )
+  assert.equal(back.pathname, '/admin/hospitality/services')
+  assert.equal(back.searchParams.get('state'), 'charged')
+  assert.equal(back.searchParams.get('q'), '203')
+  assert.equal(back.hash, '#row=source-1')
+  assert.equal(back.searchParams.get('company'), 'hotel')
+  assert.deepEqual(back.searchParams.getAll('branches'), ['north'])
+  assert.equal(back.searchParams.get('lang'), 'en')
+})
+
+test('Catalogue Back retains filters and row with the current company and branch only', () => {
+  for (const collection of ['properties', 'rooms', 'room-types', 'rate-plans', 'amenities', 'policies']) {
+    const target = `/admin/hospitality/${collection}?q=deluxe&page=2&company=foreign&branch=outside#row=item-2`
+    const current = `/admin/hospitality/${collection}/item-2?company=hotel&branch=north&lang=en&returnTo=${encodeURIComponent(target)}`
+    const result = new URL(
+      hospitalityRecordBack(current, `/admin/hospitality/${collection}`),
+      'http://hospitality.local',
+    )
+    assert.equal(result.pathname, `/admin/hospitality/${collection}`)
+    assert.equal(result.searchParams.get('q'), 'deluxe')
+    assert.equal(result.searchParams.get('page'), '2')
+    assert.equal(result.hash, '#row=item-2')
+    assert.equal(result.searchParams.get('company'), 'hotel')
+    assert.equal(result.searchParams.get('branch'), 'north')
+    assert.equal(result.searchParams.get('lang'), 'en')
+    const unsafe = new URL(current, result)
+    unsafe.searchParams.set('returnTo', '/admin/hospitality/rooms/other/archive')
+    assert.equal(
+      new URL(hospitalityRecordBack(unsafe.href, '/admin/hospitality/rooms'), result).pathname,
+      '/admin/hospitality/rooms',
+    )
+  }
+})
+
+test('A canonical collection answer keeps the returning row until the destination can restore focus', () => {
+  const current =
+    'http://hospitality.local/admin/hospitality/product-fulfillments?company=hotel&view=sources&q=203#row=source-1&top=280'
+  const corrected = '/admin/hospitality/product-fulfillments?view=sources&q=203&company=hotel'
+  assert.equal(collectionReplacementHref(current, corrected), corrected + '#row=source-1&top=280')
+  assert.equal(
+    collectionReplacementHref(current, '/admin/hospitality/services'),
+    '/admin/hospitality/services',
+  )
+  assert.equal(
+    collectionReplacementHref(current, 'https://outside.invalid/steal'),
+    'https://outside.invalid/steal',
+  )
+  assert.equal(
+    collectionReplacementHref(current.replace('#row=source-1&top=280', '#help'), corrected),
+    corrected,
   )
 })

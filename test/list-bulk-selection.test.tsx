@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { ListPage as PublicListPage } from '../packages/design-system/src/patterns/list-page/index.tsx'
-import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list.tsx'
+import { ListPage as PublicListPage } from '#faifo-design/patterns/list-page/index.js'
+import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list/shell.tsx'
 import { page, selection, translate } from './helpers/list-bulk-page.tsx'
 
 // The same slots in a real browser: test/browser/list-bulk-selection.test.tsx.

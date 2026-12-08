@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { createSearchFilterView } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import { searchFilterDemoConfig } from '../packages/design-system/src/interactions/search-filter/demo.ts'
+import { createSearchFilterView } from '#faifo-design/interactions/search-filter/index.js'
+import { searchFilterDemoConfig } from '#faifo-design/interactions/search-filter/demo.js'
 
 test('expanded search filter exposes labelled quick controls and opens the rule editor only on request', () => {
   const html = renderToString(
@@ -116,7 +116,10 @@ test('search filter: compact is an explicit public density variant', () => {
 })
 
 test('search filter: layout is constrained by the component container, not application chrome', async () => {
-  const styles = await readFile('packages/design-system/src/interactions/search-filter/styles.css', 'utf8')
+  const styles = await readFile(
+    'node_modules/faifo-design/dist/interactions/search-filter/styles.css',
+    'utf8',
+  )
 
   assert.match(styles, /@container search-filter/)
   assert.doesNotMatch(styles, /kv-sidebar-width|data-ui="app-main"/)

@@ -8,6 +8,7 @@ export const models: Record<string, ModelDef> = {
     fields: {
       id: 'id',
       name: 'text',
+      branchFundId: 'text?',
       warehouseId: 'ref:stock.Warehouse',
       pricelistId: 'ref:pricing.Pricelist?',
       salesJournalId: 'ref:account.Journal',
@@ -121,6 +122,12 @@ export const models: Record<string, ModelDef> = {
       sessionId: 'ref:pos.Session',
       configId: 'ref:pos.Config',
       partnerId: 'ref:partner.Partner?',
+      /**
+       * Whether the invoice goes in the organisation's name (TT99 C22): null follows the customer's
+       * mark (`partner.CompanyTerms.buyerTaxKind`). Only a company with a business tax code that takes
+       * the invoice in its name is taxed as an organisation (`account/buyer-tax.ts`).
+       */
+      invoiceToOrganisation: 'bool?',
       state: 'text',
       invoiceStatus: 'text',
       isRefund: 'bool',
@@ -135,6 +142,7 @@ export const models: Record<string, ModelDef> = {
       dateOrder: 'datetime',
       finalizedAt: 'datetime?',
       currency: 'text',
+      taxPriceMode: 'text?',
       amountUntaxed: 'decimal',
       amountTax: 'decimal',
       amountExact: 'decimal',
@@ -181,6 +189,8 @@ export const models: Record<string, ModelDef> = {
       taxId: 'ref:account.Tax?',
       taxIds: 'json?',
       taxEvidence: 'json?',
+      /** The product's own tax for this buyer, taken again when the buyer changes; false once a person chose one. */
+      taxAutomatic: 'bool?',
       quoteRevision: 'text?',
       tracking: 'text?',
       lotSelections: 'json?',
@@ -254,6 +264,8 @@ export const models: Record<string, ModelDef> = {
       deviceId: 'text?',
       occurredAt: 'datetime',
       reversalOfId: 'ref:pos.CashMovement?',
+      accountMoveId: 'ref:account.Move?',
+      counterpartAccountId: 'ref:account.Account?',
     },
     indexes: {
       company_time: { fields: ['companyId', 'occurredAt'] },

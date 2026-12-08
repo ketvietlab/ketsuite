@@ -1,6 +1,6 @@
 /* Shared record workspace and record summary components. */
 
-@layer ket.app {
+@layer faifo.app {
   /* Dense record workspace: identity and cross-record facts stay above the
      fold, while collaboration remains visible beside the active business tab. */
   [data-ui="record-workspace"] {

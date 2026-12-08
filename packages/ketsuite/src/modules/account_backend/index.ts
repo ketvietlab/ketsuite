@@ -1,3 +1,8 @@
+import { documentMessages } from './document-messages.ts'
+import { documentGridControl, documentGridRows, documentRows } from './document-grid.ts'
+import { manualDocument } from '../account/functions/document-grid.ts'
+import { followUpRoutes } from './follow-ups.tsx'
+import { followUpMessages } from './follow-up-messages.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import { defineModule, encodeListState, parseListState, text } from '@ketvietlab/ketjs'
 import { rowListSearch } from '../backend/row-list.ts'
@@ -79,6 +84,8 @@ import {
   periodClosesListScreen,
   vendorBillFormScreen,
   vendorBillsListScreen,
+  type BillMatchView,
+  type VendorBillMatchState,
 } from './screens/index.ts'
 import { adminPage, choices, localeQuery, optional, printGroup, selectionLabel } from '../backend/screen.ts'
 
@@ -96,7 +103,7 @@ const accountingPage: typeof adminPage = (ctx, url, req, options) =>
   })
 import { PAGE_SIZE, pageOf, pager, searchOf } from '../backend/paging.ts'
 import { accountingScreenHelp } from './screens/help.tsx'
-import { overviewCharts, periodOf, yearsOf } from './overview.ts'
+import { overviewCharts, periodOf, yearsOf, monthsOf } from './overview.ts'
 import { bookCsv } from './books-csv.ts'
 
 const crossSite = (req: Parameters<Route>[1]): boolean => {
@@ -241,6 +248,28 @@ const paymentTermLineModalPath = (url: URL, edit?: unknown): string => {
  * checklist to send the accountant to. The empty query keeps a saved default
  * search from replacing the filter on arrival.
  */
+/** Of the given pages, those this viewer's menu holds, each kept in the request's language. */
+const composedPages = async <K extends string>(
+  ctx: ServeContext,
+  url: URL,
+  req: Parameters<Route>[1],
+  pages: Record<K, string>,
+): Promise<Partial<Record<K, string>>> => {
+  const held = new Set<string>()
+  const walk = (nodes: Awaited<ReturnType<ServeContext['menu']>>): void => {
+    for (const node of nodes) {
+      if (node.path) held.add(node.path.split('?')[0]!)
+      walk(node.children)
+    }
+  }
+  walk(await ctx.menu(url, req))
+  return Object.fromEntries(
+    Object.entries<string>(pages)
+      .filter(([, path]) => held.has(path))
+      .map(([key, path]) => [key, `${path}${localeQuery(url)}`]),
+  ) as Partial<Record<K, string>>
+}
+
 const draftsInPeriodHref = (
   spec: Parameters<typeof parseListState>[0],
   path: string,
@@ -654,7 +683,6 @@ const taxSummary = (rows: AnyRow[]) => ({
   total: rows.length,
   sale: rows.filter((row) => row.typeTaxUse === 'sale').length,
   purchase: rows.filter((row) => row.typeTaxUse === 'purchase').length,
-  included: rows.filter((row) => row.priceInclude).length,
 })
 
 const saveTax = async (
@@ -673,7 +701,6 @@ const saveTax = async (
       ...optional(form, 'taxScope'),
       amountType: form.amountType ?? 'percent',
       amount: form.amount || '0',
-      priceInclude: form.priceInclude === '1',
       includeBaseAmount: form.includeBaseAmount === '1',
       ...optional(form, 'accountId'),
       sequence: Number(form.sequence || 10),
@@ -731,7 +758,6 @@ const taxFields = async (
           allowEmpty: true,
         }),
       },
-      { name: 'priceInclude', label: _('account_backend.field.priceInclude'), type: 'checkbox' },
       {
         name: 'includeBaseAmount',
         label: _('account_backend.field.includeBaseAmount'),
@@ -1068,6 +1094,7 @@ const invoiceFields = async (
       options: choices(data.partners),
       control: await partnerRelationControl(ctx, url, req, _, {
         id: 'invoice-partner',
+        role: customer ? 'customer' : 'supplier',
         partners: data.partners as Array<{ id: string; name: string; ref?: string | null }>,
         fieldLabel: _('account_backend.field.partnerId'),
         title: _('account_backend.relation.partners'),
@@ -1087,6 +1114,7 @@ const invoiceFields = async (
       name: 'invoiceDateDue',
       label: _('account_backend.field.invoiceDateDue'),
       type: 'date',
+      readOnlyWhen: 'paymentTermId',
       help: _('account_backend.field.invoiceDateDueHint'),
     },
     { name: 'ref', label: _('account_backend.field.ref') },
@@ -1316,19 +1344,20 @@ const accountMoveRoute =
     if (req.method === 'POST') {
       const form = await readForm(req)
       const result =
-        form.action === 'post'
+        form.action === 'save-lines'
           ? await ctx.call(
-              'account.postMove',
+              'account.applyDocumentGrid',
               {
                 id: params.id,
-                ...(form.expectedRevision ? { expectedRevision: Number(form.expectedRevision) } : {}),
+                expectedRevision: Number(form.expectedRevision),
+                lines: documentGridRows(form.lines, documentRows(move)),
               },
               url,
               req,
             )
-          : form.action === 'cancel'
+          : form.action === 'post'
             ? await ctx.call(
-                'account.cancelMove',
+                'account.postMove',
                 {
                   id: params.id,
                   ...(form.expectedRevision ? { expectedRevision: Number(form.expectedRevision) } : {}),
@@ -1336,30 +1365,48 @@ const accountMoveRoute =
                 url,
                 req,
               )
-            : form.action === 'reverse'
+            : form.action === 'cancel'
               ? await ctx.call(
-                  // A netting reopens the documents it settled; any other entry reverses as before.
-                  family === 'entry' ? 'account.reverseNetting' : 'account.reverseMove',
-                  { id: params.id, reversalId: form.reversalId || randomUUID() },
+                  'account.cancelMove',
+                  {
+                    id: params.id,
+                    ...(form.expectedRevision ? { expectedRevision: Number(form.expectedRevision) } : {}),
+                  },
                   url,
                   req,
                 )
-              : form.action === 'add-line'
+              : form.action === 'reverse'
                 ? await ctx.call(
-                    'account.addMoveLine',
-                    {
-                      id: form.lineId || randomUUID(),
-                      moveId: params.id,
-                      name: form.name ?? '',
-                      accountId: form.accountId ?? '',
-                      ...optional(form, 'partnerId'),
-                      debit: form.debit || '0',
-                      credit: form.credit || '0',
-                    },
+                    // A netting reopens the documents it settled; any other entry reverses as before.
+                    family === 'entry' ? 'account.reverseNetting' : 'account.reverseMove',
+                    { id: params.id, reversalId: form.reversalId || randomUUID() },
                     url,
                     req,
                   )
-                : null
+                : (form.action === 'hold' || form.action === 'release-hold') &&
+                    (await ctx.live(req)).functions?.['purchase.holdBill']
+                  ? await ctx.call(
+                      form.action === 'hold' ? 'purchase.holdBill' : 'purchase.releaseBill',
+                      { id: params.id, ...(form.action === 'hold' ? { reason: form.reason ?? '' } : {}) },
+                      url,
+                      req,
+                    )
+                  : form.action === 'add-line'
+                    ? await ctx.call(
+                        'account.addMoveLine',
+                        {
+                          id: form.lineId || randomUUID(),
+                          moveId: params.id,
+                          name: form.name ?? '',
+                          accountId: form.accountId ?? '',
+                          ...optional(form, 'partnerId'),
+                          debit: form.debit || '0',
+                          credit: form.credit || '0',
+                        },
+                        url,
+                        req,
+                      )
+                    : null
       if (!result) return text('invalid action', { status: 400 })
       if (succeeded(result))
         // A reversal is a journal entry of its own, so the user lands on it rather
@@ -1400,6 +1447,62 @@ const accountMoveRoute =
             href: `/admin/stock/transfers/${encodeURIComponent(pickingId)}?${new URLSearchParams([...url.searchParams].filter(([key]) => ['lang', 'company', 'branch'].includes(key)))}`,
           }
         : undefined
+    // A vendor bill shows how it matches its purchase orders when Purchasing is composed (#1737).
+    const live = (await ctx.live(req)).functions ?? {}
+    const billMatch =
+      move.moveType === 'in_invoice' &&
+      live['purchase.getBillMatch'] &&
+      (await ctx.allows('purchase.getBillMatch', url, req))
+        ? ((await ctx.call('purchase.getBillMatch', { id: move.id }, url, req)) as BillMatchView | null)
+        : null
+    const billLineEditor =
+      billMatch?.lines.length &&
+      move.state === 'draft' &&
+      live['purchase.applyBillLineGrid'] &&
+      (await ctx.allows('purchase.applyBillLineGrid', url, req))
+        ? `${url.pathname}?${new URLSearchParams([...url.searchParams, ['record', `purchase.billLines:${move.id}`]])}`
+        : undefined
+    const canEditLines =
+      move.state === 'draft' &&
+      manualDocument(move, (move.lines as AnyRow[]) ?? []) &&
+      (await ctx.allows('account.applyDocumentGrid', url, req))
+    const taxes = (await ctx.allows('account.listTaxes', url, req))
+      ? ((await ctx.call('account.listTaxes', {}, url, req)) as AnyRow[])
+      : []
+    const linesGrid = canEditLines
+      ? await documentGridControl(
+          ctx,
+          url,
+          req,
+          move,
+          accountChoices(ctx.translate(lang), accounts),
+          taxes,
+          rejected?.values.lines,
+        )
+      : undefined
+    const partnerBalance =
+      move.moveType !== 'entry' &&
+      move.partnerId &&
+      (await ctx.allows('account.documentPartnerBalance', url, req))
+        ? ((await ctx.call(
+            'account.documentPartnerBalance',
+            { partnerId: move.partnerId },
+            url,
+            req,
+          )) as AnyRow)
+        : undefined
+    const canPost = await ctx.allows('account.postMove', url, req)
+    const canCancel = await ctx.allows('account.cancelMove', url, req)
+    const canReverse = await ctx.allows(
+      family === 'entry' ? 'account.reverseNetting' : 'account.reverseMove',
+      url,
+      req,
+    )
+    const holds =
+      billMatch &&
+      move.state === 'draft' &&
+      live['purchase.holdBill'] &&
+      (await ctx.allows('purchase.holdBill', url, req))
     return accountingPage(ctx, url, req, {
       // A draft has no journal number, so `name` is still its raw id — not a
       // browser-tab title.
@@ -1414,6 +1517,22 @@ const accountMoveRoute =
           action: `${url.pathname}${localeQuery(url)}`,
           collaboration,
           stockSource,
+          linesGrid,
+          partnerBalance,
+          taxes,
+          canPost,
+          canCancel,
+          canReverse,
+          billLineEditor: billLineEditor || undefined,
+          ...(billMatch
+            ? {
+                billMatch: {
+                  match: billMatch,
+                  currency: move.currency,
+                  action: holds ? `${url.pathname}${localeQuery(url)}` : null,
+                },
+              }
+            : {}),
           printActions: printGroup(_, printable, String(move.id), url.search),
           rejected,
           lineId: rejected?.values.lineId || randomUUID(),
@@ -1436,6 +1555,10 @@ export default defineModule({
   depends: ['account', 'backend'],
   functions: searchFilterFunctions,
   joints: {
+    'follow-up.payment': {
+      props: { resModel: 'text', resId: 'id', lang: 'text', may: 'json?' },
+      multiple: true,
+    },
     'move.collaboration': {
       props: { resModel: 'text', resId: 'id', lang: 'text' },
       multiple: true,
@@ -1445,6 +1568,13 @@ export default defineModule({
   summary: 'Giao diện sổ cái, hoá đơn, thanh toán và báo cáo.',
   category: 'Tài chính',
   menus: {
+    'accounting.followUps': {
+      parent: 'accounting.documents',
+      label: 'follow.title',
+      path: '/admin/accounting/follow-ups',
+      needs: 'account.customerFollowUps',
+      sequence: 35,
+    },
     accounting: { label: 'menu.app', icon: 'banknote', sequence: 26 },
     'accounting.dashboard': {
       parent: 'accounting',
@@ -1598,6 +1728,7 @@ export default defineModule({
     },
   },
   routes: {
+    ...followUpRoutes(accountingPage),
     '/admin/accounting':
       (ctx): Route =>
       async (url, req) => {
@@ -1619,7 +1750,7 @@ export default defineModule({
         // "dashboard" function: the same split the trial balance and the general
         // ledger already make, and the reason narrowing the filter cannot make
         // total assets shrink.
-        const [current, previous, position, opening, timeline, openItems, cashFlow, setup, oldest] =
+        const [current, previous, position, opening, timeline, openItems, cashFlow, setup, posted] =
           await Promise.all([
             read('account.performance', { dateFrom: period.from, dateTo: period.to }),
             read('account.performance', { dateFrom: period.previousFrom, dateTo: period.previousTo }),
@@ -1629,12 +1760,9 @@ export default defineModule({
             read('account.openItemSummary', { asOf: period.to, partnerLimit: 5 }),
             read('account.cashFlow', { dateFrom: period.from, dateTo: period.to }),
             read('account.getSetup', {}),
-            // The oldest posted move, and only that one: the year chips offer
-            // the years the ledger actually covers, and asking the database for
-            // the earliest date is cheaper than every year deriving from a scan.
-            ctx.call('account.listMoves', { state: 'posted', order: 'asc', limit: 1 }, url, req) as Promise<
-              AnyRow[]
-            >,
+            // listMoves applies ledger scope and civil accounting dates before returning rows.
+            // Its handler already loads the scoped ledger; reuse it for both month and year choices.
+            ctx.call('account.listMoves', { state: 'posted', order: 'asc' }, url, req) as Promise<AnyRow[]>,
           ])
         // The comparison line has to be bucketed the way this one was, or the
         // two are not comparable: a previous window one day shorter would
@@ -1660,13 +1788,18 @@ export default defineModule({
               action: '/admin/accounting',
               preset: period.preset,
               years: yearsOf(
-                String((oldest as AnyRow[])[0]?.accountingDate ?? (oldest as AnyRow[])[0]?.date ?? ''),
+                String((posted as AnyRow[])[0]?.accountingDate ?? (posted as AnyRow[])[0]?.date ?? ''),
                 new Date(),
                 accountingTimezone,
               ),
+              months: monthsOf((posted as AnyRow[]).map((move) => String(move.accountingDate ?? ''))),
               presetHref: (name) => {
                 const target = new URL('/admin/accounting', url)
                 target.searchParams.set('period', name)
+                if (name === 'custom') {
+                  target.searchParams.set('dateFrom', period.fromDay)
+                  target.searchParams.set('dateTo', period.toDay)
+                }
                 const lang = url.searchParams.get('lang')
                 if (lang) target.searchParams.set('lang', lang)
                 return `${target.pathname}${target.search}`
@@ -2155,6 +2288,7 @@ export default defineModule({
             : await ctx.call(
                 'account.saveDefaults',
                 {
+                  taxPriceMode: form.taxPriceMode,
                   ...optional(form, 'incomeAccountId'),
                   ...optional(form, 'expenseAccountId'),
                   ...optional(form, 'receivableAccountId'),
@@ -2311,6 +2445,7 @@ export default defineModule({
                 )
               : undefined
             return accountDefaultsScreen(_, {
+              canSave: await ctx.allows('account.saveDefaults', url, req),
               frame: frame,
               action: `/admin/accounting/defaults${localeQuery(url)}`,
               categoryAction: categoryTarget(url.searchParams.get('editCategory')),
@@ -2324,6 +2459,7 @@ export default defineModule({
               cancelHref: `/admin/accounting/defaults${localeQuery(url)}`,
               errors: rejected?.messages,
               categoryErrors: rejectedCategory?.messages,
+              taxPriceMode: String(rejected?.values?.taxPriceMode ?? defaults.taxPriceMode ?? ''),
               defaultsFields: defaultsFields.filter((field) => !(field.name in pinnedAccounts)),
               pinned,
               categoryFields,
@@ -2574,7 +2710,23 @@ export default defineModule({
               groupLabel: (key, value) => accountGroupLabel(_, key, value),
             })
             const shown = listPage(url, search.rows, Boolean(search.groups))
+            // How each shown bill matches its purchase orders, when Purchasing is composed (#1737).
+            const matches =
+              (await ctx.live(req)).functions?.['purchase.listBillMatches'] &&
+              (await ctx.allows('purchase.listBillMatches', url, req))
+                ? new Map(
+                    (
+                      (await ctx.call(
+                        'purchase.listBillMatches',
+                        { ids: shown.rows.map((row) => String((row as AnyRow).id)) },
+                        url,
+                        req,
+                      )) as Array<VendorBillMatchState & { id: string }>
+                    ).map((row) => [String(row.id), { status: row.status, held: row.held }]),
+                  )
+                : undefined
             return vendorBillsListScreen(_, {
+              ...(matches ? { matches } : {}),
               frame: {
                 ...search.frame,
                 chrome: { ...search.frame.chrome, pager: shown.pager },
@@ -3803,6 +3955,30 @@ export default defineModule({
           evidence?: AnyRow[]
         }
         if (!result.period) return text('Not found', { status: 404 })
+        // Evidence providers own their document routes; core only renders same-origin links
+        // whose named reader is installed and permitted for this viewer.
+        const evidenceLinks: Record<string, { label: string; href: string }[]> = {}
+        for (const item of result.evidence ?? []) {
+          const detail = (item.evidence ?? {}) as AnyRow
+          for (const link of (Array.isArray(detail.links) ? detail.links : []) as AnyRow[]) {
+            if (
+              typeof link.href !== 'string' ||
+              !link.href.startsWith('/admin/') ||
+              typeof link.readFunction !== 'string' ||
+              !ctx.manifest.functions[link.readFunction] ||
+              !(await ctx.allows(link.readFunction, url, req))
+            )
+              continue
+            const target = new URL(link.href, url)
+            if (target.origin !== url.origin) continue
+            for (const key of ['lang', 'company', 'branch'])
+              if (url.searchParams.has(key)) target.searchParams.set(key, url.searchParams.get(key)!)
+            ;(evidenceLinks[String(item.id)] ??= []).push({
+              label: String(link.label ?? ''),
+              href: `${target.pathname}${target.search}`,
+            })
+          }
+        }
         // Only whoever may set the controls gets the form; everyone reads the people it names.
         const mayControl = await ctx.allows('account.setClosePeriodControls', url, req)
         const named = Array.isArray(result.period.softPosters) ? result.period.softPosters.map(String) : []
@@ -3875,6 +4051,12 @@ export default defineModule({
               }
             : {}),
           ...(readsTrialBalance ? { trialBalance: `${trialBalance.pathname}${trialBalance.search}` } : {}),
+          // The queue and the counts live in whichever module the deployment composes for them;
+          // link only to a page this viewer's menu actually holds.
+          ...(await composedPages(ctx, url, req, {
+            bank: '/admin/accounting/bank-reconciliation',
+            cash: '/admin/accounting/cash-counts',
+          })),
         }
         return accountingPage(ctx, url, req, {
           title: 'account_backend.close.title',
@@ -3885,6 +4067,7 @@ export default defineModule({
               countWarnings: countLinks,
               steps: result.steps,
               evidence: result.evidence ?? [],
+              evidenceLinks,
               action: `${url.pathname}${localeQuery(url)}`,
               errors,
               controls,
@@ -4055,7 +4238,7 @@ const vi: Record<string, string> = {
   'menu.journals': 'Sổ nhật ký',
   'menu.taxes': 'Thuế',
   'menu.paymentTerms': 'Điều khoản thanh toán',
-  'menu.defaults': 'Tài khoản mặc định',
+  'menu.defaults': 'Cài đặt kế toán',
   'menu.openingBalances': 'Số dư đầu kỳ',
   'menu.periodCloses': 'Đóng kỳ',
   'menu.books': 'Sổ kế toán',
@@ -4183,7 +4366,10 @@ const vi: Record<string, string> = {
   'close.check.draft_moves': 'Không còn bút toán nháp',
   'close.check.trial_balance': 'Tổng Nợ bằng tổng Có',
   'close.check.localization_evidence': 'Bằng chứng chuẩn kế toán đang dùng',
-  'close.check.bank_reconciled': 'Đối chiếu ngân hàng',
+  'close.check.bank_reconciled': 'Sao kê ngân hàng đã khớp hết',
+  'close.check.cash_counted': 'Chênh lệch kiểm quỹ đã ghi sổ',
+  'close.bankUnmatched': '{count} giao dịch ngân hàng chưa khớp',
+  'close.cashDifferences': '{count} lần kiểm quỹ còn chênh lệch chưa ghi sổ',
   'close.check.inventory_closed': 'Đóng kho',
   'close.countWarning': '13811/33811 còn số dư từ kiểm kê',
   'close.check.assets_tied_out': 'Đối chiếu tài sản',
@@ -4228,12 +4414,13 @@ const vi: Record<string, string> = {
     'Mỗi mục do chuẩn kế toán đang dùng cung cấp. Bấm Chạy lại kiểm tra để cập nhật.',
   'field.accountingDate': 'Ngày hạch toán',
   'field.reason': 'Lý do',
-  'defaults.title': 'Tài khoản mặc định',
+  'defaults.title': 'Cài đặt kế toán',
   'defaults.kicker': 'Cấu hình hạch toán',
   'defaults.subtitle': 'Quyết định trước tài khoản cho hoá đơn, để chứng từ khỏi phải hỏi lại mỗi lần.',
   'defaults.summary.categories': 'Nhóm đã cấu hình',
   'defaults.company.title': 'Mặc định của công ty',
-  'defaults.company.hint': 'Dùng khi nhóm sản phẩm và đối tác không có cấu hình riêng.',
+  'defaults.company.hint':
+    'Cách nhập giá áp dụng chung cho công ty. Tài khoản mặc định dùng khi nhóm sản phẩm và đối tác không có cấu hình riêng.',
   'defaults.pinned.title': 'Cố định theo chuẩn kế toán',
   'defaults.pinned.hint':
     'Chuẩn kế toán đang dùng quy định công nợ phải thu và phải trả ghi vào các tài khoản này, nên không đổi được. Muốn theo dõi riêng từng khách hàng hay nhà cung cấp, chọn đối tác trên chứng từ.',
@@ -4248,7 +4435,7 @@ const vi: Record<string, string> = {
   'overview.subtitle': 'Kết quả kinh doanh, tình hình tài chính và công nợ lấy thẳng từ sổ đã ghi.',
   'overview.period': 'Kỳ báo cáo',
   'overview.periodHint':
-    'Chọn một khoảng có sẵn, hoặc chọn năm rồi thu hẹp bằng ngày cụ thể. Số liệu kết quả tính trong kỳ; số dư tính đến ngày cuối kỳ. Kỳ so sánh là khoảng thời gian cùng độ dài liền trước.',
+    'Chọn khoảng có sẵn, tháng có chứng từ đã ghi sổ, hoặc năm rồi thu hẹp bằng ngày cụ thể. Số liệu kết quả tính trong kỳ; số dư tính đến ngày cuối kỳ. Kỳ so sánh là khoảng thời gian cùng độ dài liền trước.',
   'overview.preset.today': 'Hôm nay',
   'overview.preset.yesterday': 'Hôm qua',
   'overview.preset.last7': '7 ngày qua',
@@ -4258,6 +4445,7 @@ const vi: Record<string, string> = {
   'overview.preset.lastMonth': 'Tháng trước',
   'overview.preset.last90': '90 ngày qua',
   'overview.byYear': 'Theo năm',
+  'overview.byMonth': 'Tháng có chứng từ đã ghi sổ',
   'overview.custom': 'Thu hẹp trong năm',
   'overview.headline': 'Chỉ số chính',
   'overview.headlineHint': 'So với kỳ liền trước cùng độ dài.',
@@ -4498,6 +4686,29 @@ const vi: Record<string, string> = {
   'move.draftTitle': 'Bút toán nháp',
   'move.collaboration': 'Trao đổi và hoạt động của chứng từ',
   'move.fromStockPicking': 'Từ phiếu kho',
+  'billGrid.edit': 'Sửa dòng hoá đơn NCC',
+  'billMatch.title': 'Đối chiếu đơn mua',
+  'billMatch.ok': 'Khớp đơn mua',
+  'billMatch.mismatch': 'Lệch đơn mua',
+  'billMatch.held': 'Đang tạm giữ',
+  'billMatch.heldTitle': 'Hoá đơn đang tạm giữ',
+  'billMatch.tolerance':
+    'Dung sai giá {tolerance}% trên giá sau chiết khấu. Số lượng không vượt số được lập: đã nhận, hoặc đã đặt với hàng lập hoá đơn theo số đặt.',
+  'billMatch.noTolerance':
+    'Chưa đặt dung sai giá nên không so đơn giá. Số lượng không vượt số được lập: đã nhận, hoặc đã đặt với hàng lập hoá đơn theo số đặt.',
+  'billMatch.quantity': 'Hoá đơn này / Được lập',
+  'billMatch.quantityDetail': 'Đã đặt {ordered} · Đã lập trước {billed}',
+  'billMatch.expectedPrice': 'Giá đơn mua',
+  'billMatch.price': 'Giá hoá đơn',
+  'billMatch.result': 'Đối chiếu',
+  'billMatch.matched': 'Khớp',
+  'billMatch.overQuantity': 'Vượt số lượng',
+  'billMatch.offPrice': 'Lệch giá {drift}%',
+  'billMatch.hold': 'Tạm giữ hoá đơn',
+  'billMatch.release': 'Bỏ tạm giữ',
+  'billMatch.reason': 'Lý do tạm giữ',
+  'billMatch.reasonHelp': 'Nêu điều nhà cung cấp cần sửa. Ghi sổ hoá đơn sẽ tự bỏ tạm giữ.',
+  'billMatch.column': 'Đối chiếu',
   'terms.lines': 'Số mốc thanh toán',
   'action.create': 'Tạo mới',
   'action.save': 'Lưu thay đổi',
@@ -4534,6 +4745,12 @@ const vi: Record<string, string> = {
   'field.amount': 'Số tiền / tỷ lệ',
   'field.paymentAmount': 'Số tiền',
   'field.priceInclude': 'Đã gồm trong giá',
+  'field.taxPriceMode': 'Cách nhập giá',
+  'taxPriceMode.choose': 'Chọn cách nhập giá của công ty',
+  'taxPriceMode.excluded': 'Giá chưa gồm thuế',
+  'taxPriceMode.included': 'Giá đã gồm thuế',
+  'taxPriceMode.help':
+    'Áp dụng cho chứng từ tạo mới của công ty. Chứng từ đã lưu, kể cả nháp, giữ cách tính lúc tạo.',
   'field.includeBaseAmount': 'Cộng vào cơ sở tính thuế',
   'field.includeBaseAmountHint':
     'Số thuế này được cộng vào cơ sở tính của các thuế đứng sau nó. Dùng cho thuế nhập khẩu, khi thuế GTGT hàng nhập khẩu tính trên giá đã gồm thuế nhập khẩu.',
@@ -4643,7 +4860,7 @@ const en: Record<string, string> = {
   'overview.subtitle': 'Result, position, and what is still owed, read straight from the posted ledger.',
   'overview.period': 'Reporting period',
   'overview.periodHint':
-    'Pick a named window, or pick a year and narrow it to exact dates. Results are for the window; balances are as at its last day. The comparison is the window of equal length immediately before it.',
+    'Pick a named window, a month with posted documents, or a year and narrow it to exact dates. Results are for the window; balances are as at its last day. The comparison is the window of equal length immediately before it.',
   'overview.preset.today': 'Today',
   'overview.preset.yesterday': 'Yesterday',
   'overview.preset.last7': 'Last 7 days',
@@ -4653,6 +4870,7 @@ const en: Record<string, string> = {
   'overview.preset.lastMonth': 'Last month',
   'overview.preset.last90': 'Last 90 days',
   'overview.byYear': 'By year',
+  'overview.byMonth': 'Months with posted documents',
   'overview.custom': 'Narrow to exact dates',
   'overview.headline': 'Headline figures',
   'overview.headlineHint': 'Against the preceding window of equal length.',
@@ -4709,7 +4927,7 @@ const en: Record<string, string> = {
   'dashboard.configurationHint': 'Manage the foundations used when posting documents.',
   'dashboard.customerInvoicesHint': 'Sales invoices and outstanding customer balances.',
   'dashboard.vendorBillsHint': 'Purchase documents and supplier obligations.',
-  'menu.defaults': 'Default accounts',
+  'menu.defaults': 'Accounting settings',
   'menu.openingBalances': 'Opening balances',
   'menu.periodCloses': 'Period closes',
   'menu.books': 'Accounting books',
@@ -4837,7 +5055,10 @@ const en: Record<string, string> = {
   'close.check.draft_moves': 'No draft journal entries',
   'close.check.trial_balance': 'Debits equal credits',
   'close.check.localization_evidence': 'Installed-standard evidence',
-  'close.check.bank_reconciled': 'Bank reconciliation',
+  'close.check.bank_reconciled': 'Bank lines all matched',
+  'close.check.cash_counted': 'Cash count differences booked',
+  'close.bankUnmatched': '{count} bank lines not yet matched',
+  'close.cashDifferences': '{count} cash counts with a difference not yet booked',
   'close.check.inventory_closed': 'Inventory close',
   'close.countWarning': '13811/33811 still have balances from stock counts',
   'close.check.assets_tied_out': 'Asset tie-out',
@@ -4882,12 +5103,13 @@ const en: Record<string, string> = {
     'Each item comes from the accounting standard in use. Click Refresh checks to update it.',
   'field.accountingDate': 'Accounting date',
   'field.reason': 'Reason',
-  'defaults.title': 'Default accounts',
+  'defaults.title': 'Accounting settings',
   'defaults.kicker': 'Posting configuration',
   'defaults.subtitle': 'Decide the accounts once, so a document stops asking on every line.',
   'defaults.summary.categories': 'Configured categories',
   'defaults.company.title': 'Company defaults',
-  'defaults.company.hint': 'Used when neither the product category nor the partner says otherwise.',
+  'defaults.company.hint':
+    'Price entry applies company-wide. Default accounts apply when neither the product category nor the partner specifies an account.',
   'defaults.pinned.title': 'Fixed by the accounting standard',
   'defaults.pinned.hint':
     'The accounting standard in use books receivables and payables to these accounts, so they cannot be changed. To follow each customer or supplier separately, pick the partner on the document.',
@@ -5083,6 +5305,29 @@ const en: Record<string, string> = {
   'move.draftTitle': 'Draft entry',
   'move.collaboration': 'Document conversation and activities',
   'move.fromStockPicking': 'From stock transfer',
+  'billGrid.edit': 'Edit vendor bill lines',
+  'billMatch.title': 'Purchase order matching',
+  'billMatch.ok': 'Matches the order',
+  'billMatch.mismatch': 'Does not match',
+  'billMatch.held': 'On hold',
+  'billMatch.heldTitle': 'This bill is on hold',
+  'billMatch.tolerance':
+    'Price tolerance {tolerance}% on the price after discount. Quantities may not exceed the billable quantity: received, or ordered for products billed on ordered quantities.',
+  'billMatch.noTolerance':
+    'No price tolerance is set, so unit prices are not compared. Quantities may not exceed the billable quantity: received, or ordered for products billed on ordered quantities.',
+  'billMatch.quantity': 'This Bill / Billable',
+  'billMatch.quantityDetail': 'Ordered {ordered} · Billed before {billed}',
+  'billMatch.expectedPrice': 'Order Price',
+  'billMatch.price': 'Bill Price',
+  'billMatch.result': 'Matching',
+  'billMatch.matched': 'Matches',
+  'billMatch.overQuantity': 'Over quantity',
+  'billMatch.offPrice': 'Price off by {drift}%',
+  'billMatch.hold': 'Hold Bill',
+  'billMatch.release': 'Release Hold',
+  'billMatch.reason': 'Hold Reason',
+  'billMatch.reasonHelp': 'Say what the vendor needs to correct. Posting the bill releases the hold.',
+  'billMatch.column': 'Matching',
   'terms.lines': 'Due milestones',
   'action.create': 'Create',
   'action.save': 'Save changes',
@@ -5119,6 +5364,12 @@ const en: Record<string, string> = {
   'field.amount': 'Amount / rate',
   'field.paymentAmount': 'Amount',
   'field.priceInclude': 'Included in price',
+  'field.taxPriceMode': 'Price entry',
+  'taxPriceMode.choose': 'Choose the company price entry mode',
+  'taxPriceMode.excluded': 'Tax excluded',
+  'taxPriceMode.included': 'Tax included',
+  'taxPriceMode.help':
+    'Applies to new company documents. Saved documents, including drafts, keep their original calculation.',
   'field.includeBaseAmount': 'Affects tax base',
   'field.includeBaseAmountHint':
     'This tax is added to the base every later tax is computed on. Import duty uses it, so import VAT applies to the price plus the duty.',
@@ -5343,3 +5594,9 @@ for (const [group, values] of Object.entries(selection))
 
 Object.assign(MESSAGES.vi, vi)
 Object.assign(MESSAGES.en, en)
+
+Object.assign(MESSAGES.vi!, followUpMessages.vi)
+Object.assign(MESSAGES.en!, followUpMessages.en)
+
+Object.assign(MESSAGES.vi!, documentMessages.vi)
+Object.assign(MESSAGES.en!, documentMessages.en)

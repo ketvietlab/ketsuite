@@ -6,7 +6,7 @@ import {
   importMoney,
   importAttributeValues,
   exportProductImportCsv,
-} from '../packages/ketsuite/src/modules/product/import-format.ts'
+} from '../packages/ketsuite/src/modules/product/import/format.ts'
 const rejects = (data: string, code: string) =>
   assert.throws(
     () => parseProductImport(data),

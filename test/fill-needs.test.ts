@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Ctx } from '@ketvietlab/ketjs'
-import { functionsNamedBy, mayFor } from '../packages/ketsuite/src/ui/fill-needs.ts'
-import {
-  recordIslandsFor,
-  recordTabsFor,
-} from '../packages/ketsuite/src/modules/product/product-record-tabs.ts'
+import { functionsNamedBy, mayFor, recordIslandsFor } from '../packages/ketsuite/src/ui/fill-needs.ts'
+import { recordTabsFor } from '../packages/ketsuite/src/modules/product_backend/screens/template/record-tabs.ts'
 
 const chatter = '{% if may.product_mail_backend.timeline %}{% island "mail.chatter" %}{% endif %}'
 const activities =

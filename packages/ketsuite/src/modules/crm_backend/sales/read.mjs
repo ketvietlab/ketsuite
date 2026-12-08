@@ -677,9 +677,9 @@ export const createSalesRead = ({
     return {
       ...line,
       name: product?.name ?? (line.name || line.product),
-      net: Math.round(net),
+      net: line.netAmount ?? Math.round(net),
       tax: line.tax ?? 0,
-      taxAmount: Math.round((net * (line.tax ?? 0)) / 100),
+      taxAmount: line.taxAmount ?? Math.round((net * (line.tax ?? 0)) / 100),
     }
   }
 
@@ -759,6 +759,7 @@ export const createSalesRead = ({
         const lines = q.lines.map((line) => lineDetail(state, line))
         return {
           id: q.id,
+          taxPriceMode: q.taxPriceMode ?? null,
           state: q.state,
           version: q.version,
           // A real quotation's order revision, which its commands send back; the demo's has none.
@@ -1143,6 +1144,8 @@ export const createSalesRead = ({
       tags: state.config.tags.filter((tag) => tag.active).map((tag) => ({ id: tag.id, name: tag.name })),
       plans: state.plans.map((p) => ({ id: p.id, name: p.name, tasks: p.tasks.length })),
       products: state.products ?? [],
+      taxPriceMode: state.config.taxPriceMode ?? 'excluded',
+      legacyTaxModes: state.config.legacyTaxModes ?? [],
       sources,
       intakeSources,
       notice: params.get('notice') ? { message: state.lastNotice ?? '', bulk: state.lastBulk ?? [] } : null,
@@ -1170,6 +1173,7 @@ export const createSalesRead = ({
       return {
         ...base,
         ...teamPage(state, actor, params),
+        memberCandidates: state.memberCandidates ?? (demo ? base.people : []),
         // The team page edits the team and its rules in the same dialog as the configuration screen.
         ...(params.get('dialog') === 'config' ? { settings: settings(state, actor) } : {}),
       }

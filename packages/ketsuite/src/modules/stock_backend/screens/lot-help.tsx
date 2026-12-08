@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Theo dõi ngày và cách ly lô
@@ -12,6 +12,8 @@ Danh sách lô có cột **Hạn dùng** và **Trạng thái**, tính lại mỗ
 
 ## Giữ và xuất hàng
 Hệ thống ưu tiên lô có ngày ngừng xuất sớm nhất, dùng hạn dùng khi chưa có ngày ngừng xuất. Lô cách ly, hết hạn hoặc tới ngày ngừng xuất không được giữ thêm hoặc xuất cho khách. Hoàn tất phiếu luôn dùng đúng lô đang giữ.
+
+Kiện của kênh bán ngoài (như Pancake) mà phần còn thiếu chỉ nằm ở lô hết hạn hoặc tới ngày ngừng xuất không bị xuất lô đó. Kiện vào hàng chờ **Vận hành giao hàng** của kênh với lý do riêng **Kiện chỉ còn lô quá ngày loại bỏ**, giao cho Kho, tách khỏi lý do thiếu hàng. Nếu thiếu lẫn lộn (một phần không có tồn) thì kiện vẫn báo thiếu hàng như cũ. Kho kiểm hàng thực tế, huỷ lô quá ngày hoặc nhận lô còn hạn; lần cập nhật sau của sàn cho kiện đó sẽ giữ hàng lại.
 
 Đổi ngày hoặc trạng thái lô sẽ phân bổ lại các phiếu đang giữ chưa lấy hàng. Nếu lô đã được lấy trên phiếu, hãy bỏ lấy hàng trước khi sửa; không đổi lô trên dữ liệu khi hàng thực tế đã được lấy.
 
@@ -42,6 +44,8 @@ The lots list shows **Expiry** and **Status**, worked out each time it opens: **
 
 ## Reservation and delivery
 Reservation prefers the earliest removal date, falling back to expiry. Quarantined, expired and removed lots cannot receive new reservations or be delivered to customers. Completion consumes the exact reserved lot.
+
+A package from an outside sales channel (such as Pancake) whose shortfall lies only in expired or removed lots never issues those lots. It waits in the channel's **Fulfillment operations** queue under its own reason, **Package has only lots past their removal date**, owned by the warehouse and kept apart from a plain shortage. A mixed shortfall, where part has no stock at all, is still reported as a shortage. The warehouse checks the physical goods, scraps the out-of-date lot or receives one still in date; the marketplace's next update of that package reserves again.
 
 Changing dates or status reassigns open, unpicked reservations. Unpick a transfer before changing a lot already picked; its physical stock must stay aligned with its recorded identity.
 

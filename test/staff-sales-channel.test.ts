@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { createTestDeployment } from '@ketvietlab/ketjs/testing'
-import { SALE_STATES } from '../packages/ketsuite/src/modules/sale/functions.ts'
+import { SALE_STATES } from '../packages/ketsuite/src/modules/sale/functions/index.ts'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 type Envelope<T> = { data: T; error: { code: string } | null }

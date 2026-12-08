@@ -1,6 +1,6 @@
 import { marked } from 'marked'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 
 // The work-center guide (Help drawer), in Markdown. It describes ./work-centers-list.tsx,

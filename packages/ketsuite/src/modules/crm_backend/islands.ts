@@ -1,4 +1,4 @@
-import * as ds from '@ketvietlab/design-system'
+import * as ds from 'faifo-design'
 import * as view from '@ketvietlab/ketjs-view'
 import { defineIsland } from '@ketvietlab/ketjs-view'
 import { createSalesIsland } from './sales/island.mjs'

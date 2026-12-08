@@ -6,6 +6,7 @@ import { TRANSFER_KINDS } from './search.ts'
 import { searchMessages } from './search/messages.ts'
 import { landedCostMessages } from './landed-costs/messages.ts'
 import { deliveryMessages } from './delivery/messages.ts'
+import { claimMessages } from './delivery/claim-messages.ts'
 
 export default defineModule({
   name: 'stock_backend',
@@ -15,6 +16,11 @@ export default defineModule({
   // Authorization reads the user module's grants.
   optional: ['user'],
   assets: new URL('./client/', import.meta.url),
+  // K48: a delivery's carrier picker and its four-across rows, drawn by the kit (ui/choice-cards.tsx).
+  styles: [
+    new URL('../../ui/client/choice-cards.css', import.meta.url),
+    new URL('../../ui/client/four-across.css', import.meta.url),
+  ],
   islands,
   functions,
   behaviors: {
@@ -260,6 +266,7 @@ export default defineModule({
       ...searchMessages.vi,
       ...landedCostMessages.vi,
       ...deliveryMessages.vi,
+      ...claimMessages.vi,
       'replenishment.noMatches': 'Không có quy tắc phù hợp',
       'replenishment.noMatchesHint': 'Đổi từ khóa hoặc bộ lọc để tìm lại.',
       'replenishment.denied': 'Bạn không có quyền xem bổ sung hàng.',
@@ -329,6 +336,9 @@ export default defineModule({
       'modal.demand': 'Nhu cầu',
       'modal.done': 'Đã làm',
       'modal.picked': 'Đã lấy hàng',
+      'modal.pickedColumn': 'Đã lấy',
+      'modal.pickedLots': 'Lô đã lấy',
+      'modal.pickingDetail': 'Chi tiết lấy hàng',
       'modal.noProducts': 'Chưa có sản phẩm',
       'modal.noProductsHint': 'Thêm dòng hàng để bắt đầu xử lý phiếu.',
       'modal.noPicked': 'Chưa ghi nhận lấy hàng',
@@ -342,9 +352,26 @@ export default defineModule({
       'modal.receiptHint':
         'Lưu dòng để chuẩn bị nhận hàng. Lô mới và tồn chỉ được ghi khi hoàn tất phiếu. Để trống số lô để tự cấp theo ngày nhập; để trống hạn dùng để tính theo số tháng giữ. Lô đã có giữ nguyên hạn dùng.',
       'modal.quantity': 'Số lượng',
+      'modal.quantity.outgoing': 'Thực xuất',
+      'modal.quantity.incoming': 'Thực nhập',
+      'modal.quantity.internal': 'Thực chuyển',
       'modal.addLine': 'Thêm dòng',
       'modal.saveLines': 'Lưu dòng',
       'modal.addProduct': 'Thêm sản phẩm',
+      'allocation.title': 'Phân bổ',
+      'allocation.hintTitle': 'Giữ trước hàng sắp nhập',
+      'allocation.hint':
+        'Gán số lượng phiếu nhập này mang về cho phiếu xuất hoặc phiếu chuyển đang chờ hàng. Khi hoàn tất phiếu nhập, phần đã gán và đã nhận được giữ cho đúng phiếu đó trước, phần còn lại mới vào hàng đợi giữ hàng.',
+      'allocation.operation': 'Phiếu chờ hàng',
+      'allocation.origin': 'Chứng từ nguồn',
+      'allocation.lacks': 'Còn thiếu',
+      'allocation.allowance': 'Gán tối đa',
+      'allocation.quantity': 'Phân bổ',
+      'allocation.delivered': 'Đã giữ',
+      'allocation.save': 'Lưu phân bổ',
+      'allocation.none': 'Không có phiếu nào đang chờ hàng của phiếu nhập này',
+      'allocation.noneHint':
+        'Phiếu xuất hoặc phiếu chuyển chưa xong (kể cả phiếu nháp), lấy hàng từ nơi phiếu nhập này nhập vào và còn thiếu mặt hàng của nó sẽ hiện ở đây.',
       'modal.saveProducts': 'Lưu sản phẩm',
       'modal.overdelivery': 'Xuất vượt nhu cầu',
       'modal.overdeliveryHint':
@@ -1043,6 +1070,8 @@ export default defineModule({
       'lot.figures.delivered': 'Đã giao',
       'lot.figures.customers': 'Khách đã nhận',
       'transfer.priority': 'Ưu tiên',
+      'transfer.lots': 'Lô trên phiếu',
+      'transfer.lotsEmpty': 'Chưa có dòng lô đã lưu trên phiếu.',
       'transfer.backorderOf': 'Phần còn lại của',
       'transfer.backorder': 'Phần còn lại',
       'transfer.returnOf': 'Trả hàng của',
@@ -1053,7 +1082,7 @@ export default defineModule({
       'transfer.cancelledNotice': 'Lý do hủy',
       'action.cancelTransfer': 'Hủy phiếu',
       'transfer.returnNoticeHint':
-        'Hàng và vị trí theo phiếu xuất. Ghi số khách trả thực tế ở lưới Đã lấy hàng rồi hoàn tất.',
+        'Hàng và vị trí theo phiếu xuất. Ghi số khách trả thực tế ở cột Số lượng của bảng Sản phẩm, tick Đã lấy rồi hoàn tất.',
       'transfer.priorityHelp': 'Phiếu ưu tiên được giữ hàng trước; kho giữ theo ngày thì giữ sớm hơn.',
       'transfer.reservation': 'Giữ hàng',
       'transfer.reserveFrom': 'từ {date}',
@@ -1068,11 +1097,16 @@ export default defineModule({
       'warehouse.reservationDaysBeforeHelp': 'Dùng khi giữ trước ngày dự kiến; 0 là giữ đúng ngày dự kiến.',
       'warehouse.field.reservationDaysBeforePriority': 'Phiếu ưu tiên giữ trước (ngày)',
       'warehouse.field.userIds': 'Nhân viên kho',
+      'warehouse.field.branchId': 'Chi nhánh',
+      'warehouse.field.branchNone': 'Chưa gắn chi nhánh',
+      'warehouse.branchIdHelp':
+        'Chi nhánh mà kho này giao hàng và thu tiền cho. Đơn giao từ kho này thu trước và đặt vận chuyển bằng quỹ tiền mặt của chi nhánh đó.',
       'warehouse.userIdsHelp':
         'Người chỉ được gán một kho sẽ có kho đó chọn sẵn khi lập báo giá, kiểm kê hay phiếu hủy. Người được gán nhiều kho hoặc không được gán kho nào thì tự chọn, trừ khi công ty chỉ có một kho.',
       'warehouse.reservationDaysBeforePriorityHelp':
         'Để trống thì phiếu ưu tiên dùng cùng số ngày như phiếu thường.',
       'action.validate': 'Hoàn tất',
+      'action.validateWithoutCarrier': 'Hoàn tất không qua hãng vận chuyển',
       'action.back': 'Về danh sách',
       'action.validateCreateBackorder': 'Hoàn tất và tạo đơn bù',
       'action.validateNoBackorder': 'Hoàn tất, không tạo đơn bù',
@@ -1175,6 +1209,7 @@ export default defineModule({
       'forecast.kind.transferIn': 'Chuyển tới',
       'forecast.kind.transferOut': 'Chuyển đi',
       'forecast.kind.make': 'Sản xuất',
+      'forecast.kind.purchase': 'Yêu cầu báo giá',
       'state.draft': 'Nháp',
       'state.waiting': 'Chờ hàng',
       'state.confirmed': 'Đã xác nhận',
@@ -1269,6 +1304,7 @@ export default defineModule({
       ...searchMessages.en,
       ...landedCostMessages.en,
       ...deliveryMessages.en,
+      ...claimMessages.en,
       'replenishment.noMatches': 'No matching rules',
       'replenishment.noMatchesHint': 'Change the search or filters.',
       'replenishment.denied': 'You cannot view replenishment.',
@@ -1338,6 +1374,9 @@ export default defineModule({
       'modal.demand': 'Demand',
       'modal.done': 'Quantity done',
       'modal.picked': 'Picked',
+      'modal.pickedColumn': 'Picked',
+      'modal.pickedLots': 'Picked lots',
+      'modal.pickingDetail': 'Picking detail',
       'modal.noProducts': 'No products yet',
       'modal.noProductsHint': 'Add a product line to start processing this transfer.',
       'modal.noPicked': 'No picked quantities yet',
@@ -1351,9 +1390,26 @@ export default defineModule({
       'modal.receiptHint':
         'Save the lines to prepare the receipt. New lots and stock are recorded only when the receipt is completed. Leave the number blank to generate it from that day, or expiry blank to use the product shelf life. Existing lots retain their expiry.',
       'modal.quantity': 'Quantity',
+      'modal.quantity.outgoing': 'Shipped',
+      'modal.quantity.incoming': 'Received',
+      'modal.quantity.internal': 'Moved',
       'modal.addLine': 'Add line',
       'modal.saveLines': 'Save lines',
       'modal.addProduct': 'Add product',
+      'allocation.title': 'Allocation',
+      'allocation.hintTitle': 'Hold incoming goods ahead',
+      'allocation.hint':
+        'Assign what this receipt brings to the deliveries or transfers waiting for those goods. When the receipt is completed, what was assigned and received is held for those operations first; only the rest goes to the reservation queue.',
+      'allocation.operation': 'Waiting operation',
+      'allocation.origin': 'Source document',
+      'allocation.lacks': 'Still lacks',
+      'allocation.allowance': 'Up to',
+      'allocation.quantity': 'Allocated',
+      'allocation.delivered': 'Held',
+      'allocation.save': 'Save allocation',
+      'allocation.none': 'No operation is waiting for what this receipt brings',
+      'allocation.noneHint':
+        'Deliveries or transfers not done yet, drafts included, that take goods from where this receipt puts them and still lack its products appear here.',
       'modal.saveProducts': 'Save products',
       'modal.overdelivery': 'Delivery exceeds demand',
       'modal.overdeliveryHint':
@@ -2065,6 +2121,8 @@ export default defineModule({
       'lot.figures.delivered': 'Delivered',
       'lot.figures.customers': 'Customers reached',
       'transfer.priority': 'Priority',
+      'transfer.lots': 'Lots on this operation',
+      'transfer.lotsEmpty': 'No saved lot lines on this operation yet.',
       'transfer.backorderOf': 'Backorder of',
       'transfer.backorder': 'Backorder',
       'transfer.returnOf': 'Return of',
@@ -2075,7 +2133,7 @@ export default defineModule({
       'transfer.cancelledNotice': 'Why it was cancelled',
       'action.cancelTransfer': 'Cancel transfer',
       'transfer.returnNoticeHint':
-        'Its goods and locations follow the delivery. Record what came back in the Picked grid, then validate.',
+        'Its goods and locations follow the delivery. Record what came back in the Quantity column of Products, tick Picked, then validate.',
       'transfer.priorityHelp':
         'A priority transfer takes goods first and, when the warehouse reserves by date, earlier.',
       'transfer.reservation': 'Reservation',
@@ -2092,11 +2150,16 @@ export default defineModule({
         'Used when reserving before the scheduled date; 0 reserves on the scheduled day.',
       'warehouse.field.reservationDaysBeforePriority': 'Days before for priority transfers',
       'warehouse.field.userIds': 'Warehouse staff',
+      'warehouse.field.branchId': 'Branch',
+      'warehouse.field.branchNone': 'No branch',
+      'warehouse.branchIdHelp':
+        "The branch this warehouse ships and collects money for. Orders shipped from it take money up front and book carriers through that branch's cash fund.",
       'warehouse.userIdsHelp':
         'Someone assigned to one warehouse only has it chosen on a new quotation, count or scrap. Anyone assigned to several, or to none, chooses, unless the company has one warehouse.',
       'warehouse.reservationDaysBeforePriorityHelp':
         'Leave it empty to give priority transfers the same days as the others.',
       'action.validate': 'Validate',
+      'action.validateWithoutCarrier': 'Validate without a carrier',
       'action.back': 'Back to list',
       'action.validateCreateBackorder': 'Validate and create backorder',
       'action.validateNoBackorder': 'Validate without backorder',
@@ -2200,6 +2263,7 @@ export default defineModule({
       'forecast.kind.transferIn': 'Transfer in',
       'forecast.kind.transferOut': 'Transfer out',
       'forecast.kind.make': 'Manufacture',
+      'forecast.kind.purchase': 'Request for quotation',
       'state.draft': 'Draft',
       'state.waiting': 'Waiting',
       'state.confirmed': 'Confirmed',

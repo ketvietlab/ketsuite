@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import {
   address,
   company,
@@ -20,6 +13,7 @@ import {
 
 const probe = defineModule({
   name: 'workflow_probe',
+  depends: ['company', 'user'],
   functions: {
     read: { output: { ok: 'bool' }, handler: () => ({ ok: true }) },
     create: {
@@ -86,7 +80,6 @@ test('user workflow: atomic creation, batch assignment, preview, exact removal a
   await adapter.open()
   t.after(() => adapter.close())
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const run = async (fn: string, args: Record<string, unknown>, actor: string | null = 'root') =>
     (
       await callFn(fn, args, {

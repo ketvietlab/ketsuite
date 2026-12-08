@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { createTestDeployment } from '@ketvietlab/ketjs/testing'
 import {
@@ -25,7 +25,7 @@ import {
   productCompleteness,
   productIssues,
   productMargin,
-} from '../packages/ketsuite/src/modules/product_backend/modal/product-workspace-context.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/template/context.ts'
 
 const modules = [address, partner, company, user, uom, product, pricing, stock, account, sale, purchase]
 const manifest = compose(modules, { headless: true, companies: true })
@@ -41,7 +41,6 @@ const boot = async (t: TestContext) => {
   await adapter.open()
   t.after(() => adapter.close())
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
@@ -313,12 +312,20 @@ test('product workspace: vendor prices valid today, the preferred first', async 
   await price('cheap', 'vendor-b', { sequence: 1, price: '80' })
   await price('expired', 'vendor-b', { sequence: 0, dateEnd: new Date(Date.now() - day).toISOString() })
   await price('upcoming', 'vendor-b', { sequence: 0, dateStart: new Date(Date.now() + day).toISOString() })
+  // A price saved for today alone, as the price form saves days, is valid all day in the company calendar.
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  await price('today-only', 'vendor-a', { sequence: 9, dateStart: today, dateEnd: today })
 
   type Vendor = { id: string; vendor: string; vendorCode: string | null; price: string }
   const rows = await call<Vendor[]>('purchase.listProductVendors', { templateId: 'goods' }, adapter)
   assert.deepEqual(
     rows.map((row) => row.id),
-    ['cheap', 'dear', 'later'],
+    ['cheap', 'dear', 'later', 'today-only'],
   )
   assert.equal(rows[0]!.vendor, 'Vendor B')
   assert.equal(rows[1]!.vendorCode, 'VA-1')
@@ -728,6 +735,8 @@ test('product workspace HTTP: the page reads what the viewer may see from the mo
     ['outOfStock', 'belowCost'],
   )
   assert.equal(admin.data.permissions.orderpoints, true)
+  // P27: who may save an attribute and open its modal manages it from the page (gear, Create).
+  assert.equal(admin.data.permissions.manageAttributes, true)
   assert.equal(admin.data.uomLocked, true, 'P18: the unit is fixed once the product exists, stock or not')
   assert.equal(admin.data.links.forecast, '/admin/stock/forecast?productId=goods%3Adefault&lang=vi')
   assert.ok(admin.messages['stock.error.orderpoint.range'], 'the min/max refusals are worded on the page')
@@ -761,6 +770,7 @@ test('product workspace HTTP: the page reads what the viewer may see from the mo
   assert.deepEqual(read.data.issues, [])
   assert.equal(read.data.permissions.orderpoints, false)
   assert.equal(read.data.permissions.money, false)
+  assert.equal(read.data.permissions.manageAttributes, false, 'no gear nor Create for a reader')
   assert.equal(read.data.links.forecast, null)
   assert.ok(
     !(read.data.completeness as { items: Array<{ key: string }> }).items.some(

@@ -4,6 +4,7 @@ import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { appendContentChange } from '../content.ts'
+import { recordChange } from './command.ts'
 import { recordInventoryChange, syncLedgerCapacity } from '../inventory.ts'
 import {
   ACCOMMODATION_TYPES,
@@ -59,7 +60,28 @@ export const savePropertyHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
     countryId: null as string | null,
     divisionId: raw.divisionId ? String(raw.divisionId) : null,
   })
+  // Older callers omit address/contact fields. Omission preserves facts; an explicit null clears them.
+  for (const [field, alias] of [
+    ['street1', 'street'],
+    ['street2', 'street2'],
+    ['locality', 'city'],
+    ['postalCode', 'zip'],
+    ['divisionText', 'state'],
+    ['divisionId', 'divisionId'],
+  ] as const)
+    if (!Object.hasOwn(raw, field) && !Object.hasOwn(raw, alias))
+      args[field] = current?.[field] == null ? null : String(current[field])
+  if (!['countryId', 'countryCode', 'country'].some((field) => Object.hasOwn(raw, field))) {
+    args.countryCode = current?.countryCode ? String(current.countryCode) : null
+    args.countryId = current?.countryId ? String(current.countryId) : null
+  }
   const errors: Issue[] = []
+  const email = cleanText(raw.reservationEmail)
+  const phone = cleanText(raw.reservationPhone)
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
+    errors.push(issue('reservationEmail', 'contact_email'))
+  if (phone.length > 64 || /[\r\n]/.test(phone)) errors.push(issue('reservationPhone', 'contact_phone'))
+  if (Object.hasOwn(raw, 'street1') && !args.street1) errors.push(issue('street1', 'required'))
   if (!args.branchId) {
     const B = ctx.table('company.Branch')
     const central = await ctx.db.one(from(B).where(eq(B.rootKey, ctx.scope.company), eq(B.active, true)))
@@ -115,10 +137,30 @@ export const savePropertyHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
         countryId: args.countryCode,
         divisionId: args.divisionId,
       })
-      if (checked.issues.length) return { ok: false, errors: checked.issues }
+      if (checked.issues.length)
+        return {
+          ok: false,
+          errors: checked.issues.map((entry) => ({
+            ...entry,
+            messageKey:
+              entry.field === 'divisionId' &&
+              ['address.error.required', 'address.error.requiredLevel'].includes(entry.code)
+                ? 'hospitality_core.validation.property_division_required'
+                : entry.code,
+          })),
+        }
       args.countryId = args.countryCode
     } else if (args.divisionId) {
-      return { ok: false, errors: [{ field: 'divisionId', code: 'address.error.catalogNotInstalled' }] }
+      return {
+        ok: false,
+        errors: [
+          {
+            field: 'divisionId',
+            code: 'address.error.catalogNotInstalled',
+            messageKey: 'address.error.catalogNotInstalled',
+          },
+        ],
+      }
     }
   }
   if (errors.length) return failure(...errors)
@@ -138,12 +180,47 @@ export const savePropertyHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
       businessDate: dateKeyIn(new Date(), args.timezone),
       inspectionRequired: false,
     })
-    if (result.ok)
+    if (result.ok) {
+      const changedFields = Object.keys(raw).filter(
+        (field) =>
+          !['requestKey', 'expectedVersion', 'id', 'reservationEmail', 'reservationPhone'].includes(field) &&
+          String(args[field] ?? '') !== String(current?.[field] ?? ''),
+      )
+      if (Object.hasOwn(raw, 'reservationEmail') || Object.hasOwn(raw, 'reservationPhone')) {
+        const C = tx.table('hospitality_core.PropertyContact')
+        const contact = await tx.db.one(
+          from(C).where(
+            eq(C.companyId!, tx.scope.company),
+            eq(C.propertyId, args.id),
+            eq(C.type, 'reservation'),
+          ),
+        )
+        const values = {
+          email: Object.hasOwn(raw, 'reservationEmail') ? email || null : (contact?.email ?? null),
+          phone: Object.hasOwn(raw, 'reservationPhone') ? phone || null : (contact?.phone ?? null),
+        }
+        if (values.email !== (contact?.email ?? null)) changedFields.push('reservationEmail')
+        if (values.phone !== (contact?.phone ?? null)) changedFields.push('reservationPhone')
+        if (contact) await tx.db.update('hospitality_core.PropertyContact', { id: contact.id }, values)
+        else if (values.email || values.phone)
+          await tx.db.insert('hospitality_core.PropertyContact', {
+            id: `property:${args.id}:reservation`,
+            propertyId: args.id,
+            type: 'reservation',
+            name: args.publicName || args.name,
+            ...values,
+          })
+      }
       await appendContentChange(tx, {
         propertyId: args.id,
         resourceType: 'property',
         resourceId: args.id,
       })
+      await recordChange(tx, args.id, args.id, 'saveProperty', {
+        created: !current,
+        changedFields,
+      })
+    }
     return result
   })
 }
@@ -157,6 +234,8 @@ export const savePropertyFunction = defineFn({
     code: 'text',
     name: 'text',
     publicName: 'text?',
+    reservationEmail: 'text?',
+    reservationPhone: 'text?',
     accommodationType: 'text',
     timezone: 'text?',
     defaultCheckIn: 'text?',
@@ -195,7 +274,10 @@ export const savePropertyFunction = defineFn({
     'write:hospitality_core.CommandReceipt',
     'read:hospitality_core.Property',
     'write:hospitality_core.Property',
+    'read:hospitality_core.PropertyContact',
+    'write:hospitality_core.PropertyContact',
     'write:hospitality_core.ContentChange',
+    'write:hospitality_core.OperationalChange',
     'read:hospitality_core.CancellationPolicy',
     'read:company.Branch',
     'read:address.Country',

@@ -11,6 +11,7 @@ import { localizeGeneratedRecords } from '../generated-names.ts'
 import { stockReportSearch } from '../reports/search.ts'
 import { STOCK_REPORTS, reportHref, reportQuery } from '../reports/shared.ts'
 import type { ReportAnswer, ReportRow, StockReport } from '../reports/shared.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 
 /** A civil day, `YYYY-MM-DD`, as the stock screens print one. */
 export const dayText = (value: unknown): string => {
@@ -37,8 +38,7 @@ type Report = {
   ) => Promise<Built>
 }
 
-const numbers = (_: Translator) =>
-  new Intl.NumberFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 6 })
+const numbers = (_: Translator) => (value: number) => formatNumber(_.locale, value, 6)
 const sum = (rows: ReportRow[], key: string) =>
   rows.reduce((total, row) => (row[key] == null ? total : addDecimals(total, String(row[key]))), '0')
 
@@ -141,7 +141,7 @@ export const moveAnalysisDataRoute = reportDataRoute({
   build: async (ctx, _, url, req, warehouse) => {
     const answer = (await ctx.call('stock.listMoveAnalysis', { warehouseId: warehouse }, url, req)) as Row
     const quantity = numbers(_)
-    const count = (value: unknown) => (value == null ? '' : quantity.format(Number(value)))
+    const count = (value: unknown) => (value == null ? '' : quantity(Number(value)))
     const money = (value: unknown) => (value == null ? '' : formatMoney(_, value, answer.currency))
     const rows: ReportRow[] = ((answer.rows as Row[]) ?? []).map((row) => ({
       id: String(row.id),
@@ -212,7 +212,7 @@ export const agingDataRoute = reportDataRoute({
       ...Object.fromEntries(
         ['quantity', 'age30', 'age60', 'age90', 'ageOlder'].map((key) => [
           `${key}Text`,
-          quantity.format(Number(row[key])),
+          quantity(Number(row[key])),
         ]),
       ),
       oldestText: dayText(row.oldest),
@@ -267,7 +267,7 @@ export const moveHistoryDataRoute = reportDataRoute({
       kind: String(row.kind),
       kindText: _(`stock_backend.analysis.kind.${String(row.kind)}`),
       quantity: Number(row.quantity),
-      quantityText: quantity.format(Number(row.quantity)),
+      quantityText: quantity(Number(row.quantity)),
       uomName: String(row.uomName ?? ''),
     }))
     return {

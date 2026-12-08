@@ -1,7 +1,7 @@
 import { json, text, type Route, type ServeContext, type Row } from '@ketvietlab/ketjs'
 import { defineIsland } from '@ketvietlab/ketjs-view'
-import { recordPanelLoading } from '../../../ui/record-modal.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { recordPanelLoading } from '../../../ui/record-islands.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 export const warningPreviewIsland = defineIsland<{ id: string; title: string; loading?: string }>()({
   props: { id: 'text', title: 'text', loading: 'text?' },
   key: ['id'],
@@ -38,7 +38,7 @@ export const warningPreviewRoute =
     return json({
       data: { ...data, lang },
       messages: {
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
         'sale_backend.warning.title': ctx.translate(lang)('sale_backend.warning.title'),
       },
     })
@@ -70,7 +70,7 @@ export const customerWarningRoute =
     return json({
       data: { record, lang, save: await ctx.allows('sale.savePartnerWarning', url, req) },
       messages: {
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
         ...Object.fromEntries(
           Object.entries(manifest.messages?.[lang] ?? {}).filter(
             ([key]) => key.startsWith('sale_backend.') || key.startsWith('sale.'),

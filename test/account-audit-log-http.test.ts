@@ -146,7 +146,9 @@ test('an edit to the configuration is logged as the fields it changed, before an
   await app.client.call('account.saveTax', {
     ...Object.fromEntries(
       Object.entries(tax).filter(
-        ([key, value]) => value !== null && !['companyId', 'revision'].includes(key),
+        // The price-included flags are read from the company's setting; a tax does not save them.
+        ([key, value]) =>
+          value !== null && !['companyId', 'revision', 'priceInclude', 'legacyPriceInclude'].includes(key),
       ),
     ),
     description: 'Thuế GTGT đầu ra',
@@ -190,7 +192,8 @@ test('an edit to the configuration is logged as the fields it changed, before an
   const defaults = await page(
     await app.client.get(`${path}?lang=en&event=${encodeURIComponent(String(of('defaults')?.id))}`),
   )
-  has(defaults, /Edited · Default accounts/)
+  // The defaults screen is the company's accounting settings (#2061).
+  has(defaults, /Edited · Accounting settings/)
   has(defaults, /href="\/admin\/accounting\/defaults\?lang=en"/)
   has(defaults, />REV\.OTHER · Other revenue</)
 })

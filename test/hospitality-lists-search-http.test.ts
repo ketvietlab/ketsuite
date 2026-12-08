@@ -108,11 +108,11 @@ test('hospitality properties HTTP: the list is the results island, and a URL the
 
   const grouped = await (await app.client.get(`${PROPERTIES}?lang=vi&group=accommodationType`)).text()
   assert.match(grouped, /data-island="backend\.search-filter"/)
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
-  const open = grouped.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
+  assert.match(grouped, /data-ui="ft-group-toggle"/)
+  assert.doesNotMatch(grouped, /data-ui="ft-row"/)
+  const open = grouped.match(/data-ui="ft-group-toggle" href="([^"]+)" aria-expanded="false"/)
   assert.ok(open, 'a group must be expandable')
-  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="kt-row"/)
+  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="ft-row"/)
 })
 
 test('hospitality lists HTTP: the old bar applies and saves searches through the shared functions', async (t) => {

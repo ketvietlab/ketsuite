@@ -4,7 +4,7 @@ import { callFn, compose, defineModule, text, type Row } from '@ketvietlab/ketjs
 import { channelCommandId, defineChannelRoute, openApiDocument } from '@ketvietlab/ketsuite'
 import type { PosIdentity } from '@ketvietlab/ketsuite'
 import { ketsuite } from '@ketvietlab/ketsuite/deployment'
-import { migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 
 const route = () => () => async () => text('ok')
 
@@ -464,7 +464,6 @@ test('idempotency: the same caller key with a different body is a conflict', asy
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions([command])
   try {
     await callFn(
       'command.save',

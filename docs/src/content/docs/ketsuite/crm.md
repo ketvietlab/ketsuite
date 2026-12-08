@@ -103,7 +103,11 @@ or falls through to the team's `assignmentMode`:
 - `capacity` — the member with the most headroom against their `capacity` wins.
 
 Both routing modes read `TeamMember`. Open **Configuration → Teams**, then open a team row to manage
-its members on the team page. Capacity is a routing weight rather than a maximum record count. A team
+its members on the team page. The Add member picker lists active internal users with membership in
+the current company, including new hires with no CRM work. Only actors allowed to save team members
+receive this separate ID/name candidate list; ordinary owner filters keep their existing audience.
+Existing members are omitted when adding and retained when editing. The save command rechecks
+active user, company membership and duplicate team membership. Capacity is a routing weight rather than a maximum record count. A team
 with no members can only be assigned by hand. An ordinary agent can atomically claim only unassigned
 work in one of their queues and can claim it only for themselves.
 
@@ -451,7 +455,7 @@ hidden values and the rule fields the island reveals. No custom style sheet is r
 Focused verification in the Cosmetic dependency boundary:
 
 ```sh
-# Run from: ketsuite/ (focused checks, not the full repository test suite)
+# Run from: faifosuite/ (focused checks, not the full repository test suite)
 ./node_modules/.bin/tsc -p tsconfig.crm-import.json --pretty false
 node --test .build/test/crm-import-format.test.js .build/test/crm-import-domain.test.js
 KET_CRM_IMPORT_PG=1 node --test .build/test/crm-import-domain.test.js

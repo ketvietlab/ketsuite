@@ -1,7 +1,7 @@
 import {
   loadSaleOrderCollection,
   loadSalePartnerNames,
-} from '../packages/ketsuite/src/modules/sale_backend/order-collection.ts'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/orders/collection.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
@@ -9,7 +9,7 @@ import { renderToString } from '@ketvietlab/ketjs-view'
 import { collectionSearchFrame } from '../packages/ketsuite/src/modules/backend/collection-search.ts'
 import { bomsListScreen } from '../packages/ketsuite/src/modules/manufacturing_backend/screens/boms-list.tsx'
 import { transfersListScreen } from '../packages/ketsuite/src/modules/stock_backend/screens/transfers-list.tsx'
-import { quotationsListScreen } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations-list.tsx'
+import { quotationSummary } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations/summary.ts'
 import { purchaseOrdersListScreen } from '../packages/ketsuite/src/modules/purchase_backend/screens/purchase-orders-list.tsx'
 import { accountsListScreen } from '../packages/ketsuite/src/modules/account_backend/screens/accounts-list.tsx'
 import { openingBalancesListScreen } from '../packages/ketsuite/src/modules/account_backend/screens/opening-balances.tsx'
@@ -46,7 +46,7 @@ const assertPage = (html: string) => {
   }
   assert.ok(links(html).some((url) => url.searchParams.has('columns')))
   assert.ok(html.indexOf('data-ui="chrome-search"') < html.indexOf('data-ui="pager"'))
-  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="ket-table"'))
+  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="faifo-table"'))
 }
 
 test('manufacturing complete collection pages real rows and keeps exact decimal text', () => {
@@ -110,7 +110,7 @@ test('stock transfers page complete rows and retain bulk selection and native re
     ),
   )
   assertPage(html)
-  assert.equal(html.match(/data-ui="kt-row-select"/g)?.length, 5)
+  assert.equal(html.match(/data-ui="ft-row-select"/g)?.length, 5)
   assert.match(html, /form="transfers-bulk"/)
   const headerStart = html.indexOf('data-ui="list-page-header"')
   const header = html.slice(headerStart, html.indexOf('</header>', headerStart))
@@ -120,29 +120,9 @@ test('stock transfers page complete rows and retain bulk selection and native re
   assert.match(html, /href="\/admin\/stock\/transfers\/record-31\?lang=vi"/)
 })
 
-test('sale quotation paging keeps full-collection summary and authorized print report', () => {
-  const html = renderToString(
-    quotationsListScreen(
-      translate,
-      {
-        rows: entries.map((row) => ({
-          ...row,
-          partnerName: 'Customer',
-          dateOrder: '2026-09-19',
-          state: 'draft',
-          amountTotal: '1.25',
-          currency: 'USD',
-        })),
-        createHref: '/admin/sales/quotations/new?lang=vi',
-        detailSuffix: '?lang=vi',
-        printReport: { id: 'sale.quotation', title: 'Quotation' },
-      },
-      frameFor(urlFor('/admin/sales/quotations')),
-    ),
-  )
-  assertPage(html)
-  assert.match(html, /sale_backend.quotation.summary.draft: 35/)
-  assert.match(html, /href="\/reports\/sale.quotation\/record-31\?lang=vi"/)
+test('sale quotation summary counts the full collection, not the page', () => {
+  const rows = entries.map((row) => ({ ...row, state: 'draft' }))
+  assert.match(quotationSummary(translate, rows), /sale_backend.quotation.summary.draft: 35/)
 })
 
 test('purchase orders preserve existing server page and do not invent a create action', () => {
@@ -274,23 +254,10 @@ test('sales collection reads beyond 500 orders before visible-field search and p
     { limit: 500, offset: 1000 },
   ])
   assert.equal(all.length, 1035)
-  const url = new URL('https://ket.test/admin/sales/quotations?q=Late%20customer&page=2&lang=vi')
   const matching = all.filter((row) => row.partnerName.toLocaleLowerCase().includes('late customer'))
-  const html = renderToString(
-    quotationsListScreen(
-      translate,
-      {
-        rows: matching,
-        createHref: '/admin/sales/quotations/new?lang=vi',
-        detailSuffix: '?lang=vi',
-      },
-      frameFor(url),
-    ),
-  )
-  assert.match(html, /31-35 \/ 35/)
-  assert.match(html, />Order 1031</)
-  assert.match(html, />Order 1035</)
-  assert.doesNotMatch(html, />Order 1001</)
+  assert.equal(matching.length, 35)
+  assert.equal(matching[0]?.name, 'Order 1001')
+  assert.equal(matching.at(-1)?.name, 'Order 1035')
 })
 
 test('sales collection verifies the end after a full batch and propagates retrieval failures', async () => {

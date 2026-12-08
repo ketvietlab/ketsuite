@@ -4,7 +4,7 @@ description: Track the production commerce UI migration from the approved Websit
 ---
 
 This is the production UI tracker for **commerce**, composed in
-`apps/ketsuite/apps/commerce.ts`. The mock remains the visual reference in
+`apps/faifosuite/apps/commerce.ts`. The mock remains the visual reference in
 `design/website`; its completed checks do not count as production verification.
 
 ## Scope and completion criteria
@@ -154,10 +154,10 @@ No deployment or package publication was performed.
 
 ## Commands and build boundary
 
-Run from `ketsuite/`:
+Run from `faifosuite/`:
 
 ```sh
-# Run from: ketsuite/
+# Run from: faifosuite/
 node --test .build/test/website-studio-host-coverage-http.test.js .build/test/website-studio-screen-help.test.js .build/test/website-studio-theme-logo.test.js .build/test/website-studio-ssr-http.test.js
 node --test --test-name-pattern='Studio images|site logo' .build/test/website-studio-images-http.test.js
 node tools/design-system-inventory.mjs --check

@@ -79,11 +79,11 @@ test('flow lists HTTP: the sprint bar replaces the GET search and drives the sam
   assert.match(both, /data-row="sprint-two"/)
 
   const grouped = await (await app.client.get(`${SPRINTS}?lang=vi&group=state`)).text()
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
-  const open = grouped.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
+  assert.match(grouped, /data-ui="ft-group-toggle"/)
+  assert.doesNotMatch(grouped, /data-ui="ft-row"/)
+  const open = grouped.match(/data-ui="ft-group-toggle" href="([^"]+)" aria-expanded="false"/)
   assert.ok(open, 'a group must be expandable')
-  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="kt-row"/)
+  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="ft-row"/)
 })
 
 test('flow lists HTTP: epics and documents carry the bar over their own paged reads', async (t) => {

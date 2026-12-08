@@ -208,13 +208,16 @@ test('K30/K24 the transfer grid takes each line in place: lot by move, receipt l
   )
 })
 
-test('K30 the grid replaces every per-line dialog, and completing waits for saved lines', () => {
+test('K30 line by line picking is the picking detail dialog, and completing waits for saved lines', () => {
+  // The page holds one products grid; each line, with its lot, receipt lot and price, is in the dialog.
   const body = html(transfer.body!(context()))
-  assert.match(body, /<form[^>]*id="stock-transfer-lines-form"/)
-  assert.match(body, /data-island="backend\.ket-grid"/)
-  assert.match(body, /stock_backend\.modal\.saveLines/)
+  assert.doesNotMatch(body, /stock-transfer-lines-form/)
+  assert.match(body, /data-record-dialog="picking"/)
   assert.match(body, /stock_backend\.modal\.receiptHint/)
-  assert.doesNotMatch(body, /data-record-dialog="(line|receipt|cost)"/)
+  const detail = html(transfer.dialogs!.picking!.view(context()))
+  assert.match(detail, /<form[^>]*id="stock-transfer-lines-form"/)
+  assert.match(detail, /data-island="backend\.ket-grid"/)
+  assert.match(detail, /stock_backend\.modal\.saveLines/)
   assert.equal(transfer.dialogs?.line ?? transfer.dialogs?.receipt ?? transfer.dialogs?.cost, undefined)
   assert.ok(transfer.observeDrafts?.includes('lines'))
   const complete = (changed: boolean) =>
@@ -223,9 +226,9 @@ test('K30 the grid replaces every per-line dialog, and completing waits for save
     )![0]
   assert.doesNotMatch(complete(false), /disabled/)
   assert.match(complete(true), /disabled/)
-  // A refused save names what went wrong above the grid.
+  // A refused save names what went wrong above the detail grid.
   const refused = html(
-    transfer.body!(
+    transfer.dialogs!.picking!.view(
       context(
         {},
         { fieldError: (field: string) => (field === 'lines' ? 'Số lượng không hợp lệ' : undefined) },
@@ -236,13 +239,13 @@ test('K30 the grid replaces every per-line dialog, and completing waits for save
   // Every refusal of the save lands on the grid's own field, so the modal does not repeat it on top.
   for (const field of ['quantity', 'moveId', 'expectedRevision', 'id'])
     assert.equal(transfer.commands!.lines!.issueField!(field, new FormData(), context()), 'lines')
-  // Without savePickingLines, or once the transfer is done, the lines are read only.
+  // Without savePickingLines, or once the transfer is done, what was picked is read only.
   for (const reader of [
     context({ permissions: { saveMoveLine: true, prepareReceiptLot: true } }),
     context({ record: { id: 't1', state: 'done', moves } }),
   ]) {
     const view = html(transfer.body!(reader))
-    assert.doesNotMatch(view, /backend\.ket-grid|stock-transfer-lines-form/)
+    assert.doesNotMatch(view, /backend\.ket-grid|stock-transfer-lines-form|data-record-dialog="picking"/)
     assert.match(view, /BATCH-1/)
   }
   // A transfer without receipts carries no receipt hint.

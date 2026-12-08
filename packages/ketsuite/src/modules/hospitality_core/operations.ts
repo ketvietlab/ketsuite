@@ -1,3 +1,4 @@
+import { propertyReadScope, stayReadScope } from './functions/property-read-scope.ts'
 import { roomFitsStay } from './functions/room-capacity.ts'
 import { reservationEarlyBenefit } from './functions/guest-benefits.ts'
 import {
@@ -17,6 +18,7 @@ import {
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../user/authorization.ts'
 import {
   claimVersion,
+  hasPropertyScope,
   readRecord,
   propertyAccess,
   recordChange,
@@ -199,6 +201,8 @@ const bookingTypeIssues = (bookingType: string, property: Row | null, roomType: 
 
 export const planReservation = async (ctx: Ctx, args: ReservationPlanInput) => {
   const property = await record(ctx, 'hospitality_core.Property', args.propertyId)
+  if (property && !hasPropertyScope(ctx, property))
+    return { ok: false, errors: [issue('propertyId', 'property_missing')] }
   const roomType = await record(ctx, 'hospitality_core.RoomType', args.roomTypeId)
   if (property && (property.active !== true || (property.lifecycle && property.lifecycle !== 'active')))
     return { ok: false, errors: [issue('propertyId', 'property_not_open')] }
@@ -662,6 +666,152 @@ const closeHold = async (ctx: Ctx, stayId: unknown, reason: string): Promise<voi
   await ctx.db.update('hospitality_core.RoomAssignment', { id: held.id }, { state: 'closed', reason })
 }
 
+/** Shared read plan for preview and commit; no ledger or receipt is written here. */
+export async function planStayDeparture(
+  ctx: Ctx,
+  args: Record<string, unknown>,
+): Promise<{
+  errors: Issue[]
+  stay?: Row
+  reservation?: Row
+  property?: Row
+  schedule?: Schedule
+  previousDates?: string[]
+  nextDates?: string[]
+  timestamp?: string
+  unchanged?: boolean
+  finance?: {
+    folioVersion: number
+    billingMode: string
+    roomAmountRecorded: string
+    folioAmountBefore: string
+    folioAmountAfter: string
+    nextBillDate: unknown
+  }
+}> {
+  const fail = (field: string, code: string) => ({ errors: [issue(field, code)] })
+  const stay = await record(ctx, 'hospitality_core.Stay', args.stayId)
+  if (!stay) return fail('stayId', 'stay_missing')
+  const property = await record(ctx, 'hospitality_core.Property', stay.propertyId)
+  if (!property || !hasPropertyScope(ctx, property)) return fail('stayId', 'stay_missing')
+  if (stay.state !== 'checked_in') return fail('state', 'stay_cannot_adjust_departure')
+  const reservation = await record(ctx, 'hospitality_core.Reservation', stay.reservationId)
+  if (reservation?.state !== 'checked_in') return fail('state', 'transition_conflict')
+  if (args.reason != null && (!String(args.reason).trim() || String(args.reason).trim().length > 500))
+    return fail('reason', 'amendment_reason')
+  const calculated = scheduleOf(
+    stay.bookingType,
+    stay.checkIn,
+    args.checkOut,
+    stay.rate,
+    String(property.timezone ?? 'UTC'),
+  )
+  if (calculated.errors.length || !calculated.schedule) return { errors: calculated.errors }
+  const schedule = calculated.schedule
+  const unchanged = schedule.checkOut === new Date(String(stay.checkOut)).toISOString()
+  const at = date(args.at) ?? new Date()
+  if (!unchanged && date(schedule.checkOut)! <= at) return fail('checkOut', 'departure_not_future')
+  const previousDates =
+    stay.bookingType === 'hourly'
+      ? []
+      : occupancyDates(stay.checkIn, stay.checkOut, String(property.timezone ?? 'UTC'))
+  const nextDates =
+    stay.bookingType === 'hourly'
+      ? []
+      : occupancyDates(stay.checkIn, schedule.checkOut, String(property.timezone ?? 'UTC'))
+  if (nextDates.length > 366) return { errors: [issue('checkOut', 'inventory_horizon', { count: 366 })] }
+  const checkoutDay = dateKeyIn(new Date(schedule.checkOut), String(property.timezone ?? 'UTC'))
+  // Closing a date has earned its room nights. A future civil timestamp can
+  // still belong to that closed business day, especially after an early close.
+  if (
+    !unchanged &&
+    (property.closingDate || (property.businessDate && checkoutDay < String(property.businessDate)))
+  )
+    return fail('checkOut', 'business_date_locked')
+  if (!unchanged && schedule.checkOut < String(stay.checkOut)) {
+    const snapshots = await ctx.db.select('hospitality_core.RoomNightSnapshot', {
+      reservationId: reservation.id,
+    })
+    if (snapshots.some((night) => String(night.auditDate) >= checkoutDay))
+      return fail('checkOut', 'business_date_locked')
+  }
+  const folio = await record(ctx, 'hospitality_core.Folio', stay.folioId)
+  if (folio?.state !== 'open') return fail('folioId', 'folio_not_open')
+  if (args.expectedFolioVersion != null && Number(args.expectedFolioVersion) !== Number(folio.version))
+    return fail('review', 'amendment_review_changed')
+  const charges = await ctx.db.select('hospitality_core.Charge', {
+    folioId: folio.id,
+    stayId: stay.id,
+    type: 'room',
+    state: 'active',
+  })
+  const roomCharge = charges.find((charge) => charge.id === `${String(reservation.id)}:room`)
+  if (stay.billingMode === 'upfront' && !roomCharge) return fail('folioId', 'room_charge_missing')
+  // Recurring rent is posted by the audit, never rewritten by a schedule edit.
+  if (
+    !unchanged &&
+    stay.billingMode === 'recurring' &&
+    charges.some(
+      (charge) =>
+        String(charge.sourceKey ?? '').startsWith(`rent:${String(stay.id)}:`) &&
+        String(charge.serviceDate) >= checkoutDay,
+    )
+  )
+    return fail('checkOut', 'departure_rent_recorded')
+  const finance = {
+    folioVersion: Number(folio.version),
+    billingMode: String(stay.billingMode),
+    roomAmountRecorded: charges.reduce((sum, charge) => addDecimals(sum, String(charge.amount)), '0'),
+    folioAmountBefore: String(folio.amountTotal),
+    folioAmountAfter:
+      stay.billingMode === 'upfront'
+        ? addDecimals(
+            subtractDecimals(String(folio.amountTotal), String(roomCharge!.amount)),
+            schedule.amountTotal,
+          )
+        : String(folio.amountTotal),
+    nextBillDate: stay.nextBillDate && String(stay.nextBillDate) < checkoutDay ? stay.nextBillDate : null,
+  }
+  const errors: Issue[] = []
+  if (!unchanged) {
+    const previous = new Set(previousDates)
+    const added = nextDates.filter((day) => !previous.has(day))
+    if (added.length)
+      errors.push(...(await quoteAvailability(ctx, stay.propertyId, stay.roomTypeId, added)).errors)
+    if (
+      stay.bookingType === 'hourly' &&
+      (await hourlyAvailable(
+        ctx,
+        stay.propertyId,
+        stay.roomTypeId,
+        schedule.checkIn,
+        schedule.checkOut,
+        reservation.id,
+      )) < Number(stay.roomQuantity ?? 1)
+    )
+      errors.push(issue('checkOut', 'no_availability_hourly'))
+    // Capacity of a type does not imply the occupied room is free for the extension.
+    if (
+      stay.currentRoomId &&
+      schedule.checkOut > String(stay.checkOut) &&
+      (await roomTakenBetween(ctx, stay.currentRoomId, String(stay.checkOut), schedule.checkOut, stay.id))
+    )
+      errors.push(issue('checkOut', 'departure_room_conflict'))
+  }
+  return {
+    errors,
+    stay,
+    reservation,
+    property,
+    schedule,
+    previousDates,
+    nextDates,
+    timestamp: at.toISOString(),
+    unchanged,
+    finance,
+  }
+}
+
 /** Booking aggregate creation, shared by the API and atomic desk intake. Caller rolls back on failure. */
 export async function createReservationBooking(
   ctx: Ctx,
@@ -934,6 +1084,8 @@ export const operations: Record<string, FnSpec> = {
       children: 'int',
       rate: 'decimal',
       at: 'datetime?',
+      expectedAmountTotal: 'decimal?',
+      reason: 'text?',
     },
     output: { ok: 'bool', id: 'id?', amountTotal: 'decimal?', errors: 'json?' },
     effects: [
@@ -945,6 +1097,8 @@ export const operations: Record<string, FnSpec> = {
       'read:hospitality_core.Folio',
       'read:hospitality_core.RoomNightSnapshot',
       'read:hospitality_core.Charge',
+      'read:hospitality_core.RoomAssignment',
+      'write:hospitality_core.RoomAssignment',
       'write:hospitality_core.Reservation',
       'write:hospitality_core.Stay',
       'write:hospitality_core.StayGuest',
@@ -975,6 +1129,14 @@ export const operations: Record<string, FnSpec> = {
       const errors = plan.errors.filter((problem) => problem.code !== 'no_availability')
       if (!partner) errors.push(issue('partnerId', 'partner_missing'))
       if (errors.length || !plan.schedule) return failure(...errors)
+
+      if (
+        args.expectedAmountTotal != null &&
+        compareDecimals(String(args.expectedAmountTotal), plan.schedule.amountTotal) !== 0
+      )
+        return failure(issue('review', 'amendment_review_changed'))
+      if (args.reason != null && (!String(args.reason).trim() || String(args.reason).trim().length > 500))
+        return failure(issue('reason', 'amendment_reason'))
 
       const property = plan.property!
       const previousDates =
@@ -1024,6 +1186,13 @@ export const operations: Record<string, FnSpec> = {
               dateTo: plan.inventoryDates.at(-1)!,
               aggregateId: reservation.id,
             })
+
+          if (
+            reservation.roomTypeId !== args.roomTypeId ||
+            reservation.checkIn !== schedule.checkIn ||
+            reservation.checkOut !== schedule.checkOut
+          )
+            await closeHold(tx, stay.id, 'reservation_amended')
 
           const changedStay = await tx.db.compareAndSet(
             'hospitality_core.Stay',
@@ -1115,6 +1284,7 @@ export const operations: Record<string, FnSpec> = {
     input: { propertyId: 'id?', state: 'text?', from: 'datetime?', to: 'datetime?' },
     output: reservationOutput,
     effects: [
+      'read:hospitality_core.Property',
       'read:hospitality_core.Reservation',
       'read:partner.Partner',
       'read:hospitality_core.RoomType',
@@ -1124,7 +1294,7 @@ export const operations: Record<string, FnSpec> = {
     handler: async (ctx: Ctx, args) => {
       const R = ctx.table('hospitality_core.Reservation')
       let query = from(R).orderBy(asc(R.checkIn)).preload('partner', 'roomType', 'stay')
-      if (args.propertyId) query = query.where(eq(R.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, R.propertyId, args.propertyId))
       if (args.state) query = query.where(eq(R.state, args.state))
       const start = args.from ? date(args.from) : null
       const end = args.to ? date(args.to) : null
@@ -1311,6 +1481,7 @@ export const operations: Record<string, FnSpec> = {
     input: { propertyId: 'id?', state: 'text?', from: 'datetime?', to: 'datetime?' },
     output: stayOutput,
     effects: [
+      'read:hospitality_core.Property',
       'read:hospitality_core.Stay',
       'read:partner.Partner',
       'read:hospitality_core.RoomType',
@@ -1324,7 +1495,7 @@ export const operations: Record<string, FnSpec> = {
       let query = from(S)
         .orderBy(asc(S.checkIn))
         .preload('partner', 'roomType', 'currentRoom', 'reservation', 'assignments')
-      if (args.propertyId) query = query.where(eq(S.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, S.propertyId, args.propertyId))
       if (args.state) query = query.where(eq(S.state, args.state))
       const start = args.from ? date(args.from) : null
       const end = args.to ? date(args.to) : null
@@ -1404,13 +1575,22 @@ export const operations: Record<string, FnSpec> = {
   }),
 
   adjustStayDeparture: defineFn({
-    input: { stayId: 'id', checkOut: 'datetime', at: 'datetime?' },
+    input: {
+      stayId: 'id',
+      checkOut: 'datetime',
+      at: 'datetime?',
+      reason: 'text?',
+      expectedAmountTotal: 'decimal?',
+      expectedFolioVersion: 'int?',
+    },
     output: { ok: 'bool', id: 'id?', checkOut: 'datetime?', amountTotal: 'decimal?', errors: 'json?' },
     effects: [
       'read:hospitality_core.Stay',
       'read:hospitality_core.Reservation',
       'read:hospitality_core.Property',
       'read:hospitality_core.Room',
+      'read:hospitality_core.RoomAssignment',
+      'read:hospitality_core.RoomBlock',
       'read:hospitality_core.Folio',
       'read:hospitality_core.RoomNightSnapshot',
       'read:hospitality_core.Charge',
@@ -1425,37 +1605,21 @@ export const operations: Record<string, FnSpec> = {
     idempotent: true,
     agent: true,
     handler: async (ctx: Ctx, args) => {
-      const stay = await record(ctx, 'hospitality_core.Stay', args.stayId)
-      if (!stay) return failure(issue('stayId', 'stay_missing'))
-      if (stay.state !== 'checked_in') return failure(issue('state', 'stay_cannot_adjust_departure'))
-      const reservation = stay.reservationId
-        ? await record(ctx, 'hospitality_core.Reservation', stay.reservationId)
-        : null
-      if (reservation?.state !== 'checked_in') return failure(issue('state', 'transition_conflict'))
-      const property = await record(ctx, 'hospitality_core.Property', stay.propertyId)
-      if (!property) return failure(issue('propertyId', 'property_missing'))
-      const calculated = scheduleOf(
-        stay.bookingType,
-        stay.checkIn,
-        args.checkOut,
-        stay.rate,
-        String(property.timezone ?? 'UTC'),
+      const plan = await planStayDeparture(ctx, args)
+      if (plan.errors.length || !plan.schedule) return failure(...plan.errors)
+      const stay = plan.stay!,
+        reservation = plan.reservation!,
+        schedule = plan.schedule!
+      const previousDates = plan.previousDates!,
+        nextDates = plan.nextDates!,
+        timestamp = plan.timestamp!
+      if (
+        args.expectedAmountTotal != null &&
+        compareDecimals(String(args.expectedAmountTotal), schedule.amountTotal) !== 0
       )
-      if (calculated.errors.length || !calculated.schedule) return failure(...calculated.errors)
-      const schedule = calculated.schedule
-      if (schedule.checkOut === new Date(String(stay.checkOut)).toISOString())
+        return failure(issue('review', 'amendment_review_changed'))
+      if (plan.unchanged)
         return success(stay.id, { checkOut: schedule.checkOut, amountTotal: schedule.amountTotal })
-      const at = date(args.at) ?? new Date()
-      if (date(schedule.checkOut)! <= at) return failure(issue('checkOut', 'departure_not_future'))
-      const previousDates =
-        stay.bookingType === 'hourly'
-          ? []
-          : occupancyDates(stay.checkIn, stay.checkOut, String(property.timezone ?? 'UTC'))
-      const nextDates =
-        stay.bookingType === 'hourly'
-          ? []
-          : occupancyDates(stay.checkIn, schedule.checkOut, String(property.timezone ?? 'UTC'))
-      const timestamp = at.toISOString()
       return transition(() =>
         ctx.tx(async (tx) => {
           const reservationClaim = await tx.db.compareAndSet(
@@ -1968,11 +2132,19 @@ export const operations: Record<string, FnSpec> = {
   listStayGuests: defineFn({
     input: { stayId: 'id' },
     output: { id: 'id', stayId: 'id', displayName: 'text', primary: 'bool' },
-    effects: ['read:hospitality_core.StayGuest'],
+    effects: [
+      'read:hospitality_core.StayGuest',
+      'read:hospitality_core.Stay',
+      'read:hospitality_core.Property',
+    ],
     agent: true,
     handler: async (ctx: Ctx, args) => {
       const G = ctx.table('hospitality_core.StayGuest')
-      return ctx.db.all(from(G).where(eq(G.stayId, args.stayId)).orderBy(asc(G.id)))
+      return ctx.db.all(
+        from(G)
+          .where(await stayReadScope(ctx, G.stayId, args.stayId))
+          .orderBy(asc(G.id)),
+      )
     },
   }),
 
@@ -2047,6 +2219,7 @@ export const operations: Record<string, FnSpec> = {
       stays: 'json?',
     },
     effects: [
+      'read:hospitality_core.Property',
       'read:hospitality_core.Folio',
       'read:hospitality_core.RoomNightSnapshot',
       'read:partner.Partner',
@@ -2056,7 +2229,7 @@ export const operations: Record<string, FnSpec> = {
     handler: async (ctx: Ctx, args) => {
       const F = ctx.table('hospitality_core.Folio')
       let query = from(F).orderBy(asc(F.openedAt)).preload('partner', 'stays')
-      if (args.propertyId) query = query.where(eq(F.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, F.propertyId, args.propertyId))
       if (args.state) query = query.where(eq(F.state, args.state))
       return ctx.db.all(query)
     },
@@ -2168,6 +2341,7 @@ export const operations: Record<string, FnSpec> = {
     effects: [
       'read:partner.Partner',
       'read:hospitality_core.Stay',
+      'read:hospitality_core.Property',
       'read:hospitality_core.StayGuest',
       'read:hospitality_core.GuestDocument',
       'read:storage.Attachment',
@@ -2180,6 +2354,19 @@ export const operations: Record<string, FnSpec> = {
       const partner = await record(ctx, 'partner.Partner', args.partnerId)
       const stay = args.stayId ? await record(ctx, 'hospitality_core.Stay', args.stayId) : null
       const existing = await record(ctx, 'hospitality_core.GuestDocument', args.id)
+      const visibleStay = async (row: Row | null) => {
+        const property = row ? await readRecord(ctx, 'hospitality_core.Property', row.propertyId) : null
+        return property && hasPropertyScope(ctx, property)
+      }
+      if (stay && !(await visibleStay(stay))) return failure(issue('stayId', 'stay_missing'))
+      if (
+        existing?.stayId &&
+        !(await visibleStay(await readRecord(ctx, 'hospitality_core.Stay', existing.stayId)))
+      )
+        return failure(issue('stayId', 'stay_missing'))
+      // Unassigned identity documents have no property authority for a branch-limited actor.
+      if (ctx.scope.branches && (!stay || (existing && !existing.stayId)))
+        return failure(issue('propertyId', 'property_scope'))
       const errors: Issue[] = []
       if (!partner) errors.push(issue('partnerId', 'partner_missing'))
       if (args.stayId && !stay) errors.push(issue('stayId', 'stay_missing'))
@@ -2248,11 +2435,17 @@ export const operations: Record<string, FnSpec> = {
       ocrState: 'text',
       dateOfBirthPresent: 'bool',
     },
-    effects: ['read:hospitality_core.GuestDocument'],
+    effects: [
+      'read:hospitality_core.GuestDocument',
+      'read:hospitality_core.Stay',
+      'read:hospitality_core.Property',
+    ],
     agent: true,
     handler: async (ctx: Ctx, args) => {
       const D = ctx.table('hospitality_core.GuestDocument')
       let query = from(D).orderBy(asc(D.fullName))
+      if (ctx.scope.branches || args.stayId)
+        query = query.where(await stayReadScope(ctx, D.stayId, args.stayId))
       if (args.stayId) query = query.where(eq(D.stayId, args.stayId))
       if (args.partnerId) query = query.where(eq(D.partnerId, args.partnerId))
       return (await ctx.db.all(query)).map((row) => ({

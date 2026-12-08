@@ -26,7 +26,7 @@ for (const theme of ['light', 'dark'])
         await page.goto(`/demo?view=${view}&theme=${theme}`)
         await page.evaluate(() => document.fonts.ready)
         const colors = palette[theme as keyof typeof palette]
-        // --kv-layout-gap insets the page and separates its cards: 12px, and 8px below 768px.
+        // --faifo-layout-gap insets the page and separates its cards: 12px, and 8px below 768px.
         const gap = width === 390 ? '8px' : '12px'
         const panelInset = width === 390 ? 12 : 16
         await expect(page.locator('main')).toHaveCount(1)
@@ -186,22 +186,26 @@ for (const theme of ['light', 'dark'])
           const metric = page.locator('[data-ui="record-page-aside"] [data-ui="metric"]')
           await expect(metric).toHaveCSS('border-top-width', '0px')
           await expect(metric).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-          // A label sits beside its control from 48rem in a column wider than 28rem, above it
-          // otherwise; a lone checkbox leads with its box.
+          // A label sits above its control at every width; a lone checkbox leads with its box, and a
+          // switch keeps its label beside it from 48rem in a column wider than 28rem.
           const invalid = await page
             .locator('[data-ui="field"]:not([data-kind="checkbox"])')
             .evaluateAll((fields) =>
               fields.flatMap((field) => {
                 const label = field.querySelector('[data-ui="field-label"]')?.getBoundingClientRect()
-                const control = field
-                  .querySelector('[data-ui="field-control"], [data-ui="field-options"]')
-                  ?.getBoundingClientRect()
+                // A date field carries a hidden input for its value before the visible entry.
+                const control = [
+                  ...field.querySelectorAll('[data-ui="field-control"], [data-ui="field-options"]'),
+                ]
+                  .map((node) => node.getBoundingClientRect())
+                  .find((box) => box.width > 0)
                 if (!label || !control) return []
                 const column = field.parentElement!
                 const style = getComputedStyle(column)
                 const inline =
                   column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-                const beside = innerWidth >= 768 && inline > 28 * 16
+                const beside =
+                  field.getAttribute('data-kind') === 'switch' && innerWidth >= 768 && inline > 28 * 16
                 return (beside ? label.right > control.left - 7 : label.bottom > control.top + 1)
                   ? [field.textContent]
                   : []
@@ -325,8 +329,8 @@ test('sales demo: create, validation, confirmation and keyboard modal', async ({
   await page.goto('/demo?modal=create')
   // The customer is picked from the directory.
   const customer = page.getByRole('group', { name: 'Khách hàng' })
-  await customer.getByRole('button', { name: 'Khách hàng' }).click()
-  await page.getByRole('option', { name: 'Mùa Hạ Riverside', exact: true }).click()
+  await customer.getByRole('combobox', { name: 'Khách hàng' }).click()
+  await page.getByRole('option', { name: /^Mùa Hạ Riverside/ }).click()
   await page.getByLabel('Địa chỉ giao', { exact: false }).fill('12 Thảo Điền')
   await page.getByLabel('Email', { exact: true }).fill('demo@example.com')
   await page.getByRole('button', { name: 'Tạo đơn hàng', exact: true }).click()

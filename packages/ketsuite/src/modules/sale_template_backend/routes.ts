@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { json, text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
 import { adminPage } from '../backend/screen.ts'
 import { optionalRead } from '../backend/optional-read.ts'
-import { USER_RECORD_MODAL_LABELS } from '../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../user/modal-labels.ts'
 import { templateRecordScreen } from './screens/record.tsx'
 import { templatesScreen } from './screens/list.tsx'
 import { templateRead, searchConfig, listLabels } from './list/read.ts'
@@ -64,7 +64,7 @@ export const templateContext =
             ([key]) => key.startsWith('sale_template.') || key.startsWith('backend.relation.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

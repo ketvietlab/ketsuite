@@ -8,6 +8,7 @@ import {
   oidcAuthorizationUrl,
   OauthProtocolError,
   pkceChallenge,
+  verifyOidcAccessToken,
   verifyOidcIdToken,
 } from '../packages/ketsuite/src/modules/oauth/protocol.ts'
 
@@ -266,5 +267,60 @@ test('oauth protocol: rejects nonce, issuer, algorithm and insecure remote endpo
   await assert.rejects(
     () => discoverOidc(issuer, (async () => new Response('x'.repeat(1024 * 1024 + 1))) as typeof fetch),
     (error) => error instanceof OauthProtocolError && error.code === 'oauth.error.discoveryInvalid',
+  )
+})
+
+test('oauth protocol: a JWT access token is checked for issuer, audience, client, time and signature', async () => {
+  clearOidcCachesForTest()
+  const now = Date.now()
+  const seconds = Math.floor(now / 1000)
+  const base = {
+    iss: issuer,
+    sub: 'external-42',
+    aud: ['ket-client', 'project-1'],
+    iat: seconds,
+    exp: seconds + 300,
+  }
+  const provider = { allowedAlgorithms: ['RS256'], audience: 'project-1', clientId: 'ket-client' }
+  const verify = (
+    claims: Record<string, unknown>,
+    key = pair.privateKey,
+    header: Record<string, unknown> = {},
+  ) => {
+    const token = signedJwt({ alg: 'RS256', kid: 'key-1', typ: 'at+jwt', ...header }, claims, key)
+    return verifyOidcAccessToken(token, discovery, provider, { now }, fakeFetch(token))
+  }
+
+  const verified = await verify({ ...base, client_id: 'ket-client' })
+  assert.equal(verified.subject, 'external-42')
+  assert.equal(verified.issuer, issuer)
+  assert.equal(verified.clientId, 'ket-client')
+  assert.deepEqual(verified.audience, ['ket-client', 'project-1'])
+  // A token that names no client is judged by its audience alone.
+  assert.equal((await verify({ ...base, aud: 'project-1' })).subject, 'external-42')
+
+  const refusal = async (promise: Promise<unknown>, code: string) =>
+    assert.rejects(promise, (error: unknown) => error instanceof OauthProtocolError && error.code === code)
+  await refusal(verify({ ...base, iss: 'https://evil.example' }), 'oauth.error.issuerMismatch')
+  await refusal(verify({ ...base, aud: 'another' }), 'oauth.error.audienceMismatch')
+  await refusal(verify({ ...base, client_id: 'another' }), 'oauth.error.authorizedPartyMismatch')
+  await refusal(verify({ ...base, azp: 'another' }), 'oauth.error.authorizedPartyMismatch')
+  // An ID token (it names the client as audience too) is not a bearer credential.
+  await refusal(verify({ ...base, nonce: 'abc' }), 'oauth.error.tokenTypeInvalid')
+  await refusal(verify({ ...base, at_hash: 'abc' }), 'oauth.error.tokenTypeInvalid')
+  await refusal(verify({ ...base, c_hash: 'abc' }), 'oauth.error.tokenTypeInvalid')
+  await refusal(verify({ ...base, sub: '' }), 'oauth.error.subjectInvalid')
+  await refusal(verify({ ...base, iat: seconds - 7200, exp: seconds - 3600 }), 'oauth.error.idTokenExpired')
+  await refusal(verify({ ...base, iat: seconds + 7200, exp: seconds + 9000 }), 'oauth.error.idTokenTime')
+  await refusal(verify({ ...base, nbf: seconds + 7200 }), 'oauth.error.idTokenTime')
+  await refusal(
+    verify({ ...base }, generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey),
+    'oauth.error.signatureInvalid',
+  )
+  await refusal(verify({ ...base }, pair.privateKey, { kid: 'unknown' }), 'oauth.error.signingKeyMissing')
+  await refusal(verify({ ...base }, pair.privateKey, { alg: 'none' }), 'oauth.error.algorithmRejected')
+  await refusal(
+    verifyOidcAccessToken('not-a-jwt', discovery, provider, { now }, fakeFetch('')),
+    'oauth.error.idTokenInvalid',
   )
 })

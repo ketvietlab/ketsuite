@@ -30,7 +30,7 @@ export { createCommerceDeployment, createHospitalityDeployment, createOfficeDepl
  */
 const everyProductRole = (): Record<string, RoleTemplateDef> =>
   Object.fromEntries(
-    Object.entries(suite.ketsuiteRoleTemplates).flatMap(([product, templates]) =>
+    Object.entries(suite.faifosuiteRoleTemplates).flatMap(([product, templates]) =>
       Object.entries(templates as Record<string, RoleTemplateDef>).map(([key, template]) => [
         key,
         {
@@ -111,6 +111,7 @@ export const createKetsuiteDeployment = (openStore: OpenStore = sqliteStore) =>
       suite.quality,
       suite.qualityStaffChannel,
       suite.manufacturing,
+      suite.manufacturingStaffChannel,
       suite.account,
       suite.accountStaffChannel,
       suite.report,
@@ -119,6 +120,8 @@ export const createKetsuiteDeployment = (openStore: OpenStore = sqliteStore) =>
       suite.sale,
       suite.saleTemplates,
       suite.saleTemplatesBackend,
+      suite.expense,
+      suite.expenseBackend,
       suite.saleStaffChannel,
       suite.businessReportStaffChannel,
       suite.pos,
@@ -170,7 +173,7 @@ export const createKetsuiteDeployment = (openStore: OpenStore = sqliteStore) =>
     themes: [suite.hospitalityTheme, suite.retailTheme],
     datastore: 'main',
     permissions: {
-      modules: suite.ketsuitePermissionModules,
+      modules: suite.faifosuitePermissionModules,
       roleTemplates: {
         ...everyProductRole(),
         ...suite.websiteRoleTemplates,
@@ -192,12 +195,17 @@ export const hospitality = createHospitalityDeployment()
 export const office = createOfficeDeployment()
 
 /** What `ketsuite serve --deployment` and `ketsuite new --deployment` accept. */
-export const ketsuiteDeployments: Record<string, ReturnType<typeof createKetsuiteDeployment>> = {
+export const faifosuiteDeployments: Record<string, ReturnType<typeof createKetsuiteDeployment>> = {
   commerce,
   hospitality,
   office,
   dev: ketsuite,
 }
+/**
+ * @deprecated Renamed to `faifosuiteDeployments` in the FaifoSuite rename (docs/rename/faifosuite-plan.md, G1a).
+ * The old name stays for consumers of the published package until the aliases go in G8.
+ */
+export const ketsuiteDeployments = faifosuiteDeployments
 export const DEFAULT_KETSUITE_DEPLOYMENT = 'commerce'
 
 export const deployments = [ketsuite]

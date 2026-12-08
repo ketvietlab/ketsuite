@@ -12,7 +12,7 @@ const record = (page: Page) => page.locator('[data-ui="record-page"]')
 const status = (page: Page) => record(page).locator('[data-ui="record-page-status"]')
 /** A fact of the Information block, read as its label and value. */
 const fact = (page: Page, label: string) => record(page).locator(`dt:text-is("${label}") + dd`)
-const picked = (page: Page) => record(page).getByRole('grid', { name: 'Đã lấy hàng', exact: true })
+const products = (page: Page) => record(page).getByRole('grid', { name: 'Sản phẩm', exact: true })
 
 test('a warehouse operator returns part of a delivery; each page opens the other and the order delivers less', async ({
   page,
@@ -32,7 +32,7 @@ test('a warehouse operator returns part of a delivery; each page opens the other
   // K18 (C27 G2): a return receipt holds nothing, so once confirmed it is ready to receive.
   await expect(status(page)).toContainText('Sẵn sàng')
   await expect(record(page).getByRole('status').filter({ hasText: 'Phiếu trả hàng' })).toContainText(
-    'Ghi số khách trả thực tế ở lưới Đã lấy hàng',
+    'Ghi số khách trả thực tế ở cột Số lượng của bảng Sản phẩm',
   )
   await expect(fact(page, 'Khách hàng')).toHaveText('Spa Hoa Mai')
   await expect(fact(page, 'Trả hàng của').getByRole('link')).toHaveText(delivery)
@@ -43,20 +43,14 @@ test('a warehouse operator returns part of a delivery; each page opens the other
   // A return comes in, numbered as the warehouse's receipts are (C28).
   expect(back).toMatch(/^HCM\/NK\/\d{4}$/)
 
-  // One of the three came back.
-  await record(page).getByRole('button', { name: 'Thêm dòng' }).click()
-  await page.keyboard.type('Tinh dầu')
-  await page
-    .getByRole('listbox', { name: 'Sản phẩm' })
-    .getByRole('option', { name: new RegExp(OIL) })
-    .click()
-  const line = picked(page).getByRole('row').filter({ hasText: OIL })
-  await line.getByRole('gridcell').nth(1).click()
+  // One of the three came back: its row takes the quantity, after the product, unit and demand.
+  const line = products(page).getByRole('row').filter({ hasText: OIL })
+  await line.getByRole('gridcell').nth(3).click()
   await page.keyboard.type('1')
   await page.keyboard.press('Enter')
-  await expect(line.getByRole('checkbox', { name: 'Đã lấy hàng' })).toBeChecked()
-  await record(page).getByRole('button', { name: 'Lưu dòng' }).click()
-  await expect(picked(page).locator('[data-unsaved="true"]')).toHaveCount(0)
+  await line.getByRole('checkbox', { name: 'Đã lấy' }).check()
+  await record(page).getByRole('button', { name: 'Lưu sản phẩm' }).click()
+  await expect(products(page).locator('[data-unsaved="true"]')).toHaveCount(0)
   await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
   // The other two stay with the customer: no backorder waits for them.
   const validate = page.getByRole('dialog', { name: 'Hoàn tất' })

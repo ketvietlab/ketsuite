@@ -12,8 +12,37 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { messages } from '../packages/ketsuite/src/modules/hospitality_core/messages.ts'
+import { hospitalityCollections } from '../packages/ketsuite/src/modules/hospitality_core/functions/collection-search.ts'
+import {
+  catalogueRecords,
+  HOSPITALITY_RECORD_LABELS,
+} from '../packages/ketsuite/src/modules/hospitality_core/records/config.ts'
+
+import { RECORD_LABELS } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const root = 'packages/ketsuite/src/modules/hospitality_core'
+
+test('Hospitality catalogue field labels and enum options resolve in both languages', () => {
+  const missing: string[] = []
+  for (const locale of ['vi', 'en'] as const)
+    for (const record of catalogueRecords)
+      for (const field of record.fields) {
+        const keys = [
+          `collection.${field.label}`,
+          ...(field.options ?? []).map((option) =>
+            option ? `${field.optionPrefix ?? 'record.option'}.${option}` : 'collection.choose',
+          ),
+        ]
+        for (const key of keys)
+          if (!(key in messages[locale])) missing.push(`${locale}: ${record.kind}.${field.name}: ${key}`)
+      }
+  for (const locale of ['vi', 'en'] as const)
+    for (const state of hospitalityCollections.find((item) => item.name === 'searchCleaningTasks')!.states) {
+      const key = state === 'all' ? 'collection.all' : `cleaningState.${state}`
+      if (!(key in messages[locale])) missing.push(`${locale}: cleaning facet: ${key}`)
+    }
+  assert.deepEqual(missing, [], 'dynamic catalogue and facet labels must not expose message keys')
+})
 
 /**
  * Every literal `hospitality_core.<key>` the module names.
@@ -77,4 +106,14 @@ test('hospitality_core screens never name a message key nothing defines', () => 
     }
   }
   assert.deepEqual(unknown, [], 'a translator answering with the key it was given is unreadable')
+})
+
+// Missing labels otherwise silently fall back to English inside VI confirmations.
+test('Hospitality record runtime translates every confirmation and dirty-draft label', () => {
+  for (const locale of ['vi', 'en'] as const) {
+    const missing = Object.keys(RECORD_LABELS).filter(
+      (key) => !HOSPITALITY_RECORD_LABELS[locale][key]?.trim(),
+    )
+    assert.deepEqual(missing, [], `${locale}: native record messages must not fall back to another language`)
+  }
 })

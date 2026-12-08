@@ -16,3 +16,10 @@ export const scheduledCell = (_: (key: string) => string, kind: unknown, day: st
     : KINDS.has(String(kind))
       ? `${_(`stock_backend.transfer.scheduledKind.${String(kind)}`)} · ${day}`
       : day
+
+/**
+ * What a transfer's lines say was done, named after its kind: shipped from a delivery, received on a receipt,
+ * moved by an internal transfer; the plain "Quantity" while its kind is unknown.
+ */
+export const doneLabelKey = (kind: unknown): string =>
+  KINDS.has(String(kind)) ? `modal.quantity.${String(kind)}` : 'modal.quantity'

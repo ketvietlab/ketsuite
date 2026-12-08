@@ -4,31 +4,45 @@ import {
   Badge,
   Button,
   DescriptionList,
+  Field,
+  FormGrid,
   Link,
+  LinkButton,
   Notice,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
   RECORD_COMMAND_FIELD,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordActionForm,
   RecordCloseTrigger,
   RecordDialogTrigger,
-  RecordModalForm,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+  RecordFieldForm,
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
+import {
+  claimActions,
+  claimCommands,
+  claimDialogs,
+  claimSurfaces,
+  type ClaimData,
+} from './shipment-claim-view.tsx'
+import { RECIPIENT_KEYS, recipientField } from './recipient-fields.tsx'
 
 type Row = Record<string, unknown>
 type LinkTo = { name: string; href: string | null } | null
-type Data = {
+type Data = ClaimData & {
+  freightHref?: string | null
+  partialHref?: string | null
+  codHref?: string | null
   record: Row
   lang: 'vi' | 'en'
   permissions: Record<
@@ -39,7 +53,7 @@ type Data = {
   links: Record<'picking' | 'returnPicking' | 'order' | 'statement' | 'codEntry', LinkTo> & { list: string }
   carriers: { id: string; name: string }[]
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 
 const FORM = 'stock-shipment-form'
 const language = () =>
@@ -95,6 +109,17 @@ function carrierField(c: Context): FieldProps {
     }),
   }
 }
+
+const recipientKeys = RECIPIENT_KEYS
+const recipientFields = (c: Context): FieldProps[] =>
+  recipientKeys.map((name) =>
+    recipientField(
+      c,
+      field(c, name, `shipment.${name}`, { required: true }),
+      name,
+      (c.data.record[`${name}Name`] as string | null | undefined) ?? null,
+    ),
+  )
 
 /** A draft's parcel: who carries it, how heavy it is, what it collects, and the code the carrier gave. */
 const parcelFields = (c: Context): FieldProps[] => [
@@ -247,6 +272,7 @@ const parcelInput = (form: FormData, c: Context) => ({
   weight: String(form.get('weight') ?? ''),
   cod: String(form.get('cod') ?? ''),
   note: String(form.get('note') ?? ''),
+  ...Object.fromEntries(recipientKeys.map((key) => [key, String(form.get(key) ?? '')])),
 })
 const reasonDialog = (
   c: Context,
@@ -257,7 +283,7 @@ const reasonDialog = (
 ) => ({
   title: () => t(c, title),
   view: (c: Context) => (
-    <RecordModalForm
+    <RecordFieldForm
       kind={c.kind}
       command={command}
       fields={[
@@ -274,10 +300,10 @@ const reasonDialog = (
   ),
 })
 
-export const shipmentDefinition: RecordModalDefinition<Data> = {
+export const shipmentDefinition: RecordDefinition<Data> = {
   kind: 'stock.shipment',
   size: 'large',
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id) => `/admin/stock/shipment/${encodeURIComponent(id)}/context?lang=${language()}`,
     query: ['company', 'branch'],
@@ -288,12 +314,85 @@ export const shipmentDefinition: RecordModalDefinition<Data> = {
     <Stack
       items={[
         notices(c),
-        editable(c) ? (
-          <Surface
-            title={t(c, 'shipment.parcel')}
-            body={<RecordModalForm id={FORM} kind={c.kind} command={null} fields={parcelFields(c)} />}
+        ...claimSurfaces(c),
+        c.data.freightHref ? (
+          <LinkButton
+            href={c.data.freightHref}
+            variant="secondary"
+            label={c.t('sale_backend.collection.freight')}
           />
         ) : null,
+        c.data.partialHref ? (
+          <LinkButton
+            href={c.data.partialHref}
+            variant="secondary"
+            label={c.t('sale_backend.collection.partial')}
+          />
+        ) : null,
+        Array.isArray(c.data.record.codCorrections) && c.data.record.codCorrections.length ? (
+          <Surface
+            title={c.t('sale_backend.collection.history')}
+            body={
+              <DescriptionList
+                items={(c.data.record.codCorrections as Row[]).map((row, index) => ({
+                  id: String(index),
+                  label: `${String(row.date)} · ${String(row.from)} → ${String(row.to)}`,
+                  value: String(row.reversalId),
+                }))}
+              />
+            }
+          />
+        ) : null,
+        c.data.codHref && state(c) !== 'cancel' ? (
+          <LinkButton href={c.data.codHref} variant="secondary" label={c.t('sale_backend.collection.cod')} />
+        ) : null,
+        editable(c) ? (
+          <RecordFieldForm
+            id={FORM}
+            kind={c.kind}
+            command={null}
+            fields={[]}
+            body={
+              <Stack
+                items={[
+                  <Surface
+                    title={t(c, 'shipment.recipient')}
+                    body={
+                      <Stack
+                        items={[
+                          <Notice tone="info" title={t(c, 'shipment.recipientHelp')} message="" />,
+                          <FormGrid
+                            columns={2}
+                            items={recipientFields(c).map((props) => <Field {...props} />)}
+                          />,
+                        ]}
+                      />
+                    }
+                  />,
+                  <Surface
+                    title={t(c, 'shipment.parcel')}
+                    body={
+                      <FormGrid columns={2} items={parcelFields(c).map((props) => <Field {...props} />)} />
+                    }
+                  />,
+                ]}
+              />
+            }
+          />
+        ) : (
+          <Surface
+            title={t(c, 'shipment.recipient')}
+            body={
+              <DescriptionList
+                items={recipientKeys.map((key) => ({
+                  id: key,
+                  label: t(c, `shipment.${key}`),
+                  value: String(c.data.record[`${key}Name`] ?? c.data.record[key] ?? '—'),
+                }))}
+              />
+            }
+          />
+        ),
         <Surface
           title={state(c) === 'draft' ? t(c, 'delivery.fees') : t(c, 'shipment.parcel')}
           body={
@@ -317,6 +416,7 @@ export const shipmentDefinition: RecordModalDefinition<Data> = {
   pageActions: (c) => {
     const may = c.data.permissions
     const s = state(c)
+    const claimed = Boolean(c.data.record.claimId)
     return (
       <ActionGroup
         actions={[
@@ -354,15 +454,22 @@ export const shipmentDefinition: RecordModalDefinition<Data> = {
           ...(s === 'booked' && may.handOver
             ? [action(c, 'handOver', 'shipment.handOver', true, c.data.record.ready !== true)]
             : []),
-          ...(s === 'shipping' && may.fail ? [dialog(c, 'fail', 'shipment.fail')] : []),
-          ...(s === 'shipping' && may.deliver ? [action(c, 'deliver', 'shipment.deliver', true)] : []),
-          ...(s === 'failed' && may.return ? [action(c, 'return', 'shipment.return')] : []),
-          ...(s === 'failed' && may.retry ? [action(c, 'retry', 'shipment.retry', true)] : []),
+          // #2338: an open claim freezes the parcel; the server refuses these steps too.
+          ...(claimed ? [] : s === 'shipping' && may.fail ? [dialog(c, 'fail', 'shipment.fail')] : []),
+          ...(claimed
+            ? []
+            : s === 'shipping' && may.deliver
+              ? [action(c, 'deliver', 'shipment.deliver', true)]
+              : []),
+          ...(claimed ? [] : s === 'failed' && may.return ? [action(c, 'return', 'shipment.return')] : []),
+          ...(claimed ? [] : s === 'failed' && may.retry ? [action(c, 'retry', 'shipment.retry', true)] : []),
+          ...claimActions(c),
         ]}
       />
     )
   },
   dialogs: {
+    ...claimDialogs,
     cancel: {
       title: (c) => t(c, 'shipment.cancelTitle'),
       view: (c) =>
@@ -427,6 +534,7 @@ export const shipmentDefinition: RecordModalDefinition<Data> = {
       input: (form, c) => ({ id: c.id, reason: String(form.get('reason') ?? '') }),
       after: 'reload',
     },
+    ...claimCommands,
   },
 }
 

@@ -1,7 +1,8 @@
+import { deleteFrom, eq } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { accountingDateText } from './date.ts'
 import { canonicalDecimalText, minorText, MONEY_POLICY_VERSION, moneyMinor } from './money.ts'
-import { rowMatches } from './validation.ts'
+import { claimMoveRevision, rowMatches } from './validation.ts'
 import { ledgerOf, accountOf } from './ledger.ts'
 
 export class DraftMoveBoundaryError extends Error {
@@ -24,9 +25,14 @@ export const boundaryError = (field: string, message: string): never => {
  * before any ledger row is accepted. Callers must pass their transaction context;
  * this helper deliberately does not open a nested transaction.
  */
-export async function insertDraftMove(
+export const insertDraftMove = (ctx: Ctx, input: { move: Row; lines: Row[] }) => writeDraftMove(ctx, input)
+/** Replace a complete draft under its accounting revision, using the same invariant checks as creation. */
+export const replaceDraftMove = (ctx: Ctx, input: { move: Row; lines: Row[] }, expectedRevision: number) =>
+  writeDraftMove(ctx, input, expectedRevision)
+async function writeDraftMove(
   ctx: Ctx,
   input: { move: Row; lines: Row[] },
+  expectedRevision?: number,
 ): Promise<{ id: string; existing: boolean }> {
   const { currency, scale, timezone } = await ledgerOf(ctx)
   const moveId = String(input.move.id ?? '')
@@ -159,6 +165,28 @@ export async function insertDraftMove(
     revision: 0,
   }
 
+  if (expectedRevision !== undefined) {
+    const current = (await ctx.db.select('account.Move', { id: moveId }))[0]
+    if (current?.state !== 'draft') boundaryError('move.state', 'only a draft move can be replaced')
+    if (!(await claimMoveRevision(ctx, current!, expectedRevision)))
+      boundaryError('expectedRevision', 'the draft changed; reload before saving')
+    const table = ctx.table('account.MoveLine')
+    await ctx.db.del(deleteFrom(table).where(eq(table.moveId, moveId)))
+    await ctx.db.update(
+      'account.Move',
+      { id: moveId },
+      {
+        amountUntaxed: move.amountUntaxed,
+        amountTax: move.amountTax,
+        amountTotal: move.amountTotal,
+        moneyPolicyVersion: move.moneyPolicyVersion,
+        ...(move.taxBreakdown === undefined ? {} : { taxBreakdown: move.taxBreakdown }),
+        revision: expectedRevision + 1,
+      },
+    )
+    for (const line of normalizedLines) await ctx.db.insert('account.MoveLine', line)
+    return { id: moveId, existing: false }
+  }
   const inserted = await ctx.db.insertIfAbsent('account.Move', move)
   if (!('dryRun' in inserted) && !inserted.inserted) {
     const existing = (await ctx.db.select('account.Move', { id: moveId }))[0]

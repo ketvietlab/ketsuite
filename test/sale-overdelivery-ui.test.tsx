@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { invoicePreview } from '../packages/ketsuite/src/modules/sale_backend/modal/invoice-preview.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+import { invoicePreview } from '../packages/ketsuite/src/modules/sale_backend/screens/order/invoice-preview.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 test('D33 invoice preview distinguishes remaining excess from total historical overdelivery', () => {
   const c = {
     data: {
@@ -32,7 +32,7 @@ test('D33 invoice preview distinguishes remaining excess from total historical o
     },
     t: (key: string, params?: Record<string, unknown>) =>
       params ? `${key}:${params.quantity}/${params.ordered}` : key,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const view = renderToString(invoicePreview(c))
   assert.match(view, /Partial invoice/)
   assert.doesNotMatch(view, /Already invoiced/)

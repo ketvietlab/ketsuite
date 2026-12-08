@@ -8,8 +8,8 @@ import {
 } from '../packages/ketsuite/src/modules/stock_backend/screens/replenishment-record.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 import { replenishmentQuery } from '../packages/ketsuite/src/modules/stock_backend/replenishment/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-const context = (save = true): RecordModalContext<ReplenishmentData> => ({
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+const context = (save = true): RecordContext<ReplenishmentData> => ({
   id: 'point',
   kind: 'stock.replenishment',
   creating: false,

@@ -262,9 +262,50 @@ entity and two companies can sell the same catalogue item under different taxes.
 per `(companyId, templateId)`. `account.getProductTax` reads the mapping and
 `account.setProductTax` creates, replaces or clears it after checking that the tax is a sales tax.
 
-Setting it belongs to accounting, not to the product page: `product_backend` neither shows nor saves
-the tax, so saving or duplicating a product leaves the mapping as accounting set it. Until accounting
-has a screen for it, the mapping is set through `account.setProductTax`.
+Setting it belongs to accounting. The product page's Accounting card shows the mapping to whoever
+may read it (`account.getProductTax` and `account.listTaxes`) and opens it to whoever holds
+`account.setProductTax`; `product.saveRecord` saves it in the record's transaction. A caller holding
+only `product.saveTemplate` may still change the sales tax through `product.saveRecord`, as imports
+and bulk edits always could, and nothing else on the mapping.
+
+#### Tax by who buys
+
+Some goods are taxed by the kind of buyer rather than by the product alone. Two facts model that,
+both owned by the company:
+
+- `account.ProductTax.organisationTaxId` is a second sales tax the product keeps for organisations.
+  It needs the product's own sales tax, must differ from it (`organisationTaxSame`) and must be a
+  sales tax. `account.setProductTax` and `product.saveRecord` leave it as held when the field is left
+  out and clear it on null; clearing the sales tax clears both. Changing it requires
+  `account.setProductTax`, also through `product.saveRecord`.
+- `partner.CompanyTerms.buyerTaxKind` (added by Account) marks a customer as `organisation`; no mark
+  is `standard`. A person sets it with the credit terms (`sale.saveCustomerCredit`, `buyerTaxKind`).
+  It is never derived from `partner.kind`: a company with a tax code may still be taxed as an
+  ordinary buyer.
+
+`account/buyer-tax.ts` is the one resolver: `productSaleTaxId(ctx, mapping, partnerId)` returns the
+tax for organisations when the product keeps one and the partner is marked, the sales tax otherwise.
+`quoteTaxLineForPosting` uses it with `options.document.partnerId` whenever a caller leaves the taxes
+to the product, so POS and every other default-from-product caller agree. Such callers declare
+`read:partner.CompanyTerms`.
+
+Sales keeps its contract that a line without a tax is tax-free. The line grid asks for the product's
+tax by name: a tax cell holding `default` (`DEFAULT_TAX` in `sale/line/quotation-grid.ts`, shown as
+"By product") is resolved once at the grid's entry against the order's customer and saved as a
+concrete tax. New product rows start there. Every other path that adds a product line with no tax of
+its own resolves the same default before it writes: the catalogue and the variant matrix
+(`sale/catalogue/quantity.ts`) and quotation templates, applied or appended
+(`sale_template/domain.ts`). Use `defaultSaleTaxIds` there rather than a sentinel: the writer's own
+contract stays "no tax means tax-free". Changing the mark or the mapping later does not rewrite
+saved lines, and an order's customer is fixed when it is created, so there is no retax on a change
+of customer (the design mock, whose quotation can change customer, retaxes there). The second tax
+is not part of product import or bulk edit.
+
+On the product page a reader sees both taxes as facts; an archived tax the product still holds stays
+in the picker; a duplicate starts without the source's taxes.
+
+Existing databases need the two nullable columns (`account_product_tax."organisationTaxId"`,
+`partner_company_terms."buyerTaxKind"`) from the ordinary schema migration before the release runs.
 
 A default is checked when it is saved, not when an invoice fails: a receivable default
 must be a receivable account, a revenue default an income account. `account.saveDefaults`
@@ -385,6 +426,13 @@ rather than merely untidy:
 - a figure on a report opens the rows that produced it — a trial balance line into
   the general ledger for that account, carrying the same date window; a payment and
   a partner-ledger line into the journal entry behind them;
+- localization close evidence may include a `count` and `links` (`label`, local admin `href`,
+  `readFunction`). The screen renders only same-origin links with an installed reader the
+  viewer may call, preserving language/company/branch context. Advisory evidence never
+  becomes a mandatory close step. Vietnam's optional invoice checks block posted sales
+  in the period without successful issuance (issued/adjusted/replaced), and advise on
+  pending, unarchived incoming invoices in the period. Issuance does not attest buyer
+  delivery. Refresh checks before closing; hard-closed evidence remains frozen.
 - a close check says where to act. The `draft_moves` step's evidence counts the drafts
   dated in the period by the list they are finished from (`lists.customerInvoices`,
   `lists.vendorBills`, `lists.entries`), and the checklist gives each list still holding
@@ -420,3 +468,195 @@ The Account registry is assembled from named function groups; the compatibility 
 is for a trusted aggregate already owning a transaction, permission checks, and product revision claim.
 External callers use `account.setProductAccounts`, which owns those checks and the transaction itself.
 The Product record aggregate checks accounting write permission only when an override actually changes.
+
+
+## Monthly asset depreciation and allocation
+
+`runAssetBatch` prepares one effective draft entry per company and calendar month, dated on the
+last day of that month, with reference `KH/YYYY-MM`. The journal keeps ownership of the official
+entry number. Each eligible `AssetScheduleLine` points to the common move; debit lines aggregate
+by expense account and credit lines by accumulated depreciation/allocation account using exact
+company-currency minor units. Categories included in one month must use the same journal.
+
+The optional `month` input (`YYYY-MM`) selects exactly that month and requires `cutoffDate`
+to equal its last day. This mode uses the same monthly preparation engine and company-scoped
+period mutex; repeating a prepared or posted month returns its existing effective entry.
+It refuses hard or applicable journal-kind period locks before preparing a draft.
+Preparation claims the company/month mutex before the posting policy, matching posting and
+reversal lock order. A refusal rolls back the monthly claim; reopening a soft-locked period permits a safe retry.
+Without `month`, the resumable batch behavior below is unchanged.
+
+The Vietnam commerce workspace `/admin/accounting/depreciation` exposes this exact-month mode,
+monthly schedule rows, posted accumulated/carrying values, totals by expense account, entry links,
+and a separate confirmed posting action. Existing view, operate and approve grants apply.
+`/admin/accounting/cost-periods` lists generic costing runs and opens immutable source snapshots
+and reconciliation results; service-allocation runs remain in their dedicated workspace. Both
+screens require a VND company, retain company/branch/language context, and provide VI/EN help.
+The snapshot editing flow is unchanged.
+
+Only completed months through `cutoffDate` are considered. Paused assets are excluded. `batchSize`
+is a soft schedule-line limit between months: a month is never split, even if it exceeds the limit.
+A new batch key resumes subsequent months; replaying a completed key returns its original receipt.
+The company-scoped `AssetDepreciationPeriod` row serializes preparation, posting and reversal.
+Period and generated move ids include the company because model primary keys span the tenant.
+Batch and settlement queries stay within the active write company even when the read scope includes
+other companies. Posting policies also use company-qualified ids; existing legacy policies keep their
+ids and lock settings.
+No backfill rewrites historical per-asset entries; legacy drafts must be resolved before preparing
+a grouped entry for that month. Existing per-asset posting remains available for those legacy drafts.
+
+`postAssetScheduleLine` on any line of a monthly entry posts the entire entry. Calling `postMove`
+directly has the same register effects: all linked schedule states, accumulated depreciation,
+carrying values and asset events change in the ledger transaction. Post months in chronological
+order. An out-of-date schedule, paused asset or additional eligible asset refuses posting until
+the batch is prepared again. Re-preparation retains a superseded draft as cancelled history and
+creates one replacement; a posted month must be reversed first. Monthly entries cannot be edited
+or cancelled individually.
+
+`reverseMove` (and the journal screen's `reverseNetting` adapter) reverses the monthly entry and
+restores every linked asset/schedule within the reversal posting transaction. Reverse later
+posted months first. The schedule lines return to `planned`, their move pointers clear, and a
+subsequent batch creates a new generation. Original entries, reversals and asset events remain
+immutable evidence. Reversing the corrective entry itself is refused: prepare and post the
+replacement period instead. A disposed asset or changed schedule version must be resolved before
+reversing its depreciation. Period locks and existing `account.approve` permissions still apply.
+
+The Commerce regression is `apps/faifosuite/e2e/accounting-asset-period.e2e.test.ts` in the consumer
+repository; focused producer checks live in `test/account-assets-costing.test.ts`.
+
+## Business preparation and operator rollout
+
+A deployment's business preparation page and technical go-live gate have separate readers and access boundaries. The Vietnam extension uses `/admin/accounting/rollout` for company facts, nine setup checks, product tax classification and activation from the company's current civil day. Missing mandatory setup blocks activation on both the screen and server; revision checks and historical-order boundaries remain in force. View, preparation and approval grants are separate from platform superuser access. Native forms retain refused values, and setup links are filtered by the viewer's grants.
+
+Technical migration rehearsals, parallel runs, recovery qualification, feature gates and operational alerts belong to `/admin/accounting/go-live`, guarded by an active operator identity. Business readers never call the operator status function. Each page has its own VI/EN Help. An unavailable dated exchange-rate catalogue is disclosed explicitly; unsupported currency data requires operator attention, without claiming verified freshness or enabling foreign-currency support. This separation does not perform migrations, release software or enable production gates.
+
+An activation grant alone does not authorize rollout. The Vietnam preparation reader exposes only an authorization boolean; activation also requires its company-wide posting gate to be open for pilot, cohort or production, with no kill switch. The writer rechecks this inside its transaction for every actor. Operators retain control of rollout transitions and production qualification.
+
+## Branch collections
+
+The [Collections workspace](./collections/) manages employee hand-ins, bank declarations, bank-match reversals, cash counts and branch deposits through transit.
+
+## Company tax price mode
+
+`account.Defaults.taxPriceMode` is the single company-wide price interpretation:
+`excluded` adds tax to the entered unit price; `included` extracts tax from it.
+The Accounting settings page (`/admin/accounting/defaults`) reads it with
+`account.getDefaults` and writes it through `account.saveDefaults`, using the
+existing accounting configuration permission and change audit. There are no tax,
+product, pricelist or sales-channel overrides. Tax forms and search no longer
+expose the legacy `priceInclude` field; `saveTax` does not accept it.
+
+New Sale, Purchase and POS orders and standalone invoices capture the mode in a
+server-owned `taxPriceMode` field. Changing the company setting affects only newly
+created documents, including newly copied quotations. Saved drafts retain their
+mode when adding or editing lines. Invoices derived from an order retain that
+order's interpretation so generating an invoice cannot change its commercial
+amounts. Stored journal amounts are never recalculated by a settings write.
+The quote helper accepts a trusted `options.document` for these internal callers;
+it is not an API input. Ordinary `account.quoteLine` uses the current company mode.
+Discount contra-lines continue to use their already-untaxed basis, avoiding a
+second tax extraction. Existing tax computation limits still apply, including the
+single included tax per line restriction.
+
+### Existing databases
+
+Apply the normal model-schema migration before using the new code: the added
+policy fields are nullable. Do not drop or overwrite `account.Tax.priceInclude`.
+A null document snapshot denotes a pre-migration document, whose tax interpretation
+continues to use these retained legacy flags. `saveTax` preserves those flags for
+existing taxes, even after the company has adopted a new policy.
+
+Policy and fallback-account reads filter explicitly to the active company, even when
+the actor can read several companies. Loyalty eligibility and reward recomputation
+use the saved order policy when an older line lacks its stored tax-inclusive total.
+
+Until a company explicitly saves a mode, the reader inspects all its legacy taxes,
+including archived taxes and purchase taxes. Other readable companies are excluded.
+An empty catalogue or uniformly excluded flags resolves to excluded; uniformly
+included flags resolves to included. Mixed flags resolve to no mode, visibly
+requiring a choice in Accounting settings and refusing new document creation and
+standalone quotes until that choice is made. Existing documents remain usable.
+The operator reviews the company's legacy taxes, chooses the intended mode and
+saves it with `account.saveDefaults`. This migrates the policy without rewriting
+historical documents or catalogued tax flags. A settings-only API update preserves
+existing default accounts when those inputs are omitted.
+
+Private adapters must also freeze the company mode when first storing their source
+documents and retain it on retries and updates. The exported
+`companyTaxPriceMode`, `taxesWithPriceMode` and `TAX_PRICE_POLICY_EFFECTS` helpers
+provide the same resolution contract; declare the policy read effects when using
+the company resolver. A derived invoice inherits its source's policy. A batch that
+cannot represent different saved policies must refuse grouping them rather than
+silently reinterpret unit prices.
+
+
+## Customer debt follow-ups
+
+`customerFollowUps` reads the active company's current overdue, posted customer invoices,
+grouped by customer. It excludes drafts, settled items and instalments not yet due. It uses
+exact residual amounts in ledger currency and does not create a case while reading.
+`saveCustomerFollowUp` maintains the existing unique company/customer case, preserving its id
+and owner. Promises need a date and a positive amount within the current overdue balance;
+disputes need a reason. The no-overdue-balance outcome requires an empty overdue invoice list.
+
+The Accounting follow-ups list uses the shared paged collection islands. Its durable customer
+page shows overdue invoices, a case-wide outcome, next reminder date and internal notes.
+Phone/email/internal previews never call the delivery queue. Internal notes stay out of phone
+and email copy. The optional `account_backend:follow-up.payment` joint receives the customer
+id as `resId`, `resModel: account.FollowUpCase`, locale and permission answers. A local payment
+provider must recompute the current customer total and apply its own read permission; it must
+not accept a caller-supplied amount or treat a saved snapshot as a current balance.
+
+The list and detail require `account.customerFollowUps`; saving additionally requires
+`account.saveCustomerFollowUp`. Native POST rejects cross-origin requests and preserves
+refused field values. Help is available in Vietnamese and English.
+
+## Compose related documents atomically
+
+`accountDocumentFunctionSpecs` exposes `createInvoice`, `createMove` and
+`addMoveLine` for a caller-owned transaction. Invoke them only inside `ctx.tx`,
+declare their effects on the outer function, and throw if a handler returns
+`ok: false` so all earlier writes roll back. The specs preserve account validation
+and accept the same input as their ordinary account functions. Standalone account
+RPCs retain their own transaction; do not nest them inside another transaction.
+
+After composing all lines, a source module can set `Move.sourceModule` in that
+same transaction. Any nonempty owner blocks cancellation and reversal (asset
+depreciation keeps its dedicated reversal policy). Line additions remain available
+to owners that tag a draft before composing its lines; the core blocks asset and
+costing-owned lines explicitly. An owner needing immutable lines must supply a
+mutation guard in its deployment integration, provide recovery for drafts, and
+coordinate its dependent ledgers. Posting remains available unless the owner's
+posting contract explicitly blocks it.
+
+### Manual document line workspaces
+
+Manual customer invoices, vendor bills and journal entries open as a RecordPage with a FaifoGrid.
+`account.applyDocumentGrid` replaces the complete set of lines in one transaction under the saved
+move revision. The command uses `account.operate`; it does not grant additional role permissions.
+Posted, reversed and source-owned documents are refused. Purchase-linked bills keep their Purchase
+matching editor and its ownership boundary.
+
+Invoice creation and editing share the read-only `buildInvoiceDraft` compiler. Money remains exact
+decimal text on the wire and the server computes totals. The grid's saved line amount, totals by tax
+rate and expected journal entry reflect the last successful save, not pending browser edits. Posting
+uses those saved ledger lines; a concurrent writer invalidates the revision. Manual journal entries
+must balance before saving. Refused input stays in the form, with row-indexed issues where available.
+
+`account.documentPartnerBalance` is a company-scoped sensitive reader. It sums residuals only on
+posted receivable/payable lines for the selected partner, including signed refund balances; overdue
+means maturity before today's civil date in the company's accounting timezone. The rail is omitted
+without that read permission.
+
+The public RecordPage automatically stacks its rail below a FaifoGrid at narrower widths, including
+the 1440px Commerce shell. Extra columns scroll within the grid instead of custom compact cells;
+this deliberately follows the current public design-system contract rather than the older mock's
+766px line region. No local CSS or alternate money calculator is used.
+
+Account 0.14 adds nullable `Move.taxBreakdown`. Run the normal deployment schema migration before
+serving the new version on an existing database. New and edited manual invoices freeze tax IDs,
+names, rates and exact computed amounts there, so later tax-catalogue edits cannot relabel history.
+Legacy/source documents without the snapshot retain their saved tax-line labels; they do not infer
+historical rates from the current catalogue. No backfill or tenant migration is run by a request.
+
+Manual line edits retain each base line’s full `taxIds` selection and `lineKind`, including compound taxes and separate negative discount lines. A deliberate single-tax picker edit replaces that row’s tax selection. Account 0.14 also adds nullable `MoveLine.taxIds`; migrate schema before rollout. All legacy invoice drafts without explicit per-line selections are refused with a translated explanation rather than reconstructed from aggregate tax lines. Explicit empty arrays and selections with zero or rounded-zero taxes remain valid. Posting tax lines cannot prove the full selection because zero shares are omitted. Recreate legacy drafts with verified selections; no automatic backfill is attempted.

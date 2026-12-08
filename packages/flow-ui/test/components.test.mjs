@@ -20,7 +20,7 @@ test('date inputs compose the public DS calendar and retain one ISO form value',
     error: 'Chọn ngày hợp lệ',
   }
   const output = renderToStaticString(ui.FlowInput(props))
-  assert.match(output, /data-kv-design-system/)
+  assert.match(output, /data-faifo-design/)
   assert.match(output, /data-ui="date-picker"/)
   assert.match(output, /data-date-value="2026-10-11"/)
   // The native field carries the ISO value; the DS adds the field a reader types the day in.
@@ -36,7 +36,7 @@ test('date inputs compose the public DS calendar and retain one ISO form value',
   assert.equal((output.match(/<label/g) ?? []).length, 1)
   for (const state of [{ disabled: true }, { readOnly: true }]) {
     const locked = renderToStaticString(ui.FlowInput({ ...props, ...state }))
-    assert.match(locked, /<button[^>]*name="kv-date-open"[^>]*disabled/)
+    assert.match(locked, /<button[^>]*name="faifo-date-open"[^>]*disabled/)
   }
   setFlowLocale('ja')
   try {
@@ -309,11 +309,11 @@ test('package publishes built output and delegates date presentation to the publ
   assert.ok(Object.values(manifest.exports).every((entry) => JSON.stringify(entry).includes('./dist/')))
   const source = await readFile(new URL('../src/index.mjs', import.meta.url), 'utf8')
   assert.doesNotMatch(source, /data-ui=|from ['"].*ketsuite/)
-  assert.match(source, /import \{ DatePicker \} from '@ketvietlab\/design-system\/date-picker'/)
+  assert.match(source, /import \{ DatePicker \} from 'faifo-design\/date-picker'/)
   const components = Object.keys(ui).filter((name) => name.startsWith('Flow'))
   assert.equal(components.length, 26)
   const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8')
-  assert.doesNotMatch(css, /:root|\[data-kv-design-system\]/)
+  assert.doesNotMatch(css, /:root|\[data-faifo-design\]/)
   // Every rule that styles an element must explicitly opt into the Flow root.
   const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const selectors = [...cleaned.matchAll(/(?:^|[{}])\s*([^{}]+)\{/g)].map((match) => match[1].trim())
@@ -349,10 +349,10 @@ test('the atlas shell has one page heading and distinct navigation, content and 
 test('visual tokens come from the design system without a private palette', async () => {
   // Same repository and release train as the design system: its token source is the contract.
   const upstream = await readFile(
-    new URL('../../design-system/src/foundations/tokens.css', import.meta.url),
+    new URL('../../../node_modules/faifo-design/dist/foundations/tokens.css', import.meta.url),
     'utf8',
   )
-  const declared = new Set([...upstream.matchAll(/(--kv-[\w-]+)\s*:/g)].map((match) => match[1]))
+  const declared = new Set([...upstream.matchAll(/(--faifo-[\w-]+)\s*:/g)].map((match) => match[1]))
   for (const file of ['../src/styles.css', '../demo/demo.css']) {
     const css = await readFile(new URL(file, import.meta.url), 'utf8')
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(\s*\d|hsla?\(\s*\d/i, 'Do not fork colors')
@@ -361,7 +361,7 @@ test('visual tokens come from the design system without a private palette', asyn
       /font-size:\s*\d|font-weight:\s*\d|border-radius:\s*\d|@font-face/,
       'Use shared typography and radius tokens',
     )
-    for (const [, name] of css.matchAll(/var\((--kv-[\w-]+)/g))
+    for (const [, name] of css.matchAll(/var\((--faifo-[\w-]+)/g))
       assert.ok(declared.has(name), `Unknown public token: ${name}`)
   }
 })
@@ -1025,7 +1025,7 @@ test('an avatar keeps one identity hue per name, spread over the chart palette a
   const avatarRules = css.match(/\[data-flow="avatar"\]\[data-color="\d"\] \{[^}]*\}/g)
   assert.equal(avatarRules.length, 4)
   assert.ok(
-    avatarRules.every((rule) => /--kv-chart-[2-5]\)/.test(rule)),
+    avatarRules.every((rule) => /--faifo-chart-[2-5]\)/.test(rule)),
     'hues come from the chart palette',
   )
   assert.doesNotMatch(avatarRules.join('\n'), /danger|warning/)

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { collectionQueryKeep, prepareCollectionTable } from '../../../ui/index.ts'
 import { ListScreenFrame } from './page-frame.tsx'
 import {
@@ -30,6 +31,7 @@ export const ratePlansScreen = (
   state?: string | null,
   modal?: {
     open: boolean
+    canCreate?: boolean
     createHref: string
     closeHref: string
     action: string
@@ -52,7 +54,7 @@ export const ratePlansScreen = (
       title={_('hospitality_core.screen.ratePlans.title')}
       frame={collection.frame}
       headerActions={
-        roomTypes.length
+        roomTypes.length && modal?.canCreate !== false
           ? linkButton({
               label: _('hospitality_core.screen.ratePlans.create'),
               href: modal?.createHref ?? '/admin/hospitality/rate-plans?create=1',
@@ -112,7 +114,7 @@ export const ratePlansScreen = (
       ])}
     />
   )
-  if (!modal?.open || !roomTypes.length) return list
+  if (modal?.canCreate === false || !modal?.open || !roomTypes.length) return list
   return modalWorkspace(
     list,
     modalForm({
@@ -121,6 +123,7 @@ export const ratePlansScreen = (
       description: _('hospitality_core.screen.ratePlans.createHint'),
       closeHref: modal.closeHref,
       closeLabel: _('hospitality_core.action.cancel'),
+      unsavedPrompt: _('hospitality_core.form.discardDraft'),
       presentation: 'dialog',
       size: 'large',
       form: {
@@ -132,7 +135,14 @@ export const ratePlansScreen = (
         errors: modal.errors,
         cancelHref: modal.closeHref,
         cancelLabel: _('hospitality_core.action.cancel'),
-        hidden: { operation: 'save-rate-plan', propertyId: propertyId ?? '' },
+        hidden: {
+          operation: 'save-rate-plan',
+          id: modal.values?.id || randomUUID(),
+          expectedVersion: modal.values?.expectedVersion || '0',
+          requestKey: modal.values?.requestKey || randomUUID(),
+          propertyId: propertyId ?? '',
+          expectedPropertyVersion: modal.values?.expectedPropertyVersion || '0',
+        },
         fields: [
           {
             name: 'roomTypeId',

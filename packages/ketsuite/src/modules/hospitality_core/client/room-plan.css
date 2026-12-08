@@ -4,12 +4,12 @@
  * day. Only the plan's own geometry lives here, as accepted in the mock (design/hospitality/hospitality.css);
  * controls, notices and the peek are drawn by the design system.
  */
-@layer ket.app {
+@layer faifo.app {
   .hos-legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--kv-space-2);
+    gap: var(--faifo-space-2);
   }
   /* The frame is a size container: `days` nights fill its width, never narrower than a readable half
      track, and the rest of the horizon lies beyond the scroll. */
@@ -24,9 +24,9 @@
     overflow: auto;
     overscroll-behavior: contain;
     overflow-anchor: none;
-    border: 1px solid var(--kv-panel-border);
-    border-radius: var(--kv-radius-md);
-    background: var(--kv-panel-bg);
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
   }
   /* The floor menu names the floor at the top while the plan scrolls; it holds the width of a two-digit floor so the row never shifts. */
   [data-tape-floor-label] {
@@ -35,7 +35,7 @@
     font-variant-numeric: tabular-nums;
   }
   .hos-tape:focus-visible {
-    outline: 2px solid var(--kv-focus-border);
+    outline: 2px solid var(--faifo-focus-border);
     outline-offset: 2px;
   }
   .hos-tape[data-days="7"] {
@@ -49,11 +49,11 @@
     grid-template-columns: var(--hos-tape-room) repeat(var(--hos-tape-halves), var(--hos-tape-half));
     width: max-content;
     background-image:
-      linear-gradient(var(--kv-info), var(--kv-info)),
-      linear-gradient(to right, var(--kv-panel-divider) 0 1px, transparent 1px),
+      linear-gradient(var(--faifo-info), var(--faifo-info)),
+      linear-gradient(to right, var(--faifo-panel-divider) 0 1px, transparent 1px),
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--kv-text-main) 4%, transparent) 0 calc(2 * var(--hos-tape-day)),
+        color-mix(in srgb, var(--faifo-text-main) 4%, transparent) 0 calc(2 * var(--hos-tape-day)),
         transparent 0
       );
     background-size:
@@ -81,8 +81,8 @@
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--kv-table-header-bg);
-    border-bottom: 1px solid var(--kv-panel-divider);
+    background: var(--faifo-table-header-bg);
+    border-bottom: 1px solid var(--faifo-panel-divider);
   }
   /* Rows hold one height each, so the island can draw only the rows near the scroll and size the rest;
      the frame does not anchor its scroll, since the spacers around those rows change height as it moves. */
@@ -95,28 +95,28 @@
   }
   .hos-tape-days > * {
     grid-column: span 2;
-    border-left: 1px solid var(--kv-panel-divider);
+    border-left: 1px solid var(--faifo-panel-divider);
   }
   /* Weekends carry a tint of the text colour, so they read in both themes without a new token. */
   .hos-tape-days > [data-weekend] {
-    background: color-mix(in srgb, var(--kv-text-main) 4%, transparent);
+    background: color-mix(in srgb, var(--faifo-text-main) 4%, transparent);
   }
   .hos-tape-days > [data-today] {
-    border-left: 2px solid var(--kv-info);
+    border-left: 2px solid var(--faifo-info);
   }
   /* A floor opens with a full-width band; its label stays at the start while the nights scroll. */
   .hos-tape-row[data-floor-label] {
     grid-template-rows: 1.75rem;
-    background: var(--kv-table-header-bg);
+    background: var(--faifo-table-header-bg);
   }
   .hos-tape-row[data-floor-label] .hos-tape-corner {
     border-right: 0;
-    color: var(--kv-text-main);
+    color: var(--faifo-text-main);
     white-space: nowrap;
   }
   .hos-tape-row[data-floor-label] .hos-tape-corner span {
-    color: var(--kv-text-muted);
-    font-weight: var(--kv-weight-normal);
+    color: var(--faifo-text-muted);
+    font-weight: var(--faifo-weight-normal);
   }
 
   .hos-tape-corner,
@@ -128,83 +128,83 @@
     grid-row: 1;
     display: flex;
     align-items: center;
-    gap: var(--kv-space-2);
+    gap: var(--faifo-space-2);
     min-width: 0;
-    padding: 0 var(--kv-space-3);
-    border-right: 1px solid var(--kv-panel-divider);
+    padding: 0 var(--faifo-space-3);
+    border-right: 1px solid var(--faifo-panel-divider);
   }
   .hos-tape-corner {
-    background: var(--kv-table-header-bg);
-    color: var(--kv-text-secondary);
-    font-size: var(--kv-text-xs);
-    line-height: var(--kv-line-xs);
-    font-weight: var(--kv-weight-medium);
+    background: var(--faifo-table-header-bg);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: var(--faifo-weight-medium);
   }
   .hos-tape-row[data-summary] {
     grid-template-rows: minmax(1.75rem, auto);
-    border-top: 1px solid var(--kv-panel-divider);
+    border-top: 1px solid var(--faifo-panel-divider);
   }
   .hos-tape-day {
     display: grid;
     align-content: center;
     justify-items: center;
-    padding: var(--kv-space-1) 0;
-    color: var(--kv-text-secondary);
-    font-size: var(--kv-text-xs);
-    line-height: var(--kv-line-xs);
+    padding: var(--faifo-space-1) 0;
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
   }
   .hos-tape-day strong {
-    color: var(--kv-text-main);
-    font-weight: var(--kv-weight-semibold);
+    color: var(--faifo-text-main);
+    font-weight: var(--faifo-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
   .hos-tape-day[data-today] {
-    color: var(--kv-info);
+    color: var(--faifo-info);
   }
   .hos-tape-day[data-today] strong {
-    color: var(--kv-info);
+    color: var(--faifo-info);
   }
   .hos-tape-total {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--kv-text-main);
-    font-size: var(--kv-text-xs);
-    line-height: var(--kv-line-xs);
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
     font-variant-numeric: tabular-nums;
   }
   .hos-tape-total a {
-    color: var(--kv-warning);
-    font-weight: var(--kv-weight-semibold);
+    color: var(--faifo-warning);
+    font-weight: var(--faifo-weight-semibold);
   }
   .hos-tape-total > span {
-    color: var(--kv-text-muted);
+    color: var(--faifo-text-muted);
   }
 
   .hos-tape-grid > .hos-tape-row {
-    border-bottom: 1px solid var(--kv-panel-divider);
+    border-bottom: 1px solid var(--faifo-panel-divider);
   }
   .hos-tape-row[data-loading] .hos-tape-corner {
     border-right: 0;
     white-space: nowrap;
   }
   .hos-tape-room {
-    background: var(--kv-panel-bg);
-    font-size: var(--kv-text-sm);
-    line-height: var(--kv-line-sm);
+    background: var(--faifo-panel-bg);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
   }
   .hos-tape-room strong {
     flex: none;
     min-width: 2.25rem;
-    font-weight: var(--kv-weight-semibold);
+    font-weight: var(--faifo-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
   .hos-tape-type {
     min-width: 0;
     overflow: hidden;
-    color: var(--kv-text-muted);
-    font-size: var(--kv-text-xs);
-    line-height: var(--kv-line-xs);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -213,19 +213,19 @@
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--kv-text-muted);
+    background: var(--faifo-text-muted);
   }
   .hos-tape-dot[data-tone="positive"] {
-    background: var(--kv-positive);
+    background: var(--faifo-positive);
   }
   .hos-tape-dot[data-tone="warning"] {
-    background: var(--kv-warning);
+    background: var(--faifo-warning);
   }
   .hos-tape-dot[data-tone="info"] {
-    background: var(--kv-info);
+    background: var(--faifo-info);
   }
   .hos-tape-dot[data-tone="danger"] {
-    background: var(--kv-danger);
+    background: var(--faifo-danger);
   }
 
   /* A stay bar: filled while the guest is in the house, outlined while the booking waits for them,
@@ -238,37 +238,37 @@
     min-width: 0;
     height: 1.625rem;
     margin-inline: 1px;
-    padding: 0 var(--kv-space-1);
+    padding: 0 var(--faifo-space-1);
     overflow: hidden;
     border: 1px solid transparent;
-    border-radius: var(--kv-radius-sm);
-    font-size: var(--kv-text-xs);
+    border-radius: var(--faifo-radius-sm);
+    font-size: var(--faifo-text-xs);
     line-height: 1.5rem;
-    font-weight: var(--kv-weight-medium);
+    font-weight: var(--faifo-weight-medium);
     white-space: nowrap;
     text-overflow: ellipsis;
     text-decoration: none;
   }
   .hos-tape-bar[data-kind="in-house"] {
-    background: var(--kv-info-bg);
-    border-color: var(--kv-info);
-    color: var(--kv-info);
+    background: var(--faifo-info-bg);
+    border-color: var(--faifo-info);
+    color: var(--faifo-info);
   }
   .hos-tape-bar[data-kind="booked"] {
-    background: var(--kv-panel-bg);
+    background: var(--faifo-panel-bg);
     border-style: dashed;
-    border-color: var(--kv-info);
-    color: var(--kv-info);
+    border-color: var(--faifo-info);
+    color: var(--faifo-info);
   }
   .hos-tape-bar[data-kind="past"] {
-    background: var(--kv-table-header-bg);
-    border-color: var(--kv-panel-divider);
-    color: var(--kv-text-muted);
+    background: var(--faifo-table-header-bg);
+    border-color: var(--faifo-panel-divider);
+    color: var(--faifo-text-muted);
   }
   .hos-tape-bar[data-kind="out"] {
-    background: repeating-linear-gradient(135deg, var(--kv-danger-bg) 0 6px, transparent 6px 12px);
-    border-color: var(--kv-danger);
-    color: var(--kv-danger);
+    background: repeating-linear-gradient(135deg, var(--faifo-danger-bg) 0 6px, transparent 6px 12px);
+    border-color: var(--faifo-danger);
+    color: var(--faifo-danger);
   }
   .hos-tape-bar[data-clip="start"],
   .hos-tape-bar[data-clip="both"] {
@@ -289,23 +289,23 @@
   }
   .hos-tape-bar:focus-visible {
     z-index: 2;
-    outline: 2px solid var(--kv-focus-border);
+    outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
   /* The bar whose reservation is in the peek: a ring in its own colour, so its kind still reads. */
   .hos-tape-bar[aria-current="true"] {
     z-index: 2;
     box-shadow: 0 0 0 1px currentcolor;
-    font-weight: var(--kv-weight-semibold);
+    font-weight: var(--faifo-weight-semibold);
   }
 
   .hos-tape-key {
     display: inline-flex;
     align-items: center;
-    gap: var(--kv-space-1);
-    color: var(--kv-text-secondary);
-    font-size: var(--kv-text-xs);
-    line-height: var(--kv-line-xs);
+    gap: var(--faifo-space-1);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
   }
   .hos-tape-swatch {
     width: 1rem;
@@ -314,20 +314,20 @@
     border-radius: 2px;
   }
   .hos-tape-swatch[data-kind="in-house"] {
-    background: var(--kv-info-bg);
-    border-color: var(--kv-info);
+    background: var(--faifo-info-bg);
+    border-color: var(--faifo-info);
   }
   .hos-tape-swatch[data-kind="booked"] {
     border-style: dashed;
-    border-color: var(--kv-info);
+    border-color: var(--faifo-info);
   }
   .hos-tape-swatch[data-kind="past"] {
-    background: var(--kv-table-header-bg);
-    border-color: var(--kv-panel-divider);
+    background: var(--faifo-table-header-bg);
+    border-color: var(--faifo-panel-divider);
   }
   .hos-tape-swatch[data-kind="out"] {
-    background: repeating-linear-gradient(135deg, var(--kv-danger-bg) 0 3px, transparent 3px 6px);
-    border-color: var(--kv-danger);
+    background: repeating-linear-gradient(135deg, var(--faifo-danger-bg) 0 3px, transparent 3px 6px);
+    border-color: var(--faifo-danger);
   }
   @media (width < 48rem) {
     /* The room column keeps the number and its state; the type stays in the row's title. */
@@ -341,7 +341,7 @@
     }
     .hos-tape-corner,
     .hos-tape-room {
-      padding: var(--kv-space-1) var(--kv-space-2);
+      padding: var(--faifo-space-1) var(--faifo-space-2);
     }
   }
 }

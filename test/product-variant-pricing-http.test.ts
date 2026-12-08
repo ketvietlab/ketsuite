@@ -1,3 +1,5 @@
+import { migrateVariantOwnPrices } from '../packages/ketsuite/src/modules/product/variant/price.ts'
+import { configureAttributesFunctions } from '../packages/ketsuite/src/modules/product/attribute/configure.ts'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { sqliteStore } from '@ketvietlab/ketjs'
@@ -12,7 +14,30 @@ async function boot(t: TestContext) {
     await adapter.open()
     return adapter
   })
-  const app = await createCommerceTestDeployment(deployment, { worker: false })
+  const app = await createCommerceTestDeployment(
+    {
+      ...deployment,
+      modules: deployment.modules.map((module) =>
+        typeof module === 'object' && module.name === 'product'
+          ? {
+              ...module,
+              functions: {
+                ...module.functions,
+                // Test-only operator seam: the production module exposes no migration HTTP endpoint.
+                configureAttributes: {
+                  ...configureAttributesFunctions.configureAttributes,
+                  handler: async (ctx, args) =>
+                    args.templateId === '__migration__'
+                      ? { ok: true, variants: (await migrateVariantOwnPrices(ctx)).migrated }
+                      : configureAttributesFunctions.configureAttributes.handler(ctx, args),
+                },
+              },
+            }
+          : module,
+      ),
+    },
+    { worker: false },
+  )
   t.after(() => app.close())
   const fixture = async (fn: string, input: Row, company = 'acme') =>
     (await app.fixture.call<Row>(fn, input, { scope: { company, branches: null } })).value
@@ -108,18 +133,18 @@ async function sizedGoods(t: TestContext) {
   return { ...booted, setup, large: String(large.id), small: String(small.id), editLarge, quoted }
 }
 
-test('Commerce sells a variant at the template price plus extras unless it has its own price', async (t) => {
+test('Commerce sells a variant at the template price unless it has its own price', async (t) => {
   const { save, call, setup, large, small, editLarge, quoted } = await sizedGoods(t)
   assert.equal(await quoted(small), 100)
-  assert.equal(await quoted(large), 130, 'the large size carries its extra into the order')
+  assert.equal(await quoted(large), 100, 'legacy value extras do not affect new orders')
 
   assert.notEqual((await editLarge({ listPrice: '125' })).ok, false)
-  assert.equal(await quoted(large), 125, 'its own price replaces template price plus extras')
+  assert.equal(await quoted(large), 125, 'its own price replaces the template price')
   assert.equal(await quoted(small), 100, 'other variants keep their price')
   const shown = ((await call('product.templateModalContext', { id: 'goods', locale: 'en' })).data as Row)
     .variants as Row[]
   const row = shown.find((variant) => variant.id === large)!
-  assert.deepEqual([row.price, row.basePrice, row.listPriceOverride], ['125', '130', '125'])
+  assert.deepEqual([row.price, row.basePrice, row.listPriceOverride], ['125', '100', '125'])
   const current = await setup()
   const omitted = await call('product.saveVariantSetup', {
     templateId: 'goods',
@@ -143,11 +168,11 @@ test('Commerce sells a variant at the template price plus extras unless it has i
     Number((await call('pricing.priceFor', { pricelistId: 'retail', productId, quantity: '1' })).price)
   assert.equal(await priced(large), 112.5)
   assert.notEqual((await editLarge({ listPrice: null })).ok, false)
-  assert.equal(await priced(large), 117, 'clearing its own price returns to price plus extras')
-  assert.equal(await quoted(large), 130)
+  assert.equal(await priced(large), 90, 'clearing its own price returns to the template price')
+  assert.equal(await quoted(large), 100)
 })
 
-test('Commerce adds variant extras to a fixed price for the whole product, not to a variant price (P30)', async (t) => {
+test('Commerce fixed rules do not add value surcharges (P27)', async (t) => {
   const { save, call, large, small, editLarge } = await sizedGoods(t)
   await save('pricing.savePricelist', { id: 'promo', name: 'Promo' })
   await save('pricing.savePricelistItem', {
@@ -161,9 +186,9 @@ test('Commerce adds variant extras to a fixed price for the whole product, not t
   const priced = async (productId: string) =>
     Number((await call('pricing.priceFor', { pricelistId: 'promo', productId, quantity: '1' })).price)
   assert.equal(await priced(small), 200)
-  assert.equal(await priced(large), 230, 'the large size keeps its extra on a product-wide fixed price')
+  assert.equal(await priced(large), 200, 'fixed rules replace the listed price without value surcharges')
   assert.notEqual((await editLarge({ listPrice: '125' })).ok, false)
-  assert.equal(await priced(large), 230, "a variant's own price does not replace a fixed rule")
+  assert.equal(await priced(large), 200, "a variant's own price does not replace a fixed rule")
   await save('pricing.savePricelistItem', {
     id: 'promo:large',
     pricelistId: 'promo',
@@ -306,5 +331,182 @@ test('Commerce duplicates a product with its attribute lines and fresh variants'
   )
   const prices = ((await call('product.templateModalContext', { id: 'copy', locale: 'en' })).data as Row)
     .variants as Row[]
-  assert.deepEqual(prices.map((row) => Number(row.price)).sort(), [200, 230])
+  assert.deepEqual(prices.map((row) => Number(row.price)).sort(), [200, 200])
+})
+
+test('Commerce saves attribute combinations and own prices with the page and rolls back a refusal', async (t) => {
+  const { call, save, setup } = await sizedGoods(t)
+  const context = async () => (await call('product.templateModalContext', { id: 'goods' })).data as Row
+  const record = (await context()).record as Row
+  await save('product.saveRecord', {
+    id: 'goods',
+    type: 'goods',
+    name: 'Changed',
+    expectedRevisionId: record.revisionId,
+    attributeLines: [{ attributeId: 'size', values: [{ valueId: 'small' }, { valueId: 'large' }] }],
+    variantPrices: { small: '80', large: '150' },
+  })
+  const saved = await context()
+  assert.equal((saved.record as Row).name, 'Changed')
+  const prices = (await setup()).variants.map((v) => v.listPrice).sort()
+  assert.deepEqual(prices, ['150', '80'])
+  const refused = await call('product.saveRecord', {
+    id: 'goods',
+    type: 'goods',
+    name: 'Must roll back',
+    expectedRevisionId: (saved.record as Row).revisionId,
+    attributeLines: [{ attributeId: 'size', values: [{ valueId: 'small' }] }],
+    variantPrices: { small: '-1' },
+  })
+  assert.equal(refused.ok, false)
+  assert.equal(((await context()).record as Row).name, 'Changed')
+  assert.deepEqual((await setup()).variants.map((v) => v.listPrice).sort(), ['150', '80'])
+  assert.equal(
+    (
+      await call('product.saveRecord', {
+        id: 'goods',
+        type: 'goods',
+        name: 'Stale',
+        expectedRevisionId: record.revisionId,
+        variantPrices: { small: '1' },
+      })
+    ).ok,
+    false,
+  )
+})
+
+test('Commerce refuses forged variant prices from an accountant without partial page writes', async (t) => {
+  const { fixture, app, call } = await sizedGoods(t)
+  await app.fixture.call('user.syncRoleTemplates', {}, { actor: 'system:role-templates' })
+  await fixture('user.createUser', {
+    id: 'accountant-page',
+    login: 'accountant-page',
+    password: 'test-password',
+    name: 'Accountant',
+    defaultCompanyId: 'acme',
+  })
+  await fixture('user.grantCompany', {
+    id: 'accountant-page-company',
+    userId: 'accountant-page',
+    companyId: 'acme',
+  })
+  await fixture('user.assignRole', {
+    id: 'accountant-page-role',
+    userId: 'accountant-page',
+    roleId: 'commerce.accountant',
+  })
+  const client = app.client.anonymous()
+  await client.login({ login: 'accountant-page', password: 'test-password' })
+  const before = (await call('product.templateModalContext', { id: 'goods' })).data as Row
+  await assert.rejects(
+    () =>
+      client.call('product.saveRecord', {
+        id: 'goods',
+        type: 'goods',
+        name: 'Goods',
+        expectedRevisionId: (before.record as Row).revisionId,
+        variantPrices: { large: '1' },
+      }),
+    { status: 403 },
+  )
+  const after = (await call('product.templateModalContext', { id: 'goods' })).data as Row
+  assert.deepEqual(after.record, before.record)
+  assert.deepEqual(after.variants, before.variants)
+})
+
+test('Commerce migration keeps selling prices and existing overrides, is scoped and safe to retry', async (t) => {
+  const { save, call, large, small, editLarge, quoted, app, fixture } = await sizedGoods(t)
+  await fixture('uom.saveUnit', { id: 'other-each', name: 'Each', relativeFactor: '1' }, 'other')
+  await fixture(
+    'product.saveRecord',
+    {
+      id: 'other-goods',
+      name: 'Other',
+      type: 'goods',
+      defaultCode: 'OTHER',
+      uomId: 'other-each',
+      listPrice: '500',
+    },
+    'other',
+  )
+  await fixture(
+    'product.saveAttributeDraft',
+    { ...size, id: 'other-size', values: [{ id: 'other-value', name: 'Other value' }] },
+    'other',
+  )
+  await fixture(
+    'product.configureAttributes',
+    {
+      templateId: 'other-goods',
+      lines: [{ attributeId: 'other-size', values: [{ valueId: 'other-value', priceExtra: '60' }] }],
+    },
+    'other',
+  )
+  await editLarge({ listPrice: null })
+  assert.equal(
+    (await call('product.configureAttributes', { templateId: '__migration__', lines: [] })).variants,
+    1,
+  )
+  assert.equal(await quoted(large), 130)
+  assert.equal(await quoted(small), 100)
+  assert.equal(
+    (await call('product.configureAttributes', { templateId: '__migration__', lines: [] })).variants,
+    0,
+  )
+  await editLarge({ listPrice: '155' })
+  assert.equal(
+    (await call('product.configureAttributes', { templateId: '__migration__', lines: [] })).variants,
+    0,
+  )
+  assert.equal(await quoted(large), 155)
+  await editLarge({ listPrice: null })
+  await save('product.configureAttributes', { templateId: '__migration__', lines: [] })
+  assert.equal(await quoted(large), 100, 'a later explicit reset is not migrated again')
+  const other = await app.adapter!.all(
+    `SELECT "priceExtra" FROM product_template_attribute_value WHERE "valueId" = 'other-value'`,
+  )
+  assert.equal(other.length, 1)
+  assert.equal(Number(other[0]!.priceExtra), 60)
+  const otherProducts = await app.adapter!.all(
+    `SELECT "listPriceOverride" FROM product_product WHERE "templateId" = 'other-goods'`,
+  )
+  assert.ok(otherProducts.length > 0)
+  assert.ok(otherProducts.every((row) => row.listPriceOverride == null))
+  const extras = await app.adapter!.all(
+    `SELECT "priceExtra" FROM product_template_attribute_value WHERE "valueId" <> 'other-value'`,
+  )
+  assert.ok(extras.every((row) => Number(row.priceExtra) === 0))
+})
+
+test('Commerce page save keeps a variant price set in its dialog, and clears it only when asked', async (t) => {
+  const { call, save, setup, editLarge, large, small } = await sizedGoods(t)
+  const context = async () => (await call('product.templateModalContext', { id: 'goods' })).data as Row
+  const ownPrices = async () =>
+    Object.fromEntries((await setup()).variants.map((v) => [String(v.id), v.listPrice ?? null]))
+  const page = async (change: Row) =>
+    save('product.saveRecord', {
+      id: 'goods',
+      type: 'goods',
+      name: 'Goods',
+      expectedRevisionId: ((await context()).record as Row).revisionId,
+      ...change,
+    })
+  // The variant dialog sets the large variant's own price, code and selling state.
+  assert.notEqual((await editLarge({ listPrice: '265', defaultCode: 'GOODS-L2', active: true })).ok, false)
+  const held = await ownPrices()
+  assert.equal(held[large], '265')
+  // A page save that leaves the variants alone changes no variant, whatever else it saves.
+  await page({ description: 'Sales copy' })
+  assert.deepEqual(await ownPrices(), held)
+  // The card shows the price just saved, so the page posts it back unchanged with the others.
+  await page({ description: 'Sales copy again', variantPrices: { large: '265', small: held[small] } })
+  assert.deepEqual(await ownPrices(), held)
+  const variant = (await setup()).variants.find((v) => v.id === large)!
+  assert.equal(variant.defaultCode, 'GOODS-L2')
+  assert.equal(variant.active, true)
+  // Emptying the card's price is still how the large variant goes back to the product price.
+  await page({ variantPrices: { large: null, small: held[small] } })
+  const cleared = await ownPrices()
+  assert.equal(cleared[large], held[small], 'the large variant inherits like the small one')
+  assert.equal(cleared[small], held[small])
 })

@@ -95,6 +95,7 @@ export const linesFunctions: Record<string, FnSpec> = {
       'read:purchase.OrderLine',
       'write:purchase.OrderLine',
       'write:purchase.Order',
+      'read:account.Defaults',
       'read:account.Tax',
     ],
     idempotent: true,

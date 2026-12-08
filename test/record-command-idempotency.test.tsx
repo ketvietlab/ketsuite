@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTestDeployment } from '@ketvietlab/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import type { RecordModalDefinition } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { attributeModalDefinition } from '../packages/ketsuite/src/modules/product_backend/modal/attribute-modal-view.tsx'
-import { templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
+import type { RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { attributeModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/modal.tsx'
+import { productTemplateDefinition as templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/template/page.tsx'
 import { vendorPricelistDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/pricelist-view.tsx'
 import { purchaseOrderModalDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/order-modal-view.tsx'
-import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/policies/modal-view.tsx'
-import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/modal.tsx'
+import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 import { stockConfigurationDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/configuration-view.tsx'
 import { inventoryCountDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/inventory-view.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
@@ -35,7 +35,7 @@ const definitions = [
   roleModalDefinition,
   userModalDefinition,
   userPageDefinition,
-] as RecordModalDefinition<unknown>[]
+] as RecordDefinition<unknown>[]
 
 // Internal and returning a one-time secret: a stored replay would keep the
 // token. The command needs a trusted route before it can carry a key.

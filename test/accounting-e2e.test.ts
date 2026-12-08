@@ -142,8 +142,8 @@ test('e2e accounting: invoice, payment reconciliation and reports cross real HTT
       path,
     )
     if (path === '/admin/accounting/customer-invoices/invoice-1') {
-      assert.match(html, /data-ui="form-page"[^>]*data-has-aside="true"/)
-      assert.match(html, /data-ui="form-page-aside"/)
+      assert.match(html, /data-ui="record-page"[^>]*data-has-aside="true"/)
+      assert.match(html, /data-ui="record-page-aside"/)
       assert.match(html, /data-island="mail\.chatter"/)
       assert.match(html, /data-island="activity\.record"/)
     }
@@ -310,7 +310,7 @@ test('e2e accounting: a chart entry is corrected in place, and archived out of t
   assert.equal(filtered.status, 200)
   // Grouping is the bar's now, and it renders openable groups rather than the
   // old group rows; the archived toggle replaced the status facet.
-  assert.match(filteredHtml, /data-ui="kt-group-toggle"/)
+  assert.match(filteredHtml, /data-ui="ft-group-toggle"/)
   assert.match(filteredHtml, /data-island="backend\.search-filter"/)
   assert.match(filteredHtml, /ACC999/)
 
@@ -572,12 +572,13 @@ test('e2e accounting: tax list and form preserve computation, account, ordering 
   assert.equal(target.amountType, 'fixed')
   assert.equal(String(target.amount), '1250')
   assert.equal(target.accountId, taxAccount.id)
-  assert.equal(target.priceInclude, true)
+  // A tax no longer decides whether prices include it (#2061): the posted flag is ignored.
+  assert.equal(target.priceInclude, false)
   assert.equal(target.includeBaseAmount, false)
   assert.equal(target.sequence, 25)
 
   const filtered = await e2e.client.get(
-    `${path}?lang=vi&q=${encodeURIComponent('Thuế HTTP')}&preset=sale&preset=fixed&preset=included`,
+    `${path}?lang=vi&q=${encodeURIComponent('Thuế HTTP')}&preset=sale&preset=fixed`,
     { headers: { accept: 'text/html' } },
   )
   const filteredHtml = await filtered.text()
@@ -594,7 +595,7 @@ test('e2e accounting: tax list and form preserve computation, account, ordering 
   assert.equal(legacyEditor.status, 200)
   assert.match(legacyEditorHtml, /data-ui="modal-sheet" data-size="small"/)
   assert.match(legacyEditorHtml, /value="Thuế HTTP cố định"/)
-  assert.match(legacyEditorHtml, /name="priceInclude"[^>]*checked/)
+  assert.doesNotMatch(legacyEditorHtml, /name="priceInclude"/)
 
   const legacySave = await e2e.client.post(
     `${path}?lang=vi&edit=${encodeURIComponent(String(target.id))}`,

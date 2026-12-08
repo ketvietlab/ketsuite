@@ -53,7 +53,7 @@ test('employee complete collection pages actual rows and preserves search and lo
   assert.equal(hiddenTimezone.searchParams.get('lang'), 'vi')
   assert.doesNotMatch(render(hiddenTimezone), /data-col="timezone"/)
   assert.ok(html.indexOf('data-ui="chrome-search"') < html.indexOf('data-ui="pager"'))
-  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="ket-table"'))
+  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="faifo-table"'))
 })
 
 test('projects existing page controls sit above the table in the shared command bar', () => {
@@ -76,5 +76,5 @@ test('projects existing page controls sit above the table in the shared command 
   )
   assert.equal(html.match(/data-ui="pager"/g)?.length, 1)
   assert.match(html, /31-31 \/ 31/)
-  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="ket-table"'))
+  assert.ok(html.indexOf('data-ui="pager"') < html.indexOf('data-ui="faifo-table"'))
 })

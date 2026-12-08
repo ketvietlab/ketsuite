@@ -37,6 +37,10 @@ export const folioWorkspaceRequest =
       invoice: 'hospitality_billing.invoiceFolio',
       payment: 'hospitality_billing.recordFolioPayment',
       finance: 'hospitality_billing.getFolioFinanceWorkspace',
+      repairRule: 'hospitality_billing.saveChargeRule',
+      repairJournal: 'account.saveJournal',
+      readStay: 'hospitality_core.getStay',
+      readReservation: 'hospitality_core.getReservationWorkspace',
     }))
       can[action] = await ctx.allows(fn, url, req)
     const finance = can.finance
@@ -49,6 +53,24 @@ export const folioWorkspaceRequest =
           )) as { record: Record<string, unknown> | null }
         ).record
       : null
+    if (finance) {
+      const stay = ((record.stays as { rows: Record<string, unknown>[] }).rows ?? [])[0]
+      const repairHref = (code: string): string | null => {
+        if (code === 'charge_rule_missing' && can.repairRule) return '/admin/hospitality/billing/rules'
+        if (code === 'journal_missing' && can.repairJournal) return '/admin/accounting/journals/new'
+        if (code === 'folio_without_charges' && can.charge && record.state === 'open')
+          return `/admin/hospitality/folios/${encodeURIComponent(String(record.id))}?dialog=charge`
+        if (code === 'folio_open' && stay?.id && can.readStay)
+          return `/admin/hospitality/stays/${encodeURIComponent(String(stay.id))}`
+        if (code === 'folio_without_guest' && stay?.reservationId && can.readReservation)
+          return `/admin/hospitality/reservations/${encodeURIComponent(String(stay.reservationId))}`
+        return null
+      }
+      finance.blockers = ((finance.blockers ?? []) as Record<string, unknown>[]).map((blocker) => {
+        const href = repairHref(String(blocker.code))
+        return { ...blocker, repairHref: href ? hospitalityScopedHref(url, href) : null }
+      })
+    }
     const translated: Record<string, string> = { ...HOSPITALITY_RECORD_LABELS[locale] }
     for (const key of Object.keys(messages[locale]).filter((key) =>
       /^(policy\.|collection\.lookup\.|folioPage\.|folio\.|folioState\.|charge\.|chargeState\.|validation\.)/.test(

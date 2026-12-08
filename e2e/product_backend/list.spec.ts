@@ -107,7 +107,7 @@ test('groups by category', async ({ page }, info) => {
   await pickFromMenu(page, /^Nhóm:/, 'Nhóm sản phẩm')
   await expect(page).toHaveURL(/group=/)
   await listReady(page)
-  const groups = page.locator('[data-product-list="true"] [data-ui="kt-group-row"]')
+  const groups = page.locator('[data-product-list="true"] [data-ui="ft-group-row"]')
   await expect(groups.filter({ hasText: 'Chăm sóc da' })).toHaveCount(1)
   await expect(groups.filter({ hasText: 'Nguyên liệu' })).toHaveCount(1)
   await evidence(page, info, 'list-grouped')
@@ -167,9 +167,27 @@ test('ticking the checkbox cell selects the row without opening it', async ({ pa
   await expect(page.locator('[data-product-list="true"] tbody input[type="checkbox"]:checked')).toHaveCount(0)
 })
 
+test('a new query clears the ticked rows from the screen as well as from the bulk bar', async ({ page }) => {
+  const row = productRow(page, 'Bông tẩy trang 120 miếng')
+  await row.getByRole('checkbox').check()
+  await expect(page.getByRole('button', { name: 'Lưu trữ' })).toBeVisible()
+  // The same rows stay on screen after the sort, so their boxes are not rebuilt.
+  await page.getByRole('link', { name: 'Giá bán, sắp xếp tăng dần' }).click()
+  await expect(page).toHaveURL(/sort=listPrice/)
+  await listReady(page)
+  await expect(page.getByRole('button', { name: 'Lưu trữ' })).toHaveCount(0)
+  await expect(productRow(page, 'Bông tẩy trang 120 miếng').getByRole('checkbox')).not.toBeChecked()
+  await expect(page.locator('[data-product-list="true"] tbody input[type="checkbox"]:checked')).toHaveCount(0)
+})
+
 test('archives the selected products after a confirmation', async ({ page }, info) => {
   await page.getByRole('searchbox', { name: 'Tìm và lọc sản phẩm' }).fill('Lotion')
+  // The search applies after a short typing pause. Until the address carries it, the list on
+  // screen is still the unfiltered one and reads as ready; a row ticked then is cleared when the
+  // new query navigates, which leaves its box checked and the bulk bar absent.
+  await expect(page).toHaveURL(/[?&]q=Lotion/)
   await listReady(page)
+  expect(await rowNames(page)).toEqual(['Lotion hàng loạt'])
   await productRow(page, 'Lotion hàng loạt').getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Lưu trữ' }).click()
   const confirm = page.getByRole('dialog')

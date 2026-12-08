@@ -21,16 +21,19 @@ test('a warehouse operator holds and delivers goods not kept in stock, and the o
   await settled(page)
   await expect(status(page)).toContainText('Sẵn sàng')
   await expect(record(page).getByRole('alert')).toHaveCount(0)
+  // Its row in Sản phẩm reads the four held as shipped, after its unit and demand.
   await expect(
     record(page)
-      .getByRole('grid', { name: 'Đã lấy hàng', exact: true })
+      .getByRole('grid', { name: 'Sản phẩm', exact: true })
       .getByRole('row')
       .filter({ hasText: BAG }),
-  ).toHaveCount(1)
-  await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
+  ).toHaveAccessibleName(/Gói 4 4 /)
+  // The company ships with carriers (M15), so a delivery to a customer is completed without one by name.
+  const validate = 'Hoàn tất không qua hãng vận chuyển'
+  await record(page).getByRole('button', { name: validate, exact: true }).click()
   await page
-    .getByRole('dialog', { name: 'Hoàn tất' })
-    .getByRole('button', { name: 'Hoàn tất', exact: true })
+    .getByRole('dialog', { name: validate })
+    .getByRole('button', { name: validate, exact: true })
     .click()
   await expect(status(page)).toContainText('Hoàn tất')
 

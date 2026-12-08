@@ -4,7 +4,7 @@ import { type Row, tableNameFor } from '@ketvietlab/ketjs'
 import { salesHelp } from '../packages/ketsuite/src/modules/crm_backend/sales/help.mjs'
 import { boot, type Card, login, type Model, read } from './helpers/crm-sales.ts'
 import * as view from '@ketvietlab/ketjs-view'
-import * as ds from '../packages/design-system/src/index.ts'
+import * as ds from 'faifo-design'
 import { createSalesScreens } from '../packages/ketsuite/src/modules/crm_backend/sales/screens.mjs'
 import { adminSalesRoutes } from '../packages/ketsuite/src/modules/crm_backend/sales/routes.mjs'
 
@@ -393,7 +393,7 @@ test('crm sales help: the board and the record draw their workflow as one flowch
       const fences = salesHelp(screen, lang).match(/```mermaid\nflowchart TD\n[\s\S]*?\n```/g) ?? []
       assert.equal(fences.length, 1, `${screen} ${lang}`)
       // Outcomes take the DS theme classes, never a palette of their own.
-      assert.match(fences[0], /\n {2}class \w+ kv-(accent|positive|danger)/)
+      assert.match(fences[0], /\n {2}class \w+ faifo-(accent|positive|danger)/)
       assert.doesNotMatch(fences[0], /%%|classDef|style /)
     }
 })

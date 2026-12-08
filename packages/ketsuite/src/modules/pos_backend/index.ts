@@ -39,6 +39,25 @@ const crossSite = (req: Parameters<Route>[1]): boolean => {
  */
 
 type Translator = ReturnType<ServeContext['translate']>
+/** TT99 C22: the invoice in the organisation's name, a person's, or as the customer is marked. */
+const invoiceToField = (_: Translator, value: string) => ({
+  name: 'invoiceTo',
+  label: _('pos_backend.field.invoiceTo'),
+  type: 'select' as const,
+  value,
+  options: [
+    { value: '', label: _('pos_backend.invoiceTo.default') },
+    { value: 'organisation', label: _('pos_backend.invoiceTo.organisation') },
+    { value: 'person', label: _('pos_backend.invoiceTo.person') },
+  ],
+  help: _('pos_backend.field.invoiceToHelp'),
+})
+const invoiceChoiceOf = (form: Record<string, string>): { invoiceToOrganisation?: boolean } =>
+  form.invoiceTo === 'organisation'
+    ? { invoiceToOrganisation: true }
+    : form.invoiceTo === 'person'
+      ? { invoiceToOrganisation: false }
+      : {}
 const redirect = (result: unknown, ok: string) =>
   (result as AnyRow).ok ? seeOther(ok) : seeOther(`${ok}${ok.includes('?') ? '&' : '?'}invalid=1`)
 const callIfInstalled = async (
@@ -192,6 +211,7 @@ const vi = {
   'action.validate': 'Xác nhận thanh toán',
   'action.cancel': 'Huỷ đơn',
   'action.refund': 'Hoàn hàng',
+  'action.saveBuyer': 'Lưu người mua',
   'field.name': 'Tên',
   'field.config': 'Điểm bán hàng',
   'field.warehouse': 'Kho',
@@ -216,7 +236,17 @@ const vi = {
   'field.closingNotes': 'Ghi chú đóng ca',
   'field.receipt': 'Số biên lai',
   'field.customer': 'Khách hàng',
-  'field.invoice': 'Xuất hoá đơn',
+  'field.invoiceTo': 'Hoá đơn đứng tên',
+  'field.invoiceToHelp':
+    'Thuế bán cho tổ chức chỉ áp khi khách là doanh nghiệp/HTX có MST doanh nghiệp và lấy hoá đơn đứng tên doanh nghiệp. Đổi được tới khi bắt đầu thanh toán; đơn giá giữ nguyên.',
+  'field.buyerTax': 'Thuế theo người mua',
+  'invoiceTo.default': 'Theo khách hàng',
+  'invoiceTo.organisation': 'Doanh nghiệp/HTX',
+  'invoiceTo.person': 'Cá nhân/hộ kinh doanh',
+  'buyerTax.organisation': 'Thuế bán cho tổ chức',
+  'buyerTax.standard': 'Thuế thường',
+  'buyerTax.noTaxCode': 'Lấy hoá đơn doanh nghiệp nhưng khách chưa có MST doanh nghiệp: tính thuế thường',
+  'buyer.title': 'Người mua & hoá đơn',
   'field.total': 'Tổng tiền',
   'field.paid': 'Đã thanh toán',
   'field.product': 'Sản phẩm',
@@ -280,6 +310,7 @@ const en = {
   'action.validate': 'Validate Payment',
   'action.cancel': 'Cancel Order',
   'action.refund': 'Refund',
+  'action.saveBuyer': 'Save buyer',
   'field.name': 'Name',
   'field.config': 'Point of Sale',
   'field.warehouse': 'Warehouse',
@@ -304,7 +335,18 @@ const en = {
   'field.closingNotes': 'Closing Notes',
   'field.receipt': 'Receipt Number',
   'field.customer': 'Customer',
-  'field.invoice': 'Invoice',
+  'field.invoiceTo': 'Invoice issued to',
+  'field.invoiceToHelp':
+    'The tax for organisations applies only to a business or cooperative with a business tax code that takes the invoice in its name. It can change until payment starts; prices stay as they are.',
+  'field.buyerTax': 'Tax by who buys',
+  'invoiceTo.default': 'As the customer is marked',
+  'invoiceTo.organisation': 'Business or cooperative',
+  'invoiceTo.person': 'Person or household business',
+  'buyerTax.organisation': 'Tax for organisations',
+  'buyerTax.standard': 'Standard tax',
+  'buyerTax.noTaxCode':
+    'Invoice asked in a business name, but the customer has no business tax code: standard tax',
+  'buyer.title': 'Buyer & invoice',
   'field.total': 'Total',
   'field.paid': 'Paid',
   'field.product': 'Product',
@@ -645,7 +687,7 @@ export default defineModule({
                 id: randomUUID(),
                 sessionId: params.id,
                 ...optional(form, 'partnerId'),
-                toInvoice: form.toInvoice === '1',
+                ...invoiceChoiceOf(form),
               },
               url,
               req,
@@ -677,7 +719,7 @@ export default defineModule({
                   type: 'select',
                   options: choices(d.partners, true),
                 },
-                { name: 'toInvoice', label: _('pos_backend.field.invoice'), type: 'checkbox' },
+                invoiceToField(_, ''),
               ],
               path,
             ),
@@ -747,7 +789,22 @@ export default defineModule({
               url,
               req,
             )
-          else if (form.action === 'payment')
+          else if (form.action === 'buyer') {
+            const order = (await ctx.call('pos.getOrder', { id: params.id }, url, req)) as AnyRow | null
+            result = order
+              ? await ctx.call(
+                  'pos.updateOrder',
+                  {
+                    id: params.id,
+                    expectedRevision: Number(order.revision ?? 0),
+                    ...(form.partnerId ? { partnerId: form.partnerId } : { clearPartner: true }),
+                    invoiceToOrganisation: invoiceChoiceOf(form).invoiceToOrganisation ?? null,
+                  },
+                  url,
+                  req,
+                )
+              : { ok: false }
+          } else if (form.action === 'payment')
             result = await ctx.call(
               'pos.addPayment',
               {
@@ -866,6 +923,23 @@ export default defineModule({
               ],
               path,
               integration,
+              [
+                {
+                  name: 'partnerId',
+                  label: _('pos_backend.field.customer'),
+                  type: 'select',
+                  value: String(order.partnerId ?? ''),
+                  options: choices(d.partners, true),
+                },
+                invoiceToField(
+                  _,
+                  order.invoiceToOrganisation === true
+                    ? 'organisation'
+                    : order.invoiceToOrganisation === false
+                      ? 'person'
+                      : '',
+                ),
+              ],
             ),
         })
       },

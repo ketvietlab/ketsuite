@@ -30,6 +30,20 @@ export const relations: Record<string, Record<string, RelationDef>> = {
     production: { belongsTo: 'manufacturing.Production', by: 'productionId' },
     move: { belongsTo: 'stock.Move', by: 'moveId' },
   },
+  'manufacturing.AddedComponent': {
+    production: { belongsTo: 'manufacturing.Production', by: 'productionId' },
+    product: { belongsTo: 'product.Product', by: 'productId' },
+  },
+  'manufacturing.PlannedComponent': {
+    production: { belongsTo: 'manufacturing.Production', by: 'productionId' },
+    product: { belongsTo: 'product.Product', by: 'productId' },
+  },
+  'manufacturing.ConsumptionReport': {
+    production: { belongsTo: 'manufacturing.Production', by: 'productionId' },
+  },
+  'manufacturing.MakeToOrder': {
+    product: { belongsTo: 'product.Product', by: 'productId' },
+  },
   'manufacturing.WorkOrder': {
     production: { belongsTo: 'manufacturing.Production', by: 'productionId' },
     operation: { belongsTo: 'manufacturing.Operation', by: 'operationId' },

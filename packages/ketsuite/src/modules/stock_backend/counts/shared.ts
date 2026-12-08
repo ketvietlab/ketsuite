@@ -1,6 +1,6 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 
 export const COUNTS_PATH = '/admin/stock/counts'
@@ -36,7 +36,7 @@ export type CountProps = IslandProps & {
   query: CountQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function countQuery(url: URL, pageSize?: number): CountQuery {
   const clean = new URL(COUNTS_PATH, url)

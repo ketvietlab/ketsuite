@@ -254,6 +254,8 @@ const callback =
           ...(identity.emailVerified !== undefined ? { emailVerified: identity.emailVerified } : {}),
           ...(identity.name ? { displayName: identity.name } : {}),
           ...(identity.preferredUsername ? { preferredUsername: identity.preferredUsername } : {}),
+          ...(identity.locale ? { locale: identity.locale } : {}),
+          ...(identity.zoneinfo ? { zoneinfo: identity.zoneinfo } : {}),
         },
         url,
         req,

@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto'
 import { asc, defineFn, desc, eq, from, gt, like, inArray, or } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { sharedCache } from '../../../cache.ts'
 import { phoneSearchFragments } from '../../../phone.ts'
-import { PARTNER_KINDS } from '../types.ts'
+import { PARTNER_KINDS, PARTNER_ROLES } from '../types.ts'
 import {
   type Issue,
   issue,
@@ -185,6 +186,36 @@ export async function savePartnerHandler(ctx: Ctx, a: Row) {
   return savePartnerRecord(ctx, a)
 }
 
+/**
+ * Quick-create from a relation picker: the partner is saved and takes the role the picker
+ * stands for (a customer picker creates a customer, a vendor picker a supplier). The two
+ * writes are not one transaction, so a retry with the same id completes a partner that was
+ * saved without any role instead of returning early. `role` is only a hint the picker sends; the function itself is held to the
+ * `configure` grant that `savePartner` and `grantRole` share, so whoever may not assign roles
+ * on the partner form cannot assign one here, and only a known role is ever written.
+ * A partner that already has a role is never touched; only a role-less partner (new, or left
+ * half-written by an earlier attempt) receives the role.
+ */
+export async function createPartnerInRoleHandler(ctx: Ctx, a: Row) {
+  const role = String(a.role ?? '')
+  if (!PARTNER_ROLES.includes(role as never))
+    return invalid([issue('role', 'partner.error.role', { allowed: PARTNER_ROLES })])
+  const P = ctx.table('partner.Partner')
+  const R = ctx.table('partner.Role')
+  const existing = await ctx.db.one(from(P).where(eq(P.id, a.id)))
+  if (existing) {
+    // A retry finds its partner; it only completes one that never got a role.
+    if (await ctx.db.one(from(R).where(eq(R.partnerId, a.id)))) return { ok: true, id: a.id }
+  } else {
+    const { role: _role, ...partner } = a
+    const saved = await savePartnerRecord(ctx, partner as Row)
+    if (!(saved as { ok?: boolean }).ok) return saved
+  }
+  await ctx.db.insertIfAbsent('partner.Role', { id: randomUUID(), partnerId: a.id, role })
+  await invalidatePartnerCountCache()
+  return { ok: true, id: a.id }
+}
+
 export async function normalizePartnerPhonesHandler(ctx: Ctx, a: Row) {
   const P = ctx.table('partner.Partner')
   const limit = Math.max(1, Math.min(5_000, Number(a.limit ?? 1_000)))
@@ -242,15 +273,15 @@ export const partnersFunctions: Record<string, FnSpec> = {
       // survive a customer base imported from a chat-commerce channel.
       ids: 'json?',
       includeArchived: 'bool?',
-      // Optional, whitelisted client-side sort for `KetTable`'s manager — see
-      // `packages/design-system/src/interactions/ket-table/index.tsx`. Omitted,
+      // Optional, whitelisted client-side sort for `FaifoTable`'s manager — see
+      // `interactions/faifo-table/index.tsx` in faifo-design. Omitted,
       // this keeps its long-standing default (name ascending) for every
       // existing caller, `relation-select`'s manager included.
       sortField: 'text?',
       sortDirection: 'text?',
       limit: 'int?',
       offset: 'int?',
-      // `KetTable`'s manager appends these two when fetching a group's rows —
+      // `FaifoTable`'s manager appends these two when fetching a group's rows —
       // `groupBy: ['kind' | 'state']` naming which column, `groupPath: [value]`
       // naming which value of it. Only a single level is ever sent today (the
       // partner list groups by one field at a time), so only `[0]` is read.
@@ -324,6 +355,26 @@ export const partnersFunctions: Record<string, FnSpec> = {
     idempotent: true,
     agent: true,
     handler: savePartnerHandler,
+  }),
+  createPartnerInRole: defineFn({
+    input: {
+      id: 'id',
+      kind: 'text',
+      name: 'text',
+      parentId: 'id?',
+      vat: 'text?',
+      ref: 'text?',
+      email: 'text?',
+      phone: 'text?',
+      contactConsent: 'bool?',
+      lang: 'text?',
+      role: 'text',
+    },
+    output: { ok: 'bool', id: 'id?', errors: 'json?' },
+    effects: ['read:partner.Partner', 'write:partner.Partner', 'read:partner.Role', 'write:partner.Role'],
+    idempotent: true,
+    agent: true,
+    handler: createPartnerInRoleHandler,
   }),
   normalizePartnerPhones: defineFn({
     input: { after: 'text?', limit: 'int?' },

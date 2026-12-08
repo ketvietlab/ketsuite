@@ -1,7 +1,7 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { evaluate, snapshotOf, normalizeCode, invalid, issue } from '../loyalty/engine.ts'
 import { applyOrderReward, removeOrderReward, orderFunctions } from '../loyalty/order-functions.ts'
-import { ours } from '../sale/scope.ts'
+import { ours } from '../sale/shared/scope.ts'
 import { SaleRefused } from '../sale/functions/shared.ts'
 import { claimSaleProgramNamespace } from './programs.ts'
 import {

@@ -222,6 +222,17 @@ export const messages: Record<string, Record<string, Message>> = {
     'blocker.journal_missing': 'Chưa thiết lập nơi ghi nhận doanh thu',
     'blocker.folio_without_guest': 'Chưa chọn người thanh toán',
     'blocker.repair': 'Mở để sửa',
+    'blocker.guidance':
+      'Kiểm tra các lý do bên dưới trước khi lập hóa đơn. Mở đúng bước xử lý hoặc nhờ người phụ trách có quyền.',
+    'blocker.action.folio_open': 'Kiểm tra lưu trú liên quan',
+    'blocker.action.folio_without_charges': 'Ghi nhận khoản phí',
+    'blocker.action.charge_rule_missing': 'Thiết lập quy tắc tài khoản và thuế',
+    'blocker.action.journal_missing': 'Thiết lập sổ doanh thu',
+    'blocker.action.folio_without_guest': 'Kiểm tra người thanh toán trên đặt phòng',
+    'blocker.repairPermission':
+      'Nhờ người phụ trách có quyền hoàn thiện điều kiện này; không lập hóa đơn khi còn thiếu.',
+    'blocker.noChargesClosed':
+      'Phiếu không còn mở và không có khoản phí cần lập hóa đơn. Nếu thiếu phí, nhờ người phụ trách kiểm tra theo quy trình điều chỉnh.',
 
     'action.invoice': 'Xuất hoá đơn',
     'action.recordPayment': 'Ghi nhận thu tiền',
@@ -517,6 +528,16 @@ export const messages: Record<string, Record<string, Message>> = {
     'blocker.journal_missing': 'No destination for sales revenue',
     'blocker.folio_without_guest': 'No payer is selected',
     'blocker.repair': 'Open to fix',
+    'blocker.guidance':
+      'Review the reasons below before invoicing. Open the relevant next step or ask an authorized owner.',
+    'blocker.action.folio_open': 'Review the related stay',
+    'blocker.action.folio_without_charges': 'Record a charge',
+    'blocker.action.charge_rule_missing': 'Configure account and tax rules',
+    'blocker.action.journal_missing': 'Configure a sales journal',
+    'blocker.action.folio_without_guest': 'Check the payer on the reservation',
+    'blocker.repairPermission': 'Ask an authorized owner to complete this prerequisite before invoicing.',
+    'blocker.noChargesClosed':
+      'This guest bill is no longer open and has no charge to invoice. If a charge is missing, ask the owner to review the correction process.',
 
     'action.invoice': 'Invoice',
     'action.recordPayment': 'Record payment',

@@ -12,23 +12,23 @@ const run = () =>
 const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
-  ['accept 201 selections', 'product/bulk-edit.js', 'selected.length > 200', 'selected.length > 2000'],
-  ['rewrite no-op products', 'product/bulk-edit.js', 'if (!change.changed)', 'if (false)'],
+  ['accept 201 selections', 'product/bulk/edit.js', 'selected.length > 200', 'selected.length > 2000'],
+  ['rewrite no-op products', 'product/bulk/edit.js', 'if (!change.changed)', 'if (false)'],
   [
     'omit outer transaction',
-    'product/bulk-edit.js',
+    'product/bulk/edit.js',
     'return ctx.tx(async (tx) => {',
     'return (async work => work(ctx))(async (tx) => {',
   ],
   [
     'accept changed replay',
-    'product/bulk-edit.js',
+    'product/bulk/edit.js',
     'if (!isDeepStrictEqual(previous.request, request))',
     'if (false)',
   ],
   [
     'omit product history',
-    'product/bulk-edit.js',
+    'product/bulk/edit.js',
     "await tx.db.insert('product.BulkEditItem', item);",
     'await Promise.resolve(item);',
   ],

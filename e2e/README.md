@@ -6,6 +6,10 @@ exact source name.
 
 Run Product tests from this directory with `npm run test:product`.
 
+On a host that several checkouts share (kvdev), set `E2E_PORT` to a port of your own
+(`E2E_PORT=4734 xvfb-run -a npx playwright test product_backend/media.spec.ts`): the fixture server
+binds 4173 by default and Playwright refuses to start while another run holds it.
+
 In CI these specs are the browser lane, not a merge gate: `browser.yml` runs every module here,
 one job each (`playwright / <module>`), every four hours on `integration` and `develop` when the
 head moved, and keeps the report of a failed run as an artifact for a week.

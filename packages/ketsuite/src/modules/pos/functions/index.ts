@@ -1,5 +1,6 @@
 import type { FnSpec } from '@ketvietlab/ketjs'
 import { auditFunctions } from './audit.ts'
+import { branchFundFunctions } from './branch-fund.ts'
 import { reportsFunctions } from './reports.ts'
 import { configsFunctions } from './configs.ts'
 import { paymentMethodsFunctions } from './payment-methods.ts'
@@ -30,6 +31,7 @@ export { createSessionHandler as createPosSessionInTransaction } from './session
 
 export const functions: Record<string, FnSpec> = {}
 for (const group of [
+  branchFundFunctions,
   auditFunctions,
   reportsFunctions,
   configsFunctions,

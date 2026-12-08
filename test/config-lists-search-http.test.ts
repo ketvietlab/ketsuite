@@ -52,7 +52,7 @@ test('address catalogues HTTP: the bar replaces the GET search over the packaged
   assert.doesNotMatch(await (await app.client.get(`${CATALOGS}?lang=vi&q=ZZ`)).text(), /data-row="VN:/)
   assert.match(
     await (await app.client.get(`${CATALOGS}?lang=vi&group=installed`)).text(),
-    /data-ui="kt-group-toggle"/,
+    /data-ui="ft-group-toggle"/,
   )
 })
 

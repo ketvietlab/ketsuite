@@ -20,7 +20,7 @@ Newly checked sections reset contained commercial quantities to zero, including
 combo children through their parent. Saving the same checked set is a no-op; unchecking
 preserves quantities. Sellers may then enter chosen quantities. The ordinary grid
 cannot forge optional flags or change a saved row's kind. Reordering preserves flags
-without implicitly resetting quantities. KetGrid `fullWidthTag` displays the translated
+without implicitly resetting quantities. FaifoGrid `fullWidthTag` displays the translated
 Optional suffix separately from the editable description; confirmed tables show it too.
 
 Sales quantities may be zero, but never negative. Sales uses the shared tax calculation

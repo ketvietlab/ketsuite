@@ -22,19 +22,19 @@ export const joints: Record<string, JointDef> = {
    */
   'screen.chart': { props: { id: 'id', config: 'json' } },
   /**
-   * A `KetTable` island (`@ketvietlab/design-system`) — sortable/paginated/
+   * A `FaifoTable` island (`faifo-design`) — sortable/paginated/
    * selectable, and grouped when its config's `groupBy` is non-empty. Like
    * `screen.chart`, the config is already computed, translated and formatted.
    */
   'table.grid': { props: { id: 'id', config: 'json' } },
   /**
-   * An editable `KetGrid` inside a server-rendered form. With `config.name` the grid keeps a
+   * An editable `FaifoGrid` inside a server-rendered form. With `config.name` the grid keeps a
    * hidden field of that name holding its posted changes (added, updated, removed rows), and
    * blocks the form's submit while a changed cell is wrong, as a native field would.
    */
   'edit.grid': { props: { id: 'id', config: 'json' } },
   /**
-   * A `search-filter` island (`@ketvietlab/design-system`) — the free-text
+   * A `search-filter` island (`faifo-design`) — the free-text
    * search, filter menu and Group By picker for a screen's `table.grid`. Like
    * `table.grid`, the config is already computed, translated and formatted.
    */

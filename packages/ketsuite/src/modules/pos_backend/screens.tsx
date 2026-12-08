@@ -27,6 +27,7 @@ import {
 import type { DataTable, FormField, Frame } from '../../ui/index.ts'
 import { minorText, scaleOf, sumMoneyMinor } from '../account/money.ts'
 import { selectionLabel } from '../backend/screen.ts'
+import { PosOrderHelp } from './order-help.tsx'
 
 type AnyRow = Record<string, unknown>
 const empty = (_: Translator) => emptyState(_('pos_backend.empty'), _('pos_backend.emptyHint'))
@@ -464,10 +465,17 @@ export const orderDetail = (
   paymentFields: FormField[],
   actionPath: string,
   integration?: JSXChild,
+  buyerFields: FormField[] = [],
 ): TemplateResult => {
   const lines = (order.lines as AnyRow[] | undefined) ?? [],
     payments = (order.payments as AnyRow[] | undefined) ?? [],
-    draft = order.state === 'draft'
+    draft = order.state === 'draft',
+    // TT99 C22: who buys is settled before any money is taken.
+    buyerEditable =
+      draft &&
+      !order.isRefund &&
+      !order.paymentLockId &&
+      !payments.some((payment) => (payment.state ?? 'captured') !== 'voided')
   const actions: Array<{
     value: string
     label: string
@@ -496,6 +504,24 @@ export const orderDetail = (
               id: 'customer',
               title: _('pos_backend.field.customer'),
               value: String(order.partnerName ?? '—'),
+            },
+            {
+              id: 'invoiceTo',
+              title: _('pos_backend.field.invoiceTo'),
+              value: _(
+                `pos_backend.invoiceTo.${order.invoiceToOrganisationInForce === true ? 'organisation' : 'person'}`,
+              ),
+            },
+            {
+              id: 'buyerTax',
+              title: _('pos_backend.field.buyerTax'),
+              value: _(
+                order.organisationBuyer === true
+                  ? 'pos_backend.buyerTax.organisation'
+                  : order.invoiceToOrganisationInForce === true && order.partnerId
+                    ? 'pos_backend.buyerTax.noTaxCode'
+                    : 'pos_backend.buyerTax.standard',
+              ),
             },
             {
               id: 'total',
@@ -556,6 +582,26 @@ export const orderDetail = (
               : empty(_)
           }
         />,
+        ...(buyerEditable && buyerFields.length
+          ? [
+              <Section
+                title={_('pos_backend.buyer.title')}
+                body={
+                  <Surface
+                    body={
+                      <RecordForm
+                        action={actionPath}
+                        submit={_('pos_backend.action.saveBuyer')}
+                        submitVariant="secondary"
+                        hidden={{ action: 'buyer' }}
+                        fields={buyerFields}
+                      />
+                    }
+                  />
+                }
+              />,
+            ]
+          : []),
         ...(draft && !order.isRefund
           ? [
               <Section
@@ -619,6 +665,7 @@ export const orderDetail = (
               />,
             ]
           : []),
+        <PosOrderHelp lang={_.locale === 'en' ? 'en' : 'vi'} />,
       ])}
     />
   )

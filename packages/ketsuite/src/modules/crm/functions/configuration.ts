@@ -295,18 +295,26 @@ export const configurationFunctions: Record<string, FnSpec> = {
       idempotencyKey: 'text',
     },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
-    effects: ['read:crm.Team', 'read:crm.TeamMember', 'write:crm.TeamMember', 'read:user.User'],
+    effects: [
+      'read:crm.Team',
+      'read:crm.TeamMember',
+      'write:crm.TeamMember',
+      'read:user.User',
+      'read:user.Membership',
+    ],
     idempotent: true,
     agent: true,
     handler: async (ctx, args) => {
       const error = command(ctx, args.idempotencyKey)
       if (error) return error
-      const [team, user] = await Promise.all([
+      const [team, user, membership] = await Promise.all([
         ctx.db.select('crm.Team', { id: args.teamId, active: true }),
         ctx.db.select('user.User', { id: args.userId, active: true }),
+        ctx.db.select('user.Membership', { userId: args.userId, companyId: ctx.scope.company }),
       ])
       if (!team[0]) return invalid(issue('teamId', 'crm.error.notFound'))
-      if (!user[0]) return invalid(issue('userId', 'crm.error.notFound'))
+      if (user[0]?.accessKind !== 'internal' || !membership.length)
+        return invalid(issue('userId', 'crm.error.notFound'))
       const existing = (await ctx.db.select('crm.TeamMember', { id: args.id }))[0]
       // One membership per person per team: a second row for the same user used
       // to reach the unique index as a database error.

@@ -97,7 +97,7 @@ test('identity lists HTTP: the roles page is a frame, its rows a read; custom ro
   const app = await boot(t)
   const html = await (await app.client.get(`${ROLES}?lang=vi`)).text()
   assert.match(html, /data-island="backend\.row-list-controls"[\s\S]*?data-ui="search-filter"/)
-  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="kt-placeholder"/)
+  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="ft-placeholder"/)
   assert.doesNotMatch(html, /data-row="manager"/)
 
   const response = await readRoles(app, `${ROLES}?lang=vi&q=Manager`)
@@ -218,7 +218,7 @@ test('identity lists HTTP: checked people are made active or inactive together, 
 test('identity lists HTTP: the access-rules page is a frame and its rules a read, for whoever may list them', async (t) => {
   const app = await boot(t)
   const html = await (await app.client.get('/admin/access-policies?lang=vi')).text()
-  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="kt-placeholder"/)
+  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="ft-placeholder"/)
   assert.match(html, /id="user-policy-help"/)
   const read = (href: string) =>
     app.client.post('/admin/access-policies/read?lang=vi', JSON.stringify({ href }), {

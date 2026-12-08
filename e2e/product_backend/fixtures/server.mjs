@@ -13,7 +13,6 @@ import {
   localStorage,
   migrateOne,
   namespacedStorage,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import { ketsuite } from '../../../.build/apps/ketsuite/deployment.js'
@@ -130,7 +129,6 @@ const archive = async (id) => {
 const seed = async () => {
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
 
   await call('partner.savePartner', {
     id: 'company-party',
@@ -384,6 +382,12 @@ const seed = async () => {
     listPrice: '210000',
   })
   await product({
+    id: 'toner-access',
+    name: 'Toner cân bằng (quyền)',
+    categoryId: 'skincare',
+    listPrice: '210000',
+  })
+  await product({
     id: 'toner-groups',
     name: 'Toner chia nhóm trường',
     categoryId: 'skincare',
@@ -431,6 +435,21 @@ const seed = async () => {
     sequence: 20,
   })
   await product({ id: 'soap-upload', name: 'Xà phòng cần ảnh', categoryId: 'skincare', listPrice: '55000' })
+  // Pictures that go up one at a time, so a spec can slow or refuse the upload: the product's own
+  // grid and, once it has variants, the grid of each variant.
+  await product({
+    id: 'upload-states',
+    name: 'Sữa rửa mặt tải ảnh',
+    categoryId: 'skincare',
+    listPrice: '95000',
+  })
+  await call('product.saveAttributeLine', {
+    id: 'upload-states:capacity',
+    templateId: 'upload-states',
+    attributeId: 'capacity',
+    valueIds: ['capacity-30ml', 'capacity-50ml'],
+  })
+  await call('product.generateVariants', { templateId: 'upload-states' })
   await product({ id: 'toner-copy', name: 'Toner để nhân bản', categoryId: 'skincare', listPrice: '220000' })
   await product({
     id: 'gel-variants',
@@ -568,6 +587,15 @@ const seed = async () => {
       )[0].id,
     )
   await sized('robe-drop', 'Áo choàng bỏ cỡ', 'ACD')
+  // A value's extra no longer prices a variant (#2144): L sells at its own price, as set on the page.
+  const dropRecord = await call('product.getTemplate', { id: 'robe-drop' })
+  await call('product.saveRecord', {
+    id: 'robe-drop',
+    name: dropRecord.name,
+    type: dropRecord.type,
+    expectedRevisionId: dropRecord.revisionId,
+    variantPrices: { 'size-l': '280000' },
+  })
   await sized('robe-roles', 'Áo choàng chia nhóm', 'ACR')
   await sized('robe-stop', 'Áo choàng ngừng bán', 'ACS', ['size-s', 'size-m'])
   await sized('robe-copy', 'Áo choàng nhân bản', 'ACN')
@@ -844,6 +872,15 @@ const seed = async () => {
     valueIds: ['size-s', 'size-m', 'size-l'],
   })
   await call('product.generateVariants', { templateId: 'robe-matrix' })
+  // L sells at its own price (#2144), set as on the product's page.
+  const matrixRecord = await call('product.getTemplate', { id: 'robe-matrix' })
+  await call('product.saveRecord', {
+    id: 'robe-matrix',
+    name: matrixRecord.name,
+    type: matrixRecord.type,
+    expectedRevisionId: matrixRecord.revisionId,
+    variantPrices: { 'size-l': '330000' },
+  })
   await call('sale.createOrder', { id: 'quote-matrix', partnerId: 'spa-customer', warehouseId: 'wh-main' })
   // A robe still on the line picker, switched to the quantity grid from its page.
   await sized('robe-mode', 'Áo choàng đổi cách chọn', 'ACM')
@@ -903,6 +940,15 @@ const seed = async () => {
       amountType: 'percent',
       amount,
     })
+  // T-1: two products with a 5% sales tax that bulk-edits.spec.ts gives, then takes back, a tax for
+  // organisations.
+  for (const [id, name, code] of [
+    ['bulk-tax-a', 'Trà thuế loạt A', 'TX-01'],
+    ['bulk-tax-b', 'Trà thuế loạt B', 'TX-02'],
+  ]) {
+    await product({ id, name, listPrice: '40000', defaultCode: code })
+    await call('account.setProductTax', { templateId: id, taxId: 'vat-5' })
+  }
   await call('sale.createOrder', { id: 'quote-discount', partnerId: 'spa-customer', warehouseId: 'wh-main' })
   for (const [id, productId, priceUnit, tax] of [
     ['foam', 'foam-clean:default', '150000', 'vat-10'],
@@ -925,6 +971,19 @@ const seed = async () => {
     defaultCode: 'KT',
   })
   await product({ id: 'towel-many', name: 'Khăn quá nhiều cỡ', categoryId: 'skincare', listPrice: '90000' })
+  // P27: the attribute menu and the attribute's modal over the page (attribute-menu.spec.ts).
+  await product({
+    id: 'scarf-menu',
+    name: 'Khăn choàng thêm thuộc tính',
+    categoryId: 'skincare',
+    listPrice: '80000',
+  })
+  await product({
+    id: 'scarf-mobile',
+    name: 'Khăn choàng trên điện thoại',
+    categoryId: 'skincare',
+    listPrice: '80000',
+  })
   await product({
     id: 'towel-face',
     name: 'Khăn mặt hai chất liệu',

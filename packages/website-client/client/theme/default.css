@@ -211,8 +211,8 @@
 /* Public journeys use the same native DS controls inside a visitor-owned theme shell. */
 .website-visitor {
   min-height: 100vh;
-  background: var(--kv-bg-canvas);
-  color: var(--kv-text-primary);
+  background: var(--faifo-bg-canvas);
+  color: var(--faifo-text-primary);
 }
 .website-visitor-header {
   display: flex;
@@ -221,7 +221,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.5rem 3vw;
-  border-bottom: 1px solid var(--kv-border-default);
+  border-bottom: 1px solid var(--faifo-border-default);
 }
 .website-visitor-brand {
   font-family: Georgia, serif;
@@ -258,7 +258,7 @@
 }
 .website-visitor-footer {
   padding: 1.5rem 4vw;
-  border-top: 1px solid var(--kv-border-default);
+  border-top: 1px solid var(--faifo-border-default);
 }
 .website-visitor-pager {
   display: flex;

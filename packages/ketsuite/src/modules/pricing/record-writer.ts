@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { categoryFailure } from '../product/category-policy.ts'
+import { categoryFailure } from '../product/category/policy.ts'
 import { exactDecimal } from '../account/money.ts'
 import { deleteFrom, eq } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'

@@ -4,17 +4,21 @@ import {
   Badge,
   Button,
   DescriptionList,
-  KetTable,
+  FaifoTable,
   LinkButton,
   Notice,
   RecordForm,
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { createRecordPage, recordIsland, recordStateSelectControl } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import {
+  createRecordPage,
+  recordIsland,
+  recordStateSelectControl,
+} from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
 
 type Row = Record<string, unknown>
 export type DeskBookingData = {
@@ -29,14 +33,11 @@ export type DeskBookingData = {
   backHref: string
   commandKey: string
 }
-type Context = RecordModalContext<DeskBookingData>
+type Context = RecordContext<DeskBookingData>
 const label = (c: Context, key: string) => c.t(`hospitality_core.deskBooking.${key}`)
 const row = (v: unknown) => (v ?? {}) as Row
 const money = (c: Context, v: unknown) =>
-  new Intl.NumberFormat(c.data.locale, {
-    style: 'currency',
-    currency: String(c.data.record?.currency ?? 'VND'),
-  }).format(Number(v ?? 0))
+  formatMoney({ locale: c.data.locale }, Number(v ?? 0), c.data.record?.currency)
 const href = (c: Context, values: Row) => {
   const q = new URLSearchParams(c.data.scope)
   for (const [key, value] of Object.entries(values))
@@ -325,7 +326,7 @@ export const deskBookingPage = createRecordPage<DeskBookingData>(
                   body={
                     <Stack
                       items={[
-                        <KetTable
+                        <FaifoTable
                           id={(item) => String(item.id)}
                           rows={rows}
                           responsive="stack"
@@ -499,6 +500,7 @@ export const deskBookingPage = createRecordPage<DeskBookingData>(
                           },
                         ]
                       : []),
+                    ...policySnapshotItems(quote, c.t),
                   ]}
                 />
               }
@@ -673,3 +675,5 @@ export const deskBookingPage = createRecordPage<DeskBookingData>(
   },
   { path: () => '/admin/hospitality/reservations/new' },
 )
+import { policySnapshotItems } from './policy-snapshot.ts'
+import { formatMoney } from '../../../ui/money-format.ts'

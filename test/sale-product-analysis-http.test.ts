@@ -148,23 +148,34 @@ test('Commerce narrows the sales order list to the orders that sold one variant 
     direct.map((row) => row.id),
     ['so-2'],
   )
+  const read = async (query: string) => {
+    const response = await app.client.request('/admin/sales/orders/read?lang=vi', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        href: `/admin/sales/orders?productId=${encodeURIComponent(large)}&lang=vi${query}`,
+      }),
+    })
+    assert.equal(response.status, 200)
+    return ((await response.json()) as { value: { rows: Row[]; total: number; groups: Row[] | null } }).value
+  }
   const html = await (
     await app.client.get(`/admin/sales/orders?productId=${encodeURIComponent(large)}&lang=vi`)
   ).text()
   assert.ok(html.includes('Đơn có Áo thun Lớn'), 'the notice names the variant')
   assert.ok(html.includes('href="/admin/sales/orders?lang=vi"'), 'the notice offers every order again')
-  assert.ok(html.includes('S00002') || html.includes('so-2'), 'the order that sold it is listed')
-  assert.ok(!html.includes('S00001'), 'an order without the variant is not')
   assert.equal((html.match(/id="sale-orders-help"/gu) ?? []).length, 1, 'the list has one guide')
-  const page = await (
-    await app.client.get(
-      `/admin/sales/orders?productId=${encodeURIComponent(large)}&group=invoiceStatus&lang=vi`,
-    )
-  ).text()
-  // Both orders are waiting for an invoice; grouped, the page still counts only the one.
+  const listed = await read('')
   assert.deepEqual(
-    [...page.matchAll(/data-ui="kt-group-count"><!--k\[-->(\d+)/gu)].map((match) => match[1]),
-    ['1'],
+    listed.rows.map((row) => row.id),
+    ['so-2'],
+    'only the order that sold it is listed',
+  )
+  // Both orders are waiting for an invoice; grouped, the page still counts only the one.
+  const page = await read('&group=invoiceStatus')
+  assert.deepEqual(
+    (page.groups ?? []).map((group) => group.count),
+    [1],
     'grouping keeps the narrowing',
   )
   // Grouping keeps the narrowing.

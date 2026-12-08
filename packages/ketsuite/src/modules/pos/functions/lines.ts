@@ -1,10 +1,11 @@
 import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { quoteTaxLine } from '../../account/functions.ts'
+import { BUYER_TAX_EFFECTS } from '../../account/buyer-tax.ts'
 import { compareDecimals } from '../../account/money.ts'
 import { functions as pricingFunctions } from '../../pricing/functions.ts'
-import { sellableProduct } from '../../product/sellable.ts'
-import { VARIANT_PRICE_EFFECTS } from '../../product/variant-price.ts'
+import { sellableProduct } from '../../product/variant/sellable.ts'
+import { VARIANT_PRICE_EFFECTS } from '../../product/variant/price.ts'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { appendAudit, claimDraftRevision, invalid, n, recompute, trackingAvailability } from './helpers.ts'
 
@@ -96,13 +97,17 @@ export async function addLineHandler(ctx: Ctx, args: Row) {
   )
     return invalid('discount', 'price and discount are invalid')
   const taxIds = args.taxIds !== undefined ? args.taxIds : args.taxId ? [args.taxId] : undefined
-  const quote = await quoteTaxLine(ctx, {
-    productId: args.productId,
-    taxIds,
-    quantity: args.qty,
-    priceUnit,
-    discount,
-  })
+  const quote = await quoteTaxLine(
+    ctx,
+    {
+      productId: args.productId,
+      taxIds,
+      quantity: args.qty,
+      priceUnit,
+      discount,
+    },
+    { document: order },
+  )
   if (quote.ok !== true) return quote
   const existing = (await ctx.db.select('pos.OrderLine', { id: args.id }))[0]
   if (existing) {
@@ -132,6 +137,7 @@ export async function addLineHandler(ctx: Ctx, args: Row) {
     taxId: quote.taxIds[0] ?? null,
     taxIds: quote.taxIds,
     taxEvidence: { currency: quote.currency, scale: quote.scale, taxes: quote.taxes },
+    taxAutomatic: taxIds === undefined,
     quoteRevision: args.quoteRevision ?? null,
     tracking: String(product.template.tracking ?? 'none'),
     lotSelections: [],
@@ -177,13 +183,17 @@ export async function updateLineHandler(ctx: Ctx, args: Row) {
   )
     return invalid('discount', 'price and discount are invalid')
   const taxIds = args.taxIds !== undefined ? args.taxIds : (line.taxIds ?? [])
-  const quote = await quoteTaxLine(ctx, {
-    productId: line.productId,
-    taxIds,
-    quantity: args.qty,
-    priceUnit,
-    discount,
-  })
+  const quote = await quoteTaxLine(
+    ctx,
+    {
+      productId: line.productId,
+      taxIds,
+      quantity: args.qty,
+      priceUnit,
+      discount,
+    },
+    { document: order },
+  )
   if (quote.ok !== true) return quote
   const claim = await claimDraftRevision(ctx, args.orderId, args.expectedRevision)
   if (claim.ok !== true) return claim
@@ -197,6 +207,7 @@ export async function updateLineHandler(ctx: Ctx, args: Row) {
       taxId: quote.taxIds[0] ?? null,
       taxIds: quote.taxIds,
       taxEvidence: { currency: quote.currency, scale: quote.scale, taxes: quote.taxes },
+      ...(args.taxIds !== undefined ? { taxAutomatic: false } : {}),
       quoteRevision: args.quoteRevision ?? line.quoteRevision ?? null,
       overrideReason:
         args.priceUnit !== undefined || args.discount !== undefined
@@ -331,8 +342,10 @@ export const linesFunctions: Record<string, FnSpec> = {
       'read:pricing.Pricelist',
       'read:pricing.PricelistItem',
       ...VARIANT_PRICE_EFFECTS,
+      'read:account.Defaults',
       'read:account.Tax',
       'read:account.ProductTax',
+      ...BUYER_TAX_EFFECTS,
       'read:company.Company',
     ],
     idempotent: true,
@@ -371,8 +384,10 @@ export const linesFunctions: Record<string, FnSpec> = {
       'read:pricing.Pricelist',
       'read:pricing.PricelistItem',
       ...VARIANT_PRICE_EFFECTS,
+      'read:account.Defaults',
       'read:account.Tax',
       'read:account.ProductTax',
+      ...BUYER_TAX_EFFECTS,
       'read:company.Company',
       'write:pos.AuditEvent',
     ],

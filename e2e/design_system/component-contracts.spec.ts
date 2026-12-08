@@ -84,9 +84,10 @@ for (const theme of ['light', 'dark'])
                 .map((node) => node.id),
             )
           expect(inputs, group).toEqual([])
-          // A label sits beside its control from 48rem in a column wider than 28rem (the column is
-          // whatever holds the fields), and above it otherwise; a lone checkbox leads with its box, and a
-          // part of a composite control (a date-time picker's time) names itself to assistive tech only.
+          // A label sits above its control at every width; a lone checkbox leads with its box, a switch
+          // keeps its label beside it from 48rem in a column wider than 28rem (the column is whatever
+          // holds the fields), and a part of a composite control (a date-time picker's time) names itself
+          // to assistive tech only.
           const stackedFields = await page
             .locator(
               '[data-ui="field"]:not([data-kind="group"]):not([data-kind="checkbox"]):not([data-label-hidden="true"])',
@@ -102,7 +103,8 @@ for (const theme of ['light', 'dark'])
                 const style = getComputedStyle(column)
                 const inline =
                   column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-                const beside = innerWidth >= 768 && inline > 28 * 16
+                const beside =
+                  field.getAttribute('data-kind') === 'switch' && innerWidth >= 768 && inline > 28 * 16
                 const misplaced = beside
                   ? label.right > control.left - 7 ||
                     label.top >= control.bottom ||

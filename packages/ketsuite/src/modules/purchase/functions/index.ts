@@ -1,3 +1,5 @@
+import { supplierImportFunctions } from './supplier-import.ts'
+import { billLineGridFunctions } from './bill-line-grid.ts'
 import type { FnSpec } from '@ketvietlab/ketjs'
 import { suppliersFunctions } from './suppliers.ts'
 import { queriesFunctions } from './queries.ts'
@@ -8,6 +10,8 @@ import { lifecycleFunctions } from './lifecycle.ts'
 import { receiptsFunctions } from './receipts.ts'
 import { billsFunctions } from './bills.ts'
 import { productSuppliersFunctions } from './product-suppliers.ts'
+import { configurationFunctions } from './configuration.ts'
+import { billMatchingFunctions } from './bill-matching.ts'
 
 export function assemblePurchaseFunctions(groups: Record<string, FnSpec>[]): Record<string, FnSpec> {
   const functions: Record<string, FnSpec> = {}
@@ -21,6 +25,7 @@ export function assemblePurchaseFunctions(groups: Record<string, FnSpec>[]): Rec
 }
 export const functions = assemblePurchaseFunctions([
   suppliersFunctions,
+  supplierImportFunctions,
   queriesFunctions,
   ordersFunctions,
   linesFunctions,
@@ -28,5 +33,8 @@ export const functions = assemblePurchaseFunctions([
   lifecycleFunctions,
   receiptsFunctions,
   billsFunctions,
+  billLineGridFunctions,
+  billMatchingFunctions,
+  configurationFunctions,
   productSuppliersFunctions,
 ])

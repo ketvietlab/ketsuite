@@ -19,7 +19,8 @@ import type { SessionRow, UserRow } from './types.ts'
 export type ProfileScreenOptions = {
   sessions: readonly SessionRow[]
   timezoneAction: string
-  passwordAction: string
+  /** Absent when the sign-in provider owns the password rather than this app. */
+  passwordAction?: string
   sessionAction: (session: SessionRow) => string
   passwordErrors?: readonly string[]
   integration?: JSXChild
@@ -76,36 +77,38 @@ export const profileScreen = (
             />
           }
         />,
-        <Section
-          title={_('user_backend.profile.password')}
-          body={
-            <Surface
-              body={
-                <RecordForm
-                  action={options.passwordAction}
-                  submit={_('user_backend.profile.changePassword')}
-                  submitVariant="primary"
-                  hidden={{ action: 'change' }}
-                  errors={options.passwordErrors}
-                  fields={[
-                    {
-                      name: 'currentPassword',
-                      label: _('user_backend.profile.currentPassword'),
-                      type: 'password',
-                      required: true,
-                    },
-                    {
-                      name: 'newPassword',
-                      label: _('user_backend.profile.newPassword'),
-                      type: 'password',
-                      required: true,
-                    },
-                  ]}
-                />
-              }
-            />
-          }
-        />,
+        options.passwordAction ? (
+          <Section
+            title={_('user_backend.profile.password')}
+            body={
+              <Surface
+                body={
+                  <RecordForm
+                    action={options.passwordAction}
+                    submit={_('user_backend.profile.changePassword')}
+                    submitVariant="primary"
+                    hidden={{ action: 'change' }}
+                    errors={options.passwordErrors}
+                    fields={[
+                      {
+                        name: 'currentPassword',
+                        label: _('user_backend.profile.currentPassword'),
+                        type: 'password',
+                        required: true,
+                      },
+                      {
+                        name: 'newPassword',
+                        label: _('user_backend.profile.newPassword'),
+                        type: 'password',
+                        required: true,
+                      },
+                    ]}
+                  />
+                }
+              />
+            }
+          />
+        ) : null,
       ])}
       aside={
         <>

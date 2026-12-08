@@ -1,7 +1,7 @@
 import { quotationMessages } from './quotation-messages.ts'
 import { defineModule } from '@ketvietlab/ketjs'
 import { functions } from './functions/index.ts'
-import { withOrderHistory } from '../sale/order-history.ts'
+import { withOrderHistory } from '../sale/order/order-history.ts'
 
 export default defineModule({
   name: 'loyalty_sale',

@@ -4,12 +4,12 @@ import {
   postedLineGrid,
   canUseSaleLineGrid,
   saleLineGridConfig,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/line-grid.tsx'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
-import { createGridModel } from '../packages/design-system/src/interactions/ket-grid/model.ts'
-import { resolveColumn } from '../packages/design-system/src/interactions/ket-grid/columns.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
+import { createGridModel } from '#faifo-design/interactions/faifo-grid/model.js'
+import { resolveColumn } from '#faifo-design/interactions/faifo-grid/columns.js'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 
 test('D33b confirmed grid adds, removes and reorders, and locks the product of a delivered line only', () => {
   const c = {
@@ -39,7 +39,7 @@ test('D33b confirmed grid adds, removes and reorders, and locks the product of a
     },
     t: (key: string) => key,
     draft: (_key: string, fallback: string) => fallback,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   assert.equal(canUseSaleLineGrid(c), true)
   const config = saleLineGridConfig(c)
   // Mock `applyGridLines` (owner 25/10): the grid of a confirmed order works as a quotation's.
@@ -94,6 +94,71 @@ test('D33b native price submission excludes tier presentation flags while retain
   })
 })
 
+// C25 G2: the quantity of a confirmed line says its floor while typing, as the server refuses it on save
+// (sale.error.belowSettled): what was delivered or invoiced, whichever is more.
+for (const [lang, below] of [
+  ['vi', 'Tối thiểu 3'],
+  ['en', 'At least 3'],
+] as const)
+  test(`C25 G2 a confirmed line refuses a quantity below what it delivered or invoiced while typing (${lang})`, () => {
+    const lines = [
+      {
+        id: 'delivered',
+        productId: 'sku',
+        productUomId: 'each',
+        productUomQty: '4',
+        priceUnit: '100',
+        qtyDelivered: '3',
+        qtyInvoiced: '1',
+      },
+      {
+        id: 'invoiced',
+        productId: 'sku',
+        productUomId: 'each',
+        productUomQty: '4',
+        priceUnit: '100',
+        qtyDelivered: '0',
+        qtyInvoiced: '3',
+      },
+      { id: 'waiting', productId: 'sku', productUomId: 'each', productUomQty: '1', priceUnit: '100' },
+      // Ordered 2, delivered 3 (D33 over-delivery): the server takes any quantity from 2 up.
+      {
+        id: 'over',
+        productId: 'sku',
+        productUomId: 'each',
+        productUomQty: '2',
+        priceUnit: '100',
+        qtyDelivered: '3',
+        qtyInvoiced: '0',
+      },
+    ]
+    const context = (state: string) =>
+      ({
+        data: {
+          record: { state, currency: 'VND', lines },
+          choices: {},
+          permissions: { applyLineGrid: true },
+          lang,
+        },
+        t: (key: string) => key,
+        draft: (_key: string, fallback: string) => fallback,
+      }) as unknown as RecordContext<SaleOrderModalData>
+    const config = saleLineGridConfig(context('sale'))
+    const quantity = faifoGridOptions(config).columns.find((column) => column.key === 'productUomQty')!
+    const row = (id: string) => config.rows.find((line) => line.id === id)!
+    assert.equal(quantity.validate!(2, row('delivered')), below)
+    assert.equal(quantity.validate!(2, row('invoiced')), below)
+    assert.equal(quantity.validate!(3, row('delivered')), null)
+    assert.equal(quantity.validate!(0, row('waiting')), null)
+    assert.equal(quantity.validate!(2.5, row('over')), null)
+    assert.equal(quantity.validate!(2, row('over')), null)
+    assert.equal(quantity.validate!(1, row('over')), below.replace('3', '2'))
+    // A quotation has no floor beyond zero.
+    const quotation = saleLineGridConfig(context('draft'))
+    const free = faifoGridOptions(quotation).columns.find((column) => column.key === 'productUomQty')!
+    assert.equal(free.validate?.(1, quotation.rows.find((line) => line.id === 'delivered')!) ?? null, null)
+  })
+
 test('#1815 a new line opens its unit only once a product is picked; a combo item keeps it closed', () => {
   const c = {
     data: {
@@ -104,11 +169,11 @@ test('#1815 a new line opens its unit only once a product is picked; a combo ite
     },
     t: (key: string) => key,
     draft: (_key: string, fallback: string) => fallback,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const config = saleLineGridConfig(c)
   const line = { ...config.newRows!.find((kind) => kind.row.displayType === null)!.row, id: 'new' }
   const item = { id: 'item', productId: 'tea', comboParentId: 'set', unitLocked: true, productUomId: 'each' }
-  const options = ketGridOptions({ ...config, rows: [line, item] })
+  const options = faifoGridOptions({ ...config, rows: [line, item] })
   const grid = createGridModel({
     columns: options.columns.map((column) =>
       resolveColumn(column, { locale: 'vi', currency: 'VND', yes: 'Có', no: 'Không' }),

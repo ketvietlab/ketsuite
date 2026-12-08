@@ -65,8 +65,8 @@ if (documentRoot && root) {
     async identity(href, signal) {
       const next = await readFrame(href, signal)
       if (signal.aborted) return
-      const before = root.querySelectorAll('[data-kv-page-identity="title"]')
-      const after = next.querySelectorAll('[data-kv-page-identity="title"]')
+      const before = root.querySelectorAll('[data-faifo-page-identity="title"]')
+      const after = next.querySelectorAll('[data-faifo-page-identity="title"]')
       if (before.length !== after.length) return
       before.forEach((title, index) => {
         if (title.textContent !== after[index].textContent) title.replaceWith(after[index]!)

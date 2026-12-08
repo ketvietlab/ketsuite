@@ -1,5 +1,5 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
-import type { SearchFilterConfig, KetTableLabels, KetTableServerProps } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels, FaifoTableServerProps } from 'faifo-design'
 import type { PagedQuery, PagedAnswer } from '../../../ui/client/paged-collection-store.ts'
 import type { PricelistRow } from '../screens/shared.ts'
 export const LIST_PATH = '/admin/pricing/pricelists'
@@ -8,7 +8,7 @@ export type Answer = PagedAnswer<Query> & {
   rows: PricelistRow[]
   search: SearchFilterConfig
   isEmpty: boolean
-  groups?: KetTableServerProps<PricelistRow>['groups']
+  groups?: FaifoTableServerProps<PricelistRow>['groups']
   sort: Record<string, { href: string; direction?: 'asc' | 'desc' }>
   previous?: string
   next?: string
@@ -18,7 +18,7 @@ export type Props = IslandProps & {
   source: string
   query: Query
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 const positive = (value: string | null, fallback: number) =>
   value && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0

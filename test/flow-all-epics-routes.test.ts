@@ -80,7 +80,7 @@ test('flow all epics route: ListPage preserves stable cross-project paging, loca
   // still what the page renders, and the old input is gone.
   assert.match(firstHtml, /data-island="backend\.search-filter"/)
   assert.doesNotMatch(firstHtml, /name="q"[^>]*data-ui="chrome-search-input"/)
-  assert.equal(firstHtml.match(/data-ui="kt-row"/g)?.length, 50)
+  assert.equal(firstHtml.match(/data-ui="ft-row"/g)?.length, 50)
   assert.match(firstText, /data-ui="pager-range">1-50 \/ 52/)
   assert.match(
     firstHtml,
@@ -95,7 +95,7 @@ test('flow all epics route: ListPage preserves stable cross-project paging, loca
   const secondHtml = await second.text()
   const secondText = secondHtml.replace(/<!--k\[?-->/g, '')
   assert.equal(second.status, 200)
-  assert.equal(secondHtml.match(/data-ui="kt-row"/g)?.length, 2)
+  assert.equal(secondHtml.match(/data-ui="ft-row"/g)?.length, 2)
   assert.match(secondText, /data-ui="pager-range">51-52 \/ 52/)
   assert.match(secondHtml, /href="\/admin\/flow\/projects\/sales\/epics\?lang=en"/)
   assert.match(

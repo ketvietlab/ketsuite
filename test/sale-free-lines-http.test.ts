@@ -1,4 +1,4 @@
-import { migrateSaleFreeLines } from '../packages/ketsuite/src/modules/sale/free-lines-migration.ts'
+import { migrateSaleFreeLines } from '../packages/ketsuite/src/modules/sale/line/free-lines-migration.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {

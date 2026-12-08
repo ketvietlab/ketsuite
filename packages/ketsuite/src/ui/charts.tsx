@@ -15,7 +15,7 @@
 
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { BarChart } from '@ketvietlab/design-system'
+import { BarChart } from 'faifo-design'
 
 export const HOOKS = [
   'chart',

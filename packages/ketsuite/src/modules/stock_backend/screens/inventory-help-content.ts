@@ -10,7 +10,7 @@ flowchart TD
   B --> C{Số trên kệ<br>khác số này?}
   C -->|Có| D[Điều chỉnh<br>tồn kho]
   C -->|Không| E[Mở trang<br>sản phẩm]
-  class D kv-warning
+  class D faifo-warning
 \`\`\`
 
 ## Đọc số dư
@@ -37,7 +37,7 @@ flowchart TD
   B --> C{Shelf differs<br>from this?}
   C -->|Yes| D[Inventory<br>adjustment]
   C -->|No| E[Open the<br>product page]
-  class D kv-warning
+  class D faifo-warning
 \`\`\`
 
 ## Reading balances

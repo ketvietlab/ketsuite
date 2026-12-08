@@ -26,7 +26,7 @@ test('inbox keeps the collection islands and a localized Help drawer in ListPage
   )
   assert.match(html, /data-ui="list-page"/)
   assert.match(html, /data-ui="help-drawer"/)
-  assert.match(html, /data-kv-design-system/, 'shared overlay and responsive styles retain their scope')
+  assert.match(html, /data-faifo-design/, 'shared overlay and responsive styles retain their scope')
   for (const part of ['INBOX_CONTROLS', 'INBOX_RESULTS', 'INBOX_FOOTER']) assert.ok(html.includes(part))
   assert.ok(!html.includes('PRIVATE_PREFETCH_BODY'), 'SSR does not carry a business-data snapshot')
   assert.ok(html.indexOf('INBOX_FOOTER') < html.indexOf('INBOX_RESULTS'), 'pager precedes results')

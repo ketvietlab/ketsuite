@@ -572,7 +572,6 @@ export async function runSalesCommand(
             (rate) =>
               rate.active !== false &&
               String(rate.amountType ?? 'percent') === 'percent' &&
-              rate.priceInclude !== true &&
               Number(rate.amount) === line.tax,
           )
         : null

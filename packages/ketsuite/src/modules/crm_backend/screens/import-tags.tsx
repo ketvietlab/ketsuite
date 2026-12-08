@@ -8,7 +8,7 @@ import {
   LinkButton,
   ModalSheet,
   Stack,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Row } from '@ketvietlab/ketjs'
 import { ImportForm } from '../../../ui/crm-import.tsx'
 import { ListPage } from '../../../ui/list-page.tsx'

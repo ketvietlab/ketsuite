@@ -1,5 +1,6 @@
 import { asc, defineFn, eq, from, gte, inArray, lte, not } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { compareInventory } from './inventory-reconciliation.ts'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { OUT_OF_SERVICE_ROOM_STATUSES } from '../types.ts'
 import {
@@ -35,13 +36,22 @@ const validDate = (value: unknown): value is string => {
 }
 const positive = (value: unknown, fallback: number) =>
   Number.isSafeInteger(value) && Number(value) > 0 ? Number(value) : fallback
-const reads = ['Property', 'RoomType', 'Room', 'AvailabilityLedger', 'Restriction'].map(
-  (model) => `read:hospitality_core.${model}`,
-)
+export const inventoryWorkbenchReads = [
+  'Property',
+  'RoomType',
+  'Room',
+  'AvailabilityLedger',
+  'Restriction',
+  'Reservation',
+].map((model) => `read:hospitality_core.${model}`)
 const restrictionKeys = ['minLos', 'maxLos', 'stopSell', 'closedToArrival', 'closedToDeparture'] as const
 
 /** One room-type page and seven nights; all related rows are read in batches. */
-async function readWorkbench(ctx: Ctx, args: Record<string, unknown>) {
+export async function readInventoryWorkbench(
+  ctx: Ctx,
+  args: Record<string, unknown>,
+  includeInactive = false,
+) {
   const property = await readRecord(ctx, 'hospitality_core.Property', args.propertyId)
   if (!property || !hasPropertyScope(ctx, property)) return { record: null }
   const today = dateKeyIn(new Date(), String(property.timezone))
@@ -58,11 +68,8 @@ async function readWorkbench(ctx: Ctx, args: Record<string, unknown>) {
     R = ctx.table('hospitality_core.Room')
   const L = ctx.table('hospitality_core.AvailabilityLedger'),
     C = ctx.table('hospitality_core.Restriction')
-  const types = from(T).where(
-    eq(T.companyId!, ctx.scope.company),
-    eq(T.propertyId, property.id),
-    eq(T.active, true),
-  )
+  let types = from(T).where(eq(T.companyId!, ctx.scope.company), eq(T.propertyId, property.id))
+  if (!includeInactive) types = types.where(eq(T.active, true))
   const total = await ctx.db.count(types),
     pages = Math.max(1, Math.ceil(total / 25)),
     page = Math.min(positive(args.page, 1), pages)
@@ -112,10 +119,12 @@ async function readWorkbench(ctx: Ctx, args: Record<string, unknown>) {
       ])
     : [[], [], []]
   const counts = new Map(physical.map((group) => [group.key[0], group.count]))
+  const comparison = await compareInventory(ctx, property, ids, days, ledgers)
   const ledgerById = new Map(ledgers.map((row) => [String(row.id), row])),
     restrictionById = new Map(restrictions.map((row) => [String(row.id), row]))
   const roomTypes = rows.map((row) => ({
     ...row,
+    id: row.id,
     physical: counts.get(row.id) ?? 0,
     nights: days.map((date) => {
       const key = `${row.id}:${date}`,
@@ -126,6 +135,7 @@ async function readWorkbench(ctx: Ctx, args: Record<string, unknown>) {
         blocked = Number(ledger?.blocked ?? 0)
       return {
         date,
+        ...comparison.get(key),
         total,
         sold,
         blocked,
@@ -158,6 +168,12 @@ async function readWorkbench(ctx: Ctx, args: Record<string, unknown>) {
       total,
       page,
       pages,
+      reconciliation: {
+        checked: comparison.size,
+        drifted: [...comparison.values()].filter((cell) => cell.reconciliation === 'drift').length,
+        retry: [...comparison.values()].filter((cell) => cell.reconciliation === 'retry').length,
+        checkedAt: new Date().toISOString(),
+      },
     },
   }
 }
@@ -319,8 +335,8 @@ export const inventoryWorkbenchFunctions = {
   getInventoryWorkbench: defineFn({
     input: { propertyId: 'id', from: 'date?', page: 'int?' },
     output: { record: 'json?' },
-    effects: reads,
-    handler: (ctx, args) => ctx.tx((tx) => readWorkbench(tx, args)),
+    effects: inventoryWorkbenchReads,
+    handler: (ctx, args) => ctx.tx((tx) => readInventoryWorkbench(tx, args)),
   }),
   changeInventoryRules: defineFn({
     input: {
@@ -341,7 +357,7 @@ export const inventoryWorkbenchFunctions = {
     },
     output: { ok: 'bool', errors: 'json?', count: 'int?', version: 'int?' },
     effects: [
-      ...reads,
+      ...inventoryWorkbenchReads,
       'write:hospitality_core.Property',
       'write:hospitality_core.AvailabilityLedger',
       'write:hospitality_core.Restriction',

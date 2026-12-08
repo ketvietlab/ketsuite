@@ -303,3 +303,88 @@ test('Commerce account migration keeps legacy mappings and adds empty product ov
     ),
   )
 })
+
+test('Commerce shows the product’s taxes to accounting and keeps the tax for organisations theirs', async (t) => {
+  const { app, fixture, call, save, create } = await boot(t)
+  await create('sample')
+  for (const [id, typeTaxUse] of [
+    ['vat5', 'sale'],
+    ['undeclared', 'sale'],
+    ['input', 'purchase'],
+  ])
+    await fixture('account.saveTax', { id, name: id, typeTaxUse, amountType: 'percent', amount: '5' })
+  const page = async () =>
+    (
+      (await (await app.client.get('/admin/product/templates/sample/context?lang=en')).json()) as {
+        data: Row
+      }
+    ).data
+  const record = async (input: Row) =>
+    call('product.saveRecord', {
+      id: 'sample',
+      type: 'goods',
+      name: 'sample',
+      expectedRevisionId: (await call('product.getTemplate', { id: 'sample' })).revisionId,
+      ...input,
+    })
+  await save('product.saveRecord', {
+    id: 'sample',
+    type: 'goods',
+    name: 'sample',
+    expectedRevisionId: (await call('product.getTemplate', { id: 'sample' })).revisionId,
+    taxId: 'vat5',
+    organisationTaxId: 'undeclared',
+  })
+  const shown = await page()
+  const tax = shown.tax as Row
+  assert.deepEqual([tax.taxId, tax.organisationTaxId], ['vat5', 'undeclared'])
+  // Sales taxes only: a purchase tax is never offered for a product's sales.
+  const offered = (tax.options as Row[]).map((row) => row.value)
+  assert.ok(offered.includes('vat5') && offered.includes('undeclared'))
+  assert.equal(offered.includes('input'), false)
+  assert.equal((shown.permissions as Row).setTax, true)
+
+  // A tax the product still holds stays offered once it is archived, so a save does not clear it.
+  await fixture('account.saveTax', {
+    id: 'undeclared',
+    name: 'undeclared',
+    typeTaxUse: 'sale',
+    amountType: 'percent',
+    amount: '5',
+    active: false,
+  })
+  const archived = (await page()).tax as Row
+  assert.equal(archived.organisationTaxId, 'undeclared')
+  assert.ok((archived.options as Row[]).some((row) => row.value === 'undeclared'))
+  // A duplicate starts without the source's taxes, as the guide says.
+  const copy = (
+    (await (
+      await app.client.get('/admin/product/templates/new/context?lang=en&duplicate=sample')
+    ).json()) as { data: Row }
+  ).data.tax as Row
+  assert.deepEqual([copy.taxId, copy.organisationTaxId], [null, null])
+  assert.equal(
+    (copy.options as Row[]).some((row) => row.value === 'undeclared'),
+    false,
+  )
+
+  await fixture('user.saveRole', { id: 'editor-role', name: 'Editor' })
+  for (const fnKey of [
+    'product.getTemplate',
+    'product.saveTemplate',
+    'product.saveRecord',
+    'product.templateModalContext',
+  ])
+    await fixture('user.grantFunction', { id: `editor:${fnKey}`, roleId: 'editor-role', fnKey })
+  await fixture('user.assignRole', { id: 'editor-role', userId: 'editor', roleId: 'editor-role' })
+  await app.client.login({ login: 'editor', password: 'test-password' })
+  const hidden = await page()
+  assert.equal(hidden.tax, null)
+  assert.notEqual((hidden.permissions as Row).setTax, true)
+  // The catalogue editor may not change the tax for organisations; an unchanged value passes.
+  await assert.rejects(async () => record({ organisationTaxId: null }))
+  assert.equal((await record({ name: 'Renamed', organisationTaxId: 'undeclared' })).ok, true)
+  await app.client.login({ login: 'owner', password: 'test-password' })
+  const held = await call('account.getProductTax', { templateId: 'sample' })
+  assert.deepEqual([held.taxId, held.organisationTaxId], ['vat5', 'undeclared'])
+})

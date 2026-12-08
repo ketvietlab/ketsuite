@@ -11,11 +11,11 @@ import {
   EmptyState,
   Field,
   FormGrid,
-  KetTable,
+  FaifoTable,
   ListChrome,
   Notice,
   Stack,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 type Row = Record<string, unknown>
 type Page = {
@@ -573,7 +573,7 @@ export function communicationCollection(props: CommunicationProps, part: 'contro
       },
     ]
     return (
-      <KetTable
+      <FaifoTable
         columns={columns}
         rows={data?.rows ?? []}
         id={(row) => String(row.id)}

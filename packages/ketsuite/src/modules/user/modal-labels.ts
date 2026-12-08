@@ -1,5 +1,5 @@
 /** Runtime copy for the user, role and access-policy modals, also used before their read completes. */
-export const USER_RECORD_MODAL_LABELS: Record<'vi' | 'en', Record<string, string>> = {
+export const USER_RECORD_LABELS: Record<'vi' | 'en', Record<string, string>> = {
   vi: {
     'recordModal.close': 'Đóng',
     'recordModal.loading': 'Đang tải…',

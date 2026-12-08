@@ -8,7 +8,7 @@ import { each } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Translator } from '@ketvietlab/ketjs'
 import { icon } from './icons.ts'
-import { KetTable } from '@ketvietlab/design-system'
+import { FaifoTable } from 'faifo-design'
 
 export type Cell = TemplateResult | string
 
@@ -132,7 +132,9 @@ const columnMenu = <R,>(_: Translator, table: DataTable<R>): TemplateResult => {
                   : [...shown, column.key],
               )}
             >
-              <span data-ui="col-toggle-mark">{shown.has(column.key) ? '✓' : ''}</span>
+              <span data-ui="col-toggle-mark" aria-hidden="true">
+                {shown.has(column.key) ? icon('check') : null}
+              </span>
               {column.label}
             </a>
           ),
@@ -142,9 +144,9 @@ const columnMenu = <R,>(_: Translator, table: DataTable<R>): TemplateResult => {
   )
 }
 
-/** Collection boundary: callbacks stay server-side while KetTable owns the grid. */
+/** Collection boundary: callbacks stay server-side while FaifoTable owns the grid. */
 export const collectionTable = <R,>(_: Translator, table: DataTable<R>): TemplateResult => (
-  <KetTable
+  <FaifoTable
     columns={visibleColumns(table).map((column) => ({
       ...column,
       sortHref: column.sort?.href,

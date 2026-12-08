@@ -78,7 +78,7 @@ test('permission coverage runs for anything that can declare a function', () => 
     ['.github/workflows/verify.yml'],
     // Editing the job's own tests changes the question it asks.
     ['test/permission-bundles.test.ts'],
-    ['test/ketsuite-permission-catalogue.test.ts'],
+    ['test/faifosuite-permission-catalogue.test.ts'],
     // One inert file does not excuse the branch.
     ['packages/ketsuite/src/modules/backend/design/forms.css', 'packages/ketsuite/src/modules/crm/index.ts'],
   ])

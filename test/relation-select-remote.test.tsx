@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { countingHost, mount, renderToString, type HostNode } from '@ketvietlab/ketjs-view'
-import { type RelationManager, createRelationSelectView } from '@ketvietlab/design-system'
-import { relationSelectDemoConfig } from '../packages/design-system/src/interactions/relation-select/demo.ts'
+import { type RelationManager, createRelationSelectView } from 'faifo-design'
+import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
 
 const byUi = (node: HostNode, ui: string): HostNode[] => [
   ...(node.attrs?.['data-ui'] === ui ? [node] : []),

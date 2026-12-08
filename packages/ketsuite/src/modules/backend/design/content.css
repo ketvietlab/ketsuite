@@ -1,6 +1,6 @@
 /* Shared cards, navigation, record lists and feedback components. */
 
-@layer ket.app {
+@layer faifo.app {
   [data-ui="metric"] {
     display: grid;
     min-inline-size: 0;
@@ -660,17 +660,17 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   [data-ui="page-context-viewer"][data-placement="topbar"] {
-    --admin-ink: var(--kv-text-main);
-    --admin-ink-secondary: var(--kv-text-main);
-    --admin-ink-muted: var(--kv-text-secondary);
-    min-block-size: var(--kv-touch-target);
+    --admin-ink: var(--faifo-text-main);
+    --admin-ink-secondary: var(--faifo-text-main);
+    --admin-ink-muted: var(--faifo-text-secondary);
+    min-block-size: var(--faifo-touch-target);
     max-inline-size: 24rem;
   }
   @media (max-width: 47.9375rem) {
     [data-ui="page-context-viewer"][data-placement="topbar"] {
-      min-inline-size: var(--kv-touch-target);
+      min-inline-size: var(--faifo-touch-target);
       justify-content: center;
     }
     [data-ui="page-context-viewer"][data-placement="topbar"] [data-ui="page-context-copy"] {
@@ -679,15 +679,15 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   /* Capped by its slot as well: the nowrap names would otherwise draw over search. */
   [data-ui="app-location-bar"] [data-ui="page-context-viewer"] {
     max-inline-size: min(24rem, 100%);
   }
   @media (max-width: 47.9375rem) {
     [data-ui="app-location-bar"] [data-ui="page-context-viewer"] {
-      min-inline-size: var(--kv-touch-target);
-      min-block-size: var(--kv-touch-target);
+      min-inline-size: var(--faifo-touch-target);
+      min-block-size: var(--faifo-touch-target);
       justify-content: center;
     }
     [data-ui="app-location-bar"] [data-ui="page-context-copy"] {

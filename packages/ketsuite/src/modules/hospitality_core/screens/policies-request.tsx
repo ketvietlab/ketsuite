@@ -11,7 +11,6 @@ import {
   modalValues,
   policiesScreen,
   policyListSearch,
-  randomUUID,
   readForm,
   rowListSearch,
   text,
@@ -36,12 +35,20 @@ export const hospitalityRequestPolicies: RouteEntry =
       )
     }
     if (req.method === 'POST') {
+      if (!(await ctx.allows('hospitality_core.saveCancellationPolicy', url, req)))
+        return text('Forbidden', { status: 403 })
       const form = await readForm(req)
+      if (!form.id?.trim() || !form.requestKey?.trim())
+        return text(ctx.translate(ctx.localeOf(url, req))('hospitality_core.validation.request_key'), {
+          status: 400,
+        })
       if (form.operation !== 'save-policy') return text('unknown action', { status: 400 })
       const result = (await ctx.call(
         'hospitality_core.saveCancellationPolicy',
         {
-          id: randomUUID(),
+          id: form.id.trim(),
+          requestKey: form.requestKey,
+          expectedVersion: Number(form.expectedVersion ?? 0),
           code: form.code ?? '',
           name: form.name ?? '',
           type: form.type ?? 'flexible',
@@ -53,6 +60,9 @@ export const hospitalityRequestPolicies: RouteEntry =
         req,
       )) as { ok?: boolean }
       const values = {
+        id: form.id,
+        requestKey: form.requestKey,
+        expectedVersion: form.expectedVersion,
         code: form.code,
         name: form.name,
         type: form.type,
@@ -63,6 +73,8 @@ export const hospitalityRequestPolicies: RouteEntry =
       return modalResultRedirect(url, Boolean(result.ok), 'saved', values, Object.keys(values))
     }
     if (req.method !== 'GET') return text('GET or POST', { status: 405 })
+    const canCreate = await ctx.allows('hospitality_core.saveCancellationPolicy', url, req)
+    if (url.searchParams.get('create') === '1' && !canCreate) return text('Forbidden', { status: 403 })
     const rows = (await ctx.call('hospitality_core.listCancellationPolicies', {}, url, req)) as PolicyRow[]
     return adminPage(ctx, url, req, {
       title: 'hospitality_core.screen.policies.title',
@@ -84,7 +96,11 @@ export const hospitalityRequestPolicies: RouteEntry =
           url.searchParams.get('status'),
           {
             open: url.searchParams.get('create') === '1',
+            canCreate,
             createHref: modalHref(url, true, [
+              'id',
+              'requestKey',
+              'expectedVersion',
               'code',
               'name',
               'type',
@@ -93,6 +109,9 @@ export const hospitalityRequestPolicies: RouteEntry =
               'penaltyPercent',
             ]),
             closeHref: modalHref(url, false, [
+              'id',
+              'requestKey',
+              'expectedVersion',
               'code',
               'name',
               'type',
@@ -103,6 +122,9 @@ export const hospitalityRequestPolicies: RouteEntry =
             action: modalAction(url),
             errors: modalErrors(url, _),
             values: modalValues(url, [
+              'id',
+              'requestKey',
+              'expectedVersion',
               'code',
               'name',
               'type',

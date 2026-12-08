@@ -48,11 +48,11 @@ test('Create Quotation opens a page, and the created quotation takes its place',
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await settled(page)
   // The customer is searched on the server, past what the page preloaded.
-  await recordPage(page).getByRole('button', { name: 'Khách hàng' }).click()
+  await recordPage(page).getByRole('combobox', { name: 'Khách hàng' }).click()
   const customers = page.locator('[id$="partnerId-relation-menu"]')
   await customers.getByRole('searchbox').fill('Nhà sách')
   await customers.getByRole('option', { name: /Nhà sách Trang/ }).click()
-  await recordPage(page).getByRole('button', { name: 'Kho hàng' }).click()
+  await recordPage(page).getByRole('combobox', { name: 'Kho hàng' }).click()
   await page
     .locator('[id$="warehouseId-relation-menu"]')
     .getByRole('option', { name: /Kho Hồ Chí Minh/ })

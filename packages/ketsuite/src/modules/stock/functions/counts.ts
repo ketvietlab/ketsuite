@@ -1,5 +1,6 @@
 import { defineFn, deleteFrom, eq, KetError } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { quantityText } from '../quantity-text.ts'
 import { minorText } from '../../account/money.ts'
 import { civilDate } from '../../company/civil-date.ts'
 import { holdsFunction } from '../../product/functions/shared.ts'
@@ -650,8 +651,8 @@ async function adjust(ctx: Ctx, session: Row, side: 'shortage' | 'excess', lines
       pickingId,
       productId: line.productId,
       productUomId: uomId,
-      productUomQty: String(quantity),
-      quantity: String(quantity),
+      productUomQty: quantityText(quantity),
+      quantity: quantityText(quantity),
       locationId: from,
       locationDestId: to,
       state: 'done',
@@ -666,8 +667,8 @@ async function adjust(ctx: Ctx, session: Row, side: 'shortage' | 'excess', lines
       pickingId,
       productId: line.productId,
       productUomId: uomId,
-      quantity: String(quantity),
-      quantityProductUom: String(quantity),
+      quantity: quantityText(quantity),
+      quantityProductUom: quantityText(quantity),
       locationId: from,
       locationDestId: to,
       lotId: line.lotId ?? null,

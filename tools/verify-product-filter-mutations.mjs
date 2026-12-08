@@ -31,7 +31,7 @@ const cases = [
     "and(eq(S.shared, true), eq(S.companyId, ctx.scope.company ?? ''))",
     'eq(S.shared, true)',
   ],
-  ['ignore use on SKUs', 'product/use-filter.js', "if (use === 'notSold')", 'if (false)'],
+  ['ignore use on SKUs', 'product/search/use-filter.js', "if (use === 'notSold')", 'if (false)'],
 ]
 
 const selected = cases

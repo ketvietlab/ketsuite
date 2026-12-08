@@ -363,6 +363,50 @@ test('D27 confirmed quantities resize demand, freeze history prices and refuse d
   assert.equal(demand[0]!.productUomQty, '3')
 })
 
+// C25 G3: goods added from the catalogue to a confirmed order join its open delivery, as the grid's do;
+// only once that delivery is closed (done or cancelled) does the next addition open another.
+test('C25 G3 catalogue additions to a confirmed order join its open delivery', async (t) => {
+  const r = await quantityFixture(t)
+  const pg = r.app.adapter!.name === 'postgres'
+  await r.quantity('2')
+  await r.save('sale.confirmOrder', { id: 'order' })
+  for (const [id, name] of [
+    ['second', 'Second'],
+    ['third', 'Third'],
+    ['fourth', 'Fourth'],
+  ])
+    await r.save('product.saveRecord', {
+      id,
+      name,
+      defaultCode: id.toUpperCase(),
+      type: 'goods',
+      saleOk: true,
+      uomId: 'each',
+      listPrice: '20',
+    })
+  const pickings = async () =>
+    (
+      (await r.app.adapter!.all(
+        `SELECT DISTINCT m."pickingId" AS id FROM stock_move m JOIN sale_order_line l ON l.id = m."saleLineId"
+         WHERE l."orderId" = ${pg ? '$1' : '?'} AND m.state <> 'cancel' ORDER BY m."pickingId"`,
+        ['order'],
+      )) as Row[]
+    ).map((row) => String(row.id))
+  const [delivery] = await pickings()
+  assert.ok(delivery)
+  assert.equal((await r.quantity('1', { productId: 'second:default' })).ok, true)
+  assert.equal((await r.quantity('2', { productId: 'third:default' })).ok, true)
+  assert.deepEqual(await pickings(), [delivery], 'two additions, still one delivery')
+
+  // Once that delivery is cancelled, the next addition opens one of its own.
+  assert.equal((await r.call('stock.cancelPicking', { id: delivery })).ok, true)
+  assert.deepEqual(await pickings(), [])
+  assert.equal((await r.quantity('1', { productId: 'fourth:default' })).ok, true)
+  const after = await pickings()
+  assert.equal(after.length, 1)
+  assert.notEqual(after[0], delivery)
+})
+
 test('D27 saves pending grid and delivery drafts atomically and leaves failures unchanged', async (t) => {
   const r = await quantityFixture(t)
   await r.add({ priceUnit: '100' })
@@ -437,8 +481,13 @@ test('D27 active-company catalogue route keeps facets, help and scope in native 
   const html = await page.text()
   assert.ok(html.includes('sale-catalogue-help'))
   assert.ok(html.includes('Catalogue'))
-  assert.ok(html.includes('name="valueIds"'))
-  assert.ok(html.includes('sale.catalogue'))
+  // The page is the frame: the islands carry the address's filters and read the catalogue themselves.
+  assert.ok(html.includes('data-island="sale.catalogue"'))
+  assert.ok(!html.includes('sale.catalogue-controls') && !html.includes('sale.catalogue-footer'))
+  assert.match(html, /categoryId[^<]*root/)
+  assert.match(html, /valueIds[^<]*red/)
+  assert.ok(!html.includes('Áo thun') && !html.includes('TEE'), 'no product is rendered by the server')
+  assert.ok(!html.includes('name="quantity"') && !html.includes('data-sku'))
   assert.equal((await r.app.client.get('/admin/sales/catalogue/missing?lang=en')).status, 404)
 })
 

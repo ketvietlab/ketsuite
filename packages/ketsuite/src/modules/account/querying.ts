@@ -54,3 +54,30 @@ export const narrow = (rows: Row[], args: { search?: unknown; limit?: unknown },
   const limit = Number(args.limit)
   return Number.isInteger(limit) && limit > 0 ? matched.slice(0, limit) : matched
 }
+
+/** Pickers search as people type, often without accents: "thanh toan" finds "Thanh toán". */
+const fold = (value: unknown): string =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLocaleLowerCase()
+
+/**
+ * `narrow` for a list whose names people type without accents. It is a list of its own
+ * rather than a change to `narrow`, so the tax search and every other list keep matching
+ * exactly what they matched before; the payment term picker is the one that asks for it.
+ */
+export const narrowFolded = (
+  rows: Row[],
+  args: { search?: unknown; limit?: unknown },
+  fields: string[],
+): Row[] => {
+  const needle = fold(String(args.search ?? '').trim())
+  const matched = needle
+    ? rows.filter((row) => fields.some((field) => fold(row[field]).includes(needle)))
+    : rows
+  const limit = Number(args.limit)
+  return Number.isInteger(limit) && limit > 0 ? matched.slice(0, limit) : matched
+}

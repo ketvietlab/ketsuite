@@ -16,6 +16,10 @@ Danh sách các mã thuế của công ty dùng trên dòng hoá đơn bán, ho�
 4. Nếu mức thuế chỉ áp dụng trong một khoảng thời gian, điền **Hiệu lực từ ngày** và/hoặc **Hiệu lực đến ngày**.
 5. Bấm **Tạo mới** (mã mới) hoặc **Lưu thay đổi** (mã đang sửa).
 
+## Cách nhập giá
+
+Giá đã gồm thuế hay chưa gồm thuế được chọn duy nhất tại **Cài đặt kế toán** của công ty. Không đặt riêng trên từng mã thuế. Chứng từ đã lưu, kể cả nháp, giữ cách tính lúc tạo.
+
 ## Hiệu lực theo ngày
 
 Cột **Hiệu lực** cho biết mã thuế dùng được cho chứng từ có ngày nào. Hai đầu đều tính cả ngày đó. Để trống là không giới hạn.
@@ -23,11 +27,11 @@ Cột **Hiệu lực** cho biết mã thuế dùng được cho chứng từ có
 \`\`\`mermaid
 flowchart TB
   A["Ghi sổ chứng từ"] --> Q{"Hoá đơn giảm hoặc bút toán đảo?"}
-  Q -->|Có| K["Giữ thuế của kỳ gốc"]:::kv-positive
+  Q -->|Có| K["Giữ thuế của kỳ gốc"]:::faifo-positive
   Q -->|Không| D{"Ngày chứng từ trong hiệu lực?"}
-  D -->|Có| P["Ghi sổ"]:::kv-positive
-  D -->|Không| R["Từ chối, chọn mức thuế khác"]:::kv-danger
-  class Q,D kv-decision
+  D -->|Có| P["Ghi sổ"]:::faifo-positive
+  D -->|Không| R["Từ chối, chọn mức thuế khác"]:::faifo-danger
+  class Q,D faifo-decision
 \`\`\`
 
 - Khi tạo hoá đơn và khi ghi sổ, hệ thống so **ngày chứng từ** với khoảng hiệu lực của từng thuế trên các dòng. Ngoài khoảng đó thì báo *"Thuế … không còn hoặc chưa có hiệu lực vào ngày …"*.
@@ -54,6 +58,10 @@ The company's taxes, used on customer invoice, vendor bill and journal entry lin
 4. If the rate applies only for a while, fill in **In effect from** and/or **In effect until**.
 5. Click **Create** (a new tax) or **Save changes** (a tax being edited).
 
+## Price entry
+
+Tax included or excluded is selected once in the company **Accounting settings**. There is no per-tax override. Saved documents, including drafts, retain their original calculation.
+
 ## Dates in effect
 
 The **In effect** column shows which document dates the tax applies to. Both ends are inclusive; empty means no limit.
@@ -61,11 +69,11 @@ The **In effect** column shows which document dates the tax applies to. Both end
 \`\`\`mermaid
 flowchart TB
   A["Post a document"] --> Q{"Refund or reversal?"}
-  Q -->|Yes| K["Keep the original period's tax"]:::kv-positive
+  Q -->|Yes| K["Keep the original period's tax"]:::faifo-positive
   Q -->|No| D{"Document date in effect?"}
-  D -->|Yes| P["Post"]:::kv-positive
-  D -->|No| R["Refused, choose another rate"]:::kv-danger
-  class Q,D kv-decision
+  D -->|Yes| P["Post"]:::faifo-positive
+  D -->|No| R["Refused, choose another rate"]:::faifo-danger
+  class Q,D faifo-decision
 \`\`\`
 
 - When an invoice is created and when it is posted, the **document date** is compared with the dates of every tax on its lines. Outside them the document is refused with *"Tax … is not in effect on …"*.

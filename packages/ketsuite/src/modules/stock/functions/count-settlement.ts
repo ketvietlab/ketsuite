@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { quantityText } from '../quantity-text.ts'
 import { claimPostingPeriod } from '../../account/period.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'
@@ -114,7 +115,7 @@ export async function settleCountDifferenceHandler(ctx: Ctx, args: Row) {
             key: row.lineId,
             name: String(session.name),
             productId: line.productId,
-            quantity: String(Math.abs(Number(line.counted) - Number(line.expected))),
+            quantity: quantityText(Math.abs(Number(line.counted) - Number(line.expected))),
             priceUnit: null,
             amount,
             debitAccount: shortage ? destination : suspense,

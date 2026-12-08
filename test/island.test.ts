@@ -253,9 +253,14 @@ test('island: a standard div host causes the server to publish the island bootst
   })
   const port = await server.listen(0)
   try {
-    const markup = await fetch(`http://127.0.0.1:${port}`).then((response) => response.text())
+    const response = await fetch(`http://127.0.0.1:${port}`)
+    const markup = await response.text()
     assert.match(markup, /<div data-ket-island="" data-island="standard">/)
-    assert.match(markup, /<script type="module" src="\/_ket\/islands\.js"><\/script>/)
+    const nonce = /<script type="module" src="\/_ket\/islands\.js" nonce="([^"]+)"><\/script>/.exec(
+      markup,
+    )?.[1]
+    assert.ok(nonce, 'the island bootstrap has a CSP nonce')
+    assert.ok(response.headers.get('content-security-policy')?.includes(`'nonce-${nonce}'`))
   } finally {
     await server.close()
     await adapter.close()
@@ -553,11 +558,14 @@ test('island: the server publishes a tenant-specific browser bootstrap and view 
   const port = await server.listen(0)
   const base = `http://127.0.0.1:${port}`
   try {
-    const page = await fetch(base).then((response) => response.text())
-    assert.match(page, /<ket-island/)
-    assert.match(page, /<script type="module" src="\/_ket\/islands\.js"><\/script><\/body>/)
-
     const pageResponse = await fetch(base)
+    const page = await pageResponse.text()
+    assert.match(page, /<ket-island/)
+    const nonce = /<script type="module" src="\/_ket\/islands\.js" nonce="([^"]+)"><\/script><\/body>/.exec(
+      page,
+    )?.[1]
+    assert.ok(nonce, 'the island bootstrap has a CSP nonce')
+    assert.ok(pageResponse.headers.get('content-security-policy')?.includes(`'nonce-${nonce}'`))
     assert.match(pageResponse.headers.get('x-ket-build') ?? '', /^[a-f0-9]{16}$/)
 
     const bootstrap = await fetch(`${base}/_ket/islands.js`)

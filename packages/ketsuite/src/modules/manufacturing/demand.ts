@@ -1,6 +1,8 @@
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { quantityText } from '../stock/quantity-text.ts'
 import type { MakeReplenishment, PlannedSupply } from '../stock/replenishment-policy.ts'
-import { functions } from './functions.ts'
+import { functions } from './functions/index.ts'
+import { madeToOrderWithoutBom } from './functions/make-to-order.ts'
 
 /**
  * P12: orders drafted from demand. A reorder rule whose source is manufacturing drafts an order
@@ -41,7 +43,8 @@ const DRAFT_EFFECTS = [
 /**
  * Drafts an order for `quantity` of the product's own unit into `locationId`, from its warehouse's
  * stock and the company's first production location. Null when the product has no BOM in use or
- * there is nowhere to make it. The same id answers the same order.
+ * there is nowhere to make it. With `bom` given, the order is made from it, or without a BOM when
+ * it is null (M11). The same id answers the same order.
  */
 export async function draftProduction(
   ctx: Ctx,
@@ -53,18 +56,21 @@ export async function draftProduction(
     origin: string
     at: string
     extra: Row
+    bom?: Row | null
   },
 ): Promise<{ id: string; name: string } | null> {
   const existing = (await ours(ctx, 'manufacturing.Production', { id: input.id }))[0]
   if (existing) return { id: String(existing.id), name: String(existing.name) }
-  const bom = await activeBom(ctx, input.productId)
+  const withoutBom = 'bom' in input && input.bom === null
+  const bom = 'bom' in input ? input.bom : await activeBom(ctx, input.productId)
   const product = (await ctx.db.select('product.Product', { id: input.productId }))[0]
   const template = product && (await ctx.db.select('product.Template', { id: product.templateId }))[0]
   const destination = (await ours(ctx, 'stock.Location', { id: input.locationId }))[0]
   const making = (await ours(ctx, 'stock.Location', { usage: 'production' }))
     .filter((row) => row.active !== false)
     .sort((a, b) => String(a.id).localeCompare(String(b.id)))[0]
-  if (!bom || !template?.uomId || !destination || !making || !(input.quantity > 0)) return null
+  if ((!bom && !withoutBom) || !template?.uomId || !destination || !making || !(input.quantity > 0))
+    return null
   const warehouse = destination.warehouseId
     ? (await ours(ctx, 'stock.Warehouse', { id: destination.warehouseId }))[0]
     : undefined
@@ -74,8 +80,9 @@ export async function draftProduction(
   const saved = (await functions.saveProduction!.handler(ctx, {
     id: input.id,
     name: await nextProductionName(ctx, String(warehouse?.code ?? 'SX')),
-    bomId: bom.id,
-    productQty: String(input.quantity),
+    bomId: bom?.id ?? null,
+    productId: input.productId,
+    productQty: quantityText(input.quantity),
     productUomId: template.uomId,
     sourceLocationId: stock?.id ?? destination.id,
     productionLocationId: making.id,
@@ -134,6 +141,7 @@ export const manufactureReplenishment: MakeReplenishment = {
 
 const SALE_EFFECTS = [
   ...DRAFT_EFFECTS,
+  'read:manufacturing.MakeToOrder',
   ...(functions.cancelProduction!.effects ?? []),
   'read:sale.Order',
   'read:sale.OrderLine',
@@ -155,7 +163,19 @@ async function baseQuantity(ctx: Ctx, line: Row) {
 }
 
 /**
- * Drafts one order per line of a confirmed sale whose product's BOM makes to order, once: a line
+ * What a sale of the product is made from (M11): its BOM in use, when that BOM makes to order or
+ * the product is listed as made to order; no BOM (`null`) when it is listed and has none in use.
+ * Undefined when a sale of it drafts nothing.
+ */
+export async function madeForSale(ctx: Ctx, productId: unknown): Promise<{ bom: Row | null } | undefined> {
+  const bom = await activeBom(ctx, productId)
+  if (bom?.toOrder) return { bom }
+  if (!(await madeToOrderWithoutBom(ctx, productId))) return undefined
+  return { bom: bom ?? null }
+}
+
+/**
+ * Drafts one order per line of a confirmed sale whose product is made to order, once: a line
  * that already has an order other than a cancelled one gets none. The deadline is the sale's
  * commitment date. With `lineIds`, only those lines are looked at.
  */
@@ -174,8 +194,8 @@ export async function ordersFromSale(ctx: Ctx, orderId: unknown, lineIds?: Reado
       (a, b) => Number(a.sequence ?? 0) - Number(b.sequence ?? 0) || String(a.id).localeCompare(String(b.id)),
     )
   for (const line of lines) {
-    const bom = await activeBom(ctx, line.productId)
-    if (!bom?.toOrder) continue
+    const source = await madeForSale(ctx, line.productId)
+    if (!source) continue
     const previous = await ours(ctx, 'manufacturing.Production', { saleLineId: line.id })
     if (previous.some((row) => row.state !== 'cancelled')) continue
     // Reconfirmation is a new production attempt. Keep cancelled attempts immutable instead
@@ -191,6 +211,7 @@ export async function ordersFromSale(ctx: Ctx, orderId: unknown, lineIds?: Reado
       locationId: `${String(warehouse.id)}:stock`,
       origin: String(order.name),
       at: new Date().toISOString(),
+      bom: source.bom,
       extra: {
         orderSource: 'sale',
         saleOrderId: order.id,
@@ -251,8 +272,9 @@ export async function reconcileSaleProductions(ctx: Ctx, orderId: unknown) {
       id: row.id,
       version: row.version,
       name: row.name,
-      bomId: row.bomId,
-      productQty: String(wanted),
+      bomId: row.bomId ?? null,
+      productId: row.productId,
+      productQty: quantityText(wanted),
       productUomId: row.productUomId,
       sourceLocationId: row.sourceLocationId,
       productionLocationId: row.productionLocationId,

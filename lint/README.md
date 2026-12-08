@@ -29,7 +29,7 @@ Biome reports a suppression that no longer suppresses anything, so a finished jo
 
 ## Adding or changing a rule
 
-1. Name the file `lint/rules/<rule>.grit`. Start every message with `[ketsuite/<rule>] ` and say how
+1. Name the file `lint/rules/<rule>.grit`. Start every message with `[faifosuite/<rule>] ` and say how
    to fix the finding: Biome reports plugin findings under the generic `plugin` category.
 2. Wire it into the `overrides` in `biome.json` for the paths it governs.
 3. Add the source it must flag and the source it must leave alone to `test/lint-rules.test.ts`.

@@ -4,7 +4,7 @@
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Translator } from '@ketvietlab/ketjs'
-import { BulkActions } from '@ketvietlab/design-system'
+import { BulkActions } from 'faifo-design'
 import { icon } from './icons.ts'
 import type { TableSelection } from './table.tsx'
 
@@ -254,7 +254,7 @@ const menuItems = (items: SearchMenuItem[]): TemplateResult => (
           </div>
         ) : (
           <a data-ui="search-menu-item" data-active={String(item.active === true)} href={item.path ?? '#'}>
-            <span>{item.active ? '✓' : ''}</span>
+            <span aria-hidden="true">{item.active ? icon('check') : null}</span>
             {item.label}
           </a>
         ),

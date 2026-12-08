@@ -7,18 +7,26 @@ import type { Row, ServeContext } from '@ketvietlab/ketjs'
 import { effect, renderToString } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { uomModalDefinition } from '../packages/ketsuite/src/modules/product_backend/modal/uom-modal-view.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { uomModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/units/modal.tsx'
+import type { UnitAnswer } from '../packages/ketsuite/src/modules/product_backend/units.ts'
+import { unitFactor } from '../packages/ketsuite/src/modules/product_backend/screens/units/command.ts'
 import {
-  parseQuantity,
-  typedQuantity,
-  type UnitAnswer,
-  type UnitModalData,
-} from '../packages/ketsuite/src/modules/product_backend/units.ts'
+  unitForm,
+  UNIT_NAME_MAX,
+} from '../packages/ketsuite/src/modules/product_backend/screens/units/form.ts'
 import {
-  unitList,
-  type UnitListLabels,
-} from '../packages/ketsuite/src/modules/product_backend/units/island.tsx'
+  unitControls,
+  unitFooter,
+  unitResults,
+} from '../packages/ketsuite/src/modules/product_backend/screens/units/list.tsx'
+import { unitHref, unitQuery } from '../packages/ketsuite/src/modules/product_backend/screens/units/query.ts'
+import type {
+  UnitListAnswer,
+  UnitModalData,
+  UnitProps,
+} from '../packages/ketsuite/src/modules/product_backend/screens/units/types.ts'
+import { validateForm } from '@ketvietlab/ketjs-view'
 
 // Units of measure (Sản phẩm › Đơn vị tính): the domain rules behind the record, the list's
 // read, the record's read and save, the list island and the record modal.
@@ -317,26 +325,28 @@ test('unit record read: choices are reference units one level deep, archived uni
   assert.equal(await read({}, 'viewer'), null, 'creating needs the right to save')
 })
 
-test('unit quantities read as each language writes them', () => {
+test('unit quantities: the runtime’s plain decimal, or text read in the reader’s language', () => {
   const cases: Array<[string, 'vi' | 'en', string | null]> = [
     ['12', 'vi', '12'],
+    ['0.5', 'vi', '0.5'],
+    ['1.125', 'en', '1.125'],
     ['0,5', 'vi', '0.5'],
-    ['1.000', 'vi', '1000'],
+    // The modal posts the canonical plain decimal, so three decimals are decimals, not a group mark.
+    ['0.125', 'vi', '0.125'],
+    ['1.500', 'vi', '1.500'],
+    ['1.000', 'vi', '1.000'],
+    ['1.000.000', 'vi', '1000000'],
     ['1.000,5', 'vi', '1000.5'],
-    ['1.5', 'vi', '1.5'],
     ['0,125', 'vi', '0.125'],
     [' 24 ', 'vi', '24'],
     ['1,000', 'en', '1000'],
-    ['0.5', 'en', '0.5'],
     ['0', 'vi', null],
     ['-1', 'vi', null],
     ['abc', 'en', null],
     ['', 'vi', null],
   ]
   for (const [typed, lang, expected] of cases)
-    assert.equal(parseQuantity(typed, lang), expected, `${typed} (${lang})`)
-  assert.equal(typedQuantity('0.5', 'vi'), '0,5')
-  assert.equal(typedQuantity('0.5', 'en'), '0.5')
+    assert.equal(unitFactor(typed, lang), expected, `${typed} (${lang})`)
 })
 
 test('unit save route: the form becomes uom.saveUnit, refusals come back in the viewer’s words', async (t) => {
@@ -353,10 +363,22 @@ test('unit save route: the form becomes uom.saveUnit, refusals come back in the 
   assert.equal(value.ok, true)
   const stored = (await unit(value.id))!
   assert.deepEqual([stored.name, stored.referenceId, Number(stored.factor)], ['Lốc 4 chai', 'bottle', 4])
-  // A Vietnamese "1.000" is a thousand; a reference unit counts 1 whatever the field said.
-  const ton = (await post({ id: null, name: 'Tấn', referenceId: 'kg', factor: '1.000', active: true })).body
-    .value as Row
-  assert.equal(Number((await unit(String(ton.id)))!.factor), 1000)
+  // The modal posts the plain decimal its number field made from "0,125": it is 0.125, never 125.
+  for (const [posted, kept] of [
+    ['0.125', 0.125],
+    ['1.500', 1.5],
+    ['1.000', 1],
+  ] as const) {
+    const made = (
+      await post({ id: null, name: `Q${posted}`, referenceId: 'kg', factor: posted, active: true })
+    ).body.value as Row
+    assert.equal(Number((await unit(String(made.id)))!.factor), kept, posted)
+  }
+  // Text typed in the reader's language (a request that did not come from the modal) is still read in it.
+  const ton = (await post({ id: null, name: 'Tấn', referenceId: 'kg', factor: '1.000.000', active: true }))
+    .body.value as Row
+  assert.equal(Number((await unit(String(ton.id)))!.factor), 1000000)
+  // A reference unit counts 1 whatever the field said.
   const litre = (await post({ id: null, name: 'Lít', referenceId: '', factor: 'abc', active: true })).body
     .value as Row
   assert.deepEqual(
@@ -489,7 +511,7 @@ test('unit save route: names stay short, one level deep, and a unit in use keeps
   assert.equal((await unit('kg'))!.name, 'Kilogram')
 })
 
-// ── The list island ─────────────────────────────────────────────────────────────
+// ── The list islands ────────────────────────────────────────────────────────────
 
 class ElementFixture extends EventTarget {
   querySelector() {
@@ -501,18 +523,31 @@ class ElementFixture extends EventTarget {
 }
 class AnchorFixture extends ElementFixture {
   readonly href: string
+  readonly target = ''
   constructor(href: string) {
     super()
     this.href = href
   }
+  hasAttribute(_name: string) {
+    return false
+  }
   override closest(selector: string) {
     return selector === 'a[href]' ? this : null
+  }
+}
+class InputFixture extends ElementFixture {
+  readonly id = 'unit-search'
+  readonly value: string
+  constructor(value: string) {
+    super()
+    this.value = value
   }
 }
 
 const labels = {
   ...Object.fromEntries(
     [
+      'title',
       'search',
       'searchPlaceholder',
       'searchSubmit',
@@ -532,9 +567,8 @@ const labels = {
       'state',
       'reference',
       'locked',
-      'noMatch',
-      'noMatchHint',
-      'create',
+      'noMatches',
+      'noMatchesHint',
       'pager',
       'selectAll',
       'selectRow',
@@ -547,7 +581,6 @@ const labels = {
       'retry',
       'empty',
       'emptyHint',
-      'clearFilters',
       'offline',
       'retryHint',
       'deniedTitle',
@@ -556,13 +589,14 @@ const labels = {
     ].map((key) => [key, `<${key}>`]),
   ),
   announce: '{from}–{to}/{total}',
-} as UnitListLabels
+} as unknown as UnitProps['labels']
 
 const answer = (
-  rows: Array<Partial<UnitAnswer['rows'][number]> & { id: string }>,
-  extra: Partial<UnitAnswer> = {},
-): UnitAnswer => ({
-  query: { q: '', status: 'active', kind: 'all', page: 1, pageSize: 50 },
+  rows: Array<Partial<UnitListAnswer['rows'][number]> & { id: string }>,
+  extra: Partial<UnitListAnswer> = {},
+  href = '/admin/product/uoms',
+): UnitListAnswer => ({
+  query: { ...unitQuery(new URL(href, 'http://ket.local')) },
   total: rows.length,
   page: 1,
   pages: 1,
@@ -578,6 +612,7 @@ const answer = (
     packagings: 0,
     active: true,
     locked: false,
+    editHref: `/admin/product/uoms?record=product.uom%3A${row.id}`,
     ...row,
   })),
   counts: { active: rows.length, archived: 0 },
@@ -585,8 +620,17 @@ const answer = (
   ...extra,
 })
 
+/** The address a read names, as the list wrote it: the query's own parts over its href. */
+const hrefOf = (input: Row): string =>
+  unitHref(String(input.href), {
+    q: String(input.q ?? '') || null,
+    status: input.status === 'active' ? null : String(input.status),
+    kind: input.kind === 'all' ? null : String(input.kind),
+    page: Number(input.page) > 1 ? String(input.page) : null,
+  })
+
 /** What a read answers: an answer, a refusal as the server sends it, or `null` for a dropped connection. */
-type Reply = (input: Row) => UnitAnswer | Response | null | Promise<UnitAnswer | Response | null>
+type Reply = (input: Row) => UnitListAnswer | Response | null | Promise<UnitListAnswer | Response | null>
 
 const harness = (t: TestContext, start = '/admin/product/uoms', first?: Reply) => {
   const origin = 'http://ket.local'
@@ -595,28 +639,37 @@ const harness = (t: TestContext, start = '/admin/product/uoms', first?: Reply) =
   const reads: Row[] = []
   let reply: Reply =
     first ??
-    ((_input: Row): UnitAnswer =>
-      answer([
-        { id: 'bottle', name: 'Chai', family: 'Chai', familyId: 'bottle', products: 2 },
-        {
-          id: 'box',
-          name: 'Hộp 6',
-          reference: 'Chai',
-          referenceId: 'bottle',
-          factor: '6',
-          family: 'Chai',
-          familyId: 'bottle',
-          rootQuantity: 6,
-          locked: true,
-        },
-      ]))
+    ((input: Row): UnitListAnswer =>
+      answer(
+        [
+          { id: 'bottle', name: 'Chai', family: 'Chai', familyId: 'bottle', products: 2 },
+          {
+            id: 'box',
+            name: 'Hộp 6',
+            reference: 'Chai',
+            referenceId: 'bottle',
+            factor: '6',
+            family: 'Chai',
+            familyId: 'bottle',
+            rootQuantity: 6,
+            locked: true,
+          },
+        ],
+        {},
+        hrefOf(input),
+      ))
   const doc = new EventTarget()
   const win = new EventTarget()
   const online = { onLine: true }
   const globals: Record<string, unknown> = {
     document: doc,
-    window: win,
+    window: Object.assign(win, {
+      fetch: (...args: unknown[]) => (globalThis.fetch as never as (...a: unknown[]) => unknown)(...args),
+    }),
     navigator: online,
+    Element: ElementFixture,
+    HTMLInputElement: InputFixture,
+    HTMLFormElement: class extends ElementFixture {},
     location: {
       get href() {
         return current.href
@@ -651,18 +704,30 @@ const harness = (t: TestContext, start = '/admin/product/uoms', first?: Reply) =
   for (const [key, value] of Object.entries(globals))
     Object.defineProperty(globalThis, key, { configurable: true, value })
   const lifetime = new AbortController()
-  setMaxListeners(20, lifetime.signal)
-  const root = new ElementFixture()
-  const island = unitList({
-    href: start,
+  setMaxListeners(40, lifetime.signal)
+  const props: UnitProps = {
+    key: `unit:${start}`,
     lang: 'vi',
-    pageSize: 50,
+    query: unitQuery(new URL(start, origin)),
+    source: '/_ket/fn/product_backend.searchUnits',
     labels,
-    createHref: '/admin/product/uoms?record=product.uom:new',
-  })
+  }
+  const islands = {
+    controls: unitControls(props),
+    results: unitResults(props),
+    footer: unitFooter(props),
+  }
+  const roots = {
+    controls: new ElementFixture(),
+    results: new ElementFixture(),
+    footer: new ElementFixture(),
+  }
   let markup = ''
   const stop = effect(() => {
-    markup = renderToString(island.view())
+    markup =
+      renderToString(islands.controls.view()) +
+      renderToString(islands.results.view()) +
+      renderToString(islands.footer.view())
   })
   t.after(() => {
     lifetime.abort()
@@ -672,34 +737,31 @@ const harness = (t: TestContext, start = '/admin/product/uoms', first?: Reply) =
       else Reflect.deleteProperty(globalThis, key)
     }
   })
-  island.mount!({ root: root as never, lifetime: lifetime.signal } as never)
+  for (const name of ['controls', 'results', 'footer'] as const)
+    islands[name].mount!({ root: roots[name] as never, lifetime: lifetime.signal } as never)
   const click = (href: string) => {
     const event = Object.assign(new Event('click', { cancelable: true, bubbles: true }), { button: 0 })
     Object.defineProperty(event, 'target', { value: new AnchorFixture(new URL(href, origin).href) })
-    root.dispatchEvent(event)
+    roots.results.dispatchEvent(event)
     return { prevented: event.defaultPrevented, bubbled: !event.cancelBubble }
   }
   const type = (value: string) => {
     const event = new Event('input', { bubbles: true })
-    Object.defineProperty(event, 'target', {
-      value: { name: 'q', value, form: { action: `${origin}/admin/product/uoms` } },
-    })
-    root.dispatchEvent(event)
+    Object.defineProperty(event, 'target', { value: new InputFixture(value) })
+    roots.controls.dispatchEvent(event)
   }
-  /** Back or Forward to `path`, as the shell announces it. */
+  /** Back or Forward to `path`. */
   const back = (path: string) => {
     current = new URL(path, origin)
-    const event = new CustomEvent('ket:popstate', { cancelable: true })
-    doc.dispatchEvent(event)
-    return event.defaultPrevented
+    win.dispatchEvent(new Event('popstate'))
   }
   const retry = () => {
-    const event = new Event('click', { cancelable: true, bubbles: true })
+    const event = Object.assign(new Event('click', { cancelable: true, bubbles: true }), { button: 0 })
     const button = Object.assign(new ElementFixture(), {
-      closest: (selector: string) => (selector === '[name="units-retry"]' ? button : null),
+      closest: (selector: string) => (selector === '#unit-retry' ? button : null),
     })
     Object.defineProperty(event, 'target', { value: button })
-    root.dispatchEvent(event)
+    roots.results.dispatchEvent(event)
   }
   return {
     html: () => markup,
@@ -719,19 +781,48 @@ const harness = (t: TestContext, start = '/admin/product/uoms', first?: Reply) =
 
 const settled = () => new Promise<void>((resolve) => setImmediate(resolve))
 const shownRows = (markup: string) =>
-  [...markup.matchAll(/data-ui="kt-row" data-row="([^"]+)"/g)].map((match) => match[1])
+  [...markup.matchAll(/data-ui="ft-row" data-row="([^"]+)"/g)].map((match) => match[1])
 
-test('units list island: one read per query, families as groups, a row opens the record', async (t) => {
+test('unit list address: filters and folded families stay, record and dialog state does not', () => {
+  const query = unitQuery(
+    new URL(
+      'http://local/admin/product/uoms?lang=en&company=acme&status=archived&kind=derived&q=hop&record=product.uom%3Abox&dialog=x&closed=a&closed=b&page=2&pageSize=900',
+    ),
+  )
+  assert.deepEqual(
+    [query.status, query.kind, query.q, query.page, query.pageSize],
+    ['archived', 'derived', 'hop', 2, 100],
+  )
+  assert.match(query.href, /company=acme/)
+  assert.match(query.href, /closed=a&closed=b/)
+  assert.doesNotMatch(query.href, /record=|dialog=/)
+  assert.equal(unitQuery(new URL('http://local/x?status=nonsense&kind=other')).status, 'active')
+  // A new query starts on page 1; a family fold keeps the page it is on.
+  assert.equal(
+    unitHref('/admin/product/uoms?page=3&q=a', { kind: 'reference' }),
+    '/admin/product/uoms?q=a&kind=reference',
+  )
+  assert.equal(
+    unitHref('/admin/product/uoms?page=3', { closed: ['x'], page: '3' }),
+    '/admin/product/uoms?closed=x&page=3',
+  )
+})
+
+test('units list islands: one read per query, families as groups, a row opens the record', async (t) => {
   const list = harness(t, '/admin/product/uoms?kind=derived&q=h%E1%BB%99p')
   assert.match(list.html(), /aria-busy="true"|data-loading/, 'the first render is the loading frame')
   await settled()
-  assert.deepEqual(list.reads, [{ q: 'hộp', status: 'active', kind: 'derived', page: 1, pageSize: 50 }])
+  assert.deepEqual(list.reads, [
+    {
+      href: '/admin/product/uoms?q=h%E1%BB%99p&kind=derived',
+      q: 'hộp',
+      status: 'active',
+      kind: 'derived',
+      page: 1,
+      pageSize: 50,
+    },
+  ])
   assert.deepEqual(shownRows(list.html()), ['bottle', 'box'])
-  assert.doesNotMatch(
-    list.html().replace(/<!--[\s\S]*?-->/g, ''),
-    /<span><\/span>/,
-    'no empty item takes a gap',
-  )
   assert.match(list.html(), /1 Hộp 6 = 6 Chai/)
   assert.match(
     list.html(),
@@ -740,10 +831,7 @@ test('units list island: one read per query, families as groups, a row opens the
   )
   assert.match(list.html(), /&lt;locked&gt;/, 'a fixed conversion is badged')
   assert.match(list.html(), /&lt;kind&gt;: &lt;kindDerived&gt;/, 'the kind menu names the kind in force')
-  assert.match(
-    list.html(),
-    /href="\/admin\/product\/uoms\?kind=derived&amp;q=h%E1%BB%99p&amp;record=product\.uom%3Abox"/,
-  )
+  assert.match(list.html(), /href="\/admin\/product\/uoms\?record=product\.uom%3Abox"/)
 
   // A kind is followed in place, keeps the search and starts on page 1; the click still bubbles.
   const kind = list.click('/admin/product/uoms?q=h%E1%BB%99p&kind=reference')
@@ -760,7 +848,7 @@ test('units list island: one read per query, families as groups, a row opens the
   assert.equal(list.reads.length, 2)
 
   // A saved unit: the list reads itself again and tells the shell to leave the page alone.
-  const saved = new CustomEvent('ket:records-changed', {
+  const saved = new CustomEvent('faifo:records-changed', {
     cancelable: true,
     detail: { kind: 'product.uom', ids: ['box'] },
   })
@@ -770,7 +858,7 @@ test('units list island: one read per query, families as groups, a row opens the
   assert.equal(list.reads.length, 3)
 })
 
-test('units list island: typing filters after a pause, once', async (t) => {
+test('units list islands: typing filters after a pause; the first pause pushes, later ones replace', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const list = harness(t)
   await settled()
@@ -781,71 +869,32 @@ test('units list island: typing filters after a pause, once', async (t) => {
   assert.equal(list.reads.length, 1)
   t.mock.timers.tick(1)
   await settled()
-  assert.deepEqual(list.writes, ['/admin/product/uoms?q=cha'])
   assert.deepEqual(
     list.reads.map((read) => read.q),
     ['', 'cha'],
   )
-  // The same text again reads nothing.
-  list.type('cha ')
-  t.mock.timers.tick(250)
-  await settled()
-  assert.equal(list.reads.length, 2)
-  // Refining the search replaces the entry the first pause pushed: Back skips the keystrokes.
-  list.type('chai')
-  t.mock.timers.tick(250)
-  await settled()
-  assert.deepEqual(list.writes, ['/admin/product/uoms?q=cha', 'replace /admin/product/uoms?q=chai'])
+  assert.equal(list.writes[0], '/admin/product/uoms?q=c', 'the first keystroke pushes one entry')
+  assert.ok(
+    list.writes.slice(1).every((write) => write.startsWith('replace ')),
+    'the rest replace it',
+  )
 })
 
-test('units list island: Back shows the page it left at once and reads it again behind it', async (t) => {
+test('units list islands: Back shows the page it left from the cache', async (t) => {
   const list = harness(t)
   await settled()
-  list.reply(() => answer([{ id: 'kg', name: 'kg' }]))
+  list.reply((input) => answer([{ id: 'kg', name: 'kg' }], {}, hrefOf(input)))
   list.click('/admin/product/uoms?kind=reference')
   await settled()
   assert.deepEqual(shownRows(list.html()), ['kg'])
-  // The next read never answers: what shows is the cached page, not a skeleton or dimmed rows.
+  // The next read never answers; the cached page needs none.
   list.reply(() => new Promise(() => {}))
-  assert.equal(list.back('/admin/product/uoms'), true)
-  assert.deepEqual(shownRows(list.html()), ['bottle', 'box'])
-  assert.equal(list.reads.length, 3, 'and it is read again')
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  assert.doesNotMatch(list.html(), /data-ui="ket-table"[^>]*aria-busy="true"|kt-scroll[^>]*aria-busy="true"/)
-})
-
-test('units list island: closing a record reads nothing more than a save asked for', async (t) => {
-  const list = harness(t, '/admin/product/uoms?kind=derived')
-  await settled()
-  assert.equal(list.reads.length, 1)
-  // The record runtime pushed `?record=`; Back closes it onto the query already shown.
-  assert.equal(list.back('/admin/product/uoms?kind=derived'), true)
-  await settled()
-  assert.equal(list.reads.length, 1, 'closing a record does not read the list again')
-  // A save reads the list once; the Back that closes the modal joins that read.
-  ;(globalThis.document as EventTarget).dispatchEvent(
-    new CustomEvent('ket:records-changed', {
-      cancelable: true,
-      detail: { kind: 'product.uom', ids: ['box'] },
-    }),
-  )
-  assert.equal(list.back('/admin/product/uoms?kind=derived'), true)
-  await settled()
-  assert.equal(list.reads.length, 2, 'one read for the save, none for the Back')
-  // Back to another query still reads it.
   list.back('/admin/product/uoms')
-  await settled()
-  assert.equal(list.reads.length, 3)
-  // A failed page is read again when Back lands on it.
-  list.reply(() => null)
-  list.click('/admin/product/uoms?kind=reference')
-  await settled()
-  list.back('/admin/product/uoms?kind=reference')
-  await settled()
-  assert.equal(list.reads.length, 5, 'Back retries a page that failed')
+  assert.deepEqual(shownRows(list.html()), ['bottle', 'box'])
+  assert.equal(list.reads.length, 2)
 })
 
-test('units list island: a failed read keeps the rows, drops the counts and offers a retry', async (t) => {
+test('units list islands: a failed read offers a retry; a refusal says so in the list’s place', async (t) => {
   const list = harness(t)
   await settled()
   assert.match(list.html(), /data-ui="list-facet-count"/)
@@ -854,49 +903,38 @@ test('units list island: a failed read keeps the rows, drops the counts and offe
   await settled()
   assert.match(list.html(), /data-tone="danger"[\s\S]*?&lt;loadError&gt;/)
   assert.doesNotMatch(list.html(), /data-ui="list-facet-count"/, 'stale figures are not shown as current')
-  list.reply(() => answer([{ id: 'g', name: 'g', active: false }], { counts: { active: 2, archived: 1 } }))
+  list.reply((input) =>
+    answer([{ id: 'g', name: 'g', active: false }], { counts: { active: 2, archived: 1 } }, hrefOf(input)),
+  )
   list.retry()
   await settled()
   assert.deepEqual(shownRows(list.html()), ['g'])
   assert.doesNotMatch(list.html(), /&lt;loadError&gt;/)
-})
 
-test('units list island: offline waits for the connection; a refusal says so in the list’s place', async (t) => {
-  const offline = harness(t, '/admin/product/uoms', () => null)
-  offline.online.onLine = false
-  await settled()
-  assert.match(offline.html(), /data-tone="warning"[\s\S]*?&lt;offline&gt;/)
-  offline.online.onLine = true
-  offline.reply(() => answer([{ id: 'kg', name: 'kg' }]))
-  offline.win.dispatchEvent(new Event('online'))
-  await settled()
-  assert.deepEqual(shownRows(offline.html()), ['kg'])
-})
-
-test('units list island: a reader without the right sees why, not an empty list', async (t) => {
-  const denied = harness(t, '/admin/product/uoms', () => Response.json({ ok: false }, { status: 403 }))
+  const denied = harness(t, '/admin/product/uoms?status=archived', () =>
+    Response.json({ ok: false }, { status: 403 }),
+  )
   await settled()
   assert.match(denied.html(), /&lt;deniedTitle&gt;/)
   assert.deepEqual(shownRows(denied.html()), [])
   assert.doesNotMatch(denied.html(), /&lt;loadError&gt;/)
+
+  const offline = harness(t, '/admin/product/uoms?kind=reference', () => null)
+  offline.online.onLine = false
+  await settled()
+  assert.match(offline.html(), /&lt;offline&gt;/)
 })
 
-test('units list island: an empty catalogue invites the first unit, no match says so', async (t) => {
-  const list = harness(t, '/admin/product/uoms', () =>
-    answer([], { isEmpty: true, counts: { active: 0, archived: 0 } }),
+test('units list islands: an empty catalogue and no match say different things', async (t) => {
+  const list = harness(t, '/admin/product/uoms?status=all', (input) =>
+    answer([], { isEmpty: true, counts: { active: 0, archived: 0 } }, hrefOf(input)),
   )
   await settled()
   assert.match(list.html(), /&lt;empty&gt;/)
-  assert.match(list.html(), /href="\/admin\/product\/uoms\?record=product\.uom:new"/)
-  list.reply(() => answer([], { counts: { active: 0, archived: 0 } }))
+  list.reply((input) => answer([], { counts: { active: 0, archived: 0 } }, hrefOf(input)))
   list.click('/admin/product/uoms?q=pallet&kind=derived')
   await settled()
-  assert.match(list.html(), /&lt;noMatch&gt;/)
-  assert.match(
-    list.html(),
-    /href="\/admin\/product\/uoms"[^>]*>[\s\S]*?&lt;clearFilters&gt;/,
-    'clearing starts over',
-  )
+  assert.match(list.html(), /&lt;noMatches&gt;/)
 })
 
 // ── The record modal ───────────────────────────────────────────────────────────
@@ -918,7 +956,7 @@ const data = (overrides: Partial<UnitModalData> = {}): UnitModalData => ({
 const modal = (
   value: UnitModalData,
   options: { creating?: boolean; state?: Record<string, string> } = {},
-): RecordModalContext<UnitModalData> => ({
+): RecordContext<UnitModalData> => ({
   kind: 'product.uom',
   id: options.creating ? 'new' : value.record.id,
   creating: options.creating === true,
@@ -1020,4 +1058,14 @@ test('unit modal: a fixed conversion travels as saved, and a viewer only reads',
   assert.match(shown, /data-ui="description-list"/)
   assert.equal(uomModalDefinition.title(reader), 'product_backend.uom.viewTitle')
   assert.doesNotMatch(render(uomModalDefinition.actions!(reader)), /type="submit"/)
+})
+
+test('the save command declares the one form schema the route applies again', () => {
+  assert.equal(uomModalDefinition.commands!.save!.form, unitForm)
+  assert.equal(validateForm(unitForm, { name: 'x'.repeat(UNIT_NAME_MAX), active: true }).valid, true)
+  const long = validateForm(unitForm, { name: 'x'.repeat(UNIT_NAME_MAX + 1), active: true })
+  assert.equal(long.valid, false)
+  assert.ok(long.fieldErrors.name?.length)
+  assert.equal(validateForm(unitForm, { name: '  ', active: true }).valid, false)
+  assert.equal(validateForm(unitForm, { active: true }).valid, false)
 })

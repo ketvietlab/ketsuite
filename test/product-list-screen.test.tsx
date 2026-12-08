@@ -1,5 +1,5 @@
-// The product list's frame and its three islands (product_backend/screens/list.tsx,
-// product_backend/list/island.tsx): the server renders the frame and the loading
+// The product list's frame and its three islands (product_backend/screens/list/shell.tsx,
+// product_backend/screens/list/list.tsx): the server renders the frame and the loading
 // state, the first client render is the same markup, and the islands follow the
 // list's links in place with one read each — push per decision, replace for a
 // correction, and Back reads the URL without writing it.
@@ -9,24 +9,24 @@ import { test, type TestContext } from 'node:test'
 import { setMaxListeners } from 'node:events'
 import { effect, html, renderIsland, renderToString, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { ListState, Translator } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig } from '@ketvietlab/design-system'
-import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list.tsx'
+import type { SearchFilterConfig } from 'faifo-design'
+import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list/shell.tsx'
 import {
-  PRODUCT_LIST_KEY,
   productList,
   productListControls,
   productListFooter,
-  productSearchConfig,
-  type ProductListProps,
-} from '../packages/ketsuite/src/modules/product_backend/list/island.tsx'
+} from '../packages/ketsuite/src/modules/product_backend/screens/list/list.tsx'
+import { PRODUCT_LIST_KEY } from '../packages/ketsuite/src/modules/product_backend/screens/list/paths.ts'
+import { productSearchConfig } from '../packages/ketsuite/src/modules/product_backend/screens/list/search-bar.ts'
 import {
   LIST_LABEL_KEYS,
   listMessages,
-} from '../packages/ketsuite/src/modules/product_backend/list/messages.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/list/words.ts'
 import type {
   ProductListAnswer,
+  ProductListProps,
   ProductListRow,
-} from '../packages/ketsuite/src/modules/product_backend/list/read.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
 import { searchFilterLabels } from '../packages/ketsuite/src/modules/backend/search-filter.ts'
 
 const messages: Record<string, string> = {
@@ -149,11 +149,11 @@ test('product list: the frame keeps one title, the create action and contributed
   )
   assert.match(body, /data-product-list="true" aria-busy="true"/)
   assert.doesNotMatch(body, /data-ui="search-filter"/)
-  assert.match(body, /data-ui="kt-placeholder"/)
+  assert.match(body, /data-ui="ft-placeholder"/)
   assert.match(page.slice(page.indexOf('data-ui="list-page-footer"')), /data-product-list-footer="true"/)
   assert.doesNotMatch(
     body,
-    /data-ui="kt-row" data-row="(?!loading-)/,
+    /data-ui="ft-row" data-row="(?!loading-)/,
     'the server renders placeholders, no rows',
   )
   assert.doesNotMatch(page, /data-key="\{/, 'the islands are keyed by their read and URL, not by every prop')
@@ -194,7 +194,7 @@ test('product list: the bar follows the applied query: chips, choices, saved sea
     favoriteId: 'fav-1',
   }
   const config = productSearchConfig(
-    { ...search, favoriteHref: '/admin/product/templates?modal=favorite' },
+    search,
     state,
     [
       {
@@ -233,13 +233,9 @@ test('product list: the bar follows the applied query: chips, choices, saved sea
   assert.equal(config.groupBy[1]!.options![0]!.active, true)
   assert.deepEqual(config.favorites, [{ id: 'fav-1', label: 'Hàng đắt', isDefault: true, active: true }])
   assert.equal(config.manager?.applyInput?.returnTo, '/admin/product/templates?q=serum')
-  // Saving keeps what is applied now: the link is rebuilt from the list's current address.
-  assert.equal(config.favoriteHref, '/admin/product/templates?q=serum&modal=favorite')
-  assert.equal(
-    productSearchConfig(search, state, [], '/admin/product/templates?q=serum').favoriteHref,
-    undefined,
-    'who may not save is offered no link',
-  )
+  // Saving is the saved-filter record modal, opened from the saved menu: the bar has no link of its own.
+  assert.equal(config.favoriteHref, undefined)
+  assert.equal(config.manager?.saveFavoriteFunction, undefined, 'no inline save form beside the record modal')
 })
 
 // ── The islands in a browser-shaped harness ──────────────────────────────────
@@ -445,7 +441,7 @@ const harness = (t: TestContext, start = '/admin/product/templates', previousPag
 
 const settled = () => new Promise<void>((resolve) => setImmediate(resolve))
 const shownRows = (markup: string) =>
-  [...markup.matchAll(/data-ui="kt-row" data-row="([^"]+)"/g)].map((match) => match[1])
+  [...markup.matchAll(/data-ui="ft-row" data-row="([^"]+)"/g)].map((match) => match[1])
 
 test('product list: a fragment keeps the requested list URL while the previous record is still in location', async (t) => {
   const href = '/admin/product/templates?lang=en'
@@ -462,7 +458,7 @@ test('product list island: links push, a clamped page replaces, Back reads the U
   assert.deepEqual(shownRows(list.html()), ['a', 'b'])
   assert.match(
     list.html(),
-    /data-ui="kt-row-select"[^>]*aria-label="Chọn dòng: Alpha"/,
+    /data-ui="ft-row-select"[^>]*aria-label="Chọn dòng: Alpha"/,
     'a checkbox names its product',
   )
   assert.match(list.html(), /aria-busy="false"/)
@@ -500,9 +496,9 @@ test('product list island: links push, a clamped page replaces, Back reads the U
   assert.equal(list.writes.length, written, 'popstate never writes')
   assert.equal(list.reads.at(-1), '/admin/product/templates')
 
-  // A record link and a route modal are the shell's to follow.
+  // A record link and a record modal are the shell's to follow.
   assert.equal(list.click('/admin/product/templates/a?returnTo=x'), false)
-  assert.equal(list.click('/admin/product/templates?modal=favorite'), false)
+  assert.equal(list.click('/admin/product/templates?record=product.savedFilter%3Anew'), false)
   assert.equal(list.click('/admin/users'), false)
 })
 
@@ -554,8 +550,8 @@ test('product list island: a slow read dims the rows on screen instead of swappi
   assert.deepEqual(shownRows(list.html()), ['a', 'b'], 'the previous rows stay')
   assert.doesNotMatch(list.html(), /data-busy="true"/, 'a quick read does not flash')
   await new Promise((resolve) => setTimeout(resolve, 200))
-  assert.match(list.html(), /data-ui="ket-table"[^>]*data-busy="true"/)
-  assert.doesNotMatch(list.html(), /data-ui="kt-placeholder"/, 'the skeleton is for the first load only')
+  assert.match(list.html(), /data-ui="faifo-table"[^>]*data-busy="true"/)
+  assert.doesNotMatch(list.html(), /data-ui="ft-placeholder"/, 'the skeleton is for the first load only')
   release!()
   await settled()
   assert.deepEqual(shownRows(list.html()), ['c'])
@@ -653,7 +649,7 @@ test('product list island: a saved record is read again here, not by the shell',
   const list = harness(t)
   await settled()
   const before = list.reads.length
-  const saved = new CustomEvent('ket:records-changed', {
+  const saved = new CustomEvent('faifo:records-changed', {
     cancelable: true,
     detail: { kind: 'product.template', ids: ['a'] },
   })
@@ -695,7 +691,7 @@ test('product list island: a product priced by variant shows where it starts (P1
   const priceOf = (id: string) =>
     markup
       .slice(markup.indexOf(`data-row="${id}"`))
-      .split('data-ui="kt-row"')[0]!
+      .split('data-ui="ft-row"')[0]!
       .match(/data-numeric[^>]*>([^<]*₫[^<]*)</)?.[1]
       ?.replace(/\s/g, ' ')
   assert.equal(priceOf('a'), '100 ₫', 'one price shows as it is')

@@ -14,7 +14,7 @@ const moduleDir = dirname(fileURLToPath(import.meta.url))
 const artifacts = join(moduleDir, 'artifacts', 'users')
 
 const LIST = '[data-user-people-list="true"]'
-const ROWS = `${LIST} [data-ui="kt-row"]`
+const ROWS = `${LIST} [data-ui="ft-row"]`
 
 /** Opens a screen and waits for the KetJS bootstrap, which the load event does not wait for. */
 const open = async (page: Page, path: string) => {
@@ -38,7 +38,7 @@ const rowCount = (page: Page, count: number) =>
     [ROWS, count] as const,
   )
 const footer = (page: Page) => page.locator('[data-user-people-list-footer="true"]')
-const names = (page: Page) => page.locator(`${LIST} [data-ui="kt-row-link"]`).allInnerTexts()
+const names = (page: Page) => page.locator(`${LIST} [data-ui="ft-row-link"]`).allInnerTexts()
 
 /** A followed link must not load the page: a value kept on `window` survives an in-place change only. */
 const mark = (page: Page) => page.evaluate(() => ((window as { __kvMark?: string }).__kvMark = 'kept'))
@@ -75,7 +75,7 @@ test('the first page is one read, and the pager and Back are followed in place',
   expect(reads).toEqual(['/admin/users?lang=vi'])
   // Full authority is said on the row that holds it.
   await expect(
-    page.locator(`${LIST} [data-ui="kt-row"]`).filter({ hasText: 'Quản trị toàn hệ thống' }),
+    page.locator(`${LIST} [data-ui="ft-row"]`).filter({ hasText: 'Quản trị toàn hệ thống' }),
   ).toHaveCount(0)
   await noOverflow(page)
   await page.screenshot({ path: join(artifacts, 'list-1440.png') })
@@ -86,7 +86,7 @@ test('the first page is one read, and the pager and Back are followed in place',
   await rowCount(page, 6)
   await expect(footer(page)).toContainText('31–36 / 36')
   await expect(
-    page.locator(`${LIST} [data-ui="kt-row"]`).filter({ hasText: 'Quản trị toàn hệ thống' }),
+    page.locator(`${LIST} [data-ui="ft-row"]`).filter({ hasText: 'Quản trị toàn hệ thống' }),
   ).toHaveCount(1)
   await page.goBack()
   await expect(page).not.toHaveURL(/page=/)
@@ -162,7 +162,7 @@ test('a person opens on their page, and Back returns to their row', async ({ pag
   await page.goBack()
   await expect(page).toHaveURL((url) => url.pathname === '/admin/users' && url.searchParams.has('q'))
   await expect(
-    page.locator(`${LIST} [data-ui="kt-row"][data-row="staff-07"][data-current="true"]`),
+    page.locator(`${LIST} [data-ui="ft-row"][data-row="staff-07"][data-current="true"]`),
   ).toBeVisible()
 })
 
@@ -211,7 +211,10 @@ test('the guide opens beside the list on a desktop and over it on a phone, where
     await noOverflow(page)
     const phone = viewport.width < 768
     if (phone) {
-      await expect(page.locator(`${LIST} [data-ui="ket-table"]`)).toHaveAttribute('data-responsive', 'stack')
+      await expect(page.locator(`${LIST} [data-ui="faifo-table"]`)).toHaveAttribute(
+        'data-responsive',
+        'stack',
+      )
       await page.screenshot({ path: join(artifacts, 'list-390.png') })
       await page.locator('[data-ui="navigation-toggle"]').click()
     }
@@ -238,7 +241,7 @@ test('checked people are made inactive and active again; a new page unchecks the
   await rowCount(page, 6)
   const bulk = page.locator('[data-ui="list-page-selection"]')
   const box = (id: string) =>
-    page.locator(`${LIST} [data-ui="kt-row"][data-row="${id}"] [data-ui="kt-row-select"]`)
+    page.locator(`${LIST} [data-ui="ft-row"][data-row="${id}"] [data-ui="ft-row-select"]`)
   // A row checked on one page is not carried to the next.
   await box('staff-30').check()
   await expect(bulk).toBeVisible()

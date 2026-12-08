@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Kho hàng là gì
@@ -32,13 +32,13 @@ Khi lập **báo giá mới**, **phiên kiểm kê mới** hoặc **phiếu hủ
 
 \`\`\`mermaid
 flowchart TD
-  N["Lập chứng từ mới"] --> A{"Được gán đúng một kho?"}:::kv-decision
-  A -->|"Có"| K["Chọn sẵn kho đó"]:::kv-positive
-  A -->|"Không"| B{"Được gán từ hai kho?"}:::kv-decision
-  B -->|"Có"| T["Để trống, tự chọn"]:::kv-warning
-  B -->|"Chưa gán kho nào"| C{"Công ty chỉ có một kho?"}:::kv-decision
-  C -->|"Có"| K2["Chọn sẵn kho đó"]:::kv-positive
-  C -->|"Không"| T2["Để trống, tự chọn"]:::kv-warning
+  N["Lập chứng từ mới"] --> A{"Được gán đúng một kho?"}:::faifo-decision
+  A -->|"Có"| K["Chọn sẵn kho đó"]:::faifo-positive
+  A -->|"Không"| B{"Được gán từ hai kho?"}:::faifo-decision
+  B -->|"Có"| T["Để trống, tự chọn"]:::faifo-warning
+  B -->|"Chưa gán kho nào"| C{"Công ty chỉ có một kho?"}:::faifo-decision
+  C -->|"Có"| K2["Chọn sẵn kho đó"]:::faifo-positive
+  C -->|"Không"| T2["Để trống, tự chọn"]:::faifo-warning
 \`\`\`
 
 Ô để trống thì phải chọn kho mới lưu được, để không ai lập nhầm kho. Phiếu hủy mở từ một phiếu kho lấy kho của phiếu đó.`,
@@ -72,13 +72,13 @@ On a **new quotation**, **new count** or **new scrap**, the **Warehouse** field 
 
 \`\`\`mermaid
 flowchart TD
-  N["New document"] --> A{"Assigned to exactly one warehouse?"}:::kv-decision
-  A -->|"Yes"| K["That warehouse is chosen"]:::kv-positive
-  A -->|"No"| B{"Assigned to two or more?"}:::kv-decision
-  B -->|"Yes"| T["Left empty to choose"]:::kv-warning
-  B -->|"Assigned to none"| C{"Does the company have one warehouse?"}:::kv-decision
-  C -->|"Yes"| K2["That warehouse is chosen"]:::kv-positive
-  C -->|"No"| T2["Left empty to choose"]:::kv-warning
+  N["New document"] --> A{"Assigned to exactly one warehouse?"}:::faifo-decision
+  A -->|"Yes"| K["That warehouse is chosen"]:::faifo-positive
+  A -->|"No"| B{"Assigned to two or more?"}:::faifo-decision
+  B -->|"Yes"| T["Left empty to choose"]:::faifo-warning
+  B -->|"Assigned to none"| C{"Does the company have one warehouse?"}:::faifo-decision
+  C -->|"Yes"| K2["That warehouse is chosen"]:::faifo-positive
+  C -->|"No"| T2["Left empty to choose"]:::faifo-warning
 \`\`\`
 
 An empty field must be filled before saving, so nobody books into the wrong warehouse by mistake. A scrap opened from a transfer takes that transfer's warehouse.`,

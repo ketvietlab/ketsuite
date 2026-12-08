@@ -3,7 +3,7 @@ import { test, type TestContext } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
-import { comboShares } from '../packages/ketsuite/src/modules/sale/combo-lines.ts'
+import { comboShares } from '../packages/ketsuite/src/modules/sale/line/combo-lines.ts'
 
 async function seed(t: TestContext) {
   const run = await setup(t)
@@ -519,6 +519,34 @@ test('D33b combo reductions inspect source invoices even when cached invoicing i
   const before = await r.order()
   assert.equal((await r.grid({ updated: [{ id: 'parent', values: { productUomQty: 1 } }] })).ok, false)
   assert.deepEqual(await r.order(), before)
+})
+
+// C25 G1: a confirmed combo nothing of which was delivered or invoiced is repriced like a quotation,
+// in the same write; its items do not keep the old split until something else touches them.
+test('C25 G1 repricing an undelivered confirmed combo splits the new price over its items', async (t) => {
+  const r = await seed(t)
+  await r.add()
+  const draft = await r.order()
+  await r.save('sale.updateLine', { id: 'parent', expectedRevision: draft.revision, priceUnit: '500' })
+  const quoted = await r.order()
+  const items = (order: Row) =>
+    (order.lines as Row[])
+      .filter((line) => line.comboParentId)
+      .map((line) => [line.productId, line.priceUnit, line.priceSubtotalIncl])
+  await r.save('sale.updateLine', { id: 'parent', expectedRevision: quoted.revision, priceUnit: '101' })
+  await r.save('sale.confirmOrder', { id: 'order' })
+  const confirmed = await r.order()
+  assert.notDeepEqual(items(confirmed), items(quoted))
+  await r.save('sale.updateLine', { id: 'parent', expectedRevision: confirmed.revision, priceUnit: '500' })
+  const repriced = await r.order()
+  assert.equal((repriced.lines as Row[]).find((line) => line.id === 'parent')?.comboBasePrice, '500')
+  assert.deepEqual(items(repriced), items(quoted))
+  assert.equal(repriced.amountTotal, quoted.amountTotal)
+  assert.deepEqual(
+    (repriced.moves as Row[]).map((move) => [move.saleLineId, move.productUomQty, move.state]),
+    (confirmed.moves as Row[]).map((move) => [move.saleLineId, move.productUomQty, move.state]),
+    'a new price leaves what the delivery waits for',
+  )
 })
 
 // C25 (owner 25/10): a confirmed combo leaves its order with all its items, never one of them alone,

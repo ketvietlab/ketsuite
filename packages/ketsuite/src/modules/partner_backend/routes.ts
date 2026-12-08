@@ -10,7 +10,7 @@ import { adminPage, inLocale, jointFor } from '../backend/screen.ts'
 import type { AnyRow, Req } from '../backend/screen.ts'
 import type { TableSelection } from '../../ui/index.ts'
 import { tableGrid } from '../backend/ket-table.ts'
-import type { KetTableColumn, KetTableGroup } from '../backend/ket-table.ts'
+import type { FaifoTableColumn, FaifoTableGroup } from '../backend/ket-table.ts'
 import { searchFilterBar, searchFilterLabels } from '../backend/search-filter.ts'
 import type { SearchFacet, SearchFilterConfig } from '../backend/search-filter.ts'
 
@@ -80,10 +80,13 @@ const parentControlFor = (
     companiesOnly: true,
   })
 
-const translatedErrors = (result: unknown, _: ReturnType<ServeContext['translate']>): string[] =>
-  ((result as { errors?: Array<{ field?: string; code?: string }> } | null)?.errors ?? []).map(
-    (error) => `${error.field ? `${error.field}: ` : ''}${_(error.code ?? 'partner.error.invalid')}`,
-  )
+/** A failed save's reasons: the field's label (not its key) leads the sentence, when the page has one. */
+export const translatedErrors = (result: unknown, _: ReturnType<ServeContext['translate']>): string[] =>
+  ((result as { errors?: Array<{ field?: string; code?: string }> } | null)?.errors ?? []).map((error) => {
+    const key = error.field ? `partner_backend.field.${error.field}` : ''
+    const label = key ? _(key) : ''
+    return `${label && label !== key ? `${label}: ` : ''}${_(error.code ?? 'partner.error.invalid')}`
+  })
 
 const addressFormsFor = async (
   ctx: ServeContext,
@@ -287,6 +290,14 @@ const syncPartnerRoles = async (
   return { ok: true }
 }
 
+const PARTNER_ROLE_KEYS = ['customer', 'supplier', 'employee']
+
+/** The role a new partner starts with: the list it is created from, else Customer (the Contacts default). */
+const startingRoles = (url: URL): Set<string> => {
+  const role = url.searchParams.get('role')
+  return new Set([role && PARTNER_ROLE_KEYS.includes(role) ? role : 'customer'])
+}
+
 const savePartner = async (
   ctx: ServeContext,
   url: URL,
@@ -333,7 +344,7 @@ export const routes: Record<string, RouteEntry> = {
 
       let rows: AnyRow[] = []
       let total = 0
-      let groups: KetTableGroup[] | undefined
+      let groups: FaifoTableGroup[] | undefined
       if (groupBy === 'kind') {
         const [companyCount, personCount, companyRows, personRows] = await Promise.all([
           ctx.call('partner.countPartners', { ...filter, kind: 'company' }, url, req) as Promise<{
@@ -512,7 +523,7 @@ export const routes: Record<string, RouteEntry> = {
             searchFilterConfig,
           )
           const shown = colsOf(url)
-          const columns: KetTableColumn[] = [
+          const columns: FaifoTableColumn[] = [
             {
               key: 'name',
               label: _('partner_backend.field.name'),
@@ -586,7 +597,7 @@ export const routes: Record<string, RouteEntry> = {
             manager: {
               listFunction: 'partner.listPartners',
               // No `groupFunction`: with a single group-by level, an expanded
-              // group's `depth` always equals `groupBy.length`, so `KetTable`
+              // group's `depth` always equals `groupBy.length`, so `FaifoTable`
               // only ever calls `listFunction` (for that group's rows) — see
               // `fetchGroupLevel` in `ket-table/index.tsx`. It would only be
               // reached by a second grouping level, which this screen doesn't offer.
@@ -615,7 +626,10 @@ export const routes: Record<string, RouteEntry> = {
               chrome: {
                 create: {
                   label: _('partner_backend.action.create'),
-                  path: inLocale(url, '/admin/partner/partners/new'),
+                  path: inLocale(
+                    url,
+                    `/admin/partner/partners/new${role && PARTNER_ROLE_KEYS.includes(role) ? `?role=${role}` : ''}`,
+                  ),
                 },
                 selection,
                 pager: groupBy ? null : pager(url, current, rows.length, total),
@@ -700,6 +714,7 @@ export const routes: Record<string, RouteEntry> = {
                 id: 'partner-parent-new',
                 value: form.parentId,
               }),
+              new Set(PARTNER_ROLE_KEYS.filter((role) => form[role] === '1')),
             ),
         })
       }
@@ -715,6 +730,7 @@ export const routes: Record<string, RouteEntry> = {
             undefined,
             url.searchParams.get('lang') ? `?lang=${encodeURIComponent(url.searchParams.get('lang')!)}` : '',
             await parentControlFor(ctx, url, req, _, parents, { id: 'partner-parent-new' }),
+            startingRoles(url),
           ),
       })
     },

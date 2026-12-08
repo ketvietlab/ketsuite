@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  defineFn,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { account, address, company, partner, product, uom } from '@ketvietlab/ketsuite'
 
@@ -44,7 +36,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'USD' }, adapter)
   for (const [id, code, name, accountType] of [
@@ -409,6 +400,213 @@ test('account FX: the conditional gate stays disabled without owner approval evi
     assert.equal(refused.ok, false)
     const disabled = await call('account.getFxPolicy', {}, adapter)
     assert.equal(disabled.state, 'disabled')
+  } finally {
+    await adapter.close()
+  }
+})
+
+const entry = async (
+  adapter: Adapter,
+  id: string,
+  debitAccount: string,
+  amount: string,
+  post: boolean,
+  creditAccount = 'inventory',
+) => {
+  await call(
+    'account.createMove',
+    { id, journalId: 'general', moveType: 'entry', date: '2026-03-15T00:00:00.000Z' },
+    adapter,
+  )
+  for (const [side, accountId] of [
+    ['debit', debitAccount],
+    ['credit', creditAccount],
+  ] as const)
+    await call(
+      'account.addMoveLine',
+      { id: `${id}:${side}`, moveId: id, name: `${id} ${side}`, accountId, [side]: amount },
+      adapter,
+    )
+  if (post) assert.equal((await call('account.postMove', { id }, adapter)).ok, true)
+}
+
+test('account assets: a posted debit on an acquisition account becomes one asset, once', async () => {
+  const adapter = await boot()
+  try {
+    await call(
+      'account.saveAssetCategory',
+      {
+        id: 'retired-tools',
+        name: 'Retired tools',
+        kind: 'tool',
+        acquisitionAccountId: 'variance',
+        accumulatedAccountId: 'accumulated',
+        expenseAccountId: 'expense',
+        journalId: 'general',
+        usefulLifePeriods: 6,
+        active: false,
+      },
+      adapter,
+    )
+    await entry(adapter, 'buy-press', 'asset', '2400.00', true)
+    await entry(adapter, 'buy-draft', 'asset', '900.00', false)
+    await entry(adapter, 'buy-stock', 'variance', '300.00', true)
+    await entry(adapter, 'sell-old', 'inventory', '100.00', true, 'asset')
+
+    const lines = (await call('account.listAssetSourceLines', {}, adapter)) as unknown as Row[]
+    assert.deepEqual(
+      lines.map((line) => [line.id, line.categoryId, line.amount, line.accountingDate]),
+      [['buy-press:debit', 'fixed-assets', '2400.00', '2026-03-15']],
+    )
+
+    for (const moveLineId of [
+      'buy-draft:debit',
+      'buy-press:credit',
+      'buy-stock:debit',
+      'sell-old:credit',
+      'missing',
+    ])
+      assert.equal(
+        (
+          (await call('account.createAssetFromMoveLine', { id: 'never', moveLineId }, adapter))
+            .errors as Row[]
+        )[0]?.code,
+        'account.error.assetSourceLineInvalid',
+        moveLineId,
+      )
+
+    const created = await call(
+      'account.createAssetFromMoveLine',
+      { id: 'press', moveLineId: 'buy-press:debit', name: '  ' },
+      adapter,
+    )
+    assert.deepEqual(created, { ok: true, id: 'press', duplicate: false })
+    const [asset] = (await call(
+      'account_wave3_probe.rows',
+      { model: 'account.Asset', id: 'press' },
+      adapter,
+    )) as unknown as Row[]
+    assert.equal(asset?.name, 'buy-press debit')
+    assert.equal(asset?.sourceType, 'move')
+    assert.equal(asset?.sourceId, 'buy-press')
+    assert.equal(asset?.sourceLineId, 'buy-press:debit')
+    assert.equal(asset?.originalCost, '2400.00')
+    assert.equal(asset?.startDate, '2026-03-15')
+    assert.equal(asset?.state, 'draft')
+
+    assert.deepEqual(
+      await call(
+        'account.createAssetFromMoveLine',
+        { id: 'press-again', moveLineId: 'buy-press:debit' },
+        adapter,
+      ),
+      {
+        ok: false,
+        errors: [
+          {
+            field: 'moveLineId',
+            code: 'account.error.assetSourceLineRecorded',
+            message: 'this journal line already has an asset',
+          },
+        ],
+      },
+    )
+    assert.deepEqual(await call('account.listAssetSourceLines', {}, adapter), [])
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('account assets: invoice-sourced assets exclude and refuse the same journal line', async () => {
+  const adapter = await boot()
+  try {
+    await entry(adapter, 'invoice-source', 'asset', '100.00', true)
+    assert.equal(
+      (
+        await call(
+          'account.createAsset',
+          {
+            id: 'invoice-asset',
+            name: 'Invoice asset',
+            categoryId: 'fixed-assets',
+            sourceType: 'invoice',
+            sourceId: 'invoice-source',
+            sourceLineId: 'invoice-source:debit',
+            originalCost: '100.00',
+            startDate: '2026-03-15',
+          },
+          adapter,
+        )
+      ).ok,
+      true,
+    )
+    assert.deepEqual(
+      await call('account.listAssetSourceLines', {}, adapter),
+      [],
+      'invoice source must be excluded',
+    )
+    const result = await call(
+      'account.createAssetFromMoveLine',
+      {
+        id: 'duplicate',
+        moveLineId: 'invoice-source:debit',
+      },
+      adapter,
+    )
+    assert.equal(result.ok, false, 'invoice source must refuse a second asset')
+    assert.equal((result.errors as Row[])[0]?.code, 'account.error.assetSourceLineRecorded')
+    for (const lang of ['vi', 'en'] as const)
+      assert.ok(account.messages?.[lang]?.['error.assetSourceLineRecorded'])
+    assert.equal(((await call('account.listAssets', {}, adapter)) as unknown as Row[]).length, 1)
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('account assets: source queries filter in SQL and creation reads one ledger line as the ledger grows', async () => {
+  const adapter = await boot()
+  const originalAll = adapter.all.bind(adapter)
+  const reads: { sql: string; params: unknown[]; count: number }[] = []
+  adapter.all = async (sql, params) => {
+    const rows = await originalAll(sql, params)
+    reads.push({ sql, params: params ?? [], count: rows.length })
+    return rows
+  }
+  try {
+    await entry(adapter, 'first', 'asset', '100.00', true)
+    reads.length = 0
+    await call('account.listAssetSourceLines', {}, adapter)
+    const sourceReads = reads.filter((read) => /FROM "account_move_line"/i.test(read.sql))
+    assert.ok(sourceReads.length > 0)
+    for (const read of sourceReads) {
+      assert.match(read.sql, /"moveId" IN/)
+      assert.match(read.sql, /"accountId" IN/)
+      assert.match(read.sql, /"debit"/)
+      assert.equal(read.count, 1, 'credit and unrelated lines must not leave the DB')
+    }
+    const create = async (id: string) => {
+      reads.length = 0
+      assert.equal(
+        (
+          await call(
+            'account.createAssetFromMoveLine',
+            { id: `asset-${id}`, moveLineId: `${id}:debit` },
+            adapter,
+          )
+        ).ok,
+        true,
+      )
+      const ledgerReads = reads.filter((read) => /FROM "account_move_line"/i.test(read.sql))
+      assert.equal(ledgerReads.length, 1)
+      assert.equal(ledgerReads[0]?.count, 1)
+      assert.ok(ledgerReads[0]?.params.includes(`${id}:debit`))
+      assert.match(ledgerReads[0]!.sql, /"id" =/)
+    }
+    await create('first')
+    for (let index = 0; index < 20; index++)
+      await entry(adapter, `unrelated-${index}`, 'inventory', '1.00', true, 'variance')
+    await entry(adapter, 'second', 'asset', '200.00', true)
+    await create('second')
   } finally {
     await adapter.close()
   }

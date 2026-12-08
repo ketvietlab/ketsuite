@@ -1,18 +1,23 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { categoryModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/modal/category-modal-view.tsx'
+import { categoryModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/categories/modal.tsx'
 import {
   categoryControls,
   categoryResults,
   categoryFooter,
-} from '../packages/ketsuite/src/modules/product_backend/categories/island.tsx'
+} from '../packages/ketsuite/src/modules/product_backend/screens/categories/list.tsx'
+import { validateForm } from '@ketvietlab/ketjs-view'
 import {
-  categoryQuery,
-  type CategoryModalData,
-  type CategoryProps,
-} from '../packages/ketsuite/src/modules/product_backend/categories/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+  categoryForm,
+  CATEGORY_NAME_MAX,
+} from '../packages/ketsuite/src/modules/product_backend/screens/categories/form.ts'
+import { categoryQuery } from '../packages/ketsuite/src/modules/product_backend/screens/categories/query.ts'
+import type {
+  CategoryModalData,
+  CategoryProps,
+} from '../packages/ketsuite/src/modules/product_backend/screens/categories/types.ts'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const data: CategoryModalData = {
   lang: 'en',
   record: {
@@ -34,7 +39,7 @@ const data: CategoryModalData = {
   canArchive: false,
   canRestore: true,
 }
-const context = (permissions = data.permissions): RecordModalContext<CategoryModalData> => ({
+const context = (permissions = data.permissions): RecordContext<CategoryModalData> => ({
   id: 'child',
   kind: 'product.category',
   creating: false,
@@ -105,6 +110,7 @@ test('category collection SSR is bounded loading markup and strips modal state f
   assert.doesNotMatch(query.href, /record=|dialog=/)
   const props = {
     key: 'test-category',
+    lang: 'en',
     query,
     source: '/_ket/fn/product_backend.searchCategories',
     labels: {
@@ -137,4 +143,28 @@ test('category collection SSR is bounded loading markup and strips modal state f
   assert.ok((result.match(/data-row="loading-/g) ?? []).length <= 10)
   assert.doesNotMatch(result, /Root|Child/)
   assert.doesNotMatch(render(categoryFooter(props).view!()), /<nav/)
+})
+
+test('the save command declares the form schema and keeps every key the command sends', () => {
+  const save = definition.commands!.save!
+  assert.equal(save.form, categoryForm)
+  assert.equal(definition.commands!.archive!.form, undefined)
+  const sent = {
+    id: 'child',
+    expectedRevision: 'revision-1',
+    name: 'x'.repeat(CATEGORY_NAME_MAX),
+    parentId: 'root',
+    incomeAccountId: null,
+    expenseAccountId: 'expense',
+  }
+  const ok = validateForm(categoryForm, sent)
+  assert.equal(ok.valid, true)
+  assert.deepEqual(ok.values, sent)
+  assert.deepEqual(ok.dropped, [])
+  assert.equal(validateForm(categoryForm, { ...sent, name: 'x'.repeat(CATEGORY_NAME_MAX + 1) }).valid, false)
+  assert.ok(validateForm(categoryForm, { ...sent, name: 'a/b' }).fieldErrors.name?.length)
+  assert.ok(validateForm(categoryForm, { ...sent, name: '   ' }).fieldErrors.name?.length)
+  // An accountant sends no name: absent is allowed, blank is not.
+  const { name: _name, ...accountsOnly } = sent
+  assert.equal(validateForm(categoryForm, accountsOnly).valid, true)
 })

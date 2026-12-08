@@ -1,6 +1,6 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../user/authorization.ts'
-import { ours } from '../sale/scope.ts'
+import { ours } from '../sale/shared/scope.ts'
 export const accessEffects = [...AUTHORIZATION_READ_EFFECTS, 'read:crm.Team', 'read:crm.TeamMember']
 export async function templateAudience(ctx: Ctx) {
   if (!ctx.actor) return { manager: false, teams: [] as string[] }

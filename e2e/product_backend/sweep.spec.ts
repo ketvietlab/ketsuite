@@ -24,9 +24,9 @@ const SCREENS: Screen[] = [
   {
     path: `${T}?group=categoryId`,
     shows: 'list',
-    holds: '[data-product-list="true"] [data-ui="kt-group-row"]',
+    holds: '[data-product-list="true"] [data-ui="ft-group-row"]',
   },
-  { path: `${T}?modal=favorite`, shows: 'dialog', for: ['admin'] },
+  { path: `${T}?record=product.savedFilter%3Anew`, shows: 'dialog', for: ['admin'] },
   { path: `${T}/serum`, shows: 'page' },
   { path: `${T}/cream`, shows: 'page' },
   { path: `${T}/old-mask`, shows: 'page' },
@@ -34,14 +34,13 @@ const SCREENS: Screen[] = [
   // A duplicate is the create page filled from its source, not a dialog.
   { path: `${T}/new?duplicate=serum`, shows: 'page', for: ['admin'] },
   { path: `${T}/serum?dialog=archive`, shows: 'dialog', for: ['admin'] },
-  { path: `${T}/serum?dialog=addImage`, shows: 'dialog', for: ['admin'] },
-  { path: `${T}/serum?dialog=removeImage&dialogId=serum-box`, shows: 'dialog', for: ['admin'] },
   { path: `${T}/old-mask?dialog=restore`, shows: 'dialog', for: ['admin'] },
-  { path: `${T}/cream?dialog=configureAttributes`, shows: 'dialog', for: ['admin'] },
-  { path: `${T}/cream?dialog=editVariant&dialogId=cream:default`, shows: 'dialog', for: ['admin'] },
+  // Attributes are set on the product's page now (#2144); there is no configuration dialog to visit.
+  // A variant is edited on its line of the page (T-35); there is no variant dialog to visit.
+  // Pictures are added and removed by forms on the product's media tab (visited below), not by dialogs:
+  // the page registers no `addImage` or `removeImage` dialog, so those addresses show the plain page.
   // A dialog address the viewer may not use (a link someone sent them) says so, and runs nothing.
   { path: `${T}/serum?dialog=archive`, shows: 'refused', for: ['viewer'] },
-  { path: `${T}/serum?dialog=addImage`, shows: 'refused', for: ['viewer'] },
   { path: `${T}/serum?tab=media`, shows: 'page' },
   { path: `${T}/cream/variants/cream:default`, shows: 'page' },
   { path: `${T}/cream/variants/cream:default?tab=media`, shows: 'page' },

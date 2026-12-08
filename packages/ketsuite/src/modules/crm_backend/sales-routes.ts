@@ -1,5 +1,5 @@
 import type { IncomingMessage } from 'node:http'
-import * as ds from '@ketvietlab/design-system'
+import * as ds from 'faifo-design'
 import { json, text, withHeaders } from '@ketvietlab/ketjs'
 import type { Route, RouteEntry } from '@ketvietlab/ketjs'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'

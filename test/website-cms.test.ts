@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  createTheme,
-  defineTheme,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, createTheme, defineTheme, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Manifest } from '@ketvietlab/ketjs'
 import {
   address,
@@ -40,7 +32,6 @@ const boot = async (): Promise<{ db: Adapter; manifest: Manifest }> => {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   return { db, manifest }
 }
 
@@ -525,7 +516,6 @@ test('verticals: hospitality captures booking leads and retail converts a catalo
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, fullManifest)
-  registerFunctions(fullModules)
   const fullCall = async (name: string, input: Record<string, unknown>) =>
     (await callFn(name, input, { adapter: db, manifest: fullManifest, scope: SCOPE })).value
 

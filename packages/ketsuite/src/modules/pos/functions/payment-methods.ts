@@ -24,6 +24,11 @@ export async function savePaymentMethodHandler(ctx: Ctx, args: Row) {
     return invalid('journalId', 'stored value payment method requires a general liability journal')
   if (settlementKind === 'stored_value' && args.isCash === true)
     return invalid('isCash', 'stored value cannot be counted as cash')
+  if (String(args.id).startsWith('branch-fund:')) {
+    const held = (await ctx.db.select('pos.PaymentMethod', { id: args.id }))[0]
+    if (held && (args.journalId !== held.journalId || args.isCash !== true || settlementKind !== 'liquidity'))
+      return invalid('journalId', 'branch fund cash methods keep their configured journal')
+  }
   const existing = (await ctx.db.select('pos.PaymentMethod', { id: args.id }))[0],
     values = {
       name: args.name,
@@ -42,6 +47,10 @@ export async function linkPaymentMethodHandler(ctx: Ctx, args: Row) {
     return invalid('configId', 'point of sale does not exist')
   if (!(await ctx.db.select('pos.PaymentMethod', { id: args.paymentMethodId }))[0])
     return invalid('paymentMethodId', 'payment method does not exist')
+  const config = (await ctx.db.select('pos.Config', { id: args.configId }))[0]!
+  const method = (await ctx.db.select('pos.PaymentMethod', { id: args.paymentMethodId }))[0]!
+  if (config.branchFundId && method.isCash && method.id !== `branch-fund:${String(config.branchFundId)}`)
+    return invalid('paymentMethodId', 'cash must use the configured branch fund')
   await ctx.db.insertIfAbsent('pos.ConfigPaymentMethod', args)
   return { ok: true, id: args.id }
 }

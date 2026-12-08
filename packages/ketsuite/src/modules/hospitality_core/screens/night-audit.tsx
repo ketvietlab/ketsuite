@@ -3,10 +3,8 @@ import {
   type Choice,
   choices,
   dataTable,
-  DatePicker,
   emptyState,
   formatMoney,
-  FormCluster,
   type Frame,
   WorkspaceScreen,
   Metric,
@@ -20,6 +18,7 @@ import {
   type TemplateResult,
   type Translator,
 } from './shared.tsx'
+import { Surface, RecordForm as NativeRecordForm } from 'faifo-design'
 
 export const nightAuditScreen = (
   _: Translator,
@@ -31,6 +30,7 @@ export const nightAuditScreen = (
     preview?: NightAuditPreview
     runs: NightAuditRow[]
     workbench?: TemplateResult
+    scopeFields?: Record<string, string | string[]>
   },
   locale: string,
   frame: Frame,
@@ -48,7 +48,7 @@ export const nightAuditScreen = (
         )}
       />
     )
-  const lang: Record<string, string> = { lang: locale }
+  const lang = { ...data.scopeFields, lang: locale }
   return (
     <WorkspaceScreen
       translator={_}
@@ -56,43 +56,41 @@ export const nightAuditScreen = (
       frame={frame}
       body={stack([
         nightAuditFeedback(_, state),
-        <FormCluster
-          label={_('hospitality_core.nightAudit.section.selection')}
-          forms={[
-            <RecordForm
+        <Surface
+          title={_('hospitality_core.nightAudit.section.selection')}
+          body={
+            <NativeRecordForm
+              id="hospitality-audit-selection"
               action="/admin/hospitality/night-audit"
               method="get"
-              layout="inline"
-              submit={_('hospitality_core.action.select')}
+              submitLabel={_('hospitality_core.nightAudit.action.preview')}
               submitVariant="secondary"
-              hidden={{ ...lang, auditDate: data.auditDate }}
+              hidden={lang}
               fields={[
                 {
+                  id: 'hospitality-audit-property',
                   name: 'property',
                   label: _('hospitality_core.menu.properties'),
                   type: 'select',
                   value: data.propertyId,
                   options: choices(data.properties),
                   required: true,
+                  layout: 'inline',
                 },
-              ]}
-            />,
-            <DatePicker
-              action="/admin/hospitality/night-audit"
-              label={_('hospitality_core.nightAudit.field.auditDate')}
-              fields={[
                 {
+                  id: 'hospitality-audit-date',
                   name: 'auditDate',
                   label: _('hospitality_core.nightAudit.field.auditDate'),
+                  type: 'date',
+                  width: 'sm',
+                  layout: 'inline',
                   value: data.auditDate,
                   max: data.today,
                   required: true,
                 },
               ]}
-              hidden={{ ...lang, property: data.propertyId }}
-              submit={_('hospitality_core.nightAudit.action.preview')}
-            />,
-          ]}
+            />
+          }
         />,
         data.preview ? (
           <CardGrid
@@ -139,7 +137,7 @@ export const nightAuditScreen = (
           />
         ) : null,
         data.workbench ?? (
-          <Section
+          <Surface
             title={_('hospitality_core.nightAudit.section.run')}
             description={_('hospitality_core.nightAudit.section.runHint')}
             body={

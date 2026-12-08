@@ -9,7 +9,7 @@ import {
   NavigationGroup,
   type NavigationGroupData,
   type NavigationItemData,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { hasIcon, icon } from './icons.ts'
 import { initials } from './primitives.tsx'
 

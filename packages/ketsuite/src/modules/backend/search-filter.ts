@@ -2,7 +2,7 @@ import { parseListState, validateListState } from '@ketvietlab/ketjs'
 import type { ListSearchShape, ListState, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import type { Frame } from '../../ui/index.ts'
-import { searchFilterRuleLabel } from '@ketvietlab/design-system'
+import { searchFilterRuleLabel } from 'faifo-design'
 import type {
   CustomFilterField,
   SearchFilterOperator,
@@ -10,7 +10,7 @@ import type {
   SearchFilterConfig,
   SearchFilterCustomRule,
   SearchFilterLabels,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 export type {
   CustomFilterField,
@@ -23,7 +23,7 @@ export type {
   SearchFilterSize,
   SearchFilterOption,
   SearchGroupByOption,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 type Req = Parameters<Route>[1]
 

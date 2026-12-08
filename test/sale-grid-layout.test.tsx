@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { RecordPage } from '@ketvietlab/design-system'
-import { recordPageFrame } from '../packages/ketsuite/src/ui/record-modal.tsx'
-import { saleLineGridConfig } from '../packages/ketsuite/src/modules/sale_backend/modal/line-grid.tsx'
+import { RecordPage } from 'faifo-design'
+import { recordPageFrame } from '../packages/ketsuite/src/ui/record-islands.tsx'
+import { saleLineGridConfig } from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'
 import {
   saleOrderModalDefinition,
   type SaleOrderModalData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
 
 test('wide record rails preserve explicit reading order through native and public frames', () => {
   for (const order of ['before', 'after'] as const) {
@@ -72,7 +72,7 @@ test('Commerce line cells keep compact SKU codes, searchable names and a grid be
     },
     draft: (_name: string, fallback = '') => fallback,
     t: (key: string) => key,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const grid = saleLineGridConfig(c)
   assert.ok(28 + grid.columns.reduce((total, column) => total + Number(column.width ?? 0), 0) <= 1064)
   const products = grid.columns.find((column) => column.key === 'productId')!
@@ -103,7 +103,7 @@ test('remote grid options preserve identity and full descriptions with compact-l
         { headers: { 'content-type': 'application/json' } },
       ),
   )
-  const [column] = ketGridOptions({
+  const [column] = faifoGridOptions({
     label: 'Lines',
     rows: [],
     columns: [

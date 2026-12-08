@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { createKetTableView, KetTable } from '@ketvietlab/design-system'
-import { ketTableDemoConfig } from '../packages/design-system/src/interactions/ket-table/demo.ts'
-import { selectionRange } from '../packages/design-system/src/interactions/ket-table/selection.ts'
+import { createFaifoTableView, FaifoTable } from 'faifo-design'
+import { faifoTableDemoConfig } from '#faifo-design/interactions/faifo-table/demo.js'
+import { selectionRange } from '#faifo-design/interactions/faifo-table/selection.js'
 
-test('KetTable: descriptive wrapping preserves the complete value and native record link in both renderers', () => {
+test('FaifoTable: descriptive wrapping preserves the complete value and native record link in both renderers', () => {
   const name = 'A long product description with meaningful detail that must remain readable'
   const rows = [{ id: 'item', name, price: 12000 }]
-  const island = createKetTableView({
+  const island = createFaifoTableView({
     id: 'wrapped-table',
     config: {
-      ...ketTableDemoConfig,
+      ...faifoTableDemoConfig,
       columns: [
         { key: 'name', label: 'Product', wrap: true, format: { kind: 'text', field: 'name' } },
         { key: 'price', label: 'Price', format: { kind: 'number', field: 'price' } },
@@ -21,7 +21,7 @@ test('KetTable: descriptive wrapping preserves the complete value and native rec
     },
   }).view()
   const server = (
-    <KetTable
+    <FaifoTable
       columns={[
         { key: 'name', label: 'Product', wrap: true, cell: (row: (typeof rows)[number]) => row.name },
         { key: 'price', label: 'Price', cell: (row: (typeof rows)[number]) => String(row.price) },
@@ -29,19 +29,19 @@ test('KetTable: descriptive wrapping preserves the complete value and native rec
       rows={rows}
       id={(row) => row.id}
       rowHref={(row) => `/products/${row.id}`}
-      labels={ketTableDemoConfig.labels}
+      labels={faifoTableDemoConfig.labels}
     />
   )
   for (const view of [island, server]) {
     const output = renderToString(view)
-    assert.match(output, /data-ui="kt-cell" data-col="name"[^>]*data-wrap="true"/)
-    assert.doesNotMatch(output, /data-ui="kt-cell" data-col="price"[^>]*data-wrap=/)
+    assert.match(output, /data-ui="ft-cell" data-col="name"[^>]*data-wrap="true"/)
+    assert.doesNotMatch(output, /data-ui="ft-cell" data-col="price"[^>]*data-wrap=/)
     assert.match(output, /href="\/products\/item"/)
     assert.ok(output.includes(name))
   }
 })
 
-test('KetTable: fixed geometry is independent of rows, sorting, loading and grouping in both renderers', () => {
+test('FaifoTable: fixed geometry is independent of rows, sorting, loading and grouping in both renderers', () => {
   const columns = [
     {
       key: 'name',
@@ -65,41 +65,41 @@ test('KetTable: fixed geometry is independent of rows, sorting, loading and grou
   const outputs = [
     ...[false, true].map((reverse) =>
       renderToString(
-        KetTable({
+        FaifoTable({
           layout: 'fixed',
           columns,
           rows: reverse ? [...rows].reverse() : rows,
           id: (row) => row.id,
-          labels: ketTableDemoConfig.labels,
+          labels: faifoTableDemoConfig.labels,
           sort: { field: 'name', direction: reverse ? 'desc' : 'asc' },
         }),
       ),
     ),
     renderToString(
-      KetTable({
+      FaifoTable({
         layout: 'fixed',
         columns,
         rows,
         id: (row) => row.id,
-        labels: ketTableDemoConfig.labels,
+        labels: faifoTableDemoConfig.labels,
         loading: { rows: 25 },
       }),
     ),
     renderToString(
-      KetTable({
+      FaifoTable({
         layout: 'fixed',
         columns,
         rows,
         id: (row) => row.id,
-        labels: ketTableDemoConfig.labels,
+        labels: faifoTableDemoConfig.labels,
         groups: [{ id: 'group', label: 'Group', count: rows.length, href: '?group=closed', rows }],
       }),
     ),
     renderToString(
-      createKetTableView({
+      createFaifoTableView({
         id: 'fixed-client',
         config: {
-          ...ketTableDemoConfig,
+          ...faifoTableDemoConfig,
           selection: undefined,
           layout: 'fixed',
           columns: columns.map(({ cell: _cell, ...column }) => ({
@@ -119,34 +119,34 @@ test('KetTable: fixed geometry is independent of rows, sorting, loading and grou
   assert.match(groupMarkup(outputs[0]!)!, /25%/)
   assert.ok(outputs[1]!.includes(rows[1]!.name))
   const selected = renderToString(
-    KetTable({
+    FaifoTable({
       layout: 'fixed',
       columns,
       rows,
       id: (row) => row.id,
-      labels: ketTableDemoConfig.labels,
+      labels: faifoTableDemoConfig.labels,
       selection: { formId: 'bulk', fieldName: 'selected' },
     }),
   )
-  assert.match(groupMarkup(selected)!, /data-ui="kt-select-col"/)
+  assert.match(groupMarkup(selected)!, /data-ui="ft-select-col"/)
   // Table layout treats a width mixing a percentage and a length as auto (equal columns).
   assert.match(groupMarkup(selected)!, /data-col="[^"]+" style="width: 75%"/)
   assert.doesNotMatch(groupMarkup(selected)!, /calc\(/)
   assert.equal(
     groupMarkup(
-      renderToString(KetTable({ columns, rows, id: (row) => row.id, labels: ketTableDemoConfig.labels })),
+      renderToString(FaifoTable({ columns, rows, id: (row) => row.id, labels: faifoTableDemoConfig.labels })),
     ),
     undefined,
   )
 })
 
-test('KetTable: URL-driven pagination and sorting preserve the server state', () => {
+test('FaifoTable: URL-driven pagination and sorting preserve the server state', () => {
   const html = renderToString(
-    createKetTableView({
+    createFaifoTableView({
       id: 'navigation-table',
       config: {
-        ...ketTableDemoConfig,
-        columns: [{ ...ketTableDemoConfig.columns[0]!, sortHref: '?sort=name:desc&page=1' }],
+        ...faifoTableDemoConfig,
+        columns: [{ ...faifoTableDemoConfig.columns[0]!, sortHref: '?sort=name:desc&page=1' }],
         manager: { listFunction: '', pageSize: 30 },
         page: 2,
         total: 70,
@@ -156,18 +156,18 @@ test('KetTable: URL-driven pagination and sorting preserve the server state', ()
     }).view(),
   )
   assert.match(html, /aria-sort="ascending"/)
-  assert.match(html, /<a data-ui="kt-sort-button" href="\?sort=name:desc&amp;page=1"/)
+  assert.match(html, /<a data-ui="ft-sort-button" href="\?sort=name:desc&amp;page=1"/)
   assert.match(html, /31–60 \/ 70/)
   assert.match(html, /data-direction="next" href="\?page=3"/)
-  assert.doesNotMatch(html, /<button data-ui="kt-pager-button"/)
+  assert.doesNotMatch(html, /<button data-ui="ft-pager-button"/)
 })
 
-test('KetTable: pre-expanded nested groups, native leaf paging and closed nodes render correctly', () => {
+test('FaifoTable: pre-expanded nested groups, native leaf paging and closed nodes render correctly', () => {
   const html = renderToString(
-    createKetTableView({
+    createFaifoTableView({
       id: 'nested-table',
       config: {
-        ...ketTableDemoConfig,
+        ...faifoTableDemoConfig,
         manager: undefined,
         groupBy: ['type', 'category'],
         groups: [
@@ -184,7 +184,7 @@ test('KetTable: pre-expanded nested groups, native leaf paging and closed nodes 
                 count: 35,
                 open: true,
                 href: '?close=wear',
-                rows: [ketTableDemoConfig.rows[0]!],
+                rows: [faifoTableDemoConfig.rows[0]!],
                 pager: { label: '31–35 / 35', prev: '?groupPage=1' },
               },
               {
@@ -192,7 +192,6 @@ test('KetTable: pre-expanded nested groups, native leaf paging and closed nodes 
                 label: 'Closed',
                 count: 5,
                 open: false,
-                href: '?open=hidden',
                 rows: [{ id: 'hidden-row', name: 'Should not render' }],
               },
             ],
@@ -200,21 +199,28 @@ test('KetTable: pre-expanded nested groups, native leaf paging and closed nodes 
         ],
       },
     }).view(),
+  ).replace(/<!--.*?-->/gs, '')
+  assert.match(
+    html,
+    /href="\?close=wear" aria-expanded="true"><span[^>]*data-ui="ft-group-indent"[^>]*><\/span><svg[^>]*aria-hidden="true"/,
   )
-  assert.match(html, /href="\?close=wear" aria-expanded="true"/)
+  assert.match(
+    html,
+    /<button[^>]*data-ui="ft-group-toggle"[^>]*aria-expanded="false"><span[^>]*data-ui="ft-group-indent"[^>]*><\/span><svg[^>]*aria-hidden="true"/,
+  )
   assert.match(html, /data-row="p1"/)
   assert.match(html, /31–35 \/ 35/)
   assert.match(html, /href="\?groupPage=1"/)
   assert.doesNotMatch(html, /data-row="hidden-row"/)
 })
 
-test('KetTable: empty grouped results expose an empty state and external paging is not duplicated', () => {
+test('FaifoTable: empty grouped results expose an empty state and external paging is not duplicated', () => {
   for (const groupBy of [[], ['type']]) {
     const html = renderToString(
-      createKetTableView({
+      createFaifoTableView({
         id: 'empty-table',
         config: {
-          ...ketTableDemoConfig,
+          ...faifoTableDemoConfig,
           rows: [],
           total: 0,
           groupBy,
@@ -224,16 +230,16 @@ test('KetTable: empty grouped results expose an empty state and external paging 
       }).view(),
     )
     assert.match(html, /data-ui="empty"/)
-    assert.doesNotMatch(html, /data-ui="kt-pager"/)
+    assert.doesNotMatch(html, /data-ui="ft-pager"/)
   }
 })
 
-test('KetTable: currency cells retain database decimal precision and the requested locale', () => {
+test('FaifoTable: currency cells retain database decimal precision and the requested locale', () => {
   const html = renderToString(
-    createKetTableView({
+    createFaifoTableView({
       id: 'decimal-table',
       config: {
-        ...ketTableDemoConfig,
+        ...faifoTableDemoConfig,
         locale: 'en-US',
         columns: [
           { key: 'price', label: 'Price', format: { kind: 'currency', field: 'price', currency: 'USD' } },
@@ -246,7 +252,7 @@ test('KetTable: currency cells retain database decimal precision and the request
   assert.match(html, /9,007,199,254,740,993\.25/)
 })
 
-test('KetTable: Shift extends a selection from the last toggled row, in either direction', () => {
+test('FaifoTable: Shift extends a selection from the last toggled row, in either direction', () => {
   const visible = ['a', 'b', 'c', 'd', 'e']
   // A plain click, and a first Shift-click with nothing to extend from, change one row.
   assert.deepEqual(selectionRange(visible, 'b', 'd', false), ['d'])

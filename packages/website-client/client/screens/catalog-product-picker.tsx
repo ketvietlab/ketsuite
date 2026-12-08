@@ -16,7 +16,7 @@ import {
   Surface,
   Switch,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { icon } from '../ui.tsx'
 import { safeImage } from '../renderer.tsx'
 import type { StudioContext } from '../types.ts'

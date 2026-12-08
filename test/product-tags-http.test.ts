@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
+import { TAG_NAME_MAX } from '../packages/ketsuite/src/modules/product_backend/screens/tags/form.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 const tags = async (call: Awaited<ReturnType<typeof boot>>['call']) =>
   (await call('product.listTags', { includeArchived: true })) as unknown as Row[]
@@ -12,9 +13,9 @@ test('Commerce tag names are company scoped, normalized and reserved while archi
   let row = (await tags(call))[0]!
   assert.equal(row.name, 'Bán chạy')
   assert.equal((await call('product.saveTag', { id: 'duplicate', name: 'BÁN CHẠY' })).ok, false)
-  assert.equal((await call('product.saveTag', { id: 'long', name: 'x'.repeat(31) })).ok, false)
+  assert.equal((await call('product.saveTag', { id: 'long', name: 'x'.repeat(TAG_NAME_MAX + 1) })).ok, false)
   assert.equal((await call('product.saveTag', { id: 'blank', name: '  ' })).ok, false)
-  await save('product.saveTag', { id: 'boundary', name: 'é'.repeat(30) })
+  await save('product.saveTag', { id: 'boundary', name: 'é'.repeat(TAG_NAME_MAX) })
   assert.equal((await fixture('product.saveTag', { id: 'other-tag', name: 'Bán chạy' }, 'other')).ok, true)
   assert.equal((await tags(call)).length, 2)
   await save('product.setTagActive', { id: 'tag', active: false, expectedRevisionId: row.revisionId })
@@ -33,9 +34,9 @@ test('Commerce tag names are company scoped, normalized and reserved while archi
   assert.equal((await tags(call)).find((row) => row.id === 'tag')!.active, true)
 })
 
-test('Commerce product tags save atomically, cap at ten, reject foreign tags and retain archived assignments', async (t) => {
+test('Commerce product tags save atomically, cap at twenty, reject foreign tags and retain archived assignments', async (t) => {
   const { call, save, fixture } = await boot(t)
-  for (let i = 0; i < 11; i++) await save('product.saveTag', { id: `tag-${i}`, name: `Tag ${i}` })
+  for (let i = 0; i < 21; i++) await save('product.saveTag', { id: `tag-${i}`, name: `Tag ${i}` })
   await fixture('product.saveTag', { id: 'foreign', name: 'Private' }, 'other')
   const create = { id: 'goods', name: 'Goods', defaultCode: 'GOODS', type: 'goods', uomId: 'each' }
   assert.equal((await call('product.saveRecord', { ...create, tagIds: ['foreign'] })).ok, false)
@@ -47,13 +48,13 @@ test('Commerce product tags save atomically, cap at ten, reject foreign tags and
   const update = (input: Row) =>
     call('product.saveRecord', { ...create, expectedRevisionId: held.revisionId, ...input })
   assert.equal(
-    (await update({ name: 'Wrong', tagIds: Array.from({ length: 11 }, (_, i) => `tag-${i}`) })).ok,
+    (await update({ name: 'Wrong', tagIds: Array.from({ length: 21 }, (_, i) => `tag-${i}`) })).ok,
     false,
   )
   assert.equal((await read()).name, 'Goods')
-  assert.equal((await update({ tagIds: Array.from({ length: 10 }, (_, i) => `tag-${i}`) })).ok, true)
+  assert.equal((await update({ tagIds: Array.from({ length: 20 }, (_, i) => `tag-${i}`) })).ok, true)
   held = await read()
-  assert.equal((held.tagIds as string[]).length, 10)
+  assert.equal((held.tagIds as string[]).length, 20)
   const tag = (await tags(call)).find((row) => row.id === 'tag-1')!
   await save('product.setTagActive', { id: tag.id, active: false, expectedRevisionId: tag.revisionId })
   assert.equal((await update({ name: 'Retained', tagIds: ['tag-1', 'tag-0'] })).ok, true)
@@ -247,4 +248,99 @@ test('Commerce tag schema upgrade is additive and replays without altering exist
   assert.equal((await adapter.all('SELECT * FROM product_template_tag')).length, 0)
   assert.deepEqual(await migrateOne(adapter, manifest), [])
   await save('product.saveTag', { id: 'new', name: 'New after upgrade' })
+})
+
+test('Commerce product page creates a missing tag in its picker for tag managers only', async (t) => {
+  const { app, call, save, fixture } = await boot(t)
+  // A tenant with no tag yet: the product page still offers to create one.
+  type Context = { data: { permissions: Record<string, boolean>; tags: Row[] } } | null
+  const context = async (input: Row = {}) =>
+    (await call('product.templateModalContext', input)) as unknown as Context
+  assert.deepEqual((await context())!.data.tags, [])
+  assert.equal((await context())!.data.permissions.createTag, true)
+  assert.deepEqual(await call('product.createTag', { id: 'new', name: '  Mới về  ', lang: 'vi' }), {
+    id: 'new',
+    name: 'Mới về',
+  })
+  // The picker reads the list with `search` and `limit`; the search folds accents.
+  assert.deepEqual(
+    ((await call('product.listTags', { search: 'moi', limit: 5 })) as unknown as Row[]).map((row) => row.id),
+    ['new'],
+  )
+  await save('product.saveRecord', {
+    id: 'goods',
+    name: 'Goods',
+    defaultCode: 'GOODS',
+    type: 'goods',
+    uomId: 'each',
+    tagIds: ['new'],
+  })
+  assert.deepEqual((await call('product.getTemplate', { id: 'goods' })).tagIds, ['new'])
+  // The tag rules hold, and a refusal reaches the picker as a message in the reader's language.
+  const refused = async (input: Row, message: string) => {
+    await assert.rejects(
+      () => call('product.createTag', input),
+      (error: { status: number; body: { message: string } }) => {
+        assert.equal(error.status, 400)
+        assert.equal(error.body.message, message)
+        return true
+      },
+    )
+  }
+  await refused({ id: 'dup', name: 'MỚI VỀ', lang: 'vi' }, 'Đã có thẻ cùng tên, kể cả thẻ đã lưu trữ.')
+  await refused(
+    { id: 'dup', name: 'mới về', lang: 'en' },
+    'A tag already uses this name, including archived tags.',
+  )
+  await refused({ id: 'long', name: 'x'.repeat(TAG_NAME_MAX + 1), lang: 'vi' }, 'Tên thẻ tối đa 30 ký tự.')
+  // The picker's Edit command posts an existing id with no revision: it renames the tag.
+  await refused({ id: 'new', name: 'x'.repeat(TAG_NAME_MAX + 1), lang: 'vi' }, 'Tên thẻ tối đa 30 ký tự.')
+  assert.deepEqual(await call('product.createTag', { id: 'new', name: 'Đổi tên', lang: 'vi' }), {
+    id: 'new',
+    name: 'Đổi tên',
+  })
+  assert.equal((await tags(call)).find((row) => row.id === 'new')?.name, 'Đổi tên')
+  await call('product.createTag', { id: 'new', name: 'Mới về', lang: 'vi' })
+  const row = (await tags(call)).find((row) => row.id === 'new')!
+  await save('product.setTagActive', { id: 'new', active: false, expectedRevisionId: row.revisionId })
+  await refused({ id: 'dup', name: 'Mới về', lang: 'vi' }, 'Đã có thẻ cùng tên, kể cả thẻ đã lưu trữ.')
+  await refused({ id: 'new', name: 'Đổi tên', lang: 'en' }, 'Restore the tag before editing.')
+  assert.deepEqual(
+    (await tags(call)).map((row) => [row.id, row.name]),
+    [['new', 'Mới về']],
+  )
+  assert.equal(
+    (await app.fixture.call<Row>('user.syncRoleTemplates', {}, { actor: 'system:role-templates' })).value.ok,
+    true,
+  )
+  for (const [id, roleId, creates] of [
+    ['manager', 'commerce.sales-manager', true],
+    ['accountant', 'commerce.accountant', false],
+    ['reader', 'commerce.sales-representative', false],
+  ] as const) {
+    await fixture('user.createUser', {
+      id,
+      login: id,
+      password: 'test-password',
+      name: id,
+      defaultCompanyId: 'acme',
+    })
+    await fixture('user.grantCompany', { id: `${id}-company`, userId: id, companyId: 'acme' })
+    await fixture('user.assignRole', { id: `${id}-role`, userId: id, roleId })
+    const client = app.client.anonymous()
+    await client.login({ login: id, password: 'test-password' })
+    // Whoever opens the product page sees the create command only when they may create a tag.
+    const page = (await client.call<Context>('product.templateModalContext', { id: 'goods' })).value
+    assert.equal(page?.data.permissions.createTag === true, creates, `${roleId} sees the create command`)
+    if (creates)
+      assert.equal(
+        (await client.call<Row>('product.createTag', { id: `${id}-tag`, name: `By ${id}` })).value.id,
+        `${id}-tag`,
+      )
+    else
+      await assert.rejects(() => client.call('product.createTag', { id: `${id}-tag`, name: `By ${id}` }), {
+        status: 403,
+      })
+  }
+  assert.deepEqual((await tags(call)).map((row) => row.id).sort(), ['manager-tag', 'new'])
 })

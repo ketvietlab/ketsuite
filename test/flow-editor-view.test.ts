@@ -7,6 +7,7 @@
 // and watching text disappear, and both are pinned here so they stay found.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import {
   documentHtml,
@@ -54,6 +55,34 @@ test('flow editor: a checklist item keeps its tick box out of the text', () => {
   // The text lives in its own span: an empty item has no text node, and the
   // caret has to land after the tick box rather than before it.
   assert.match(html, /<span data-ui="flow-editor-line">Call the vendor<\/span>/)
+})
+
+test('flow editor: checklist boxes carry one check symbol that only the checked state shows', () => {
+  const html = documentHtml(
+    [block('check', [text('Done')], true), block('check', [text('Open')], false)],
+    'en',
+  ).replace(/<!--.*?-->/gs, '')
+  const boxes = [...html.matchAll(/<span data-ui="flow-editor-check"[^>]*>.*?<\/span>/gs)].map((m) => m[0])
+  assert.equal(boxes.length, 2)
+  assert.match(boxes[0], /aria-checked="true"/)
+  assert.match(boxes[1], /aria-checked="false"/)
+  for (const box of boxes) {
+    assert.match(box, /role="checkbox"/)
+    assert.equal(box.match(/<svg/g)?.length, 1)
+    assert.match(box, /<svg[^>]*aria-hidden="true"/)
+  }
+  // Both hosts of this markup hide the symbol unless checked and draw no
+  // second tick of their own.
+  for (const path of ['packages/ketsuite/src/ui/client/live-doc.css', 'packages/flow-ui/src/styles.css']) {
+    const css = readFileSync(path, 'utf8')
+    assert.doesNotMatch(css, /flow-editor-check"\][^{]*::(?:after|before)/, path)
+    assert.match(css, /\[data-ui="flow-editor-check"\] > \[data-ui="icon"\] \{[^}]*display: none/, path)
+    assert.match(
+      css,
+      /\[data-ui="flow-editor-check"\]\[aria-checked="true"\] > \[data-ui="icon"\] \{[^}]*display: block/,
+      path,
+    )
+  }
 })
 
 test('flow editor: marks nest and their text is escaped', () => {
@@ -212,11 +241,35 @@ test('flow editor: stored images use attachment URLs and escape alternative text
 test('flow editor: image action belongs to the toolbar and requires host capability', () => {
   const html = renderToString(liveDocShell({ containerId: 'doc', lang: 'vi', images: true }))
   assert.match(html, /role="toolbar"[\s\S]*data-flow-editor-mark="image"[\s\S]*aria-label="Chèn ảnh"/)
+  assert.match(
+    html.replace(/<!--.*?-->/gs, ''),
+    /data-flow-editor-mark="image"[^>]*>\s*<svg[^>]*viewBox="0 0 20 20"[^>]*fill="currentColor"[^>]*aria-hidden="true"[^>]*>/,
+  )
   assert.match(html, /<svg[^>]+aria-hidden="true"/)
   const plain = renderToString(liveDocShell({ containerId: 'doc' }))
   assert.doesNotMatch(plain, /data-flow-editor-mark="image"/)
   const disabled = renderToString(liveDocShell({ containerId: 'doc', images: true, imageDisabled: true }))
   assert.match(disabled, /data-flow-editor-mark="image"[^>]*disabled/)
+})
+
+test('flow editor: link and table actions render decorative symbols with named buttons', () => {
+  const html = renderToString(liveDocShell({ containerId: 'doc', lang: 'en', tables: true })).replace(
+    /<!--.*?-->/gs,
+    '',
+  )
+  for (const [mark, label] of [
+    ['link', 'Link'],
+    ['table', 'Table'],
+  ]) {
+    const button = html.match(
+      new RegExp(`<button[^>]*data-flow-editor-mark="${mark}"[^>]*>.*?</button>`, 's'),
+    )?.[0]
+    assert.ok(button, mark)
+    assert.ok(button.includes(`aria-label="${label}"`), mark)
+    assert.match(button, /<svg[^>]*viewBox="0 0 20 20"[^>]*fill="currentColor"[^>]*aria-hidden="true"[^>]*>/)
+  }
+  const plain = renderToString(liveDocShell({ containerId: 'doc' }))
+  assert.doesNotMatch(plain, /data-flow-editor-mark="table"/)
 })
 
 test('flow editor: image editing controls stay out of readonly output and sizes are bounded', () => {

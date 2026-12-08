@@ -197,8 +197,12 @@ test('D7 every Commerce function that writes an order records its history, but f
   )
   // These change an order as a consequence of a document elsewhere, not as a command on it.
   const consequences = new Set([
+    'account.postMove',
     'account.cancelMove',
     'account.reverseMove',
+    'account.undoBankReconciliation',
+    // A bank line matched to collections links each order it pays as the bank's consequence.
+    'sale.matchCollections',
     'stock.completePicking',
     'stock.validatePicking',
     // K48: handing a parcel over completes its delivery, as completing the delivery would.
@@ -234,7 +238,7 @@ test('D7 a command that runs another order command records once, as the outer on
       insertIfAbsent: async (model: string, row: Row) => void (tables[model] ??= []).push(row),
     },
   }
-  const { withOrderHistory } = await import('../packages/ketsuite/src/modules/sale/order-history.ts')
+  const { withOrderHistory } = await import('../packages/ketsuite/src/modules/sale/order/order-history.ts')
   const inner = withOrderHistory({
     addLine: {
       input: {},

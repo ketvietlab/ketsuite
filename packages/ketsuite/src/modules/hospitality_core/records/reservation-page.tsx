@@ -1,8 +1,10 @@
 // biome-ignore-all lint/plugin/kit-component-as-jsx: pending kit work — the #1044 reservation workspace calls section(...) instead of <Section />
+import { recordDialogHref } from '../../../ui/client/record-form.tsx'
 import { HospitalityGuestForm } from './form-sections.tsx'
 import { GUEST_LOYALTY_TIERS } from '../types.ts'
 import {
   ActionGroup,
+  ActionMenu,
   Badge,
   Button,
   DescriptionList,
@@ -11,18 +13,14 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
   RecordDialogTrigger,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal.tsx'
-import type {
-  RecordModalForm,
-  RecordModalContext,
-  RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
+} from '../../../ui/client/record-runtime.tsx'
+import type { RecordFieldForm, RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 type Row = Record<string, unknown>
 type Page = { rows: Row[]; page: number; pages: number; total: number }
 type Data = {
@@ -42,11 +40,11 @@ type Data = {
   paging: Record<string, { previous: string | null; next: string | null }>
 }
 export type ReservationPageData = Data
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const ReservationForm = ({
   context,
   ...props
-}: Parameters<typeof RecordModalForm>[0] & { context: Context }) => (
+}: Parameters<typeof RecordFieldForm>[0] & { context: Context }) => (
   <HospitalityGuestForm
     {...props}
     t={context.t}
@@ -59,10 +57,7 @@ const word = (c: Context, key: string) => c.t(`workspace.${key}`)
 const str = (value: unknown) => (value == null || value === '' ? '—' : String(value))
 const money = (c: Context, value: unknown) =>
   value != null && Number.isFinite(Number(value)) && /^[A-Z]{3}$/.test(String(c.data.record.currency))
-    ? new Intl.NumberFormat(c.data.locale, {
-        style: 'currency',
-        currency: String(c.data.record.currency),
-      }).format(Number(value))
+    ? formatMoney({ locale: c.data.locale }, Number(value), c.data.record.currency)
     : str(value)
 const row = (value: unknown) => (value ?? {}) as Row
 const stay = (c: Context) => row(c.data.record.stay)
@@ -209,7 +204,7 @@ const declarationGuests = (form: FormData, c: Context) =>
 const guestDeclarationFields = (
   c: Context,
   additional = false,
-): Parameters<typeof RecordModalForm>[0]['fields'] => {
+): Parameters<typeof RecordFieldForm>[0]['fields'] => {
   const countryNames = new Intl.DisplayNames([c.data.locale], { type: 'region' })
   return Array.from({ length: additional ? 1 : guestCount(c) }, (_, index) => {
     const label = (key: string) =>
@@ -435,7 +430,9 @@ const section = (c: Context, name: string) => {
                   label: name === 'history' ? time(c, item.occurredAt) : str(row(item.room).name),
                   value:
                     name === 'history'
-                      ? eventLabel(c, item.action)
+                      ? [eventLabel(c, item.action), item.reason ? str(item.reason) : '']
+                          .filter(Boolean)
+                          .join(' · ')
                       : `${time(c, item.startAt)} – ${time(c, item.endAt)} · ${tr(c, `assignmentState.${item.state}`)}`,
                 }))}
               />
@@ -463,7 +460,7 @@ const section = (c: Context, name: string) => {
     />
   )
 }
-const commands: NonNullable<RecordModalDefinition<Data>['commands']> = {}
+const commands: NonNullable<RecordDefinition<Data>['commands']> = {}
 for (const [action, fn] of Object.entries({
   hold: 'holdRoom',
   checkIn: 'checkIn',
@@ -528,7 +525,7 @@ commands.arrival = {
   }),
   after: 'reload',
 }
-const dialogs: NonNullable<RecordModalDefinition<Data>['dialogs']> = {}
+const dialogs: NonNullable<RecordDefinition<Data>['dialogs']> = {}
 commands.checkout = {
   fn: 'hospitality_core.checkOut',
   input: (f, c) => ({
@@ -1076,6 +1073,117 @@ const amendmentRelation = (c: Context, name: 'partnerId' | 'roomTypeId') => {
     }),
   }
 }
+const amendmentReview = (c: Context, action: string) => {
+  const result = c.outcome<{ review: Row }>(`${action}Preview`)
+  if (!result) return null
+  const review = result.review
+  return (
+    <Stack
+      items={[
+        <DescriptionList
+          columns={2}
+          items={[
+            {
+              id: 'amend-review-before',
+              label: tr(c, 'amendment.before'),
+              value: `${time(c, c.data.record.checkIn)} → ${time(c, c.data.record.checkOut)}`,
+            },
+            {
+              id: 'amend-review-after',
+              label: tr(c, 'amendment.after'),
+              value: `${time(c, review.checkIn)} → ${time(c, review.checkOut)}`,
+            },
+            ...(action === 'amend'
+              ? [
+                  {
+                    id: 'amend-review-guest',
+                    label: tr(c, 'reservation.field.guest'),
+                    value: str(review.guest),
+                  },
+                ]
+              : []),
+            ...(action === 'amend'
+              ? [
+                  {
+                    id: 'amend-review-roomType',
+                    label: tr(c, 'reservation.field.roomType'),
+                    value: str(review.roomType),
+                  },
+                ]
+              : []),
+            {
+              id: 'amend-review-previousAmount',
+              label: tr(c, 'amendment.previousAmount'),
+              value: money(c, review.previousAmount),
+            },
+            {
+              id: 'amend-review-nextAmount',
+              label: tr(c, 'amendment.nextAmount'),
+              value: money(c, review.amountTotal),
+            },
+            {
+              id: 'amend-review-difference',
+              label: tr(c, 'amendment.difference'),
+              value: money(c, review.difference),
+            },
+            ...(action === 'departure'
+              ? [
+                  {
+                    id: 'departure-folio-before',
+                    label: tr(c, 'amendment.folioBefore'),
+                    value: money(c, review.folioAmountBefore),
+                  },
+                  {
+                    id: 'departure-folio-after',
+                    label: tr(c, 'amendment.folioAfter'),
+                    value: money(c, review.folioAmountAfter),
+                  },
+                  ...(review.billingMode === 'recurring'
+                    ? [
+                        {
+                          id: 'departure-rent-recorded',
+                          label: tr(c, 'amendment.rentRecorded'),
+                          value: money(c, review.roomAmountRecorded),
+                        },
+                        {
+                          id: 'departure-next-bill',
+                          label: tr(c, 'amendment.nextBill'),
+                          value: review.nextBillDate
+                            ? new Intl.DateTimeFormat(c.data.locale, {
+                                dateStyle: 'short',
+                                timeZone: 'UTC',
+                              }).format(new Date(`${String(review.nextBillDate)}T00:00:00Z`))
+                            : tr(c, 'amendment.noNextBill'),
+                        },
+                      ]
+                    : []),
+                ]
+              : []),
+          ]}
+        />,
+        <Notice
+          tone="info"
+          title={tr(c, 'amendment.preview')}
+          message={tr(
+            c,
+            action === 'departure'
+              ? review.billingMode === 'recurring'
+                ? 'amendment.recurringHint'
+                : 'amendment.departureHint'
+              : 'amendment.confirmHint',
+          )}
+        />,
+        review.releasesRoom && held(c) ? (
+          <Notice
+            tone="warning"
+            title={tr(c, 'amendment.roomRelease')}
+            message={tr(c, 'amendment.roomReleaseHint')}
+          />
+        ) : null,
+      ]}
+    />
+  )
+}
 for (const action of ['amend', 'departure']) {
   commands[action] = {
     route: '/admin/hospitality/reservation-command',
@@ -1086,8 +1194,18 @@ for (const action of ['amend', 'departure']) {
       requestKey: `${c.data.commandKey}:${action}`,
       ...Object.fromEntries(
         (action === 'amend'
-          ? ['partnerId', 'roomTypeId', 'checkIn', 'checkOut', 'adults', 'children', 'rate']
-          : ['checkOut']
+          ? [
+              'partnerId',
+              'roomTypeId',
+              'checkIn',
+              'checkOut',
+              'adults',
+              'children',
+              'rate',
+              'reason',
+              'expectedAmountTotal',
+            ]
+          : ['checkOut', 'reason', 'expectedAmountTotal', 'expectedFolioVersion']
         ).map((key) => [key, String(form.get(key) ?? '')]),
       ),
     }),
@@ -1103,6 +1221,23 @@ for (const action of ['amend', 'departure']) {
           kind={c.kind}
           id={formId(action)}
           columns={action === 'amend' ? 2 : 1}
+          hidden={
+            c.outcome<{ review: Row }>(`${action}Preview`)
+              ? {
+                  expectedAmountTotal: String(
+                    c.outcome<{ review: Row }>(`${action}Preview`)!.review.amountTotal,
+                  ),
+                  ...(action === 'departure'
+                    ? {
+                        expectedFolioVersion: String(
+                          c.outcome<{ review: Row }>(`${action}Preview`)!.review.folioVersion,
+                        ),
+                      }
+                    : {}),
+                }
+              : undefined
+          }
+          body={amendmentReview(c, action)}
           fields={[
             ...(action === 'amend'
               ? [
@@ -1128,6 +1263,14 @@ for (const action of ['amend', 'departure']) {
               required: true,
               value: c.draft('checkOut', c.data.localDates.checkOut),
             },
+            {
+              id: `reservation-${action}-reason`,
+              name: 'reason',
+              type: 'textarea',
+              required: true,
+              label: tr(c, 'amendment.reason'),
+              value: c.draft('reason', ''),
+            },
             ...(action === 'amend'
               ? ['adults', 'children', 'rate'].map((name) => ({
                   id: `reservation-amend-${name}`,
@@ -1143,7 +1286,31 @@ for (const action of ['amend', 'departure']) {
       ) : (
         <Text variant="bodyMd">{word(c, 'unavailable')}</Text>
       ),
-    actions: (c) => (eligible(c, action) ? submit(c, action) : null),
+    actions: (c) =>
+      eligible(c, action) ? (
+        <Button
+          type="submit"
+          form={formId(action)}
+          name="__command"
+          value={c.outcome(`${action}Preview`) ? action : `${action}Preview`}
+          variant="primary"
+          label={tr(c, c.outcome(`${action}Preview`) ? 'amendment.save' : 'amendment.preview')}
+        />
+      ) : null,
+  }
+}
+for (const action of ['amend', 'departure']) {
+  commands[`${action}Preview`] = {
+    ...commands[action]!,
+    preview: true,
+    input: (form, c, uploads) => {
+      const {
+        expectedAmountTotal: _ignored,
+        expectedFolioVersion: _folioIgnored,
+        ...input
+      } = commands[action]!.input!(form, c, uploads) as Record<string, unknown>
+      return { ...input, operation: `${action}Preview` }
+    },
   }
 }
 const financeRelation = (c: Context, name: 'paymentId' | 'journalId', selected = '') => {
@@ -1529,6 +1696,7 @@ export const reservationPage = createRecordPage<Data>(
             body={
               <DescriptionList
                 items={[
+                  ...policySnapshotItems(c.data.record, c.t),
                   {
                     id: 'provider',
                     label: tr(c, 'col.provider'),
@@ -1667,38 +1835,43 @@ export const reservationPage = createRecordPage<Data>(
       />
     ),
     pageActions: (c) => {
-      const confirmed = c.data.record.state === 'confirmed',
-        checkedIn = c.data.record.state === 'checked_in'
       const trigger = (action: string) => (
         <RecordDialogTrigger dialog={action}>
-          <Button
-            label={title(c, action)}
-            disabled={c.busy}
-            variant={action === 'checkIn' ? 'primary' : 'secondary'}
-          />
+          <Button label={title(c, action)} disabled={c.busy} variant="primary" />
         </RecordDialogTrigger>
       )
+      const secondary = [
+        'arrivalPlan',
+        'guestBenefits',
+        'hold',
+        'release',
+        'amend',
+        'move',
+        'guest',
+        'departure',
+        'cancel',
+        'noShow',
+      ]
+        .filter((action) => eligible(c, action))
+        .map((action) => ({
+          id: action,
+          label: title(c, action),
+          href: recordDialogHref(c, action),
+          disabled: c.busy,
+          destructive: action === 'cancel' || action === 'noShow',
+        }))
       return (
         <ActionGroup
           actions={[
             <LinkButton label={word(c, 'back')} href={c.data.backHref} />,
             eligible(c, 'checkIn') ? trigger('checkIn') : null,
-            eligible(c, 'arrivalPlan') ? trigger('arrivalPlan') : null,
-            eligible(c, 'guestBenefits') ? trigger('guestBenefits') : null,
-            confirmed && c.data.can.holdRoom ? trigger('hold') : null,
-            confirmed && held(c) && c.data.can.releaseRoomHold ? trigger('release') : null,
-            confirmed && c.data.record.provider === 'direct' && c.data.can.amendReservation
-              ? trigger('amend')
-              : null,
-            eligible(c, 'move') ? trigger('move') : null,
-            eligible(c, 'guest') ? trigger('guest') : null,
-            checkedIn && c.data.can.adjustStayDeparture ? trigger('departure') : null,
             eligible(c, 'checkout') ? trigger('checkout') : null,
-            confirmed && c.data.record.provider === 'direct' && c.data.can.cancelReservation
-              ? trigger('cancel')
-              : null,
-            confirmed && c.data.can.markNoShow ? trigger('noShow') : null,
-            <LinkButton label={word(c, 'refresh')} href={c.data.refreshHref} />,
+            <ActionMenu
+              id="reservation-actions"
+              label={tr(c, 'reservation.moreActions')}
+              triggerLabel={tr(c, 'reservation.moreActions')}
+              items={[...secondary, { id: 'refresh', label: word(c, 'refresh'), href: c.data.refreshHref }]}
+            />,
           ]}
         />
       )
@@ -1708,3 +1881,5 @@ export const reservationPage = createRecordPage<Data>(
   },
   { path: (id) => `/admin/hospitality/reservations/${encodeURIComponent(id)}` },
 )
+import { policySnapshotItems } from './policy-snapshot.ts'
+import { formatMoney } from '../../../ui/money-format.ts'

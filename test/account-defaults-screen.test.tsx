@@ -80,6 +80,10 @@ test('account defaults FormPage keeps the independent company and category forms
 
   assert.match(html, /data-ui="form-page" data-scope="account-defaults-form-page"/)
   assert.match(html, /Nhóm đã cấu hình: 1/)
+  assert.match(
+    html,
+    /data-ui="surface"[^>]*data-has-heading="true"[\s\S]*data-ui="surface-title"[\s\S]*Mặc định của công ty/,
+  )
   assert.match(html, /form="account-defaults-form"[\s\S]*?Lưu/)
   assert.match(html, /id="account-defaults-form"[\s\S]*?action="\/admin\/accounting\/defaults\?lang=vi"/)
   assert.match(html, /id="account-category-form"/)

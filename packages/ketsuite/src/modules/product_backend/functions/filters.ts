@@ -2,15 +2,15 @@ import { randomUUID } from 'node:crypto'
 import { defineFn, parseListState, validateListState } from '@ketvietlab/ketjs'
 import type { Ctx, Row, ListState } from '@ketvietlab/ketjs'
 import { readVisibleSearch, saveOwnedSearch, removeOwnedSearch } from '../../backend/saved-search-policy.ts'
-import { productListShape } from '../list/read.ts'
-import { variantListQuery } from '../variants/read.ts'
+import { productListShape } from '../screens/list/shape.ts'
+import { variantListQuery } from '../screens/variants/read.ts'
 import {
   PRODUCT_FILTERS,
   VARIANT_FILTERS,
   productFilterState,
   variantFilterState,
   type FilterModalData,
-} from '../filters/state.ts'
+} from '../screens/list/filters/state.ts'
 const validList = (key: unknown) => key === PRODUCT_FILTERS || key === VARIANT_FILTERS
 const spec = (ctx: Ctx) =>
   productListShape(

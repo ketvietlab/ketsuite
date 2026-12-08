@@ -1,10 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import {
-  COMBO_READ_EFFECTS,
-  COMBO_CONTEXT_EFFECTS,
-  searchCombosHandler,
-  comboContextHandler,
-} from '../combos/read.ts'
+import { COMBO_CONTEXT_EFFECTS, comboContextHandler } from '../screens/combos/context.ts'
+import { COMBO_READ_EFFECTS, searchCombosHandler } from '../screens/combos/read.ts'
 export const comboFunctions = {
   searchCombos: defineFn({
     input: { href: 'text?', pageSize: 'int?', q: 'text?', page: 'int?' },

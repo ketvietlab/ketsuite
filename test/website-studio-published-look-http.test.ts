@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
@@ -79,7 +79,6 @@ test('Studio publishing: a storefront without the Studio keeps its theme for an 
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   const call = async (name: string, input: Row) =>
     (await callFn(name, input, { adapter: db, manifest, scope: { company: 'acme', branches: null } }))
       .value as Row

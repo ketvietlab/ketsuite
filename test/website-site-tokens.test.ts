@@ -7,7 +7,6 @@ import {
   defineDeployment,
   migrateOne,
   partitionTokens,
-  registerFunctions,
   sqliteAdapter,
   tokensToCss,
 } from '@ketvietlab/ketjs'
@@ -46,7 +45,6 @@ const boot = async (): Promise<Adapter> => {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   return db
 }
 const call = async (db: Adapter, name: string, input: Record<string, unknown>) =>
@@ -126,7 +124,6 @@ test('tokens: the stylesheet a site serves carries its own overrides', async () 
   const booted = await bootDeployment(app, { env: memory, port: 0 })
   try {
     const db = booted.adapter!
-    registerFunctions(modules)
     const at = async (name: string, input: Record<string, unknown>) =>
       (await callFn(name, input, { adapter: db, manifest: booted.manifest, scope: SCOPE })).value
 

@@ -5,14 +5,7 @@ import {
 } from '../packages/ketsuite/src/modules/hospitality_core/functions/arrival-hold-expiry.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  compose,
-  defineFn,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -76,7 +69,6 @@ test('Hospitality close counts a guaranteed held night once without reposting up
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (name: string, input: Record<string, unknown>) =>
     (await roomFixtureCall(name, input, { adapter, manifest, scope })).value as Row
   const must = async (name: string, input: Record<string, unknown>) => {

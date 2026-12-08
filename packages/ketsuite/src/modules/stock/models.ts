@@ -17,6 +17,8 @@ export const models: Record<string, ModelDef> = {
       reservationMethod: 'text?',
       reservationDaysBefore: 'int?',
       reservationDaysBeforePriority: 'int?',
+      // The branch this warehouse ships and collects money for (owner D-16, 25-11-2026); none until set.
+      branchId: 'ref:company.Branch?',
     },
     indexes: { code_company: { fields: ['companyId', 'code'], unique: true } },
   },
@@ -78,6 +80,21 @@ export const models: Record<string, ModelDef> = {
       cancelReason: 'text?',
     },
     indexes: { state_type: { fields: ['companyId', 'state', 'pickingTypeId'] } },
+  },
+  // K61: what a receipt not yet done allocates to an operation waiting for a product, and, once the
+  // receipt is done, how much of it was held for that operation.
+  ReceiptAllocation: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      receiptId: 'ref:stock.Picking',
+      pickingId: 'ref:stock.Picking',
+      productId: 'ref:product.Product',
+      quantity: 'decimal',
+      sequence: 'int',
+      delivered: 'decimal?',
+    },
+    indexes: { receipt: { fields: ['companyId', 'receiptId'] } },
   },
   Move: {
     scope: 'company',
@@ -251,6 +268,8 @@ export const models: Record<string, ModelDef> = {
       validatedBy: 'text?',
       operationId: 'ref:stock.Picking?',
       replenishmentPickingId: 'ref:stock.Picking?',
+      /** The request for quotation a supplier rule drafted instead, when Purchase is composed (#1737). */
+      replenishmentOrderId: 'text?',
       undoId: 'ref:stock.Picking?',
       undoneBy: 'text?',
       undoReason: 'text?',
@@ -357,6 +376,10 @@ export const models: Record<string, ModelDef> = {
     indexes: { product_location: { fields: ['companyId', 'productId', 'locationId'], unique: true } },
   },
   // One weighted average per product across the company's warehouses (K4).
+  OpeningInventory: {
+    scope: 'company',
+    fields: { id: 'id', batchId: 'text', checksum: 'text', accountMoveId: 'text' },
+  },
   ProductValuation: {
     scope: 'company',
     fields: {
@@ -461,7 +484,8 @@ export const models: Record<string, ModelDef> = {
     },
   },
   // K45: a carrier the company ships with and its rates. It is a partner on the books: the customers' cash it
-  // holds (1388) and what it charges (331) are its debts and claims.
+  // holds (on the account tracking it, for example 131 detailed by carrier) and what it charges (331) are its
+  // debts and claims.
   Carrier: {
     scope: 'company',
     fields: {
@@ -475,6 +499,7 @@ export const models: Record<string, ModelDef> = {
       extraKgFee: 'decimal',
       /** What collecting cash on delivery costs, a percentage of the amount. */
       codFeeRate: 'decimal',
+      codModes: 'json?',
       isDefault: 'bool',
       active: 'bool',
       /**
@@ -493,6 +518,25 @@ export const models: Record<string, ModelDef> = {
     },
   },
   // K46: a parcel a carrier takes a customer delivery in, its fees and the cash it collects.
+  ShipmentHandover: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      date: 'date',
+      actorId: 'text?',
+      receivedBy: 'text?',
+      handedBy: 'text?',
+      fundId: 'text?',
+      carrierId: 'text?',
+      state: 'text?',
+      signature: 'text?',
+      reason: 'text?',
+      plannedAmount: 'decimal?',
+      shipments: 'json',
+      advanceAmount: 'decimal',
+      currency: 'text',
+    },
+  },
   Shipment: {
     scope: 'company',
     fields: {
@@ -509,10 +553,20 @@ export const models: Record<string, ModelDef> = {
       weight: 'decimal',
       cod: 'decimal',
       note: 'text?',
+      recipientName: 'text?',
+      recipientPhone: 'text?',
+      recipientProvince: 'text?',
+      recipientCommune: 'text?',
+      recipientStreet: 'text?',
+
       state: 'text',
       trackingCode: 'text?',
       /** Fixed on booking from the carrier's rates then. */
       shippingFee: 'decimal?',
+      freightPaid: 'decimal?',
+      freightEntryIds: 'json?',
+      partialReason: 'text?',
+      partialSignature: 'text?',
       codFee: 'decimal?',
       attempts: 'int',
       bookedDate: 'text?',
@@ -525,15 +579,78 @@ export const models: Record<string, ModelDef> = {
       cancelledDate: 'text?',
       cancelReason: 'text?',
       codEntryId: 'text?',
+      codMode: 'text?',
+      collectionFundId: 'text?',
+      custodianId: 'ref:partner.Partner?',
+      advanceAmount: 'decimal?',
+      advanceEntryId: 'text?',
+      refundEntryId: 'text?',
+      collectionId: 'text?',
+      codCorrections: 'json?',
+      /** #2338: the lost or damaged claim still open on this parcel; it freezes delivery, return and COD steps. */
+      claimId: 'text?',
       revision: 'int',
       createdAt: 'datetime',
       createdBy: 'text?',
     },
     indexes: {
+      cod_entry: { fields: ['companyId', 'codEntryId'] },
       name_company: { fields: ['companyId', 'name'], unique: true },
       open_picking: { fields: ['companyId', 'openPickingId'], unique: true },
       picking: { fields: ['companyId', 'pickingId'] },
       carrier_state: { fields: ['companyId', 'carrierId', 'state'] },
+    },
+  },
+  // #2338 (B6): a parcel lost or damaged on its way. The claim records what happened, its evidence, whether the
+  // carrier answers for it and the driver's advance it leaves outstanding; it posts nothing. The advance stays on
+  // its account until Accounting settles the claim.
+  ShipmentClaim: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      shipmentId: 'ref:stock.Shipment',
+      /** The parcel while the claim is not withdrawn: a parcel has one such claim at a time. */
+      openShipmentId: 'text?',
+      /** `lost` or `damaged`. */
+      kind: 'text',
+      /** `open`, `submitted` (sent to the carrier), `accepted`, `rejected` or `withdrawn`. */
+      state: 'text',
+      description: 'text',
+      /** `carrier`, `company` or `undetermined`: who the people handling it hold responsible. */
+      liability: 'text',
+      claimAmount: 'decimal',
+      /** What the carrier agreed to pay, once it accepted. */
+      agreedAmount: 'decimal?',
+      handlerId: 'text?',
+      carrierReference: 'text?',
+      /** The advance the driver paid, as it stood when the claim opened, and the entry that holds it. */
+      advanceAmount: 'decimal',
+      advanceEntryId: 'text?',
+      /** Private attachment ids, in the order they were added. */
+      evidence: 'json',
+      reportedDate: 'text',
+      submittedDate: 'text?',
+      decidedDate: 'text?',
+      decisionNote: 'text?',
+      /** What the lost or damaged goods cost, and the entries that settled the accepted claim (#2338 T-12). */
+      costAmount: 'decimal?',
+      compensationEntryId: 'text?',
+      offsetEntryId: 'text?',
+      withdrawnDate: 'text?',
+      withdrawReason: 'text?',
+      /** Every step taken: `{ action, from, to, actorId, at }`. */
+      history: 'json',
+      requestId: 'text',
+      signature: 'text',
+      currency: 'text?',
+      revision: 'int',
+      createdAt: 'datetime',
+      createdBy: 'text?',
+    },
+    indexes: {
+      shipment: { fields: ['companyId', 'shipmentId'] },
+      open_shipment: { fields: ['companyId', 'openShipmentId'], unique: true },
+      request: { fields: ['companyId', 'requestId'], unique: true },
     },
   },
   // K47: what a carrier collected and charged up to a day, posted and then settled.
@@ -595,12 +712,24 @@ export const models: Record<string, ModelDef> = {
       // K7: shipping posts only once these are set; stock valuation does not need them.
       /** Carrying and collecting cost (641). */
       deliveryFeeAccountId: 'text?',
-      /** Customers' cash a carrier holds until it pays it over (1388). */
+      /**
+       * The account tracking customers' cash a carrier holds until it pays it over, on the carrier as
+       * partner: for example 131 detailed by carrier, the same account as `receivableAccountId`, or 1388.
+       */
       carrierCodAccountId: 'text?',
       /** What customers owe (131), which their cash on delivery pays. */
       receivableAccountId: 'text?',
       /** What the company owes carriers for carrying (331), cleared on settlement. */
       carrierPayableAccountId: 'text?',
+      // #2338: what an accepted lost or damaged claim posts to; optional until a claim is accepted.
+      /** Goods lost or damaged, waiting to be settled (1381). */
+      claimClearingAccountId: 'text?',
+      /** The compensation the carrier owes, by carrier (1388). */
+      claimReceivableAccountId: 'text?',
+      /** The cost the compensation does not cover (811). */
+      claimLossAccountId: 'text?',
+      /** Compensation above the cost (711). */
+      claimGainAccountId: 'text?',
     },
   },
 }

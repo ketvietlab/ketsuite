@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter, type Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, type Row } from '@ketvietlab/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 
@@ -10,7 +10,6 @@ test('room locations: required, scoped, matching and active; refusals leave no i
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (name: string, input: Record<string, unknown>, tenant = 'acme') =>
     (await callFn(name, input, { adapter, manifest, scope: { company: tenant, branches: null } }))
       .value as Row

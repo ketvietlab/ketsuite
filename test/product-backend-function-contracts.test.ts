@@ -18,13 +18,7 @@ test('Product backend capability split retains each existing descriptor and perm
       baseline.permissions.functions[key as keyof typeof baseline.permissions.functions],
     )
   }
-  for (const key of [
-    'searchUnits',
-    'unitContext',
-    'applyAttributeSearchFilter',
-    'searchVariants',
-    'searchTemplates',
-  ])
+  for (const key of ['searchUnits', 'unitContext', 'searchAttributes', 'searchVariants', 'searchTemplates'])
     assert.equal(functions[key]!.handler.name, `${key}Handler`)
   assert.throws(
     () => assembleProductBackendFunctions([functions, functions]),

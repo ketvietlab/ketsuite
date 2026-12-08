@@ -5,9 +5,9 @@ import {
   copyAction,
   copyDialog,
   copyCommand,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/copy-dialog.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/copy-dialog.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const context = () =>
   ({
     kind: 'sale.order',
@@ -17,7 +17,7 @@ const context = () =>
     recordChanged: false,
     data: { lang: 'en', draftId: 'fresh', permissions: { copyOrder: true }, record: { revision: 7 } },
     t: (key: string) => key,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 
 test('D31g copy respects write access and pending parent drafts', () => {
   const c = context()

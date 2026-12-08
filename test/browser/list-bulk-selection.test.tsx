@@ -23,9 +23,9 @@ test('browser: zero-height bulk slots follow native form selection, extras, rese
   const directory = mkdtempSync(join(tmpdir(), 'ket-bulk-selection-'))
   try {
     const styles = [
-      'packages/design-system/src/patterns/list-page/styles.css',
-      'packages/design-system/src/patterns/list-page/responsive.css',
-      'packages/design-system/src/primitives/actions/styles.css',
+      'node_modules/faifo-design/dist/patterns/list-page/styles.css',
+      'node_modules/faifo-design/dist/patterns/list-page/responsive.css',
+      'node_modules/faifo-design/dist/primitives/actions/styles.css',
       'packages/ketsuite/src/modules/backend/design/controls.css',
       'packages/ketsuite/src/modules/backend/design/lists.css',
     ]
@@ -35,14 +35,14 @@ test('browser: zero-height bulk slots follow native form selection, extras, rese
       readFileSync('packages/ketsuite/src/ui/client/bulk-selection.ts', 'utf8'),
     )
     const markup = renderToString(
-      <div data-kv-design-system data-ui="app-shell">
+      <div data-faifo-design data-ui="app-shell">
         {page('first')}
         {page('second', [null, <button type="button">Export</button>])}
         {page('third', undefined, null)}
         {page('fourth', undefined, inline([<a href="/custom">Custom</a>]))}
       </div>,
     )
-    const source = `<!doctype html><style>:root {--kv-space-2:8px;--kv-page-padding-x:16px;--admin-control-height:32px} ${styles}</style>${markup}<script type="module">
+    const source = `<!doctype html><style>:root {--faifo-space-2:8px;--faifo-page-padding-x:16px;--admin-control-height:32px} ${styles}</style>${markup}<script type="module">
 ${runtime}
 const errors = [];
 const check = (condition, message) => { if (!condition) errors.push(message); };
@@ -110,13 +110,13 @@ check(form('second').hidden && height('second') > 0, 'reset lost extra or retain
 await change('first', true);
 row('first').remove(); await tick();
 check(height('first') === 0, 'removed selection left gap');
-const replacement = document.createElement('input'); replacement.type='checkbox'; replacement.setAttribute('data-ui','kt-row-select'); replacement.setAttribute('form','first'); replacement.checked=true;
+const replacement = document.createElement('input'); replacement.type='checkbox'; replacement.setAttribute('data-ui','ft-row-select'); replacement.setAttribute('form','first'); replacement.checked=true;
 document.body.append(replacement); await tick();
 check(height('first') > 0, 'island replacement not synced');
 replacement.disabled=true; await tick();
 check(height('first') === 0, 'disabled selection enabled actions');
-// Stateful KetTable persists selected ids separately from its visible checkboxes.
-const persisted = document.createElement('div'); persisted.setAttribute('data-ui','kt-select-persisted');
+// Stateful FaifoTable persists selected ids separately from its visible checkboxes.
+const persisted = document.createElement('div'); persisted.setAttribute('data-ui','ft-select-persisted');
 document.body.append(persisted);
 persisted.innerHTML = '<input type="hidden" name="selected.product" value="1" form="first">';
 await tick();

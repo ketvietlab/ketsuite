@@ -398,11 +398,11 @@ function library() {
         html`<div class="demo-colors">
           ${renderList(
             [
-              ['Chủ đạo', '--kv-accent'],
-              ['Chữ', '--kv-text-main'],
-              ['Nền phụ', '--kv-panel-bg-subtle'],
-              ['Chờ duyệt', '--kv-warning'],
-              ['Cảnh báo', '--kv-danger'],
+              ['Chủ đạo', '--faifo-accent'],
+              ['Chữ', '--faifo-text-main'],
+              ['Nền phụ', '--faifo-panel-bg-subtle'],
+              ['Chờ duyệt', '--faifo-warning'],
+              ['Cảnh báo', '--faifo-danger'],
             ],
             ([name, token]) =>
               html`<div>
@@ -802,7 +802,7 @@ function library() {
         ><span>Compact / 36px</span>
       </div>
     </section>
-    <div class="demo-grid" style="margin-top:var(--kv-space-5)">
+    <div class="demo-grid" style="margin-top:var(--faifo-space-5)">
       ${specimen('Thẻ công việc', 'FlowTaskCard', FlowTaskCard({ task: tasks[0], statusHint: tr('flow.ui.awaiting.review'), onOpen: () => openTask(tasks[0]) }))}
       ${specimen(
         'Nhãn & tiến độ',
@@ -825,7 +825,7 @@ function library() {
           <div>
             <div
               class="demo-row"
-              style="justify-content:space-between;margin-bottom:var(--kv-space-2-5)"
+              style="justify-content:space-between;margin-bottom:var(--faifo-space-2-5)"
             >
               <span class="demo-caption">Tiến độ công việc mẫu</span
               ><span class="demo-caption"
@@ -1046,7 +1046,7 @@ function library() {
       ${specimen(
         'Hội thoại tập trung',
         'FlowDialog',
-        html`<strong style="font-size:var(--kv-text-xl);font-weight:var(--kv-weight-medium)"
+        html`<strong style="font-size:var(--faifo-text-xl);font-weight:var(--faifo-weight-medium)"
             >Một thao tác, một điểm tập trung.</strong
           >
           <p class="demo-caption">

@@ -1,6 +1,6 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 
 /** K48: the shipping screens, after the forecast in the Stock menu; carriers sit in its configuration. */
@@ -44,7 +44,7 @@ export type DeliveryAnswer = PagedAnswer<DeliveryQuery> & {
   next?: string
 }
 /** What ticking rows does: a function taking their ids, and how its answer reads. */
-export type DeliveryBulk = { fn: string; label: string; done: string }
+export type DeliveryBulk = { confirmHref?: string; fn: string; label: string; done: string }
 export type DeliveryProps = IslandProps & {
   key: string
   list: DeliveryList
@@ -53,7 +53,7 @@ export type DeliveryProps = IslandProps & {
   source: string
   search: SearchFilterConfig
   columns: DeliveryColumn[]
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
   bulk?: DeliveryBulk | null
 }
 

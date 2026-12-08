@@ -52,7 +52,7 @@ The production commerce migration and per-route evidence are tracked in
 ## Administration collections
 
 Website administration lists place Create beside the title, followed by URL-backed filters,
-tool actions, and KetTable. Existing site, status, search, and paging controls retain their route
+tool actions, and FaifoTable. Existing site, status, search, and paging controls retain their route
 contracts. Revision, taxonomy, media, redirect, publication, member, domain, and site-health lists also support text search.
 Revision comparison still receives every revision, and domain readiness still receives
 every domain, even when search narrows the primary table. Search cannot change the selected

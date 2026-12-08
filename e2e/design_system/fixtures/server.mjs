@@ -6,7 +6,7 @@ const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 const child = spawn(process.execPath, ['.build/apps/design-system/serve.js'], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, PORT: '4173' },
+  env: { ...process.env, PORT: process.env.E2E_PORT ?? '4173' },
 })
 
 let stopping = false

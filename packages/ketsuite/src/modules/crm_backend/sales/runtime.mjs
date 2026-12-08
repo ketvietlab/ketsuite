@@ -28,9 +28,9 @@ const askToDiscard = ({ view, ds, words, message, signal }) => {
   const invoking = document.activeElement,
     id = `crm-sales-confirm-${crypto.randomUUID()}`
   const host = document.createElement('div'),
-    design = document.querySelector('[data-kv-design-system]')
-  host.setAttribute('data-kv-design-system', '')
-  for (const attribute of ['data-density', 'data-presentation', 'data-theme', 'data-kv-theme'])
+    design = document.querySelector('[data-faifo-design]')
+  host.setAttribute('data-faifo-design', '')
+  for (const attribute of ['data-density', 'data-presentation', 'data-theme', 'data-faifo-theme'])
     if (design?.hasAttribute(attribute)) host.setAttribute(attribute, design.getAttribute(attribute))
   document.body.append(host)
   const drawn = createRoot(domHost(), host)

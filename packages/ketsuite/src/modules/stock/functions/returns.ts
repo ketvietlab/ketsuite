@@ -1,5 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { quantityText } from '../quantity-text.ts'
 import { PickingConflict } from '../inventory-validation.ts'
 import { nextPickingNameOfType, PICKING_NAME_EFFECTS } from '../picking-names.ts'
 import { ours } from '../scope.ts'
@@ -87,7 +88,7 @@ export async function relatedPickings(ctx: Ctx, picking: Row, moves: Row[]) {
   }
 }
 
-export async function createReturnHandler(ctx: Ctx, args: Row) {
+export async function createReturn(ctx: Ctx, args: Row, options: { inTransaction?: boolean } = {}) {
   const picking = (await ours(ctx, 'stock.Picking', { id: args.id }))[0]
   if (!picking) return refusal('id', 'returnMissing')
   const existing = (await ours(ctx, 'stock.Picking', { id: args.returnId }))[0]
@@ -110,7 +111,10 @@ export async function createReturnHandler(ctx: Ctx, args: Row) {
     : []
   if (!receipts.length) return refusal('id', 'returnNoReceiptType')
   try {
-    await ctx.tx(async (tx) => {
+    const transact = options.inTransaction
+      ? async (body: (tx: Ctx) => Promise<void>) => body(ctx)
+      : (body: (tx: Ctx) => Promise<void>) => ctx.tx(body)
+    await transact(async (tx) => {
       // Only a completed delivery matches, and holding it serialises its returns so two cannot both
       // take the last units.
       const lock = await tx.db.compareAndSet(
@@ -120,9 +124,31 @@ export async function createReturnHandler(ctx: Ctx, args: Row) {
         { state: 'done' },
       )
       if (!('dryRun' in lock) && !lock.matched) throw new PickingConflict()
+      const requested = args.lines as Row[] | undefined
+      if (
+        requested &&
+        (!Array.isArray(requested) ||
+          !requested.length ||
+          new Set(requested.map((row) => row.moveId)).size !== requested.length)
+      )
+        throw new ReturnRefused(refusal('lines', 'returnNothingLeft'))
+      const originals = await ours(tx, 'stock.Move', { pickingId: picking.id })
+      if (
+        requested?.some(
+          (row) =>
+            !originals.some((move) => move.id === row.moveId) ||
+            !Number.isFinite(Number(row.quantity)) ||
+            Number(row.quantity) <= 0,
+        )
+      )
+        throw new ReturnRefused(refusal('lines', 'returnNothingLeft'))
       const lines: Array<{ move: Row; quantity: number }> = []
-      for (const move of await ours(tx, 'stock.Move', { pickingId: picking.id })) {
-        const quantity = await returnableOf(tx, move)
+      for (const move of originals) {
+        const available = await returnableOf(tx, move)
+        const quantity = requested
+          ? Number(requested.find((row) => row.moveId === move.id)?.quantity ?? 0)
+          : available
+        if (quantity > available) throw new ReturnRefused(refusal('lines', 'returnNothingLeft'))
         if (quantity > 0.000001) lines.push({ move, quantity })
       }
       if (!lines.length) throw new ReturnRefused(refusal('id', 'returnNothingLeft'))
@@ -146,7 +172,7 @@ export async function createReturnHandler(ctx: Ctx, args: Row) {
           ...Object.fromEntries(Object.entries(move).filter(([key]) => key !== 'companyId')),
           id: `${String(args.returnId)}:${String(move.id)}`,
           pickingId: args.returnId,
-          productUomQty: String(quantity),
+          productUomQty: quantityText(quantity),
           replenishmentQuantity: null,
           replenishmentUomId: null,
           quantity: '0',
@@ -169,9 +195,14 @@ export async function createReturnHandler(ctx: Ctx, args: Row) {
   return { ok: true, id: args.returnId }
 }
 
+export async function createReturnHandler(ctx: Ctx, args: Row) {
+  return createReturn(ctx, args)
+}
+
+/** Public composition contract: preserve declared effects and caller scope; supports a transaction context. */
 export const returnFunctions: Record<string, FnSpec> = {
   createReturn: defineFn({
-    input: { id: 'id', returnId: 'id' },
+    input: { id: 'id', returnId: 'id', lines: 'json?' },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
     effects: [
       'read:stock.Picking',

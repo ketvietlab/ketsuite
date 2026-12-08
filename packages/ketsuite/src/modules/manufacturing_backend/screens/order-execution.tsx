@@ -1,13 +1,16 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { DescriptionList, Link } from '@ketvietlab/design-system'
-import type { KetGridIslandConfig } from '@ketvietlab/design-system'
+import { DescriptionList, Inline, Link, LinkButton, Section as AnchoredSection } from 'faifo-design'
+import type { FaifoGridIslandConfig } from 'faifo-design'
 import { formatMoney } from '../../../ui/money-format.ts'
+import { formatDateTime } from '../../../ui/format.ts'
 import { islands as backendIslands } from '../../backend/islands.ts'
+import { ProductionOrderHelp } from './order-help.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import {
   badge,
+  button,
   dataTable,
   FormCluster,
   FormPage,
@@ -33,10 +36,53 @@ export type ManufacturingConsumptionRow = {
   returned?: string
   /** In a deployment that counts some components in pieces: whether this one is, and its use in pieces. */
   pieces?: { enabled: boolean; value: string | null }
+  /** Added on the order rather than asked by its BOM (M11): it needs nothing, so it is never overused. */
+  extra?: boolean
+  /** Something of it was recorded (used, returned or scrapped): it stays, with its product. */
+  used?: boolean
+  /** Of its use, what the source lacked and was taken below zero (M11). */
+  short?: string
+}
+
+/** One material of a draft order as its grid shows it (M11): what is needed, loss included. */
+export type ManufacturingPlanRow = {
+  id: string
+  productId: string
+  product: string
+  quantity: string
+  unit: string
+}
+
+/** A draft order's materials (M11), for a reader who may confirm or save the draft. */
+export type ManufacturingDraftPlan = {
+  rows: ManufacturingPlanRow[]
+  /** Typed for this draft; otherwise what its BOM asks for its quantity. */
+  saved: boolean
+  /** The order has a BOM in use; without one, confirming keeps the rows as the product's BOM. */
+  bom: boolean
+  /** The reader may rewrite the BOM in use from the rows on confirmation. */
+  updateBom: boolean
+  /** Whether the component picker may search the catalogue as the reader types. */
+  searchProducts: boolean
+  /** Whether the reader may save the rows without confirming. */
+  save: boolean
+  /** What the grid posted when its save or confirmation was refused, shown again to be corrected. */
+  carry?: unknown
+}
+
+/** What the order makes (Q23): read-only on its page, with what was made so far. */
+export type ManufacturingOrderWhat = {
+  product: string
+  unit: string
+  scheduled: string | null
 }
 
 /** What the floor can do besides recording use and output. */
 export type ManufacturingFloorOptions = {
+  /** What the order makes, shown as facts (Q23). */
+  what?: ManufacturingOrderWhat
+  /** A draft's materials (M11). */
+  plan?: ManufacturingDraftPlan
   /** A `warning` BOM: the use form carries the overuse confirmation. */
   warning: boolean
   /** Kilograms per unit and tolerance (%), when output is weighed. */
@@ -45,6 +91,57 @@ export type ManufacturingFloorOptions = {
   product: { id: string; name: string }
   /** Whether the reader may give components back and report scrap. */
   manage: boolean
+  /**
+   * Whether the reader records use on this open order, whatever lines it has: an order made without
+   * a BOM starts with none (M11). Lines may then be added, dropped and swapped while unused.
+   */
+  recordUse?: boolean
+  /** Whether the component picker may search the catalogue as the reader types. */
+  searchProducts?: boolean
+  /** The deployment counts some components in pieces, so an added line may take its use in pieces. */
+  countPieces?: boolean
+  /**
+   * The order's BOM warns or blocks (Q18): a line it gave keeps its product. Lines may still be added
+   * and unused ones deleted under any policy (Q22); without a BOM, or under a flexible one, a line's
+   * product may be swapped as well.
+   */
+  fixedLines?: boolean
+  /**
+   * Nothing was recorded yet on an order whose lines are free (M12): each line shows what the BOM
+   * asks as its use, so the floor corrects what differs and records the rest as shown.
+   */
+  prefill?: boolean
+  /** Sales records for the floor on this order and must name who reported the figures (M11). */
+  forSale?: boolean
+  /** The people on the floor who may have reported the figures, the reader aside. */
+  reporters?: Array<{ id: string; name: string }>
+  /** Whether the reader may open an operation's page; otherwise operations are listed unlinked. */
+  workLinks?: boolean
+  /** The records of use on the order, latest first (M11). */
+  reports?: ManufacturingConsumptionReport[]
+  /** The page the reader came from, such as the sale that opened the order (M11): its Back returns there. */
+  back?: string | null
+  /**
+   * What the reader may do to the order and its operations; an action they may not take is not
+   * offered. Left out, every action the order's state allows is offered.
+   */
+  may?: { confirm: boolean; start: boolean; complete: boolean; cancel: boolean; work: boolean }
+}
+
+/**
+ * One record of use: when, who recorded it, who reported it, its transfer and each line it raised,
+ * with the lines the same save dropped or added. A save that only changed lines has no transfer.
+ */
+export type ManufacturingConsumptionReport = {
+  id: string
+  pickingId: string | null
+  recordedAt: string
+  recordedBy: string
+  reportedBy: string
+  forSale: boolean
+  lines: Array<{ product: string; quantity: string; unit: string; pieces: string | null }>
+  removed?: string[]
+  added?: string[]
 }
 
 /** Where a drafted order came from (P12): its source, the sale or rule as a link when readable, and its deadline. */
@@ -132,7 +229,7 @@ const criteriaGrid = (
   _: Translator,
   check: ManufacturingQuality['checks'][number],
   form: string,
-): KetGridIslandConfig => ({
+): FaifoGridIslandConfig => ({
   label: _('manufacturing_backend.quality.criteriaOf', { lot: check.lotName }),
   ...ketGridLocale(_.locale === 'en' ? 'en' : 'vi'),
   columns: [
@@ -322,14 +419,40 @@ const qualitySection = (_: Translator, quality: ManufacturingQuality, action: st
 
 const CONSUME_FORM = 'manufacturing-order-consume'
 
-const consumptionGrid = (_: Translator, rows: ManufacturingConsumptionRow[]): KetGridIslandConfig => ({
+/** What the use grid shows of a line: before anything is recorded on a free order, what the BOM asks. */
+const shownUse = (row: ManufacturingConsumptionRow, prefill: boolean) =>
+  prefill ? Math.max(Number(row.need), Number(row.consumed)) : Number(row.consumed)
+
+const consumptionGrid = (
+  _: Translator,
+  rows: ManufacturingConsumptionRow[],
+  searchProducts = false,
+  counted = false,
+  lines: { fixed?: boolean; prefill?: boolean } = {},
+): FaifoGridIslandConfig => ({
   label: _('manufacturing_backend.consume.title'),
   ...ketGridLocale(_.locale === 'en' ? 'en' : 'vi'),
   columns: [
-    { key: 'product', label: _('manufacturing_backend.field.component'), type: 'text' },
+    // Without a BOM or under a flexible one the BOM only starts the lines (M11, M12): a line nothing
+    // was recorded against may take another product. A BOM that warns or blocks keeps them (Q18).
+    {
+      key: 'productId',
+      label: _('manufacturing_backend.field.component'),
+      type: 'combobox',
+      editable: true,
+      required: true,
+      lockedBy: 'productLocked',
+      options: rows.map((row) => ({ value: row.productId, label: row.product })),
+      resets: ['unit'],
+      ...(searchProducts
+        ? { search: { listFunction: 'product.listVariants', labelField: 'displayName' } }
+        : {}),
+      width: 240,
+      grow: 1,
+    },
     { key: 'need', label: _('manufacturing_backend.consume.need'), type: 'number' },
     // Typed pieces become the total on the server; a component not counted in pieces keeps it locked.
-    ...(rows.some((row) => row.pieces)
+    ...(counted || rows.some((row) => row.pieces)
       ? [
           {
             key: 'pieces',
@@ -352,15 +475,21 @@ const consumptionGrid = (_: Translator, rows: ManufacturingConsumptionRow[]): Ke
     },
     { key: 'returned', label: _('manufacturing_backend.consume.returned'), type: 'number' },
     { key: 'unit', label: _('manufacturing_backend.field.uom'), type: 'text' },
+    // A line used below zero says so (M11).
+    { key: 'note', label: _('manufacturing_backend.consume.note'), type: 'text', width: 120 },
   ],
   rows: rows.map((row) => ({
     id: row.productId,
-    product: row.product,
+    productId: row.productId,
     need: Number(row.need),
-    consumed: Number(row.consumed),
+    consumed: shownUse(row, lines.prefill === true),
     recorded: Number(row.consumed),
     returned: Number(row.returned ?? 0),
     unit: row.unit,
+    used: row.used === true,
+    // Under a BOM that warns or blocks, a line it gave keeps its product (Q18).
+    productLocked: row.used === true || (lines.fixed === true && row.extra !== true),
+    note: Number(row.short ?? 0) > 1e-9 ? _('manufacturing_backend.consume.shortNote') : '',
     ...(row.pieces
       ? {
           pieces: row.pieces.value == null ? null : Number(row.pieces.value),
@@ -371,6 +500,67 @@ const consumptionGrid = (_: Translator, rows: ManufacturingConsumptionRow[]): Ke
   name: 'components',
   form: CONSUME_FORM,
   visibleRows: 8,
+  // A line added here needs nothing, under any policy (Q22); one already recorded against is kept,
+  // though its use still grows.
+  newRow: {
+    productId: '',
+    need: 0,
+    consumed: 0,
+    recorded: 0,
+    returned: 0,
+    unit: '',
+    used: false,
+    productLocked: false,
+    note: '',
+    ...(counted || rows.some((row) => row.pieces) ? { pieces: null, piecesLocked: false } : {}),
+  },
+  removable: true,
+  keptField: 'used',
+})
+
+const PLAN_FORM = 'manufacturing-order-plan'
+
+/** A draft's materials (M11): what each is needed, loss included, in its unit. */
+const planGrid = (_: Translator, plan: ManufacturingDraftPlan): FaifoGridIslandConfig => ({
+  label: _('manufacturing_backend.plan.title'),
+  ...ketGridLocale(_.locale === 'en' ? 'en' : 'vi'),
+  columns: [
+    {
+      key: 'productId',
+      label: _('manufacturing_backend.field.component'),
+      type: 'combobox',
+      editable: true,
+      required: true,
+      options: plan.rows.map((row) => ({ value: row.productId, label: row.product })),
+      resets: ['unit'],
+      ...(plan.searchProducts
+        ? { search: { listFunction: 'product.listVariants', labelField: 'displayName' } }
+        : {}),
+      width: 240,
+      grow: 1,
+    },
+    {
+      key: 'quantity',
+      label: _('manufacturing_backend.consume.need'),
+      type: 'number',
+      editable: true,
+      required: true,
+      min: 0,
+    },
+    { key: 'unit', label: _('manufacturing_backend.field.uom'), type: 'text' },
+  ],
+  rows: plan.rows.map((row) => ({
+    id: row.id,
+    productId: row.productId,
+    quantity: Number(row.quantity),
+    unit: row.unit,
+  })),
+  name: 'plan',
+  form: PLAN_FORM,
+  visibleRows: 8,
+  newRow: { productId: '', quantity: null, unit: '' },
+  removable: true,
+  ...(plan.carry ? { carry: plan.carry as FaifoGridIslandConfig['carry'] } : {}),
 })
 
 const stateBadge = (_: Translator, value: unknown, work = false) => {
@@ -469,18 +659,56 @@ export const orderScreen = (
   quality: ManufacturingQuality | null = null,
   source: ManufacturingOrderSource | null = null,
 ): TemplateResult => {
-  const overused = consumption.filter((entry) => Number(entry.consumed) > Number(entry.need) + 1e-9)
-  const recording = ['confirmed', 'in_progress'].includes(String(row.state)) && consumption.length > 0
+  // A line the order added needs nothing: using it is not using more than the BOM.
+  const overused = consumption.filter(
+    (entry) => !entry.extra && Number(entry.consumed) > Number(entry.need) + 1e-9,
+  )
+  // Used below zero: the source lacked it and its stock went negative (M11).
+  const short = consumption.filter((entry) => Number(entry.short ?? 0) > 1e-9)
+  const recording =
+    ['confirmed', 'in_progress'].includes(String(row.state)) &&
+    (consumption.length > 0 || floor?.recordUse === true)
   // Cancelling asks why, and stops once output is booked: then the order closes instead.
   const cancellable =
     ['draft', 'confirmed', 'in_progress'].includes(String(row.state)) &&
-    !(Number(row.quantityProduced ?? 0) > 0)
+    !(Number(row.quantityProduced ?? 0) > 0) &&
+    floor?.may?.cancel !== false
   const workOrders = (row.workOrders as ManufacturingOrderExecutionRow[] | undefined) ?? []
   const moves = (row.moves as ManufacturingOrderExecutionRow[] | undefined) ?? []
   const produced = Number(row.quantityProduced ?? 0)
   const planned = Number(row.productQty)
   const open = ['confirmed', 'in_progress'].includes(String(row.state))
-  const actions = orderActions(_, row.state, produced)
+  const actions = orderActions(_, row.state, produced).filter(
+    (entry) => floor?.may?.[entry.value as 'confirm' | 'start' | 'complete'] !== false,
+  )
+  // A draft is saved and confirmed with its materials (M11): both buttons post the plan's form.
+  const plan = row.state === 'draft' ? (floor?.plan ?? null) : null
+  const planButtons = plan
+    ? [
+        ...(plan.save
+          ? [
+              button({
+                label: _('manufacturing_backend.action.saveChanges'),
+                type: 'submit',
+                form: PLAN_FORM,
+                name: 'action',
+                value: 'plan',
+                variant: 'secondary',
+              }),
+            ]
+          : []),
+        ...actions.map((entry) =>
+          button({
+            label: entry.label,
+            type: 'submit',
+            form: PLAN_FORM,
+            name: 'action',
+            value: entry.value,
+            variant: entry.variant,
+          }),
+        ),
+      ]
+    : []
   const workAction = (work: ManufacturingOrderExecutionRow) => {
     const target = new URL(action, 'http://ket.local')
     target.searchParams.set('workOrderId', String(work.id))
@@ -496,14 +724,32 @@ export const orderScreen = (
       status={stateBadge(_, row.state)}
       meta={badge(`${_('manufacturing_backend.field.quantity')}: ${String(row.productQty)}`, 'neutral')}
       actions={
-        actions.length ? (
-          <FormCluster
-            label={_('manufacturing_backend.orders.detail')}
-            forms={[<RecordActions action={action} actions={actions} />]}
+        floor?.back || actions.length || planButtons.length ? (
+          <Inline
+            gap="compact"
+            wrap
+            items={[
+              floor?.back ? (
+                <LinkButton
+                  label={_('manufacturing_backend.action.back')}
+                  href={floor.back}
+                  variant="secondary"
+                />
+              ) : null,
+              planButtons.length ? (
+                <Inline gap="compact" wrap items={planButtons} />
+              ) : actions.length ? (
+                <FormCluster
+                  label={_('manufacturing_backend.orders.detail')}
+                  forms={[<RecordActions action={action} actions={actions} />]}
+                />
+              ) : null,
+            ].filter((item) => item !== null)}
           />
         ) : undefined
       }
       body={stack([
+        <ProductionOrderHelp lang={_.locale === 'en' ? 'en' : 'vi'} />,
         errors.length ? (
           <Notice
             tone="danger"
@@ -518,6 +764,98 @@ export const orderScreen = (
             message={shortages.join(' · ')}
           />
         ) : null,
+        short.length ? (
+          <Notice
+            tone="warning"
+            title={_('manufacturing_backend.consume.shortUsed')}
+            message={short
+              .map((entry) =>
+                _('manufacturing_backend.consume.shortItem', {
+                  product: entry.product,
+                  short: String(entry.short),
+                  unit: entry.unit,
+                }),
+              )
+              .join(' · ')}
+          />
+        ) : null,
+        floor?.what ? (
+          <Section
+            title={_('manufacturing_backend.orders.what')}
+            body={
+              <DescriptionList
+                label={_('manufacturing_backend.orders.what')}
+                columns={3}
+                items={[
+                  {
+                    id: 'product',
+                    label: _('manufacturing_backend.field.product'),
+                    value: floor.what.product,
+                  },
+                  {
+                    id: 'quantity',
+                    label: _('manufacturing_backend.field.quantity'),
+                    value: `${String(row.productQty)} ${floor.what.unit}`,
+                  },
+                  {
+                    id: 'produced',
+                    label: _('manufacturing_backend.orders.produced'),
+                    value: `${String(produced)} ${floor.what.unit}`,
+                  },
+                  {
+                    id: 'scheduled',
+                    label: _('manufacturing_backend.field.scheduledStart'),
+                    value: floor.what.scheduled
+                      ? formatDateTime(_.locale, Date.parse(floor.what.scheduled), { dateStyle: 'short' })
+                      : '—',
+                  },
+                ]}
+              />
+            }
+          />
+        ) : null,
+        plan ? (
+          <Section
+            title={_('manufacturing_backend.plan.title')}
+            description={_(
+              plan.saved
+                ? 'manufacturing_backend.plan.savedHelp'
+                : plan.bom
+                  ? 'manufacturing_backend.plan.bomHelp'
+                  : 'manufacturing_backend.plan.freeHelp',
+            )}
+            body={stack([
+              html`${trustedMarkup(
+                renderIsland(
+                  'backend.ket-grid',
+                  (props) => backendIslands['backend.ket-grid'].view!(props as never),
+                  { id: 'manufacturing-order-plan-grid', config: planGrid(_, plan) },
+                ),
+              )}`,
+              <RecordForm
+                id={PLAN_FORM}
+                action={action}
+                // Submitted without a button, the form saves: confirming is always a button's choice.
+                hidden={{ planForm: '1' }}
+                fields={
+                  plan.updateBom
+                    ? [
+                        {
+                          name: 'updateBom',
+                          label: _('manufacturing_backend.plan.updateBom'),
+                          help: _('manufacturing_backend.plan.updateBomHelp'),
+                          type: 'checkbox',
+                        },
+                      ]
+                    : []
+                }
+                submit={_('manufacturing_backend.action.saveChanges')}
+                submitVariant="secondary"
+                submitPlacement="external"
+              />,
+            ])}
+          />
+        ) : null,
         overused.length ? (
           <Notice
             tone="warning"
@@ -530,33 +868,132 @@ export const orderScreen = (
         recording ? (
           <Section
             title={_('manufacturing_backend.consume.title')}
+            description={_(
+              floor?.fixedLines
+                ? 'manufacturing_backend.consume.fixedHelp'
+                : floor?.prefill
+                  ? 'manufacturing_backend.consume.prefillHelp'
+                  : 'manufacturing_backend.consume.freeHelp',
+            )}
             body={stack([
               html`${trustedMarkup(
                 renderIsland(
                   'backend.ket-grid',
                   (props) => backendIslands['backend.ket-grid'].view!(props as never),
-                  { id: 'manufacturing-order-components', config: consumptionGrid(_, consumption) },
+                  {
+                    id: 'manufacturing-order-components',
+                    config: consumptionGrid(
+                      _,
+                      consumption,
+                      floor?.searchProducts === true,
+                      floor?.countPieces === true,
+                      { fixed: floor?.fixedLines === true, prefill: floor?.prefill === true },
+                    ),
+                  },
                 ),
               )}`,
               <RecordForm
                 id={CONSUME_FORM}
                 action={action}
                 hidden={{ action: 'consume' }}
-                fields={
-                  floor?.warning
+                fields={[
+                  // Sales names who on the floor reported the figures; the floor counted them itself
+                  // unless it says otherwise (M11).
+                  {
+                    name: 'reportedBy',
+                    label: _('manufacturing_backend.consume.reportedBy'),
+                    type: 'select',
+                    required: floor?.forSale === true,
+                    value: '',
+                    options: [
+                      {
+                        value: '',
+                        label: floor?.forSale
+                          ? _('manufacturing_backend.consume.chooseReporter')
+                          : _('manufacturing_backend.consume.selfCounted'),
+                      },
+                      ...(floor?.reporters ?? []).map((person) => ({ value: person.id, label: person.name })),
+                    ],
+                  },
+                  ...(floor?.warning
                     ? [
                         {
                           name: 'confirmOveruse',
                           label: _('manufacturing_backend.consume.confirmOveruse'),
-                          type: 'checkbox',
+                          type: 'checkbox' as const,
                         },
                       ]
-                    : []
-                }
+                    : []),
+                ]}
                 submit={_('manufacturing_backend.consume.record')}
                 submitVariant="primary"
               />,
             ])}
+          />
+        ) : null,
+        floor?.reports?.length ? (
+          // The design system's section, which takes the anchor a sale's "View report log" opens at.
+          <AnchoredSection
+            id="manufacturing-order-reports"
+            title={_('manufacturing_backend.reports.title')}
+            body={dataTable(_, {
+              rows: floor.reports,
+              id: (report) => report.id,
+              columns: [
+                {
+                  key: 'recordedAt',
+                  label: _('manufacturing_backend.reports.recordedAt'),
+                  cell: (report) =>
+                    formatDateTime(_.locale, Date.parse(report.recordedAt), {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }),
+                  priority: 'primary',
+                },
+                {
+                  key: 'recordedBy',
+                  label: _('manufacturing_backend.reports.recordedBy'),
+                  cell: (report) => report.recordedBy,
+                },
+                {
+                  key: 'reportedBy',
+                  label: _('manufacturing_backend.reports.reportedBy'),
+                  cell: (report) =>
+                    !report.forSale && report.reportedBy === report.recordedBy
+                      ? _('manufacturing_backend.consume.selfCounted')
+                      : report.reportedBy,
+                },
+                {
+                  key: 'pickingId',
+                  label: _('manufacturing_backend.reports.picking'),
+                  // A save that only changed lines issued nothing: the cell stays empty.
+                  cell: (report) => report.pickingId ?? '',
+                },
+                {
+                  key: 'lines',
+                  label: _('manufacturing_backend.reports.lines'),
+                  cell: (report) =>
+                    [
+                      ...(report.removed ?? []).map((product) =>
+                        _('manufacturing_backend.reports.removed', { product }),
+                      ),
+                      ...(report.added ?? []).map((product) =>
+                        _('manufacturing_backend.reports.added', { product }),
+                      ),
+                      ...report.lines.map((line) =>
+                        line.pieces == null
+                          ? `${line.product}: ${line.quantity} ${line.unit}`
+                          : _('manufacturing_backend.reports.linePieces', {
+                              product: line.product,
+                              quantity: line.quantity,
+                              unit: line.unit,
+                              pieces: line.pieces,
+                            }),
+                      ),
+                    ].join(' · '),
+                },
+              ],
+            })}
           />
         ) : null,
         open && (output.record || (output.close && produced > 0)) ? (
@@ -785,14 +1222,18 @@ export const orderScreen = (
             body={dataTable(_, {
               rows: workOrders,
               id: (work) => String(work.id),
-              rowHref: (work) => {
-                const target = new URL(action, 'http://ket.local')
-                target.pathname = `/admin/manufacturing/work/${encodeURIComponent(String(work.id))}`
-                target.search = target.searchParams.get('lang')
-                  ? `?lang=${target.searchParams.get('lang')}`
-                  : ''
-                return `${target.pathname}${target.search}`
-              },
+              // A reader who may not open an operation, as sales recording for the floor, sees no link.
+              rowHref:
+                floor?.workLinks === false
+                  ? undefined
+                  : (work) => {
+                      const target = new URL(action, 'http://ket.local')
+                      target.pathname = `/admin/manufacturing/work/${encodeURIComponent(String(work.id))}`
+                      target.search = target.searchParams.get('lang')
+                        ? `?lang=${target.searchParams.get('lang')}`
+                        : ''
+                      return `${target.pathname}${target.search}`
+                    },
               columns: [
                 {
                   key: 'name',
@@ -809,7 +1250,7 @@ export const orderScreen = (
                   key: 'actions',
                   label: _('manufacturing_backend.field.actions'),
                   cell: (work) => {
-                    const actions = workActions(_, work.state)
+                    const actions = floor?.may?.work === false ? [] : workActions(_, work.state)
                     return actions.length ? <RecordActions action={workAction(work)} actions={actions} /> : ''
                   },
                 },

@@ -9,6 +9,7 @@
 import { asc, defineFn, deleteFrom, eq, from, isNull, or } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Manifest } from '@ketvietlab/ketjs'
 import {
+  AUTHORIZATION_READ_EFFECTS,
   advanceAuthorizationRevision,
   authorizationFunctions,
   accessWorkflowFunctions,
@@ -38,7 +39,7 @@ export type LegacyPermissionCatalogueEntry = {
 
 const legacyReadAction = /^(list|get|count|report|forecast|permitted)/
 const legacyManageAction =
-  /^(save|create|clone|archive|grant|revoke|assign|unassign|set|issue|apply|manage|publish|rollback)/
+  /^(save|create|clone|archive|grant|revoke|assign|unassign|set|issue|apply|manage|publish|rollback|extendTemporaryRole)/
 
 const legacyTaskOf = (key: string): LegacyPermissionTask => {
   const action = key.split('.').at(-1) ?? key
@@ -582,19 +583,7 @@ export const roleFunctions: Record<string, FnSpec> = {
   permitted: defineFn({
     input: { userId: 'id' },
     output: { userId: 'id', functions: 'json?', superuser: 'bool' },
-    effects: [
-      'read:user.User',
-      'read:user.Role',
-      'read:user.Assignment',
-      'read:user.PolicyAssignment',
-      'read:user.Grant',
-      'read:user.GrantSource',
-      'read:user.Membership',
-      'read:user.BranchMembership',
-      'read:user.AuthorizationRevision',
-      'read:company.Company',
-      'read:company.Branch',
-    ],
+    effects: AUTHORIZATION_READ_EFFECTS,
     handler: async (ctx: Ctx, a) => {
       const list = await permittedFor(ctx, String(a.userId))
       return list === null

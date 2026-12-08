@@ -103,6 +103,7 @@ erDiagram
     text issuer
     text subject
     text email
+    bool emailVerified
     datetime lastLoginAt
   }
 
@@ -188,10 +189,20 @@ Role claim ngoài không trở thành Role/Grant cục bộ. Không lưu token t
   hoạt động cùng root branch; email verified mặc định là bắt buộc.
 - User tự tạo luôn là `internal`, không phải superuser, password null, chỉ nhận root
   branch của company cấu hình và Role mặc định nếu quản trị viên chọn rõ ràng.
+- Lúc tạo user, `lang` lấy từ claim `locale` (`vi-VN` → `vi`) nếu deployment có bộ chữ
+  của ngôn ngữ đó, `timezone` lấy từ claim `zoneinfo` nếu là múi giờ IANA hợp lệ; ngược
+  lại để trống, không đoán. Sau đó hai field này là của người dùng, đăng nhập không ghi đè.
 - User do chính provider tạo (`oauth:<code>:…`) thuộc về provider: mỗi lần đăng nhập
-  cập nhật `name` theo claim `name` và `email` theo email đã xác minh. Email chưa xác minh
-  hoặc claim thiếu không ghi đè giá trị cũ. User do quản trị viên tạo rồi link giữ nguyên
-  hồ sơ của họ.
+  cập nhật `email` theo email đã xác minh, và `name` khi claim `name` khác giá trị provider
+  gửi lần đăng nhập trước (`ExternalIdentity.displayName`). Tên người dùng tự sửa trong
+  KetSuite vì vậy được giữ cho tới khi tên ở provider đổi. Email chưa xác minh hoặc claim
+  thiếu không ghi đè giá trị cũ. User do quản trị viên tạo rồi link giữ nguyên hồ sơ của họ.
+- `ExternalIdentity.emailVerified` ghi claim `email_verified` của lần đăng nhập gần nhất,
+  để màn hình tài khoản hiển thị trạng thái xác minh mà không gọi API của provider. Cột
+  nullable, thêm không backfill: identity có từ trước giữ `null` tới lần đăng nhập kế tiếp.
+- Identity có từ trước chưa lưu `displayName` thì không có gì để so: lần đăng nhập kế tiếp
+  nhận tên theo claim. Với deployment đã đồng bộ tên mỗi lần đăng nhập (vd. KétView), từ nay
+  tên chỉ đổi khi tên ở provider đổi.
 - Provider claim không bao giờ trở thành KetSuite function permission. Permission
   vẫn chỉ đến từ ordinary Role/Grant rows.
 

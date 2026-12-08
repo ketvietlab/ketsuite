@@ -4,13 +4,16 @@ import { encodeListState } from '@ketvietlab/ketjs'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import type { FilterNode, Row } from '@ketvietlab/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
-import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search.ts'
-import type { TagAnswer, TagModalData } from '../packages/ketsuite/src/modules/product_backend/tags/shared.ts'
-import type { TemplateModalData } from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
-import { templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/list/read.ts'
-import type { VariantAnswer } from '../packages/ketsuite/src/modules/product_backend/variants/read.ts'
+import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search/search.ts'
+import type {
+  TagAnswer,
+  TagModalData,
+} from '../packages/ketsuite/src/modules/product_backend/screens/tags/types.ts'
+import type { TemplateModalData } from '../packages/ketsuite/src/modules/product_backend/screens/template/types.ts'
+import { productTemplateDefinition as templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/template/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
+import type { VariantAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/variants/read.ts'
 
 const rule = (operator = 'equals', value?: string | string[], field = 'tagId'): FilterNode =>
   ({ kind: 'rule', field, operator, ...(value === undefined ? {} : { value }) }) as FilterNode
@@ -252,7 +255,7 @@ test('P42 product multi-select submits the complete refused draft and omits lock
   const { call } = await catalogue(t)
   const data = (await call('product.templateModalContext', { id: 'a', locale: 'en' }))
     .data as TemplateModalData
-  const context: RecordModalContext<TemplateModalData> = {
+  const context: RecordContext<TemplateModalData> = {
     id: 'a',
     kind: 'product.template',
     creating: false,

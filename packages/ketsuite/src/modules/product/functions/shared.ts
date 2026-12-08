@@ -1,7 +1,7 @@
 import { KetError } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { effectiveFunctionKeys } from '../../user/authorization.ts'
-import { fold } from '../text-fold.ts'
+import { fold } from '../search/text-fold.ts'
 
 /**
  * The field groups of a product record and the function whose grant opens each.

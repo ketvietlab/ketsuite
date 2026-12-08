@@ -21,6 +21,6 @@ not change the KetJS dependency graph, zero-dependency audit, or runtime artifac
 
 ## Theme contract
 
-`src/styles/ketsuite.css` maps KetSuite color roles directly to Starlight custom properties. Light
+`src/styles/faifosuite.css` maps KetSuite color roles directly to Starlight custom properties. Light
 and dark modes share the KetSuite backend's indigo accent, warm-neutral canvas, borders, and corner
 radii. The current SVG logo is a placeholder, not a final brand asset.

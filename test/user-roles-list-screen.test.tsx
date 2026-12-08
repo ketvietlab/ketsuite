@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import type { SearchFilterConfig } from '@ketvietlab/design-system'
+import type { SearchFilterConfig } from 'faifo-design'
 import {
   roleGridRow,
   roleListProps,
@@ -88,7 +88,7 @@ test('roles list: the server renders the title, the guide and the islands in the
   )
   assert.match(controls, /data-island="backend\.row-list-controls"[\s\S]*?data-ui="search-filter"/)
   const body = html.slice(html.indexOf('data-ui="list-page-body"'))
-  assert.match(body, /data-island="backend\.row-list"[\s\S]*?data-ui="kt-placeholder"/)
+  assert.match(body, /data-island="backend\.row-list"[\s\S]*?data-ui="ft-placeholder"/)
   assert.doesNotMatch(html, /Operational manager/, 'no role is rendered on the server')
   assert.match(html, /data-island="backend\.row-list-footer"/)
   // The page's guide, Markdown and diagram rendered on the server.
@@ -105,13 +105,13 @@ test('roles list: a role opens in its record modal, with its counts and its heal
   assert.deepEqual(shownRows(list.html()), ['manager/a'])
   assert.match(
     list.html(),
-    /data-ui="kt-row-link"[^>]*href="\/admin\/roles\?lang=en&amp;record=user\.role%3Amanager%2Fa"/,
+    /data-ui="ft-row-link"[^>]*href="\/admin\/roles\?lang=en&amp;record=user\.role%3Amanager%2Fa"/,
   )
   assert.doesNotMatch(list.html(), />v2</)
   assert.match(list.html(), /data-col="assignments"[\s\S]*?4/)
   assert.match(list.html(), /data-col="areas"[\s\S]*?3/)
   // Roles are run by Két Việt: nothing to check a row for.
-  assert.doesNotMatch(list.html(), /data-ui="kt-row-select"/)
+  assert.doesNotMatch(list.html(), /data-ui="ft-row-select"/)
   assert.match(list.html(), /user_backend\.roles\.stale/)
   assert.match(list.html(), /user_backend\.roles\.announce/, 'the live region speaks of roles')
 })

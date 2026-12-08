@@ -1,13 +1,5 @@
 import { effect, type IslandController } from '@ketvietlab/ketjs-view'
-import {
-  createSearchFilterView,
-  Button,
-  KetTable,
-  ListChrome,
-  Notice,
-  Stack,
-  Text,
-} from '@ketvietlab/design-system'
+import { createSearchFilterView, Button, FaifoTable, ListChrome, Notice, Stack, Text } from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { REPLENISHMENT_PATH, replenishmentHref, replenishmentQuery } from './shared.ts'
@@ -158,7 +150,7 @@ function createBundle(props: ReplenishmentProps) {
                 />
               ) : null,
               failed() && !answer ? null : (
-                <KetTable<ReplenishmentRow>
+                <FaifoTable<ReplenishmentRow>
                   columns={[
                     'product',
                     'location',
@@ -223,7 +215,7 @@ function createBundle(props: ReplenishmentProps) {
       window.addEventListener('online', () => store.retry(), { signal: ctx.lifetime })
       window.addEventListener('offline', () => store.retry(), { signal: ctx.lifetime })
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           const detail = (event as CustomEvent).detail
           if (!detail?.kind || String(detail.kind).startsWith('stock.')) {

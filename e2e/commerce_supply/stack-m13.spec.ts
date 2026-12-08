@@ -12,9 +12,12 @@ const record = (page: Page) => page.locator('[data-ui="record-page"]')
 const main = (page: Page) => page.locator('main')
 const row = (page: Page, text: string | RegExp) => main(page).getByRole('row').filter({ hasText: text })
 const term = (page: Page, name: string) => record(page).locator(`dt:text-is("${name}") + dd`)
-/** Picks a record from a DS relation picker by its field's name. */
-const pick = async (scope: Locator, field: string, option: string) => {
-  await scope.getByRole('button', { name: field, exact: true }).click()
+/**
+ * Picks a record from a DS relation picker by its field's name: a single picker is a combobox,
+ * a multiple one a button.
+ */
+const pick = async (scope: Locator, field: string, option: string, multiple = false) => {
+  await scope.getByRole(multiple ? 'button' : 'combobox', { name: field, exact: true }).click()
   await scope.page().getByRole('option', { name: option, exact: true }).click()
 }
 const QUOTE = '/admin/sales/quotations/quote-reprice'
@@ -40,7 +43,7 @@ test('D11 D12 a customer over its limit is flagged on the list, its page and its
   await record(page).getByRole('button', { name: 'Sửa hạn mức và điều khoản' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Hạn mức công nợ').fill('1000000')
-  await dialog.getByRole('button', { name: 'Lưu hạn mức' }).click()
+  await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(record(page).getByRole('status').filter({ hasText: 'Vượt hạn mức' })).toHaveCount(0)
   await expect(record(page).getByText('1.000.000 ₫')).toBeVisible()
@@ -75,7 +78,7 @@ test('D15 a tag made behind the gear goes on a quotation, which a search by the 
   await settled(page)
   await record(page).getByRole('button', { name: 'Sửa thẻ', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Sửa thẻ' })
-  await pick(dialog, 'Thẻ', 'Khách sỉ')
+  await pick(dialog, 'Thẻ', 'Khách sỉ', true)
   await dialog.getByRole('button', { name: 'Lưu thẻ', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(term(page, 'Thẻ')).toHaveText('Khách sỉ')

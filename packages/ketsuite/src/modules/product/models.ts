@@ -75,6 +75,8 @@ export const models: Record<string, ModelDef> = {
       created: 'bool',
       changed: 'bool',
       variantIds: 'json',
+      // Old and new values of the fields the receipt names: [{ field, before, after }].
+      changes: 'json?',
     },
     indexes: { imported_product: { fields: ['templateId', 'importId'] } },
   },

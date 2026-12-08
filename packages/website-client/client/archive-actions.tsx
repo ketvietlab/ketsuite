@@ -1,5 +1,5 @@
-import { Menu, ModalSheet, Button, ActionGroup, Notice, Stack } from '@ketvietlab/design-system'
-import type { ActionVariant, MenuEntry } from '@ketvietlab/design-system'
+import { Menu, ModalSheet, Button, ActionGroup, Notice, Stack } from 'faifo-design'
+import type { ActionVariant, MenuEntry } from 'faifo-design'
 import type { StudioContext, View } from './types.ts'
 
 const RETURN_FOCUS = '[data-ui="menu-trigger"], button[name="website-archive-open"]'

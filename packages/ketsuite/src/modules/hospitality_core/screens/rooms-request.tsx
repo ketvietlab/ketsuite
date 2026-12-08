@@ -1,15 +1,8 @@
 import { collectionPages, renderHospitalityCollection } from './collection-page.tsx'
-import {
-  integer,
-  operationErrors,
-  randomUUID,
-  readForm,
-  renderRooms,
-  seeOther,
-  text,
-} from './request-shared.tsx'
+import { integer, operationErrors, readForm, renderRooms, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
 import type { RouteEntry } from '@ketvietlab/ketjs'
+import { hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestRooms: RouteEntry =
   (ctx: ServeContext): Route =>
@@ -27,13 +20,24 @@ export const hospitalityRequestRooms: RouteEntry =
     const form = await readForm(req)
     const operation = form.operation?.trim()
     const propertyId = form.propertyId?.trim() || ''
+    const writer =
+      operation === 'save-building' ? 'saveBuilding' : operation === 'save-floor' ? 'saveFloor' : null
+    if (!writer) return text('unknown action', { status: 400 })
+    if (!(await ctx.allows(`hospitality_core.${writer}`, url, req))) return text('Forbidden', { status: 403 })
+    if (!form.id?.trim() || !form.requestKey?.trim())
+      return text(ctx.translate(ctx.localeOf(url, req))('hospitality_core.validation.request_key'), {
+        status: 400,
+      })
     let result: OperationResult
     let status: string
     if (operation === 'save-building') {
       result = (await ctx.call(
         'hospitality_core.saveBuilding',
         {
-          id: randomUUID(),
+          id: form.id.trim(),
+          expectedVersion: Number(form.expectedVersion ?? 0),
+          expectedPropertyVersion: Number(form.expectedPropertyVersion ?? 0),
+          requestKey: form.requestKey,
           propertyId,
           code: form.code?.trim() || '',
           name: form.name?.trim() || '',
@@ -47,7 +51,10 @@ export const hospitalityRequestRooms: RouteEntry =
       result = (await ctx.call(
         'hospitality_core.saveFloor',
         {
-          id: randomUUID(),
+          id: form.id.trim(),
+          expectedVersion: Number(form.expectedVersion ?? 0),
+          expectedPropertyVersion: Number(form.expectedPropertyVersion ?? 0),
+          requestKey: form.requestKey,
           propertyId,
           buildingId: form.buildingId?.trim() || '',
           code: form.code?.trim() || '',
@@ -59,7 +66,7 @@ export const hospitalityRequestRooms: RouteEntry =
       )) as OperationResult
       status = 'floor-created'
     } else return text('unknown action', { status: 400 })
-    if (!result.ok) return renderRooms(ctx, url, req, operationErrors(ctx, url, req, result))
+    if (!result.ok) return renderRooms(ctx, url, req, operationErrors(ctx, url, req, result), form)
     const query = new URLSearchParams({ property: propertyId, status, lang: ctx.localeOf(url, req) })
-    return seeOther(`/admin/hospitality/rooms?${query.toString()}`)
+    return seeOther(hospitalityScopedHref(url, `/admin/hospitality/rooms?${query.toString()}`))
   }

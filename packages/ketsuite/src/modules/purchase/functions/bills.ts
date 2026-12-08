@@ -38,13 +38,6 @@ export async function createVendorBillHandler(ctx: Ctx, args: Record<string, unk
     return invalid('expenseAccountId', 'an expense account is required')
   if (payable?.accountType !== 'liability_payable')
     return invalid('payableAccountId', 'a payable account is required')
-  type Billable = {
-    line: Row
-    quantity: string
-    subtotal: string
-    taxAmount: string
-    shares: Array<TaxShare & { accountId: unknown }>
-  }
   const collect = async (scoped: Ctx): Promise<Billable[] | ReturnType<typeof invalid>> => {
     const billable: Billable[] = []
     for (const line of await scoped.db.select('purchase.OrderLine', { orderId: args.orderId })) {
@@ -60,29 +53,9 @@ export async function createVendorBillHandler(ctx: Ctx, args: Record<string, unk
       // at once cannot both bill the same quantity.
       const quantity = subtractDecimals(basis, await billedQuantity(scoped, line.id))
       if (decimalSign(quantity) <= 0) continue
-      const quote = await quoteTaxLineForPosting(scoped, {
-        taxIds: line.taxId ? [line.taxId] : [],
-        quantity,
-        priceUnit: line.priceUnit,
-        discount: line.discount,
-        taxUse: 'purchase',
-      })
-      if (quote.ok !== true) return invalid('taxId', String(quote.errors[0]?.message ?? 'invalid tax'))
-      const shares: Array<TaxShare & { accountId: unknown }> = []
-      for (const share of quote.shares) {
-        if (moneyMinor(share.amount, quote.scale) === 0n) continue
-        const accountId = (quote.shares.length === 1 ? args.taxAccountId : null) ?? share.accountId
-        if (!accountId || !(await scoped.db.select('account.Account', { id: accountId }))[0])
-          return invalid('taxAccountId', 'a valid tax account is required')
-        shares.push({ ...share, accountId })
-      }
-      billable.push({
-        line,
-        quantity,
-        subtotal: quote.amountUntaxed,
-        taxAmount: quote.amountTax,
-        shares,
-      })
+      const item = await quoteVendorBillItem(scoped, line, quantity, order, args.taxAccountId)
+      if ('ok' in item) return item
+      billable.push(item)
     }
     return billable
   }
@@ -105,7 +78,6 @@ export async function createVendorBillHandler(ctx: Ctx, args: Record<string, unk
       scale,
     )
     total = untaxed + tax
-    const zero = minorText(0n, scale)
     // Accounting stamps its journal sequence when the bill is posted; until
     // then a draft showed its raw identifier, so the buyer's own screen
     // listed a UUID where a document number belongs. An order can be billed
@@ -114,6 +86,7 @@ export async function createVendorBillHandler(ctx: Ctx, args: Record<string, unk
     const draftNumber =
       (await tx.db.select('account.Move', { ref: order.name, journalId: args.journalId })).length + 1
     const move: Row = {
+      taxPriceMode: order.taxPriceMode ?? null,
       id: args.id,
       name: `${String(order.name)}/${String(draftNumber)}`,
       ref: order.name,
@@ -133,83 +106,8 @@ export async function createVendorBillHandler(ctx: Ctx, args: Record<string, unk
       postedAt: null,
       revision: 0,
     }
-    const moveLines: Row[] = []
-    let sequence = 10
-    for (const item of billable) {
-      const baseId = `${String(args.id)}:${String(item.line.id)}`
-      const subtotal = minorText(moneyMinor(item.subtotal, scale), scale)
-      moveLines.push({
-        id: baseId,
-        moveId: args.id,
-        name: item.line.name,
-        accountId: args.expenseAccountId,
-        partnerId: order.partnerId,
-        productId: item.line.productId,
-        productUomId: item.line.productUomId,
-        quantity: item.quantity,
-        priceUnit: item.line.priceUnit,
-        discount: item.line.discount,
-        taxId: item.line.taxId,
-        debit: subtotal,
-        credit: zero,
-        balance: subtotal,
-        dateMaturity: null,
-        displayType: null,
-        reconciled: false,
-        amountResidual: zero,
-        sequence,
-        purchaseLineId: item.line.id,
-      })
-      sequence += 10
-      for (const share of item.shares) {
-        const amount = minorText(moneyMinor(share.amount, scale), scale)
-        moveLines.push({
-          id: `${baseId}:tax:${String(share.taxId)}`,
-          moveId: args.id,
-          name: share.name,
-          accountId: share.accountId,
-          partnerId: order.partnerId,
-          productId: null,
-          productUomId: null,
-          quantity: '1',
-          priceUnit: amount,
-          discount: '0',
-          taxId: share.taxId,
-          debit: amount,
-          credit: zero,
-          balance: amount,
-          dateMaturity: null,
-          displayType: null,
-          reconciled: false,
-          amountResidual: zero,
-          sequence: sequence++,
-          purchaseLineId: item.line.id,
-        })
-      }
-    }
-    const totalText = minorText(total, scale)
-    moveLines.push({
-      id: `${String(args.id)}:counterpart`,
-      moveId: args.id,
-      name: order.name,
-      accountId: args.payableAccountId,
-      partnerId: order.partnerId,
-      productId: null,
-      productUomId: null,
-      quantity: '1',
-      priceUnit: totalText,
-      discount: '0',
-      taxId: null,
-      debit: zero,
-      credit: totalText,
-      balance: negateDecimalText(totalText),
-      dateMaturity: invoiceDate,
-      displayType: null,
-      reconciled: false,
-      amountResidual: totalText,
-      sequence: sequence + 10,
-      purchaseLineId: null,
-    })
+    const built = buildVendorBillLines(move, billable, args.expenseAccountId, args.payableAccountId)
+    const moveLines = built.lines
     await insertDraftMove(tx, { move, lines: moveLines })
     await refreshBilled(tx, args.orderId)
     await refreshInvoiceStatus(tx, args.orderId)
@@ -242,6 +140,7 @@ export const billsFunctions: Record<string, FnSpec> = {
       'read:account.Journal',
       'read:stock.AccountingSetting',
       'read:account.Account',
+      'read:account.Defaults',
       'read:account.Tax',
       'read:account.Move',
       'read:account.MoveLine',
@@ -255,4 +154,153 @@ export const billsFunctions: Record<string, FnSpec> = {
     agent: true,
     handler: createVendorBillHandler,
   }),
+}
+
+export type Billable = {
+  accountId?: unknown
+  line: Row
+  quantity: string
+  subtotal: string
+  taxAmount: string
+  shares: Array<TaxShare & { accountId: unknown }>
+}
+
+export function buildVendorBillLines(
+  move: Row,
+  billable: Billable[],
+  expenseAccountId: unknown,
+  payableAccountId: unknown,
+) {
+  const scale = scaleOf(move.currency)
+  const untaxed = sumMoneyMinor(
+    billable.map((item) => item.subtotal),
+    scale,
+  )
+  const tax = sumMoneyMinor(
+    billable.map((item) => item.taxAmount),
+    scale,
+  )
+  const total = untaxed + tax
+  const zero = minorText(0n, scale)
+  const moveLines: Row[] = []
+  let sequence = 10
+  for (const item of billable) {
+    const baseId = `${String(move.id)}:${String(item.line.id)}`
+    const subtotal = minorText(moneyMinor(item.subtotal, scale), scale)
+    moveLines.push({
+      id: baseId,
+      moveId: move.id,
+      name: item.line.name,
+      accountId: item.accountId ?? expenseAccountId,
+      partnerId: move.partnerId,
+      productId: item.line.productId,
+      productUomId: item.line.productUomId,
+      quantity: item.quantity,
+      priceUnit: item.line.priceUnit,
+      discount: item.line.discount,
+      taxId: item.line.taxId,
+      debit: subtotal,
+      credit: zero,
+      balance: subtotal,
+      dateMaturity: null,
+      displayType: null,
+      reconciled: false,
+      amountResidual: zero,
+      sequence,
+      purchaseLineId: item.line.id,
+    })
+    sequence += 10
+    for (const share of item.shares) {
+      const amount = minorText(moneyMinor(share.amount, scale), scale)
+      moveLines.push({
+        id: `${baseId}:tax:${String(share.taxId)}`,
+        moveId: move.id,
+        name: share.name,
+        accountId: share.accountId,
+        partnerId: move.partnerId,
+        productId: null,
+        productUomId: null,
+        quantity: '1',
+        priceUnit: amount,
+        discount: '0',
+        taxId: share.taxId,
+        debit: amount,
+        credit: zero,
+        balance: amount,
+        dateMaturity: null,
+        displayType: null,
+        reconciled: false,
+        amountResidual: zero,
+        sequence: sequence++,
+        purchaseLineId: item.line.id,
+      })
+    }
+  }
+  const totalText = minorText(total, scale)
+  moveLines.push({
+    id: `${String(move.id)}:counterpart`,
+    moveId: move.id,
+    name: move.ref,
+    accountId: payableAccountId,
+    partnerId: move.partnerId,
+    productId: null,
+    productUomId: null,
+    quantity: '1',
+    priceUnit: totalText,
+    discount: '0',
+    taxId: null,
+    debit: zero,
+    credit: totalText,
+    balance: negateDecimalText(totalText),
+    dateMaturity: move.invoiceDate,
+    displayType: null,
+    reconciled: false,
+    amountResidual: totalText,
+    sequence: sequence + 10,
+    purchaseLineId: null,
+  })
+
+  return {
+    lines: moveLines,
+    totals: {
+      amountUntaxed: minorText(untaxed, scale),
+      amountTax: minorText(tax, scale),
+      amountTotal: minorText(total, scale),
+    },
+  }
+}
+
+/** Tax quotation is shared by creation and the draft bill grid, including explicit posting accounts. */
+export async function quoteVendorBillItem(
+  ctx: Ctx,
+  line: Row,
+  quantity: string,
+  document: Row,
+  taxAccountId?: unknown,
+  accounts?: Map<string, unknown>,
+): Promise<Billable | ReturnType<typeof invalid>> {
+  const quote = await quoteTaxLineForPosting(
+    ctx,
+    {
+      taxIds: line.taxId ? [line.taxId] : [],
+      quantity,
+      priceUnit: line.priceUnit,
+      discount: line.discount,
+      taxUse: 'purchase',
+    },
+    { document },
+  )
+  if (quote.ok !== true) return invalid('taxId', String(quote.errors[0]?.message ?? 'invalid tax'))
+  const shares: Array<TaxShare & { accountId: unknown }> = []
+  for (const share of quote.shares) {
+    if (moneyMinor(share.amount, quote.scale) === 0n) continue
+    const accountId =
+      accounts?.get(String(share.taxId)) ??
+      (quote.shares.length === 1 ? taxAccountId : null) ??
+      share.accountId
+    if (!accountId || !(await ctx.db.select('account.Account', { id: accountId }))[0])
+      return invalid('taxAccountId', 'a valid tax account is required')
+    shares.push({ ...share, accountId })
+  }
+  return { line, quantity, subtotal: quote.amountUntaxed, taxAmount: quote.amountTax, shares }
 }

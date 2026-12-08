@@ -7,7 +7,7 @@ import {
   EmptyState,
   FormattedMoney,
   Inline,
-  KetTable,
+  FaifoTable,
   LinkButton,
   ListChrome,
   Menu,
@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
   rowAnchorHref,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import type { PagedStore } from '../../../ui/client/paged-collection-store.ts'
 import {
@@ -398,9 +398,9 @@ export const reservationBookResults = (props: ReservationBookProps) => {
       phase = props.allowed ? store.phase() : 'denied',
       failed = FAILED.includes(phase)
     // A phone stacks each row into who, when, which room and in what state; the unit, source and total stay on
-    // the reservation's page (`tertiary`, KetTable stack contract).
+    // the reservation's page (`tertiary`, FaifoTable stack contract).
     const table = (
-      <KetTable
+      <FaifoTable
         maxBlockSize={maxBlockSize()}
         columns={[
           {

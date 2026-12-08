@@ -2,17 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { ModalSheet } from '@ketvietlab/design-system'
+import { ModalSheet } from 'faifo-design'
 import { modalSheet } from '@ketvietlab/ketsuite/backend'
 
-const forms = readFileSync('packages/design-system/src/patterns/modal-sheet/styles.css', 'utf8').replace(
+const forms = readFileSync('node_modules/faifo-design/dist/patterns/modal-sheet/styles.css', 'utf8').replace(
   /\s+/gu,
   ' ',
 )
 /** The body of one rule, matched from the start of its line so a selector that
  *  is the tail of a longer one does not answer for it. */
 const rule = (selector: string) => {
-  const at = forms.indexOf(`:where([data-kv-design-system]) ${selector} {`)
+  const at = forms.indexOf(`:where([data-faifo-design]) ${selector} {`)
   return at < 0 ? null : forms.slice(at, forms.indexOf('}', at))
 }
 
@@ -48,7 +48,7 @@ test('large dialog: width does not force a nearly full-screen height', () => {
   // Large is a width choice. A short form should remain a short dialog, while
   // genuinely long content grows until it reaches the viewport cap.
   assert.match(rule(SIZED) ?? '', /height: auto;/u)
-  assert.match(rule(DIALOG) ?? '', /max-height: calc\(100dvh - var\(--kv-space-12\)\);/u)
+  assert.match(rule(DIALOG) ?? '', /max-height: calc\(100dvh - var\(--faifo-space-12\)\);/u)
   assert.doesNotMatch(rule(SIZED) ?? '', /block-size: min\(1000px/u)
 })
 

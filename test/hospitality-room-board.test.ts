@@ -6,7 +6,7 @@ import {
 } from '../packages/ketsuite/src/modules/hospitality_core/calendar.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 const modules = [address, partner, company, storage, backend, uom, product, hospitalityCore]
@@ -16,7 +16,6 @@ test('Hospitality room board pages active rooms, keeps independent scoped previe
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (
     name: string,
     args: Record<string, unknown>,

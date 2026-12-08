@@ -3,8 +3,8 @@
 // Both are components rather than markup in a screen, because "empty" and "broken"
 // are the states most often written twice and styled once.
 
-import { EmptyState } from '@ketvietlab/design-system'
-import type { EmptyVisual } from '@ketvietlab/design-system'
+import { EmptyState } from 'faifo-design'
+import type { EmptyVisual } from 'faifo-design'
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 

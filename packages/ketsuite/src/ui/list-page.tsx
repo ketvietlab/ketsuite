@@ -8,7 +8,7 @@ import {
   LinkButton,
   ListPage as DesignSystemListPage,
   type ListPageProps as DesignSystemListPageProps,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { renderToString, type JSXChild, type TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Frame } from './layout.tsx'
 import { icon } from './icons.ts'
@@ -23,7 +23,8 @@ export type ListPageProps = Omit<DesignSystemListPageProps, 'context'> & Context
 
 /**
  * Compatibility composition accepts nested inline layouts and extension fragments.
- * Only known bulk forms and empty inline wrappers are ignored; every other element
+ * Only known bulk forms and empty inline wrappers (with any data-* layout attributes,
+ * such as the gap `inline()` sets) are ignored; every other element
  * or text counts as an extra action. Rendering normalises arrays and fragment markers.
  */
 const hasNonBulkActions = (actions: JSXChild): boolean => {
@@ -33,7 +34,7 @@ const hasNonBulkActions = (actions: JSXChild): boolean => {
     .replace(/<form\b(?=[^>]*\bdata-ui="bulk-form")[^>]*>[\s\S]*?<\/form>/g, '')
   let remaining = markup
   for (;;) {
-    const next = remaining.replace(/<div data-ui="inline">\s*<\/div>/g, '')
+    const next = remaining.replace(/<div data-ui="inline"(?:\s+data-[\w-]+="[^"]*")*>\s*<\/div>/g, '')
     if (next === remaining) return remaining.trim().length > 0
     remaining = next
   }

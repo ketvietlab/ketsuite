@@ -95,8 +95,17 @@ test('modal guard: an unedited modal closes without asking', () => {
 })
 
 test('modal guard: it runs on every way out, before the navigation layer', () => {
-  // Escape, the X and the backdrop are three doors out of the same room.
-  assert.match(island, /if \(!mayLeaveModal\(modal\)\) return\n/u)
+  // Escape, the X and the backdrop are three doors out of the same room. The confirm is
+  // the native draft dialog, which answers later: each door stops first and only goes
+  // through once the reader accepts (the click and the Escape handlers).
+  assert.equal(
+    [
+      ...island.matchAll(
+        /void mayLeaveModal\(modal, signal\)\.then\(\(accepted\) => \{\n\s+if \(accepted\)/gu,
+      ),
+    ].length,
+    2,
+  )
   assert.match(island, /'\[data-ui="modal-close"\], \[data-ui="modal-backdrop"\], a\[data-ui="tab"\]'/u)
   // Capture phase: the close controls are ordinary links, so the guard has to
   // see the click before whatever handles navigation does. Formatting moves, so

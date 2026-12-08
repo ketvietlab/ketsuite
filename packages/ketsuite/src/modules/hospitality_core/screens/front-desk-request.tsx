@@ -1,4 +1,4 @@
-import { RecordForm } from '@ketvietlab/design-system'
+import { RecordForm } from 'faifo-design'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import { adminPage, frontDeskScreen, text } from './request-shared.tsx'
 import type { Route, ServeContext } from './request-shared.tsx'

@@ -20,7 +20,7 @@ Applying a quotation template is limited to unlocked local draft/sent quotations
 
 ## Native screens
 
-Settings → Sales templates is a paged collection with company/branch/locale in request and return links. Initial HTML contains the frame/loading state, not records. Controls/results/footer share the paged collection store, including stale-request cancellation, history, retry and retained-result dimming. Metadata responses contain no line arrays. The record uses `RecordPage`, one Save, shared KetGrid and native confirmation for archive; teams and owner are visible, owner is read-only. Changing kind during creation uses `recordStateSelectControl` so quotation-only fields and nested-section actions disappear for section templates.
+Settings → Sales templates is a paged collection with company/branch/locale in request and return links. Initial HTML contains the frame/loading state, not records. Controls/results/footer share the paged collection store, including stale-request cancellation, history, retry and retained-result dimming. Metadata responses contain no line arrays. The record uses `RecordPage`, one Save, shared FaifoGrid and native confirmation for archive; teams and owner are visible, owner is read-only. Changing kind during creation uses `recordStateSelectControl` so quotation-only fields and nested-section actions disappear for section templates.
 
 Sales order pages/modal share the section menu, template pickers and commands. Pending parent drafts block copying/applying templates; dialogs never silently discard them. Overwrite and quotation replacement use the shared confirmation dialog. All wording and screen Help are VI/EN.
 

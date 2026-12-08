@@ -1,14 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-  translator,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter, translator } from '@ketvietlab/ketjs'
 import type { Adapter, KetError, Row } from '@ketvietlab/ketjs'
 import { product, uom } from '@ketvietlab/ketsuite'
 
@@ -24,7 +16,6 @@ async function boot(): Promise<Adapter> {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions([uom, product])
   return db
 }
 
