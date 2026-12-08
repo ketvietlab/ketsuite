@@ -335,31 +335,48 @@ export const openingFunctions: Record<string, FnSpec> = {
     idempotent: true,
     agent: true,
     handler: async (ctx, args) => {
-      const batch = (await ctx.db.select('account.OpeningBatch', { id: args.id }))[0]
-      if (!batch) return failure(issue('id', 'openingBatchMissing', 'opening batch does not exist'))
-      if (batch.state === 'posted') return { ok: true, id: batch.id, moveId: batch.moveId }
-      if (batch.state !== 'validated')
-        return failure(issue('state', 'openingBatchState', 'only a validated opening batch can be posted'))
-      if (args.expectedRevision != null && Number(args.expectedRevision) !== Number(batch.revision))
-        return failure(
-          issue('expectedRevision', 'openingConcurrent', 'opening batch changed; review and retry'),
-        )
-      const posted = await postMoveById(ctx, batch.moveId)
-      if (posted.ok !== true) return posted
-      const changed = await ctx.db.compareAndSet(
-        'account.OpeningBatch',
-        { id: batch.id },
-        { revision: batch.revision },
-        { state: 'posted', postedAt: now(), revision: Number(batch.revision) + 1 },
-      )
-      if (!('dryRun' in changed) && !changed.matched) {
-        const settled = (await ctx.db.select('account.OpeningBatch', { id: batch.id }))[0]
-        if (settled?.state !== 'posted')
-          return failure(
-            issue('expectedRevision', 'openingConcurrent', 'opening batch changed; review and retry'),
-          )
+      class Refused extends Error {
+        readonly result: Row
+        constructor(result: Row) {
+          super('Opening posting refused')
+          this.result = result
+        }
       }
-      return { ok: true, id: batch.id, moveId: batch.moveId }
+      try {
+        return await ctx.tx(async (tx) => {
+          const batch = (await tx.db.select('account.OpeningBatch', { id: args.id }))[0]
+          if (!batch) return failure(issue('id', 'openingBatchMissing', 'opening batch does not exist'))
+          if (batch.state === 'posted') return { ok: true, id: batch.id, moveId: batch.moveId }
+          if (batch.state !== 'validated')
+            return failure(
+              issue('state', 'openingBatchState', 'only a validated opening batch can be posted'),
+            )
+          if (args.expectedRevision != null && Number(args.expectedRevision) !== Number(batch.revision))
+            return failure(
+              issue('expectedRevision', 'openingConcurrent', 'opening batch changed; review and retry'),
+            )
+          // Claim before posting, also serializing with stock's atomic opening import.
+          const claimed = await tx.db.compareAndSet(
+            'account.OpeningBatch',
+            { id: batch.id },
+            { revision: batch.revision, state: 'validated' },
+            { revision: Number(batch.revision) + 1 },
+          )
+          if (!('dryRun' in claimed) && !claimed.matched)
+            throw new Refused(
+              failure(
+                issue('expectedRevision', 'openingConcurrent', 'opening batch changed; review and retry'),
+              ),
+            )
+          const posted = await postMoveById(tx, batch.moveId, undefined, { inTransaction: true })
+          if (posted.ok !== true) throw new Refused(posted)
+          await tx.db.update('account.OpeningBatch', { id: batch.id }, { state: 'posted', postedAt: now() })
+          return { ok: true, id: batch.id, moveId: batch.moveId }
+        })
+      } catch (error) {
+        if (error instanceof Refused) return error.result
+        throw error
+      }
     },
   }),
 }

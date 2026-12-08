@@ -20,6 +20,8 @@ export const newPartnerScreen = (
   errors?: string[],
   locale = '',
   parentControl?: JSXChild,
+  /** Roles ticked when the screen opens: the context it was opened from, or what was posted. */
+  roles: ReadonlySet<string> = new Set(['customer']),
 ): TemplateResult =>
   shell(
     _,
@@ -71,6 +73,7 @@ export const newPartnerScreen = (
                         name: role,
                         value: '1',
                         label: _(`partner.role.${role}`),
+                        checked: roles.has(role),
                       })),
                     },
                     {

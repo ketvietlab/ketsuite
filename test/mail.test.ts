@@ -1,14 +1,7 @@
 import { mailWithTargets } from '@ketvietlab/ketsuite'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Ctx, Row } from '@ketvietlab/ketjs'
 import { company, partner, storage, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -162,7 +155,6 @@ async function boot(): Promise<Adapter> {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   for (const [id, name] of [
     ['p-author', 'Author'],
     ['p-internal', 'Internal recipient'],

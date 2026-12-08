@@ -1,7 +1,7 @@
 // Shapes the Studio shares between its island, its screens and extension instances. Server
 // payloads are typed where they are read; these are only the ones every screen meets.
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import type { Tone } from '@ketvietlab/design-system'
+import type { Tone } from 'faifo-design'
 
 export type { Tone }
 
@@ -88,7 +88,7 @@ export type NavigateOptions = { replace?: boolean }
 
 /** Shared with every screen and extension instance. Nothing here grants authority. */
 export type StudioContext = {
-  applications?: import('@ketvietlab/design-system').AppSwitcherProps
+  applications?: import('faifo-design').AppSwitcherProps
   tr: (key: string, params?: Record<string, string | number>) => string
   call: Call
   uploadImage: ImageUpload

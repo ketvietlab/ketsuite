@@ -24,6 +24,7 @@ export const permissions = {
     setComboActive: ['configure', 'configure', 'product.configuration-audit'],
     listTags: ['read', 'view'],
     saveTag: ['configure', 'configure', 'product.configuration-audit'],
+    createTag: ['configure', 'configure', 'product.configuration-audit'],
     setTagActive: ['configure', 'configure', 'product.configuration-audit'],
     addProductUom: ['operate', 'operate'],
     addTemplateUom: ['operate', 'operate'],

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
-import { validSaleLine } from '../packages/ketsuite/src/modules/sale/free-lines.ts'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
+import { validSaleLine } from '../packages/ketsuite/src/modules/sale/line/free-lines.ts'
 
 test('D25 full-width tags leave the editable description unchanged', () => {
   const row = { id: 's', kind: 'section', name: 'Equipment', optional: true }
-  const options = ketGridOptions({
+  const options = faifoGridOptions({
     label: 'Lines',
     rows: [row],
     columns: [{ key: 'name', label: 'Description', editable: true }],
@@ -30,7 +30,7 @@ test('D25 distinguishes structural rows, zero and negative quantities', () => {
 
 test('D25 native optional dialog blocks pending parent edits and preserves checked selections', async () => {
   const { saleOrderModalDefinition } = await import(
-    '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+    '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
   )
   const { renderToString, html: template } = await import('@ketvietlab/ketjs-view')
   const c = {

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { json, text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 
 /** Read through public functions so live company, branch and grant checks remain authoritative. */
 export const purchaseOrderContext =
@@ -27,6 +27,7 @@ export const purchaseOrderContext =
       'sendRfq',
       'confirmOrder',
       'approveOrder',
+      'finalApproveOrder',
       'resetToDraft',
       'syncReceipts',
       'receiveOrderReceipt',
@@ -71,6 +72,7 @@ export const purchaseOrderContext =
       validityDate: date(record.validityDate),
       amountTotal: formatMoney(translator, record.amountTotal, record.currency),
     }
+    const receipts = pickingTypes.filter((row) => row.code === 'incoming' && row.active !== false)
     const manifest = await ctx.live(req)
     const messages = Object.fromEntries(
       Object.entries(manifest.messages?.[lang] ?? {}).filter(
@@ -88,19 +90,28 @@ export const purchaseOrderContext =
             priceUnitLabel: formatMoney(translator, row.priceUnit, record.currency),
           })),
           partnerName: partners.find((row) => row.id === record.partnerId)?.name ?? record.partnerId,
+          // T-27: a new order receives through the company's only receipt type, as a quotation starts in
+          // its only warehouse; whoever has several picks one.
+          ...(creating && receipts.length === 1 ? { pickingTypeId: receipts[0]!.id } : {}),
         },
         permissions,
         choices: {
           partners,
           variants,
           units,
-          pickingTypes: pickingTypes.filter((row) => row.code === 'incoming'),
+          pickingTypes: receipts,
           journals,
           accounts,
-          taxes,
+          taxes: taxes.map((tax: Row) => ({
+            ...tax,
+            priceInclude: creating
+              ? tax.priceInclude
+              : record.taxPriceMode === 'included' ||
+                (record.taxPriceMode == null && tax.legacyPriceInclude === true),
+          })),
         },
         lang,
       },
-      messages: { ...messages, ...USER_RECORD_MODAL_LABELS[lang] },
+      messages: { ...messages, ...USER_RECORD_LABELS[lang] },
     })
   }

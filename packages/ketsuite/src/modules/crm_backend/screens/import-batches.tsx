@@ -1,5 +1,5 @@
 import { CollectionSlot } from '../import-collection.tsx'
-import { ActionGroup, LinkButton, Stack } from '@ketvietlab/design-system'
+import { ActionGroup, LinkButton, Stack } from 'faifo-design'
 import { ListPage } from '../../../ui/list-page.tsx'
 import { Errors, href, listFrame, say } from './import-ui.tsx'
 import type { ImportVm } from './import-ui.tsx'

@@ -1,17 +1,17 @@
-import { ActionGroup, Button, DescriptionList, Notice, Stack, Surface } from '@ketvietlab/design-system'
-import type { FieldProps, RelationSelectConfig } from '@ketvietlab/design-system'
+import { ActionGroup, Button, DescriptionList, Notice, Stack, Surface } from 'faifo-design'
+import type { FieldProps, RelationSelectConfig } from 'faifo-design'
 import {
   recordIsland,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordActionForm,
   RecordCloseTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { ReplenishmentHelp } from './replenishment-help.tsx'
 
 type Row = Record<string, unknown>
@@ -28,7 +28,7 @@ export type ReplenishmentData = {
   fieldErrors?: Record<string, string>
   refusal?: string[]
 }
-type Context = RecordModalContext<ReplenishmentData>
+type Context = RecordContext<ReplenishmentData>
 const language = (c?: Context) =>
   c?.data.lang ?? (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, key: string) => c.t(`stock_backend.${key}`)
@@ -215,7 +215,7 @@ function displayValue(c: Context, item: FieldProps): string {
   if (name === 'trigger') return t(c, `trigger.${current}`)
   return String(current ?? '—')
 }
-export const replenishmentRecordDefinition: RecordModalDefinition<ReplenishmentData> = {
+export const replenishmentRecordDefinition: RecordDefinition<ReplenishmentData> = {
   kind: 'stock.replenishment',
   size: 'large',
   resetRelationsOnChange: {
@@ -225,7 +225,7 @@ export const replenishmentRecordDefinition: RecordModalDefinition<ReplenishmentD
     // not carry the route's 0 into it.
     supplySource: ['leadDays', 'vendorId'],
   },
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -329,7 +329,7 @@ export const replenishmentRecordDefinition: RecordModalDefinition<ReplenishmentD
           title={t(c, 'replenishment.settings')}
           body={
             c.data.save ? (
-              <RecordModalForm
+              <RecordFieldForm
                 id="stock-replenishment-form"
                 kind={c.kind}
                 command="save"
@@ -386,6 +386,8 @@ export const replenishmentRecordDefinition: RecordModalDefinition<ReplenishmentD
       confirm: (c) => t(c, 'modal.confirmRun'),
       navigate: (result, c) => {
         const href = `/admin/stock/replenishment/${encodeURIComponent(c.id)}?lang=${language(c)}`
+        // A supplier rule drafts a request for quotation in Purchase instead (#1737), which a warehouse
+        // operator may not open: the rule shows it on order.
         const pickingId = (result as Row | null)?.pickingId
         // A rule that makes goods opens the order it drafted.
         const made = (result as Row | null)?.href

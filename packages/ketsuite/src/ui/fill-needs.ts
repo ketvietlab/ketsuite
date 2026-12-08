@@ -1,3 +1,5 @@
+import type { Ctx } from '@ketvietlab/ketjs'
+
 // What a fill needs the viewer to be allowed to call.
 //
 // A fill is one template for every viewer of a tenant: KetJS compiles it once and
@@ -39,3 +41,21 @@ export const mayFor = async (
   })
   return may
 }
+
+/**
+ * The islands filled into a joint the record page places itself (activity, chatter),
+ * for this viewer: a fill naming a function they may not call in its condition
+ * (`{% if may.product_mail_backend.timeline %}`) is left out, as the server page
+ * leaves it out when it renders the joint (ui/fill-needs.ts).
+ */
+export const recordIslandsFor = (
+  ctx: Pick<Ctx, 'manifest'>,
+  joint: string,
+  can: (fn: string) => boolean,
+): Array<{ id: string; island: string }> =>
+  ctx.manifest.fills
+    .filter((fill) => fill.joint === joint && functionsNamedBy(fill.template).every(can))
+    .flatMap((fill) => {
+      const island = /\{%\s*island\s+"([^"]+)"\s*%\}/u.exec(fill.template)?.[1]
+      return island ? [{ id: fill.by, island }] : []
+    })

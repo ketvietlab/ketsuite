@@ -1,17 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, validateForm, type TemplateResult } from '@ketvietlab/ketjs-view'
 import { boot } from './fixtures/sale/commerce.ts'
 import type {
   ComboAnswer,
   ComboModalData,
-} from '../packages/ketsuite/src/modules/product_backend/combos/shared.ts'
-import { postedComboItems } from '../packages/ketsuite/src/modules/product_backend/combos/item-draft.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/combos/types.ts'
+import {
+  COMBO_NAME_MAX,
+  comboForm,
+} from '../packages/ketsuite/src/modules/product_backend/screens/combos/form.ts'
+import { comboQuery } from '../packages/ketsuite/src/modules/product_backend/screens/combos/query.ts'
+import { postedComboItems } from '../packages/ketsuite/src/modules/product_backend/screens/combos/item-draft.ts'
 import {
   comboGridConfig,
   comboModalDefinition as definition,
-} from '../packages/ketsuite/src/modules/product_backend/modal/combo-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/product_backend/screens/combos/modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const held = [
   { id: 'one', productId: 'p1', extraPrice: '0' },
@@ -57,7 +62,7 @@ test('P44 modal keeps raw name/grid refusals and revision; read-only grid and li
     permissions: { edit: true, lifecycle: true },
     usage: { products: 0, names: [] },
   }
-  const c: RecordModalContext<ComboModalData> = {
+  const c: RecordContext<ComboModalData> = {
     id: 'choice',
     kind: 'product.combo',
     creating: false,
@@ -191,4 +196,30 @@ test('P44 paged reads, held SKU choices and role context use the real scoped Com
   assert.equal(data.permissions.edit, false)
   assert.equal(data.permissions.lifecycle, false)
   assert.equal((await query('/admin/product/combos')).total, 1)
+})
+
+test('the save command declares the same form schema the server rule mirrors', () => {
+  assert.equal(definition.commands!.save!.form, comboForm)
+  assert.equal(definition.commands!.archive!.form, undefined)
+  assert.equal(validateForm(comboForm, { name: 'x'.repeat(COMBO_NAME_MAX) }).valid, true)
+  const long = validateForm(comboForm, { name: 'x'.repeat(COMBO_NAME_MAX + 1) })
+  assert.equal(long.valid, false)
+  assert.ok(long.fieldErrors.name?.length)
+  assert.equal(validateForm(comboForm, { name: '' }).valid, false)
+  assert.equal(validateForm(comboForm, {}).valid, false)
+})
+
+test('the list query keeps the filters, bounds the page and drops the modal keys', () => {
+  const query = comboQuery(
+    new URL(
+      'http://ket/admin/product/combos?q=a&status=all&sort=items&dir=desc&page=0&pageSize=900&record=product.combo:1&dialog=archive&lang=en',
+    ),
+  )
+  assert.equal(query.page, 1)
+  assert.equal(query.pageSize, 100)
+  const url = new URL(query.href, 'http://ket')
+  assert.equal(url.searchParams.get('status'), 'all')
+  assert.equal(url.searchParams.get('lang'), 'en')
+  assert.equal(url.searchParams.has('record'), false)
+  assert.equal(url.searchParams.has('dialog'), false)
 })

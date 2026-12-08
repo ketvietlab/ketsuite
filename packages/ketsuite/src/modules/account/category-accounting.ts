@@ -1,7 +1,7 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { invalid } from './validation.ts'
 import { accountOf } from './ledger.ts'
-import { requireActiveCategory } from '../product/category-policy.ts'
+import { requireActiveCategory } from '../product/category/policy.ts'
 
 /** The record command and standalone API share validation inside the caller transaction. */
 export async function writeCategoryAccounts(ctx: Ctx, args: Row) {

@@ -139,6 +139,7 @@ export const commerceRoleTemplates = {
       ...productBackendBundles,
       'purchase.supplier-view',
       'purchase.supplier-operate',
+      'account.payment-term-create',
     ],
     // 3: reading the product record's activity moved to product_mail_backend.view.
     // 4: product field groups: stock setup and accounting left product.configure.
@@ -146,7 +147,8 @@ export const commerceRoleTemplates = {
     // 10: keep the sales teams (D16).
     // 11: keep the sales settings (D20).
     // 12: set products' invoicing policies (D21).
-    12,
+    // 13: create a payment term from a quotation's picker.
+    13,
   ),
   'commerce.tenant-auditor': role(
     'Tenant Auditor',
@@ -154,6 +156,7 @@ export const commerceRoleTemplates = {
     'Inspect authorization and commerce evidence without mutation.',
     'Kiểm tra bằng chứng phân quyền và thương mại mà không thay đổi dữ liệu.',
     [
+      'expense.view',
       'loyalty_sale.view',
       'sale_template.view',
       'pricing.view',
@@ -179,7 +182,8 @@ export const commerceRoleTemplates = {
     // 4: read pricing rules without configuration authority.
     // 9: read stock value and unit costs (K25).
     // 10: read units of measure, which every accounting document screen loads.
-    10,
+    // 11: branch expenses (#1966).
+    11,
   ),
   'commerce.sales-representative': role(
     'Sales Representative',
@@ -187,6 +191,8 @@ export const commerceRoleTemplates = {
     'Create and maintain quotations without confirmation, cancellation, invoicing, or administration.',
     'Tạo và cập nhật báo giá, không có quyền xác nhận, hủy, lập hóa đơn hoặc quản trị.',
     [
+      'expense.view',
+      'expense.operate',
       'sale.customer',
       'sale.customer-warning',
       'loyalty_sale.view',
@@ -198,6 +204,7 @@ export const commerceRoleTemplates = {
       'product.cost',
       'sale.cost',
       'purchase.supplier-view',
+      'account.payment-term-pick',
     ],
     // 3: reading the product record's activity moved to product_mail_backend.view.
     // 4: every product reader but the warehouse operator sees cost and margin (P16).
@@ -205,7 +212,9 @@ export const commerceRoleTemplates = {
     // 6: read the native pricelist screen.
     // Delivery planning is part of quotation operations (P51).
     // 13: keep customers' contact, salesperson and pricelist (D11).
-    13,
+    // 14: branch expenses (#1966).
+    // 15: choose a quotation's payment term, without creating one.
+    15,
   ),
   'commerce.sales-manager': role(
     'Sales Manager',
@@ -213,6 +222,9 @@ export const commerceRoleTemplates = {
     'Supervise quotation lifecycle and sales reporting without identity or accounting administration.',
     'Quản lý vòng đời báo giá và báo cáo bán hàng, không quản trị định danh hoặc kế toán.',
     [
+      'expense.view',
+      'expense.operate',
+      'expense.approve',
       'sale.customer',
       'sale.credit',
       'sale.tags',
@@ -241,6 +253,7 @@ export const commerceRoleTemplates = {
       'sale.report',
       'purchase.supplier-view',
       'purchase.supplier-operate',
+      'account.payment-term-create',
     ],
     // 3: reading the product record's activity moved to product_mail_backend.view.
     // 4: product field groups: stock setup and accounting left product.configure.
@@ -253,7 +266,9 @@ export const commerceRoleTemplates = {
     // 16: keep the sales teams (D16).
     // 17: keep the sales settings (D20).
     // 18: set products' invoicing policies (D21).
-    18,
+    // 19: branch expenses (#1966).
+    // 20: create a payment term from a quotation's picker.
+    20,
   ),
   'commerce.purchasing-operator': role(
     'Purchasing Operator',
@@ -306,6 +321,8 @@ export const commerceRoleTemplates = {
     'Perform ordinary stock movements inside the assigned scope.',
     'Thực hiện nghiệp vụ kho thông thường trong phạm vi được giao.',
     [
+      'expense.view',
+      'expense.operate',
       'company.view',
       'product.view',
       ...productBackendBundles,
@@ -320,7 +337,8 @@ export const commerceRoleTemplates = {
     // 4: reading the product record's activity moved to product_mail_backend.view.
     // 7: print receipt, delivery and transfer notes, which the storekeeper signs (K65).
     // 8: confirm, complete and cancel transfers (K21, owner 26/10/2026).
-    8,
+    // 9: branch expenses (#1966).
+    9,
   ),
   'commerce.warehouse-manager': role(
     'Warehouse Manager',
@@ -328,6 +346,9 @@ export const commerceRoleTemplates = {
     'Approve stock operations and maintain stock configuration.',
     'Duyệt nghiệp vụ kho và quản lý cấu hình kho.',
     [
+      'expense.view',
+      'expense.operate',
+      'expense.approve',
       'company.view',
       'product.view',
       'product.cost',
@@ -354,7 +375,8 @@ export const commerceRoleTemplates = {
     // 10: print receipt, delivery and transfer notes, with values once done (K65).
     // 11: confirming, completing and cancelling transfers moved to stock.transfer (K21).
     // 12: draft landed costs (K64).
-    12,
+    // 13: branch expenses (#1966).
+    13,
   ),
   'commerce.pos-cashier': role(
     'POS Cashier',
@@ -376,6 +398,10 @@ export const commerceRoleTemplates = {
     'Prepare and post accounting documents and issue invoices under domain policy.',
     'Chuẩn bị, ghi sổ chứng từ và lập hóa đơn theo chính sách nghiệp vụ.',
     [
+      'expense.view',
+      'expense.operate',
+      'expense.post',
+      'expense.configure',
       'loyalty_sale.view',
       'pricing.view',
       'pricing_backend.view',
@@ -410,7 +436,8 @@ export const commerceRoleTemplates = {
     // 11: set products' invoicing policies (D21).
     // 12: draft and post landed costs (K64).
     // 13: read units of measure, which every accounting document screen loads.
-    13,
+    // 14: branch expenses (#1966).
+    14,
   ),
   'commerce.tenant-security-administrator': role(
     'Tenant Security Administrator',
@@ -622,8 +649,14 @@ export const officeRoleTemplates = {
 } satisfies Record<string, RoleTemplateDef>
 
 /** Role templates by public product deployment. */
-export const ketsuiteRoleTemplates = {
+export const faifosuiteRoleTemplates = {
   commerce: commerceRoleTemplates,
   hospitality: hospitalityRoleTemplates,
   office: officeRoleTemplates,
 } satisfies Record<string, Record<string, RoleTemplateDef>>
+
+/**
+ * @deprecated Renamed to `faifosuiteRoleTemplates` in the FaifoSuite rename (docs/rename/faifosuite-plan.md, G1a).
+ * The old name stays for consumers of the published package until the aliases go in G8.
+ */
+export const ketsuiteRoleTemplates = faifosuiteRoleTemplates

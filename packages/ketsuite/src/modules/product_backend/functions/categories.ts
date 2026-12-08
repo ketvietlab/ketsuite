@@ -1,10 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import {
-  CATEGORY_READ_EFFECTS,
-  CATEGORY_CONTEXT_EFFECTS,
-  searchCategoriesHandler,
-  categoryContextHandler,
-} from '../categories/read.ts'
+import { categoryContextHandler, CATEGORY_CONTEXT_EFFECTS } from '../screens/categories/context.ts'
+import { CATEGORY_READ_EFFECTS, searchCategoriesHandler } from '../screens/categories/read.ts'
 export const categoryFunctions = {
   searchCategories: defineFn({
     input: { href: 'text?', pageSize: 'int?', q: 'text?', page: 'int?' },

@@ -2,7 +2,7 @@ import { page, json, text, withHeaders } from '@ketvietlab/ketjs'
 import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
 import { buildHref, coreRoutes, catalogBuilderId } from '@ketvietlab/website-client'
 import { WebsiteStudioScreen } from './screens/index.ts'
-import { suiteApplications } from '../../../ui/application-switcher.ts'
+import { disabledAppsOf, suiteApplications } from '../../../ui/application-switcher.ts'
 import { imageRoutes } from './images.ts'
 import { searchRoutes } from './search.ts'
 import { formRoutes } from './forms.ts'
@@ -47,6 +47,7 @@ const screen =
       // Studio's presenters and document currently use Vietnamese; keep its chrome in that locale.
       ctx.translate('vi'),
       'website',
+      disabledAppsOf(req),
     )
     return withHeaders(
       page({

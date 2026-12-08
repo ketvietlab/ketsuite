@@ -16,3 +16,7 @@ Both functions are idempotent and agent-enabled, and belong to the accountant's 
 ## Screen
 
 The order page has a **Deposits** card beside **Invoices** once the order has a deposit or the reader may collect one. It lists each receipt (linked to its accounting entry for readers of invoices), the date, the journal, the amount and what is not yet set off. **Collect deposit** (sent quotation or confirmed order) asks for a percent of the total or an amount, a bank or cash journal, the receivable account, the date and a note, with a notice that no invoice is made. **Set off against invoice** appears while a receipt still holds something and a posted invoice exists. Sellers see the card without its actions. The order Help (VI/EN) has a **Deposits** section.
+
+## Branch collections
+
+Once branch funds are configured, use [Collections and branch funds](./collections/) for cash, employee custody and pending bank declarations. Its receipts apply automatically to posted order invoices.

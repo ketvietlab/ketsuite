@@ -9,7 +9,7 @@
 // never guesses how a query is spelled.
 import { encodeListState, parseListState } from '@ketvietlab/ketjs'
 import type { ListState, Route, ServeContext } from '@ketvietlab/ketjs'
-import type { KetTableGroup, KetTableRow, SearchFilterConfig } from '@ketvietlab/design-system'
+import type { FaifoTableGroup, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import type { TableGroup } from '../../ui/index.ts'
 import { COLLECTION_PAGE_SIZE } from '../../ui/collection-state.ts'
 import { applyRowListState, rowListGroups } from './row-list.ts'
@@ -29,10 +29,12 @@ export type RowListAnswer = {
   page: number
   pages: number
   pageSize: number
-  /** The page's rows, each as the table draws it (`KetTableColumn.format` reads them). */
-  rows: KetTableRow[]
+  /** Server-calculated totals for the full filtered result, refreshed with the rows. */
+  summary?: string
+  /** The page's rows, each as the table draws it (`FaifoTableColumn.format` reads them). */
+  rows: FaifoTableRow[]
   /** The table's groups, when the reader grouped; their open leaves carry their own rows. */
-  groups: KetTableGroup[] | null
+  groups: FaifoTableGroup[] | null
   /** Rows each facet or preset would show, with the rest of the query applied. */
   counts: Record<string, number>
   /** Nothing recorded yet, as opposed to nothing matching. */
@@ -160,7 +162,7 @@ export const rowListAnswer = async <R extends AnyRow>(
     spec: RowListSpec
     rows: readonly R[]
     target: URL
-    view: (row: R) => KetTableRow
+    view: (row: R) => FaifoTableRow
     search?: RowListSearchOptions
     /** How a group's value reads in the reader's language. */
     groupLabel?: (key: string, value: unknown) => string
@@ -188,7 +190,7 @@ export const rowListAnswer = async <R extends AnyRow>(
       const message = `${spec.key}.group.${key}.${text(value)}`
       return _.resolves(message) ? _(message) : text(value) || _('backend.chrome.groupEmpty')
     })
-  const asGroups = (nodes: readonly TableGroup<R>[]): KetTableGroup[] =>
+  const asGroups = (nodes: readonly TableGroup<R>[]): FaifoTableGroup[] =>
     nodes.map((node) => ({
       id: node.id,
       label: node.label,

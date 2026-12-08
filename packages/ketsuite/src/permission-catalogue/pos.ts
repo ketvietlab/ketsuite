@@ -16,6 +16,7 @@ export const permissions = {
     'void',
   ],
   functions: {
+    bindBranchFund: ['configure', 'configure', 'pos.configuration-audit'],
     addLine: ['operate', 'order-operate'],
     addPayment: ['operate', 'tender'],
     approveSessionVariance: ['approve', 'shift-approve', 'pos.domain-policy'],

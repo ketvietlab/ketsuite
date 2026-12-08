@@ -1,4 +1,4 @@
-import { Disclosure } from '@ketvietlab/design-system'
+import { Disclosure } from 'faifo-design'
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { actionGroup, button, linkButton } from './actions.tsx'
@@ -29,6 +29,9 @@ export type FormOption = {
   checked?: boolean
 }
 export type FormField = {
+  /** Declarative public RecordForm behavior; the server still validates submitted values. */
+  readOnlyWhen?: string
+  hiddenWhen?: string
   /** Secondary fields inside the same form; no nested form or separate save. */
   fields?: readonly FormField[]
   open?: boolean
@@ -38,6 +41,8 @@ export type FormField = {
   label: string
   /** A trusted control such as a progressively enhanced relational selector. */
   control?: JSXChild
+  /** A public field component already owns its label, help, errors and grid span. */
+  standaloneControl?: boolean
   type?:
     | 'text'
     | 'email'
@@ -205,9 +210,13 @@ export type RecordFormOptions = {
   submitPlacement?: 'inside' | 'external'
   layout?: 'default' | 'inline'
   method?: 'get' | 'post'
+  enctype?: 'application/x-www-form-urlencoded' | 'multipart/form-data'
   /** Optional behavior scope for a progressively enhanced form. */
   scope?: string | null
   saveBeforeNavigation?: string
+  /** Opt into the shared native-form guard; modal layers keep their own guard. */
+  unsavedPrompt?: string
+  initialDraft?: boolean
   errors?: readonly string[]
   hidden?: Record<string, string | string[]>
 } & (
@@ -219,12 +228,24 @@ export const recordForm = (o: RecordFormOptions): TemplateResult => (
   <form
     id={o.id ?? undefined}
     data-ui="record-form"
+    data-field-dependencies={
+      o.fields.some((field) => field.readOnlyWhen || field.hiddenWhen)
+        ? JSON.stringify(
+            o.fields
+              .filter((field) => field.readOnlyWhen || field.hiddenWhen)
+              .map(({ name, readOnlyWhen, hiddenWhen }) => ({ name, readOnlyWhen, hiddenWhen })),
+          )
+        : undefined
+    }
     data-layout={o.layout ?? 'default'}
     data-has-fields={String(o.fields.length > 0)}
     data-submit-variant={o.submitVariant}
     data-scope={o.scope ?? null}
     data-save-before-navigation={o.saveBeforeNavigation ?? null}
+    data-unsaved-prompt={o.unsavedPrompt ?? null}
+    data-initial-draft={o.initialDraft ? 'true' : undefined}
     method={o.method ?? 'post'}
+    enctype={o.enctype}
     action={o.action}
   >
     {Object.entries(o.hidden ?? {}).flatMap(([name, value]) =>
@@ -455,6 +476,7 @@ const recordFormFields = (fields: readonly FormField[], scopeKey: string): Templ
               )}
             </div>
           )
+        if (field.control !== undefined && field.standaloneControl) return <>{field.control}</>
         if (field.control !== undefined)
           return (
             <div

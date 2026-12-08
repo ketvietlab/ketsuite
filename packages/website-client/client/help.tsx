@@ -1,5 +1,5 @@
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
-import type { MarkdownToken, MarkdownLabels } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
+import type { MarkdownToken, MarkdownLabels } from 'faifo-design'
 import type { StudioContext } from './types.ts'
 
 // Product-authored Markdown recipes, kept with the native route presenters.

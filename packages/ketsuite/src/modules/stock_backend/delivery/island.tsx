@@ -4,12 +4,12 @@ import {
   Badge,
   Button,
   Inline,
-  KetTable,
+  FaifoTable,
   ListChrome,
   Notice,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { deliveryHref, deliveryQuery } from './shared.ts'
@@ -57,6 +57,12 @@ function createBundle(props: DeliveryProps) {
   const runBulk = async () => {
     const ids = selection().ids
     if (!props.bulk || !ids.length || running()) return
+    if (props.bulk.confirmHref) {
+      const target = new URL(props.bulk.confirmHref, location.href)
+      for (const id of ids) target.searchParams.append('id', id)
+      location.assign(target.href)
+      return
+    }
     running.set(true)
     outcome.set(null)
     try {
@@ -101,7 +107,7 @@ function createBundle(props: DeliveryProps) {
       // The table's `checked` binding writes the attribute, which no longer drives a box the reader
       // ticked, and the reloaded rows keep their boxes: clear the live state too.
       const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[form="${form}"]`)]
-      const all = boxes[0]?.closest('table')?.querySelector<HTMLInputElement>('[data-ui="kt-select-all"]')
+      const all = boxes[0]?.closest('table')?.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
       for (const box of all ? [...boxes, all] : boxes) {
         box.checked = false
         box.indeterminate = false
@@ -259,7 +265,7 @@ function createBundle(props: DeliveryProps) {
               done ? <Notice tone={done.tone} title={done.title} message={done.message} /> : null,
               answer && !answer.isEmpty ? bulkBar() : null,
               failed() && !answer ? null : (
-                <KetTable<DeliveryRow>
+                <FaifoTable<DeliveryRow>
                   columns={props.columns.map((column) => ({
                     key: column.key,
                     label: column.label,
@@ -323,7 +329,7 @@ function createBundle(props: DeliveryProps) {
       window.addEventListener('online', () => store.retry(), { signal: ctx.lifetime })
       window.addEventListener('offline', () => store.retry(), { signal: ctx.lifetime })
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           const detail = (event as CustomEvent).detail
           if (!detail?.kind || String(detail.kind).startsWith('stock.')) {

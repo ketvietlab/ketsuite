@@ -24,7 +24,12 @@ export type UploadDefaults = {
   resId?: string
   resField?: string
   public?: boolean
+  /** Entire encoded multipart request, including boundaries, headers and scalar fields. */
   maxBytes?: number
+  /** Opt-in file ceiling, separate from the encoded request budget. */
+  maxFileBytes?: number
+  maxParts?: number
+  maxHeaderBytes?: number
   /** Domain validation of parsed scalar fields, before attachment persistence. */
   onFields?: (fields: Readonly<Record<string, string>>) => void | Promise<void>
   /** An authorized domain route may persist only the attachment assembled by this receiver. */
@@ -77,14 +82,31 @@ export const receiveAttachment = async (
   defaults: UploadDefaults = {},
 ): Promise<Attachment> => {
   const type = String(req.headers['content-type'] ?? '')
+  for (const limit of [defaults.maxFileBytes, defaults.maxParts, defaults.maxHeaderBytes])
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit <= 0))
+      throw new KetError({ code: 'E_UPLOAD_LIMIT', message: 'upload limits must be positive safe integers' })
+  const maxBytes = Math.min(ctx.config.uploadMax, defaults.maxBytes ?? ctx.config.uploadMax)
+  // The strict file-budget path also counts epilogue bytes after the final boundary.
+  // Do not trust Content-Length: native clients may send chunked request streams.
+  const bounded = async function* (source: AsyncIterable<Uint8Array>, limit: number) {
+    let size = 0
+    for await (const chunk of source) {
+      size += chunk.byteLength
+      if (size > limit)
+        throw new KetError({ code: 'E_PAYLOAD_TOO_LARGE', message: `upload exceeds ${limit} bytes` })
+      yield chunk
+    }
+  }
+  const requestBody = defaults.maxFileBytes === undefined ? req : bounded(req, maxBytes)
   const dir = await mkdtemp(join(tmpdir(), 'ket-upload-'))
   const spool = localStorage({ dir })
   try {
     let uploadPart: { filename: string; type: string; size: number; checksum: string } | null = null
     const fields: Record<string, string> = {}
-    for await (const part of multipart(req, type, {
-      maxBytes: Math.min(ctx.config.uploadMax, defaults.maxBytes ?? ctx.config.uploadMax),
-      maxParts: 64,
+    for await (const part of multipart(requestBody, type, {
+      maxBytes,
+      maxParts: defaults.maxParts ?? 64,
+      ...(defaults.maxHeaderBytes === undefined ? {} : { maxHeaderBytes: defaults.maxHeaderBytes }),
     })) {
       if (part.filename !== undefined) {
         if (uploadPart)
@@ -92,7 +114,11 @@ export const receiveAttachment = async (
             code: 'E_UPLOAD_FILES',
             message: 'only one file may be uploaded per request',
           })
-        const stored = await spool.put('body', part.body, { type: safeType(part.type) })
+        const stored = await spool.put(
+          'body',
+          defaults.maxFileBytes === undefined ? part.body : bounded(part.body, defaults.maxFileBytes),
+          { type: safeType(part.type) },
+        )
         if (!stored.etag)
           throw new KetError({
             code: 'E_UPLOAD_CHECKSUM',
@@ -106,6 +132,12 @@ export const receiveAttachment = async (
           checksum: stored.etag,
         }
       } else fields[part.name] = await field(part)
+    }
+    if (defaults.maxFileBytes !== undefined) {
+      // Complete validation of the encoded stream before persisting bytes or metadata.
+      for await (const _chunk of requestBody) {
+        /* drain bounded epilogue */
+      }
     }
     await defaults.onFields?.(fields)
     if (!uploadPart) throw new KetError({ code: 'E_UPLOAD_FILE', message: 'multipart request has no file' })

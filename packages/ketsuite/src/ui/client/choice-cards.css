@@ -1,0 +1,214 @@
+/*
+ * The kit's rich choices (ui/choice-cards.tsx): a row of filter pills, each marked by initials, and below,
+ * apart in an inset panel, radio cards three to a row, scrolling within a bounded height when there are many.
+ * Plain rules: the design system's sit in cascade layers, so these win where they meet.
+ */
+[data-ui="choice-picker"] {
+  display: grid;
+  gap: var(--faifo-space-3);
+  min-width: 0;
+}
+
+/* The filter: one line of compact pills, lighter than the cards they filter. */
+[data-ui="choice-chips"] {
+  display: flex;
+  gap: var(--faifo-space-1-5);
+  overflow-x: auto;
+  padding-block: var(--faifo-space-0-5);
+  scrollbar-width: thin;
+}
+
+[data-ui="choice-chip"],
+[data-ui="choice-card"] {
+  position: relative;
+  color: var(--faifo-color-ink);
+  cursor: pointer;
+}
+
+/* The radio stays in the form and the accessibility tree; the pill or card is its visible control. */
+[data-ui="choice-chip"] > input[type="radio"],
+[data-ui="choice-card"] > input[type="radio"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-ui="choice-chip"]:has(input:focus-visible),
+[data-ui="choice-card"]:has(input:focus-visible) {
+  outline: 2px solid var(--faifo-color-focus);
+  outline-offset: 2px;
+}
+
+[data-ui="choice-chip"] {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--faifo-space-1-5);
+  block-size: 2.25rem;
+  padding-inline: var(--faifo-space-3);
+  border: var(--faifo-border-width-1) solid transparent;
+  border-radius: var(--faifo-radius-full);
+  color: var(--faifo-color-ink-secondary);
+}
+
+[data-ui="choice-chip"][data-monogram] {
+  padding-inline-start: var(--faifo-space-1);
+}
+
+[data-ui="choice-chip"]:hover {
+  background: var(--faifo-color-surface-hover);
+}
+
+[data-ui="choice-chip"]:has(input:checked) {
+  border-color: var(--faifo-color-accent);
+  background: var(--faifo-color-accent-soft);
+  color: var(--faifo-color-ink);
+}
+
+[data-ui="monogram"] {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--faifo-radius-full);
+  overflow: hidden;
+  background: var(--faifo-color-surface-subtle);
+  color: var(--faifo-color-ink-secondary);
+  font-size: var(--faifo-text-2xs);
+  font-weight: 600;
+}
+
+[data-ui="choice-chip-label"] {
+  font-size: var(--faifo-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-ui="choice-chip-meta"] {
+  color: var(--faifo-color-ink-muted);
+  font-size: var(--faifo-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The cards: their own inset panel, captioned with what the filter shows. */
+[data-ui="choice-panel"] {
+  display: grid;
+  gap: var(--faifo-space-2);
+  padding: var(--faifo-space-3);
+  border: var(--faifo-border-width-1) solid var(--faifo-color-line);
+  border-radius: var(--faifo-radius-lg);
+  background: var(--faifo-color-surface-subtle);
+}
+
+[data-ui="choice-caption"] {
+  color: var(--faifo-color-ink-secondary);
+  font-size: var(--faifo-text-xs);
+  font-weight: 500;
+}
+
+/* About three rows show at once; more scroll inside the list, never the dialog. */
+[data-ui="choice-cards"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--faifo-space-2);
+  max-block-size: 15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+[data-ui="choice-card"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label figure"
+    "meta meta";
+  row-gap: var(--faifo-space-0-5);
+  column-gap: var(--faifo-space-2);
+  align-content: start;
+  padding: var(--faifo-space-2) var(--faifo-space-3);
+  border: var(--faifo-border-width-1) solid var(--faifo-color-line);
+  border-radius: var(--faifo-radius-md);
+  background: var(--faifo-color-surface);
+}
+
+/* Across several parties, each card names its party first. */
+[data-ui="choice-card"][data-party] {
+  grid-template-areas:
+    "party figure"
+    "label label"
+    "meta meta";
+}
+
+[data-ui="choice-card"]:hover {
+  border-color: var(--faifo-color-line-strong);
+}
+
+[data-ui="choice-card"]:has(input:checked) {
+  border-color: var(--faifo-color-accent);
+  box-shadow: inset 0 0 0 1px var(--faifo-color-accent);
+  background: var(--faifo-color-accent-soft);
+}
+
+[data-ui="choice-card"][hidden] {
+  display: none;
+}
+
+[data-ui="choice-card-party"] {
+  grid-area: party;
+  display: flex;
+  align-items: center;
+  gap: var(--faifo-space-1-5);
+  min-width: 0;
+  color: var(--faifo-color-ink-secondary);
+  font-size: var(--faifo-text-xs);
+}
+
+[data-ui="choice-card-party"] [data-ui="monogram"] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+[data-ui="choice-card-figure"] {
+  grid-area: figure;
+  font-size: var(--faifo-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-ui="choice-card-label"],
+[data-ui="choice-card-meta"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-ui="choice-card-label"] {
+  grid-area: label;
+  font-size: var(--faifo-text-sm);
+  font-weight: 600;
+}
+
+[data-ui="choice-card-meta"] {
+  grid-area: meta;
+  color: var(--faifo-color-ink-muted);
+  font-size: var(--faifo-text-xs);
+}
+
+@media (width < 48rem) {
+  [data-ui="choice-cards"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 30rem) {
+  [data-ui="choice-cards"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -31,7 +31,7 @@ const cases = [
   ],
   [
     'dirty empty supplier grid',
-    'product_backend/modal/supplier-grid.js',
+    'product_backend/screens/template/supplier-grid.js',
     "c.draft('supplierChanges', emptyChanges)",
     "c.draft('supplierChanges', '')",
   ],

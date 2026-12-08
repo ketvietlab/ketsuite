@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  defineModule,
-  compose,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, defineModule, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { address, company, partner, user } from '@ketvietlab/ketsuite'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { adminUrl, live } from './postgres-live.ts'
@@ -57,7 +50,6 @@ for (const dialect of ['sqlite', 'postgres'] as const)
       } else t.after(() => adapter.close())
       await adapter.open()
       await migrateOne(adapter, manifest)
-      registerFunctions(modules)
       // The function boundary is deliberately exercised instead of calling handlers directly.
       const run = async (fn: string, args: Record<string, unknown>, actor: string | null = 'root') =>
         (

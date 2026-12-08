@@ -53,36 +53,74 @@ const boot = async (t: TestContext) => {
   return app
 }
 
-test('sale quotations HTTP: the bar replaces the GET search and drives the same URL state', async (t) => {
+type ListAnswer = {
+  rows: Array<{ id: string }>
+  groups: Array<{ id: string; href: string; rows?: Array<{ id: string }> }> | null
+  pages: number
+  next: string | null
+  total: number
+}
+
+/** The islands' read: the list's address in, one page of rows out. */
+const readList = async (
+  app: Awaited<ReturnType<typeof boot>>,
+  path: string,
+  query = '',
+): Promise<ListAnswer> => {
+  const response = await app.client.request(`${path}/read?lang=vi`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: `${path}?lang=vi${query}` }),
+  })
+  assert.equal(response.status, 200)
+  return ((await response.json()) as { value: ListAnswer }).value
+}
+const ids = (answer: ListAnswer) => answer.rows.map((row) => row.id)
+
+test('sale quotations HTTP: the page is the frame and the islands read the same URL state', async (t) => {
   const app = await boot(t)
 
   const all = await app.client.get(`${QUOTATIONS}?lang=vi`)
   const allHtml = await all.text()
   assert.equal(all.status, 200)
-  assert.match(allHtml, /data-island="backend\.search-filter"/)
+  assert.match(allHtml, /data-island="backend\.row-list-controls"/)
+  assert.match(allHtml, /data-island="backend\.row-list"/)
   assert.doesNotMatch(allHtml, /name="q"[^>]*data-ui="chrome-search-input"/)
-  assert.match(allHtml, /data-row="so-draft"/)
-  assert.match(allHtml, /data-row="so-cancel"/)
+  assert.doesNotMatch(allHtml, /data-row="so-draft"/, 'the server renders no rows')
+  assert.deepEqual(ids(await readList(app, QUOTATIONS)).sort(), ['so-cancel', 'so-draft'])
 
-  const searched = await (await app.client.get(`${QUOTATIONS}?lang=vi&q=Lan`)).text()
-  assert.match(searched, /data-row="so-cancel"/)
-  assert.doesNotMatch(searched, /data-row="so-draft"/)
-
-  const draft = await (await app.client.get(`${QUOTATIONS}?lang=vi&preset=draft`)).text()
-  assert.match(draft, /data-row="so-draft"/)
-  assert.doesNotMatch(draft, /data-row="so-cancel"/)
-
+  assert.deepEqual(ids(await readList(app, QUOTATIONS, '&q=Lan')), ['so-cancel'])
+  assert.deepEqual(ids(await readList(app, QUOTATIONS, '&preset=draft')), ['so-draft'])
   // Alternatives within one group, so asking for both keeps both quotations.
-  const both = await (await app.client.get(`${QUOTATIONS}?lang=vi&preset=draft&preset=cancel`)).text()
-  assert.match(both, /data-row="so-draft"/)
-  assert.match(both, /data-row="so-cancel"/)
+  assert.deepEqual(ids(await readList(app, QUOTATIONS, '&preset=draft&preset=cancel')).sort(), [
+    'so-cancel',
+    'so-draft',
+  ])
 
-  const grouped = await (await app.client.get(`${QUOTATIONS}?lang=vi&group=state`)).text()
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
-  const open = grouped.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
-  assert.ok(open, 'a group must be expandable')
-  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="kt-row"/)
+  const grouped = await readList(app, QUOTATIONS, '&group=state')
+  assert.ok(grouped.groups?.length, 'grouped, the answer carries groups')
+  assert.deepEqual(grouped.rows, [])
+  const open = grouped.groups![0]!
+  assert.ok(open.href, 'a group must be expandable')
+  const expanded = await app.client.request(`${QUOTATIONS}/read?lang=vi`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: open.href }),
+  })
+  const groups = ((await expanded.json()) as { value: ListAnswer }).value.groups!
+  assert.ok(groups.some((group) => group.rows?.length))
+})
+
+test('sale lists HTTP: the read answers only for the list it belongs to and for who may list', async (t) => {
+  const app = await boot(t)
+  const foreign = await app.client.request(`${QUOTATIONS}/read?lang=vi`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: '/admin/sales/orders?lang=vi' }),
+  })
+  assert.equal(foreign.status, 400)
+  const get = await app.client.request(`/admin/sales/orders/read?lang=vi`, { method: 'GET' })
+  assert.equal(get.status, 405)
 })
 
 test('sale lists HTTP: the bar applies and saves searches through the shared functions', async (t) => {
@@ -139,7 +177,7 @@ test('sale lists HTTP: every sales list carries the bar', async (t) => {
     const response = await app.client.get(`${path}?lang=vi`)
     const html = await response.text()
     assert.equal(response.status, 200, path)
-    assert.match(html, /data-island="backend\.search-filter"/, path)
+    assert.match(html, /data-island="backend\.row-list-controls"/, path)
     assert.doesNotMatch(html, /name="q"[^>]*data-ui="chrome-search-input"/, path)
   }
 })
@@ -204,9 +242,12 @@ test('sales orders page is bounded and customer search finds orders beyond the f
     listState: { ...state, presets: ['locked'] },
   })
   assert.equal((locked.value as { total: number }).total, 0)
-  const response = await app.client.get('/admin/sales/orders?lang=vi')
-  assert.equal(response.status, 200)
-  const html = await response.text()
-  assert.match(html, /page=2/)
-  assert.doesNotMatch(html, /data-row="paged-000"/)
+  const first = await readList(app, '/admin/sales/orders')
+  assert.equal(first.rows.length, 50)
+  assert.equal(first.total, 61)
+  assert.equal(first.pages, 2)
+  assert.match(String(first.next), /page=2/)
+  assert.ok(!ids(first).includes('paged-000'), 'the customer search target is beyond the first page')
+  assert.deepEqual(ids(await readList(app, '/admin/sales/orders', '&q=Lan')), ['paged-000'])
+  assert.equal((await readList(app, '/admin/sales/orders', '&page=2')).rows.length, 11)
 })

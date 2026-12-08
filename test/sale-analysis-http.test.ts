@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import type { FilterNode, ListState, Row } from '@ketvietlab/ketjs'
+import { renderToString } from '@ketvietlab/ketjs-view'
+import { analysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/body.tsx'
+import { productAnalysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/product-body.tsx'
+import { overviewBody } from '../packages/ketsuite/src/modules/sale_backend/screens/overview/body.tsx'
+import type { AnalysisAnswer } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/types.ts'
+import { messageTranslator } from '../packages/ketsuite/src/ui/client/message-translator.ts'
 import { setup } from './fixtures/sale/commerce.ts'
 
 /**
@@ -89,6 +95,37 @@ const stateOf = (href: string): ListState => {
     includeArchived: false,
   }
 }
+type Client = Awaited<ReturnType<typeof sold>>['app']['client']
+type Screen = { lang: 'vi' | 'en'; messages: Record<string, string> } & Record<string, unknown>
+
+/** What a screen island reads: POST the address it shows to the screen's read route. */
+const readScreen = async (client: Client, readPath: string, href: string) => {
+  const lang = new URL(href, 'http://ket.local').searchParams.get('lang') ?? 'vi'
+  return client.request(`${readPath}?lang=${lang}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href }),
+  })
+}
+const answerOf = async (client: Client, readPath: string, href: string): Promise<Screen> => {
+  const response = await readScreen(client, readPath, href)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()) as { ok: boolean; value: Screen }
+  assert.equal(reply.ok, true)
+  return reply.value
+}
+const translatorOf = (answer: Screen) => messageTranslator(answer.messages, answer.lang)
+/** What the island draws for the overview of an address, as markup. */
+const overviewHtml = async (client: Client, href: string) => {
+  const answer = (await answerOf(client, '/admin/sales/overview/read', href)) as Screen & never
+  return renderToString(overviewBody(translatorOf(answer), answer))
+}
+/** What the island draws for the analysis of an address, as markup. */
+const analysisHtml = async (client: Client, href: string) => {
+  const answer = (await answerOf(client, '/admin/sales/analysis/read', href)) as Screen & never
+  return renderToString(analysisBody(translatorOf(answer), answer))
+}
+
 const ordersLinks = (html: string) =>
   [
     ...new Set(
@@ -260,13 +297,16 @@ test('D18 the overview reads the month: sales, invoices, team targets, salespeop
     { field: 'period', message: 'sale.error.analysis.period' },
   ])
 
-  const html = await (await r.app.client.get('/admin/sales?lang=vi&period=2026-10')).text()
+  // The page is the frame and the guide; the figures are what its island reads.
+  const page = await (await r.app.client.get('/admin/sales?lang=vi&period=2026-10')).text()
+  assert.match(page, /data-ui="help-drawer"/)
+  assert.doesNotMatch(page, /Khách sỉ|Bùi Khánh Linh/)
+  const html = await overviewHtml(r.app.client, '/admin/sales?lang=vi&period=2026-10')
   assert.match(html, /Tháng 10 năm 2026/)
   assert.match(html, /Khách sỉ/)
   assert.match(html, /Bùi Khánh Linh/)
   assert.match(html, /Café Sáng/)
   assert.match(html, /Lợi nhuận gộp/)
-  assert.match(html, /data-ui="help-drawer"/)
   // A salesperson's bar opens their orders of the month, filtered in the list's own bar.
   const linked = ordersLinks(html)
   assert.ok(
@@ -288,10 +328,12 @@ test('D18 the overview reads the month: sales, invoices, team targets, salespeop
 
 test('D19 the analysis screen drills into the orders behind a group, and the list agrees with it', async (t) => {
   const r = await sold(t)
-  const html = await (
+  const shell = await (
     await r.app.client.get('/admin/sales/analysis?lang=vi&period=2026-10&groupBy=team')
   ).text()
-  assert.match(html, /Phân tích bán hàng/)
+  assert.match(shell, /Phân tích bán hàng/)
+  assert.doesNotMatch(shell, /Khách sỉ|data-ui="data-table"/)
+  const html = await analysisHtml(r.app.client, '/admin/sales/analysis?lang=vi&period=2026-10&groupBy=team')
   assert.match(html, /Khách sỉ/)
   assert.match(html, /Không thuộc đội/)
   assert.match(html, /Lợi nhuận gộp/)
@@ -310,7 +352,7 @@ test('D19 the analysis screen drills into the orders behind a group, and the lis
   assert.ok(opened.some((ids) => JSON.stringify(ids) === JSON.stringify(['linh-oct'])))
   assert.ok(opened.some((ids) => JSON.stringify(ids) === JSON.stringify(['huy-oct'])))
   // A year by month shows every month; the choices are one GET form that keeps the language.
-  const year = await (await r.app.client.get('/admin/sales/analysis?lang=en&period=2026')).text()
+  const year = await analysisHtml(r.app.client, '/admin/sales/analysis?lang=en&period=2026')
   assert.match(year, /data-ui="column-chart"/)
   assert.equal(year.match(/data-ui="column-chart-column"/g)?.length, 12)
   assert.match(year, /data-ui="column-chart-label"[^>]*>(?:<!--[^>]*-->)*Dec/)
@@ -325,7 +367,14 @@ test('D19 the analysis screen drills into the orders behind a group, and the lis
   assert.match(bar, /<option value="2026-Q4"[^>]*>(?:<!--[^>]*-->)*Q4 2026/)
   assert.match(bar, /<option value="month" selected[^>]*>(?:<!--[^>]*-->)*By month/)
   // With a product it is still the product's own analysis (P32).
-  const product = await (await r.app.client.get('/admin/sales/analysis?lang=vi&templateId=goods')).text()
+  const productShell = await (await r.app.client.get('/admin/sales/analysis?lang=vi&templateId=goods')).text()
+  assert.doesNotMatch(productShell, /data-ui="column-chart"/)
+  const productAnswer = (await answerOf(
+    r.app.client,
+    '/admin/sales/analysis/read',
+    '/admin/sales/analysis?lang=vi&templateId=goods',
+  )) as Screen & never
+  const product = renderToString(productAnalysisBody(translatorOf(productAnswer), productAnswer))
   assert.match(product, /Goods/)
   assert.doesNotMatch(product, /data-ui="column-chart"/)
 })
@@ -350,16 +399,16 @@ test('D18 only readers of costs see the profit; only readers of sales open the a
   const rep = await login('rep', 'commerce.sales-representative')
   // A salesperson reads line costs on orders (sale.cost), so the profit too.
   assert.match(
-    await (await rep.get('/admin/sales?lang=vi&period=2026-10')).text(),
+    await overviewHtml(rep, '/admin/sales?lang=vi&period=2026-10'),
     /metric-label"><!--k\[-->Lợi nhuận gộp/,
   )
   const accountant = await login('accountant', 'commerce.accountant')
-  const overview = await (await accountant.get('/admin/sales?lang=vi&period=2026-10')).text()
+  const overview = await overviewHtml(accountant, '/admin/sales?lang=vi&period=2026-10')
   assert.match(overview, /Tháng 10 năm 2026/)
   assert.doesNotMatch(overview, /metric-label"><!--k\[-->Lợi nhuận gộp/)
   const analysis = await accountant.get('/admin/sales/analysis?lang=vi&period=2026-10&measure=margin')
   assert.equal(analysis.status, 200)
-  const text = await analysis.text()
+  const text = await analysisHtml(accountant, '/admin/sales/analysis?lang=vi&period=2026-10&measure=margin')
   assert.doesNotMatch(text, /metric-label"><!--k\[-->Lợi nhuận gộp|data-key="margin"/)
   const margin = await accountant.request('/_ket/fn/sale.analyzeSalesMargin', {
     method: 'POST',
@@ -369,4 +418,31 @@ test('D18 only readers of costs see the profit; only readers of sales open the a
   assert.equal(margin.status, 403)
   const stranger = await login('stranger', null)
   assert.equal((await stranger.get('/admin/sales/analysis?lang=vi')).status, 403)
+  // The read answers the same: nothing is counted for a reader who may not open the screen.
+  assert.equal(
+    (await readScreen(stranger, '/admin/sales/analysis/read', '/admin/sales/analysis?lang=vi')).status,
+    403,
+  )
+  assert.equal((await readScreen(stranger, '/admin/sales/overview/read', '/admin/sales?lang=vi')).status, 403)
+})
+
+test('D19 a group keyed by an id with a hyphen is named by its label, never read as a month', async (t) => {
+  const r = await sold(t)
+  const answer = (await answerOf(
+    r.app.client,
+    '/admin/sales/analysis/read',
+    '/admin/sales/analysis?lang=vi&period=2026-10&groupBy=partner',
+  )) as unknown as AnalysisAnswer
+  // Customers and products are keyed by ids such as `spa-customer`: they used to reach the period
+  // name, whose month arithmetic threw and left the screen on "Không tải được danh sách".
+  const hyphenated = {
+    ...answer,
+    analysis: {
+      ...answer.analysis,
+      groups: answer.analysis.groups.map((group) => ({ ...group, key: `${group.key}-vip` })),
+    },
+  }
+  const html = renderToString(analysisBody(translatorOf(hyphenated), hyphenated))
+  assert.match(html, /Café Sáng/)
+  assert.match(html, /Buyer/)
 })

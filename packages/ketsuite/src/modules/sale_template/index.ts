@@ -2,7 +2,7 @@ import { defineModule } from '@ketvietlab/ketjs'
 import { models } from './models.ts'
 import { functions } from './functions/index.ts'
 import { messages } from './messages.ts'
-import { withOrderHistory } from '../sale/order-history.ts'
+import { withOrderHistory } from '../sale/order/order-history.ts'
 export default defineModule({
   name: 'sale_template',
   version: '0.1.0',

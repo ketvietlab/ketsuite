@@ -30,7 +30,7 @@ export const bomRecordCommand =
     }
     const form = await readForm(req)
     const _ = ctx.translate(ctx.localeOf(url, req))
-    const parsed = (name: 'lines' | 'operations') => {
+    const parsed = (name: 'lines' | 'operations' | 'byproducts') => {
       try {
         const rows = JSON.parse(form[name] || '[]')
         return Array.isArray(rows) ? rows : null
@@ -40,19 +40,43 @@ export const bomRecordCommand =
     }
     const lines = parsed('lines')
     const operations = parsed('operations')
-    if (!lines || !operations)
+    const byproducts = parsed('byproducts')
+    if (!lines || !operations || !byproducts)
       return json({
         ok: true,
         value: { ok: false, errors: [{ field: 'lines', messageKey: 'manufacturing.error.invalid' }] },
       })
+    const creating = form.creating === '1'
+    // A BOM with nothing to make it from is refused when it is first written, beside the grid.
+    if (creating && !lines.length)
+      return json({
+        ok: true,
+        value: { ok: false, errors: [{ field: 'lines', messageKey: 'manufacturing.error.bomEmpty' }] },
+      })
+    // A new BOM is counted in its product's own unit; the page offers no second choice.
+    let productUomId = form.productUomId
+    if (creating && !productUomId && form.productId) {
+      try {
+        const [product] = (await ctx.call(
+          'product.listVariants',
+          { ids: [form.productId] },
+          url,
+          req,
+        )) as Array<{ uomId?: string }>
+        productUomId = product?.uomId ?? ''
+      } catch {
+        // A reader who cannot read products leaves the unit blank; the save then refuses it.
+      }
+    }
     const result = (await ctx.call(
       'manufacturing.saveBom',
       {
         id: form.id,
+        ...(creating ? { draft: true } : {}),
         code: form.code ?? '',
         productId: form.productId,
         productQty: form.productQty,
-        productUomId: form.productUomId,
+        productUomId,
         consumption: form.consumption || null,
         unitWeight: form.unitWeight ?? '',
         weightTolerance: form.weightTolerance ?? '',
@@ -62,6 +86,7 @@ export const bomRecordCommand =
         toOrder: Boolean(form.toOrder) && form.toOrder !== 'false',
         lines,
         operations,
+        byproducts,
       },
       url,
       req,
@@ -71,7 +96,12 @@ export const bomRecordCommand =
         const line = error.params?.line
         if (!line) return error
         const reason = _(String(error.messageKey ?? error.code ?? 'manufacturing.error.invalid'))
-        const grid = String(error.field ?? '').startsWith('operations') ? 'operations' : 'lines'
+        const field = String(error.field ?? '')
+        const grid = field.startsWith('operations')
+          ? 'operations'
+          : field.startsWith('byproducts')
+            ? 'byproducts'
+            : 'lines'
         return {
           field: grid,
           message: _('manufacturing_backend.bom.rowError', {

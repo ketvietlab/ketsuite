@@ -23,7 +23,7 @@ const staticIdentity = (markup: string) => {
       islands++
       assert.match(tag, /data-island="website.region"/)
     }
-    if (/data-kv-page-identity="title"/.test(tag)) {
+    if (/data-faifo-page-identity="title"/.test(tag)) {
       titles++
       assert.equal(inside, false, 'page title is server-owned')
     }

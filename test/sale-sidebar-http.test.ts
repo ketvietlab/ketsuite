@@ -20,7 +20,16 @@ test('D6 the Sales sidebar keeps daily work and lights the queue being read', as
   const overview = sales(await (await r.app.client.get('/admin/sales?lang=vi')).text())
   assert.deepEqual(
     overview.map((entry) => entry.label),
-    ['Tổng quan', 'Báo giá', 'Đơn bán hàng', 'Cần xuất hoá đơn', 'Khách hàng', 'Phân tích'],
+    [
+      'Tổng quan',
+      'Báo giá',
+      'Đơn bán hàng',
+      'Cần xuất hoá đơn',
+      'Thu tiền và đối soát',
+      'Khoản chi',
+      'Khách hàng',
+      'Phân tích',
+    ],
   )
   // The queue opens the orders list on its preset and is the entry lit there; the list is lit
   // without it, and with any other filter beside it the queue is still what is showing.

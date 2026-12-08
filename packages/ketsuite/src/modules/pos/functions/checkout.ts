@@ -289,6 +289,7 @@ async function createAccounting(ctx: Ctx, order: Row, config: Row, lines: Row[],
     const zero = minorText(0n, scale)
     const totalText = minorText(total, scale)
     const move: Row = {
+      taxPriceMode: order.taxPriceMode ?? null,
       id,
       name: id,
       ref: order.posReference,

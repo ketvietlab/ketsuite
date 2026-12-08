@@ -23,8 +23,8 @@ import {
   TextField,
   TreeGrid,
   Section,
-} from '@ketvietlab/design-system'
-import type { TreeGridRow } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { TreeGridRow } from 'faifo-design'
 import { CommandButton, commandValue, icon } from '../ui.tsx'
 import { createCatalogProductPicker } from './catalog-product-picker.tsx'
 import { LiveDescription } from '../live-description.tsx'

@@ -1,4 +1,4 @@
-import { ActionGroup, Button, DropZone, Section, Stack, TextField } from '@ketvietlab/design-system'
+import { ActionGroup, Button, DropZone, Section, Stack, TextField } from 'faifo-design'
 import type { StudioContext } from './types.ts'
 import { safeImage, type GalleryImage } from './renderer.tsx'
 

@@ -1,16 +1,16 @@
 import { defineIsland } from '@ketvietlab/ketjs-view'
 import {
   createLightboxView,
-  ketGrid,
-  type KetGridIslandConfig,
+  faifoGrid,
+  type FaifoGridIslandConfig,
   createRelationSelectView,
-  type KetTableConfig,
+  type FaifoTableConfig,
   type LightboxConfig,
   type RelationSelectConfig,
   type SearchFilterConfig,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { createChartView, type ChartSpec } from '../../ui/client/chart-view.tsx'
-import { ketTable } from '../../ui/client/ket-table-view.tsx'
+import { faifoTable } from '../../ui/client/ket-table-view.tsx'
 import { searchFilter } from '../../ui/client/search-filter-view.tsx'
 import {
   ROW_LIST_KEY,
@@ -23,17 +23,17 @@ import type { RowListProps } from '../../ui/client/row-list-island.tsx'
 
 type ChartProps = { id: string; config: ChartSpec }
 type RelationSelectProps = { id: string; config: RelationSelectConfig }
-type KetTableProps = { id: string; config: KetTableConfig }
+type KetTableProps = { id: string; config: FaifoTableConfig }
 type SearchFilterProps = { id: string; config: SearchFilterConfig }
 type LightboxProps = { id: string; config: LightboxConfig }
 
 export const islands = {
-  'backend.ket-grid': defineIsland<{ id: string; config: KetGridIslandConfig }>()({
+  'backend.ket-grid': defineIsland<{ id: string; config: FaifoGridIslandConfig }>()({
     props: { id: 'id', config: 'json' },
     key: ['id'],
     client: 'client/ket-grid.mjs',
-    export: 'ketGrid',
-    view: (props) => ketGrid(props),
+    export: 'faifoGrid',
+    view: (props) => faifoGrid(props),
   }),
   /**
    * One chart. Keyed by id because a screen draws several, and an unkeyed
@@ -66,8 +66,8 @@ export const islands = {
     props: { id: 'id', config: 'json' },
     key: ['id'],
     client: 'client/ket-table.mjs',
-    export: 'ketTable',
-    view: (props) => ketTable(props),
+    export: 'faifoTable',
+    view: (props) => faifoTable(props),
   }),
   'backend.search-filter': defineIsland<SearchFilterProps>()({
     props: { id: 'id', config: 'json' },

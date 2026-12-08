@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { countingHost, mount } from '@ketvietlab/ketjs-view'
 import type { HostNode } from '@ketvietlab/ketjs-view'
-import { createRelationSelectView } from '@ketvietlab/design-system'
-import { relationSelectDemoConfig } from '../packages/design-system/src/interactions/relation-select/demo.ts'
+import { createRelationSelectView } from 'faifo-design'
+import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
 
 const find = (node: HostNode, ui: string): HostNode | undefined =>
   node.attrs?.['data-ui'] === ui ? node : (node.children ?? []).map((child) => find(child, ui)).find(Boolean)
@@ -46,9 +46,9 @@ test('relation validation: legacy config and a cleared error add no invalid/desc
 test('relation validation: a disabled picker disables its trigger and is styled as a disabled field control', () => {
   const { trigger } = render({ disabled: true })
   assert.equal(String(trigger.attrs?.disabled), 'true')
-  const css = readFileSync('packages/design-system/src/interactions/relation-select/styles.css', 'utf8')
+  const css = readFileSync('node_modules/faifo-design/dist/interactions/relation-select/styles.css', 'utf8')
   const rule = /\[data-ui="relation-trigger"\]:disabled \{([^}]*)\}/u.exec(css)?.[1] ?? ''
-  for (const token of ['--kv-panel-border', '--kv-interactive-disabled', '--kv-text-disabled'])
+  for (const token of ['--faifo-panel-border', '--faifo-interactive-disabled', '--faifo-text-disabled'])
     assert.match(rule, new RegExp(`var\\(${token}\\)`, 'u'))
   assert.match(rule, /cursor: not-allowed/u)
 })

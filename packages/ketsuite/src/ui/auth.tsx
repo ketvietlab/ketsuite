@@ -230,7 +230,7 @@ export const authHandoffScreen = (options: {
   approve: string
   hidden: Record<string, string>
 }): TemplateResult => (
-  <div data-kv-design-system data-ui="login" data-presentation="grouped" data-density="compact">
+  <div data-faifo-design data-ui="login" data-presentation="grouped" data-density="compact">
     <main data-ui="login-panel">
       <section data-ui="login-form" aria-labelledby="native-handoff-title">
         <div data-ui="login-heading">

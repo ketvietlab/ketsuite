@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
-import type { RecordModalDefinition } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import { shipmentDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/shipment-view.tsx'
 import { deliveryStatementDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/delivery-statement-view.tsx'
@@ -127,6 +127,51 @@ test('K46 a shipment offers each step in its state to whoever may take it', () =
     html(shipmentDefinition.body!(shipmentContext({ state: 'failed', failReason: 'Refused' }, worker))),
     /shipment\.failedMessage.*Refused/,
   )
+  // #2338: a parcel under way may be reported lost or damaged; a claimed parcel takes no custody step.
+  const claimant = { open: true, save: true, move: true, attach: true, evidence: true }
+  const away = { state: 'shipping', handedDate: '2030-01-02' }
+  const report = /stock_backend\.claim\.open(?![.\w])/
+  assert.match(
+    html(shipmentDefinition.pageActions!(shipmentContext(away, worker, { claimPermissions: claimant }))),
+    report,
+  )
+  assert.doesNotMatch(
+    html(
+      shipmentDefinition.pageActions!(
+        shipmentContext(away, worker, { claimPermissions: { ...claimant, open: false } }),
+      ),
+    ),
+    report,
+  )
+  const lost = {
+    id: 'claim-1',
+    state: 'open',
+    kind: 'lost',
+    liability: 'undetermined',
+    revision: 1,
+    texts: {},
+    advanceEntryLink: null,
+    evidence: [],
+  }
+  const claimed = (claimPermissions: typeof claimant) =>
+    shipmentContext({ ...away, claimId: 'claim-1' }, worker, {
+      claimPermissions,
+      claims: [lost],
+      claimEvidenceHref: '/admin/stock/shipments/parcel/claim-evidence',
+    })
+  const working = html(shipmentDefinition.pageActions!(claimed(claimant)))
+  assert.doesNotMatch(working, /value="deliver"|shipment\.fail/)
+  assert.doesNotMatch(working, report)
+  assert.match(working, /stock_backend\.claim\.submit/)
+  assert.match(working, /stock_backend\.claim\.withdraw/)
+  assert.match(html(shipmentDefinition.body!(claimed(claimant))), /stock_backend\.claim\.state\.open/)
+  // Accounting and Sales read the claim and take none of its steps.
+  const onlyReads = { open: false, save: false, move: false, attach: false, evidence: true }
+  assert.doesNotMatch(
+    html(shipmentDefinition.pageActions!(claimed(onlyReads))),
+    /stock_backend\.claim\.(submit|withdraw|edit|decide)/,
+  )
+  assert.doesNotMatch(html(shipmentDefinition.body!(claimed(onlyReads))), /claim-evidence/)
   // A reader is offered no step.
   const reader = html(shipmentDefinition.pageActions!(shipmentContext({ state: 'booked', ready: true }, {})))
   assert.doesNotMatch(reader, /value="handOver"|shipment\.cancel/)
@@ -147,6 +192,11 @@ test('K46 a shipment offers each step in its state to whoever may take it', () =
       ['return', 'stock.returnShipment'],
       ['fail', 'stock.failShipment'],
       ['cancel', 'stock.cancelShipment'],
+      ['claimOpen', 'stock.openShipmentClaim'],
+      ['claimEdit', 'stock.saveShipmentClaim'],
+      ['claimSubmit', 'stock.moveShipmentClaim'],
+      ['claimDecide', 'stock.moveShipmentClaim'],
+      ['claimWithdraw', 'stock.moveShipmentClaim'],
     ],
   )
 })
@@ -403,7 +453,16 @@ test('K48 the shipping lists, pages, overview and a delivery’s link read on th
   assert.equal(fresh.record.carrierId, 'ghn')
   // A delivery leads to its shipment.
   const delivery = await context('/admin/stock/transfer/order%3Adelivery/context?lang=en')
-  assert.deepEqual([delivery.shipment.create, delivery.shipment.parcel.name], [false, 'WH/VD/0001'])
+  // Delivered, the parcel leads to no step from the delivery.
+  assert.deepEqual(
+    [
+      delivery.shipment.create,
+      delivery.shipment.parcel.name,
+      delivery.shipment.parcel.state,
+      delivery.shipment.step,
+    ],
+    [false, 'WH/VD/0001', 'delivered', null],
+  )
   assert.match(
     html(
       transferModalDefinition.pageAside!({
@@ -412,7 +471,7 @@ test('K48 the shipping lists, pages, overview and a delivery’s link read on th
         data: delivery,
       } as never),
     ),
-    /shipment\.ofPicking[\s\S]*WH\/VD\/0001/,
+    /shipment\.deliveryPanel[\s\S]*WH\/VD\/0001/,
   )
   // Goods sent back to a supplier are no carrier's parcel: of two confirmed deliveries, only the one to a
   // customer offers one.
@@ -432,7 +491,12 @@ test('K48 the shipping lists, pages, overview and a delivery’s link read on th
     await r.save('stock.confirmPicking', { id })
   }
   assert.equal((await context('/admin/stock/transfer/to-supplier/context?lang=en')).shipment, null)
-  assert.equal((await context('/admin/stock/transfer/to-customer/context?lang=en')).shipment.create, true)
+  const toCustomer = (await context('/admin/stock/transfer/to-customer/context?lang=en')).shipment
+  // A delivery to a customer without a parcel offers one, started from its default carrier.
+  assert.deepEqual(
+    [toCustomer.create, toCustomer.step, toCustomer.draft.carrierId, toCustomer.draft.carriers.length],
+    [true, 'create', 'ghn', 1],
+  )
   // A carrier opens in its record, archived ones too.
   const carrier = await context('/admin/stock/record/carrier/ghn/context?lang=en')
   assert.equal(carrier.record.code, 'GHN')
@@ -501,7 +565,7 @@ test('K45–K47 every shipping command sends what its function takes', async (t)
     isDefault: 'true',
   }))
     form.set(field, value)
-  const fits = <T,>(definition: RecordModalDefinition<T>, c: unknown, names: string[]) => {
+  const fits = <T,>(definition: RecordDefinition<T>, c: unknown, names: string[]) => {
     for (const name of names) {
       const command = definition.commands![name]!
       const args = command.input(form, c as never, {})
@@ -521,7 +585,18 @@ test('K45–K47 every shipping command sends what its function takes', async (t)
     statementContext({ state: 'posted' }, {}),
     Object.keys(deliveryStatementDefinition.commands!),
   )
-  fits(transferModalDefinition, { id: 'order:delivery', data: {} }, ['createShipment'])
+  fits(
+    transferModalDefinition,
+    {
+      id: 'order:delivery',
+      data: {
+        draftId: 'parcel-1',
+        record: { name: 'WH/OUT/0001' },
+        shipment: { parcel: { id: 'parcel', revision: 1 } },
+      },
+    },
+    ['createShipment', 'createShipmentBook', 'handOver'],
+  )
   const carrier = stockConfigurationDefinition('carrier')
   for (const creating of [false, true])
     fits(

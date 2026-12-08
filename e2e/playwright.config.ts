@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
 const moduleName = process.env.E2E_MODULE ?? 'product_backend'
+// The fixture servers listen on E2E_PORT too, so two checkouts can run specs at once.
+const port = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
   testDir: `./${moduleName}`,
@@ -16,12 +18,12 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   webServer: {
     command: `${JSON.stringify(process.execPath)} ./${moduleName}/fixtures/server.mjs`,
-    url: 'http://127.0.0.1:4173/_ket/health',
+    url: `http://127.0.0.1:${port}/_ket/health`,
     timeout: 120_000,
     reuseExistingServer: false,
   },
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${port}`,
     actionTimeout: 8_000,
     navigationTimeout: 15_000,
     headless: true,

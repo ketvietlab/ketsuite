@@ -3,7 +3,7 @@
  * `ketspec` command: reads what the server wrote into the page and mounts the
  * application over it.
  */
-import { attachDesignSystemInteractions } from '@ketvietlab/design-system/runtime'
+import { attachDesignSystemInteractions } from 'faifo-design/runtime'
 import { mountSpec } from './client.ts'
 import { routeSearch } from './views.tsx'
 

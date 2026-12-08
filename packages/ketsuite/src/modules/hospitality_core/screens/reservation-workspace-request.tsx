@@ -107,7 +107,7 @@ export const reservationWorkspaceRequest =
         : null
     const translated: Record<string, string> = {}
     for (const key of Object.keys(messages[locale]!).filter((key) =>
-      /^(form\.|field\.cancellationPolicy$|policy\.|screen\.frontDesk\.event\.|reservation\.|folio\.charge\.|checkOutPrep\.|stay\.document\.|document\.|gender\.|reservationState\.|assignmentState\.|validation\.|col\.|billing\.|provider\.|bookingType\.)/.test(
+      /^(amendment\.|form\.|field\.cancellationPolicy$|policy\.|screen\.frontDesk\.event\.|reservation\.|folio\.charge\.|checkOutPrep\.|stay\.document\.|document\.|gender\.|reservationState\.|assignmentState\.|validation\.|col\.|billing\.|provider\.|bookingType\.)/.test(
         key,
       ),
     ))

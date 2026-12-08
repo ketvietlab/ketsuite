@@ -77,6 +77,27 @@ test('Hospitality grouped forms keep one submit owner, complete field names and 
   assert.doesNotMatch(grouped, /<form\b/u)
 })
 
+test('Hospitality room type blocks own working surfaces on pages and divided groups in modals', () => {
+  const t = (key: string) => key
+  const definition = catalogueRecords.find((item) => item.kind === 'roomType')!
+  const props = {
+    id: 'room-type',
+    t,
+    fields: definition.fields.map((field) => ({ id: field.name, name: field.name, label: field.label })),
+  }
+  const page = renderToString(<RoomTypeFormSections {...props} presentation="page" />)
+  const modal = renderToString(<RoomTypeFormSections {...props} presentation="modal" />)
+  assert.equal((page.match(/data-ui="surface"/gu) ?? []).length, 4)
+  assert.equal((page.match(/data-ui="surface-title"/gu) ?? []).length, 4)
+  assert.doesNotMatch(page, /data-ui="section"|data-divided="true"/u)
+  assert.equal((modal.match(/data-ui="section"/gu) ?? []).length, 4)
+  assert.match(modal, /data-divided="true"/u)
+  assert.doesNotMatch(modal, /data-ui="surface"/u)
+  for (const field of definition.fields)
+    for (const html of [page, modal])
+      assert.equal((html.match(new RegExp(`name="${field.name}"`, 'gu')) ?? []).length, 1, field.name)
+})
+
 test('Hospitality Help chooses the most specific route, localizes decisions and retains safe Mermaid fallback', () => {
   const route = (path: string) => new URL(`https://example.test/admin/hospitality/${path}`)
   assert.equal(hospitalityHelpSource(route('unknown'), 'vi'), null)
@@ -139,7 +160,7 @@ test('Hospitality Help chooses the most specific route, localizes decisions and 
   assert.match(en, /Every selected date valid/u)
   assert.match(vi, /Tất cả ngày đều hợp lệ/u)
   assert.match(en, /flowchart TD/u)
-  assert.match(en, /:::kv-decision/u)
+  assert.match(en, /:::faifo-decision/u)
   assert.doesNotMatch(en, /classDef|%%\{init|themeVariables/u)
   const html = renderToString(hospitalityScreenHelp(route('inventory'), 'Inventory', 'en')!)
   assert.match(html, /data-ui="help-drawer"/u)

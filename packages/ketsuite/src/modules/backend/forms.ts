@@ -63,6 +63,33 @@ export type FormRefusal = {
   sentences(): string[]
 }
 
+/**
+ * The sentences of `backend.validation.*` as the catalogue holds them, `{min}` and the
+ * like unfilled, for a record context whose commands declare a form schema: the page
+ * then words a refusal its schema raised in the browser exactly as `formRefusal` does here.
+ */
+export const formIssueMessages = (
+  manifest: { messages?: Record<string, Record<string, unknown>> },
+  lang: string,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(manifest.messages?.[lang] ?? {}).flatMap(([key, message]) =>
+      key.startsWith('backend.validation.') && typeof message === 'string' ? [[key, message]] : [],
+    ),
+  )
+
+/** A refused submit as a JSON command answer: every complaint on its field, in the reader's words. */
+export const formRefusalIssues = (
+  refusal: FormRefusal,
+  schema: Pick<FormSchema, 'fields'>,
+): Array<{ field: string | null; code: string; message: string }> => [
+  ...Object.keys(schema.fields).flatMap((field) => {
+    const message = refusal.error(field)
+    return message === null ? [] : [{ field, code: 'invalid', message }]
+  }),
+  ...refusal.sentences().map((message) => ({ field: null, code: 'invalid', message })),
+]
+
 export const formRefusal = (t: Translator): FormRefusal => {
   let issues: ValidationIssue[] = []
   let said: string[] = []

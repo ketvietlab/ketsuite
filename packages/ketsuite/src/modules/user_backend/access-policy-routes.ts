@@ -2,7 +2,7 @@ import { text } from '@ketvietlab/ketjs'
 import type { Row, RouteEntry, ServeContext, Route, Translator } from '@ketvietlab/ketjs'
 import { accessPolicyListSearch } from './search.ts'
 import { adminPage, inLocale } from '../backend/screen.ts'
-import { recordModalCreateHref } from '../../ui/record-modal.tsx'
+import { recordModalCreateHref } from '../../ui/record-islands.tsx'
 import { rowListAnswer, rowListBar, rowListTarget } from '../backend/row-list-read.ts'
 import { rowListIslands, rowListReadRoute } from '../backend/row-list-islands.ts'
 import {

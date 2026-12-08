@@ -142,6 +142,32 @@ test('D29 quotation templates require replace confirmation and retain optional p
   assert.equal(optional.length, 1)
   assert.equal(optional[0]!.productUomQty, '1')
 })
+test('#1672 saving a quotation template without its portal requirements keeps the stored ones', async (t) => {
+  const r = await seeded(t)
+  const line = { productId: r.productId, productUomId: 'each', productUomQty: '3' }
+  const base = { id: 'quote', name: 'Standard quote', lines: [line], teamIds: [], validityDays: 14 }
+  const first = await r.call('sale_template.saveTemplate', {
+    ...base,
+    expectedRevision: 0,
+    requireSignature: true,
+    requirePayment: true,
+    prepaymentPercent: '30',
+  })
+  assert.equal(first.ok, true, JSON.stringify(first))
+  // The template screen sends neither the requirements nor the share any more.
+  const second = await r.call('sale_template.saveTemplate', {
+    ...base,
+    name: 'Standard quote 2',
+    expectedRevision: first.revision,
+  })
+  assert.equal(second.ok, true, JSON.stringify(second))
+  const stored = (await r.call('sale_template.getTemplate', { id: 'quote' })) as Row
+  assert.deepEqual(
+    [stored.name, stored.requireSignature, stored.requirePayment, Number(stored.prepaymentPercent)],
+    ['Standard quote 2', true, true, 30],
+    JSON.stringify(stored),
+  )
+})
 
 async function seller(r: Awaited<ReturnType<typeof seeded>>, id: string, team: string) {
   await r.fixture('user.createUser', {

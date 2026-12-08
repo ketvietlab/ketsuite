@@ -1,7 +1,7 @@
 import { text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent, Notice, Surface } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent, Notice, Surface } from 'faifo-design'
 import { marked } from 'marked'
 import { button, FormCluster, FormPage, RecordForm, shell } from '../../../ui/index.ts'
 import type { FormField, Frame } from '../../../ui/index.ts'
@@ -26,7 +26,14 @@ const DELIVERY_FIELDS = [
   'carrierCodAccountId',
   'receivableAccountId',
 ] as const
-const FIELDS = ['journalId', ...ACCOUNT_FIELDS, ...DELIVERY_FIELDS] as const
+// #2338: what an accepted lost or damaged claim posts to; optional until a claim is accepted.
+const CLAIM_FIELDS = [
+  'claimClearingAccountId',
+  'claimReceivableAccountId',
+  'claimLossAccountId',
+  'claimGainAccountId',
+] as const
+const FIELDS = ['journalId', ...ACCOUNT_FIELDS, ...DELIVERY_FIELDS, ...CLAIM_FIELDS] as const
 
 const guides = {
   vi: `## Kế toán kho làm gì
@@ -46,6 +53,17 @@ Không bắt buộc để định giá kho; cần khi công ty giao hàng qua đ
 - **Tiền hãng giữ hộ**: tiền thu hộ khách đã trả cho hãng, chờ hãng chuyển về (1388).
 - **Phải thu khách hàng**: khoản khách nợ, giảm khi khách trả tiền thu hộ (131).
 
+## Tài khoản bồi thường mất/hư hàng
+Cần khi ghi nhận hãng chấp nhận bồi thường một khiếu nại mất/hư; thiếu thì Kho từ chối ghi kết quả chấp nhận.
+- **Hàng mất/hư chờ xử lý**: giá vốn của hàng mất/hư, chuyển từ giá vốn hoặc hàng hoá sang (TT99: 13811).
+- **Phải thu bồi thường**: số hãng đồng ý bồi thường, theo tên hãng, bù trừ với tiền tài xế đã ứng (TT99: 13881).
+- **Lỗ do mất/hư hàng**: phần giá vốn hãng không bồi thường (811).
+- **Thu nhập bồi thường dư**: phần bồi thường vượt giá vốn (711).
+
+## Tồn đầu kỳ
+Với công ty chưa có tồn hoặc phát sinh kho, nhập tồn cùng bộ số dư kế toán đã kiểm tra nhưng chưa ghi sổ. Tổng giá trị hàng phải bằng số Nợ tài khoản Hàng hoá của bộ số dư; tài khoản đối ứng lấy từ bộ số dư đầy đủ, không mặc định là vốn góp. Ghi sổ một lần cập nhật đồng thời số lượng, giá vốn và kế toán. Nếu kỳ bị khoá hoặc dữ liệu không khớp, mọi phần đều giữ nguyên.
+Không ghi sổ bộ số dư riêng rồi nhập tồn lần nữa. Công ty đã có tồn, lớp định giá hoặc phát sinh tài khoản Hàng hoá phải đối chiếu số dư hiện có trước; lệnh khởi tạo từ chối cộng chồng. Gửi lại cùng bộ dữ liệu đã thành công không tạo thêm tồn hay bút toán.
+
 ## Lưu ý
 Bút toán do Kho ghi không đảo hay huỷ được ở Kế toán; hàng chỉ quay lại bằng một phiếu khác. Kỳ đã khoá sổ thì phiếu không hoàn tất được. Công ty đã có phiếu hoàn tất trước khi bật ghi sổ cần ghi số dư đầu kỳ của 156 trước.`,
   en: `## What stock accounting does
@@ -64,6 +82,17 @@ Not needed to value stock; needed when the company ships through carriers and co
 - **Carrier payable**: what carriers charge, under each carrier's name, until settled (331).
 - **Cash held by carriers**: what customers paid carriers on delivery, until the carrier pays it over (1388).
 - **Customer receivable**: what customers owe (131), which their cash on delivery pays.
+
+## Lost or damaged claim accounts
+Needed to record a carrier accepting a lost or damaged claim; without them stock refuses to record the acceptance.
+- **Lost or damaged goods pending**: the cost of the goods lost or damaged, moved out of cost of goods or goods (TT99: 13811).
+- **Compensation receivable**: what the carrier agreed to pay, under its name, offset against the driver's advance (TT99: 13881).
+- **Loss on lost or damaged goods**: the cost the carrier does not compensate (811).
+- **Compensation above cost**: compensation beyond the cost (711).
+
+## Opening stock
+For a company without stock or stock movements, load inventory together with its validated, unposted accounting opening batch. Total stock value must equal the batch debit to the Goods account. Counterparts come from the full opening batch, not a fixed equity account. Posting updates quantities, average costs and accounting together; a locked period or invalid data leaves all of them unchanged.
+Do not post the accounting batch separately and import stock again. Existing quantities, valuation layers or postings to Goods require reconciliation first; opening refuses to add another balance. Repeating the same successful request creates no additional stock or entry.
 
 ## Notes
 Accounting cannot reverse or cancel an entry stock posted; goods only come back through another transfer. A locked period refuses completion. A company that completed transfers before posting began should record the opening balance of 156 first.`,

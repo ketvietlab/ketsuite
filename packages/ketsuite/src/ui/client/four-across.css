@@ -1,0 +1,20 @@
+/*
+ * Four peer fields to a row once their group is wide enough (ui/choice-cards.tsx, FourAcross): a stock
+ * operation's where/when row, and in its delivery dialog the parcel's fields and its fees. The fees share the
+ * fields' tracks and gaps, so each fee lines up under a field. Narrower, the DS layouts apply as they are. DS
+ * rules sit in a cascade layer, so these plain rules win.
+ */
+[data-ui="four-across"] {
+  min-width: 0;
+  container: four-across / inline-size;
+}
+
+@media (width >= 48rem) {
+  @container four-across (min-width: 48rem) {
+    [data-ui="four-across"] [data-ui="form-grid"],
+    [data-ui="four-across"] [data-ui="description-list"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--faifo-gap-form-column);
+    }
+  }
+}

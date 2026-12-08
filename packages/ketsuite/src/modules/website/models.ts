@@ -378,6 +378,46 @@ export const models: Record<string, ModelDef> = {
       account: { fields: ['accountId'] },
     },
   },
+  /**
+   * A one-time code sent to a phone number, to sign in or to open an account with it.
+   *
+   * Only a salted digest of the code is kept. A challenge is spent by its first right answer, by
+   * too many wrong ones, or by a newer code for the same number; it lapses after a few minutes.
+   * A signup challenge that was answered hands the visitor a second, longer-lived token (also kept
+   * only as a digest) that finishes the account once, with a name and a password.
+   */
+  CustomerOtpChallenge: {
+    scope: 'shared',
+    fields: {
+      id: 'id',
+      realmId: 'ref:website.CustomerRealm',
+      /** E.164. */
+      phoneNormalized: 'text',
+      /** `login` when the number already signs in to an account, `signup` otherwise. */
+      purpose: 'text',
+      codeSalt: 'text',
+      codeDigest: 'text',
+      failedAttempts: 'int',
+      createdAt: 'datetime',
+      expiresAt: 'datetime',
+      /** The first right answer, too many wrong ones, or a newer code. */
+      spentAt: 'datetime?',
+      verifiedAt: 'datetime?',
+      completionDigest: 'text?',
+      completionExpiresAt: 'datetime?',
+      completedAt: 'datetime?',
+      /**
+       * Opened but not yet delivered. Such a challenge answers nothing and spends nothing: the
+       * channel's word that it went out makes it the number's code, and a failed send removes it.
+       */
+      pendingSend: 'bool?',
+    },
+    indexes: {
+      realm_phone: { fields: ['realmId', 'phoneNormalized'] },
+      expiry: { fields: ['expiresAt'] },
+      completion: { fields: ['completionDigest'], unique: true },
+    },
+  },
   /** Rotating bearer credentials for headless and native customer clients. */
   CustomerTokenGrant: {
     scope: 'shared',

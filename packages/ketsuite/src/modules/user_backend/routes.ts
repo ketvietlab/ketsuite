@@ -25,10 +25,10 @@ import {
   readRecordModalTarget,
   recordModalClosedHref,
   recordModalCreateHref,
-} from '../../ui/record-modal.tsx'
-import type { RecordPageIslandProps } from '../../ui/record-modal.tsx'
+} from '../../ui/record-islands.tsx'
+import type { RecordPageIslandProps } from '../../ui/record-islands.tsx'
 import { pageTrailItems } from '../../ui/navigation.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../user/modal-labels.ts'
 import type { Frame, TableSelection } from '../../ui/index.ts'
 import { adminPage, inLocale } from '../backend/screen.ts'
 import type { AnyRow, Req } from '../backend/screen.ts'
@@ -136,7 +136,7 @@ export const userPageRoute =
         const props: RecordPageIslandProps = {
           id,
           title,
-          loadingLabel: USER_RECORD_MODAL_LABELS[lang]['recordModal.loading']!,
+          loadingLabel: USER_RECORD_LABELS[lang]['recordModal.loading']!,
           trail,
           trailLabel: _('user_backend.users.title'),
           envelope,
@@ -402,14 +402,18 @@ export const routes: Record<string, RouteEntry> = {
     (ctx: ServeContext): Route =>
     async (url, req) => {
       if (req.method !== 'GET') return text('GET', { status: 405 })
-      const sessions = await ctx.sessionsOf(url, req)
-      const record = await sessions?.of(req)
+      // The identity the request runs as: a cookie session or a gateway-asserted one. Reading the
+      // cookie alone answered 401 to a tenant administrator who signed in through the gateway.
+      const record = await ctx.requestIdentityOf(url, req)
       if (!record)
         return text(ctx.translate(ctx.localeOf(url, req))('user_backend.error.unauthorized'), { status: 401 })
       const row = (await ctx.callUnchecked('user.getUser', { id: record.userId }, url, req)) as UserRow | null
       if (!row)
         return text(ctx.translate(ctx.localeOf(url, req))('user_backend.error.unauthorized'), { status: 401 })
       const _ = ctx.translate(ctx.localeOf(url, req))
+      // Passwords are changed against a cookie session; a gateway identity's password belongs to the
+      // sign-in provider, so the form is not offered there (its POST would only answer 401).
+      const ownsPassword = Boolean(await (await ctx.sessionsOf(url, req))?.of(req))
       return adminPage(ctx, url, req, {
         title: 'user_backend.profile.title',
         active: '/admin/profile',
@@ -420,7 +424,7 @@ export const routes: Record<string, RouteEntry> = {
             {
               sessions: await sessionRows(ctx, url, req, row.id),
               timezoneAction: inLocale(url, '/admin/profile/timezone'),
-              passwordAction: inLocale(url, '/admin/profile/password'),
+              passwordAction: ownsPassword ? inLocale(url, '/admin/profile/password') : undefined,
               sessionAction: (session) =>
                 inLocale(
                   url,
@@ -512,8 +516,7 @@ export const routes: Record<string, RouteEntry> = {
     async (url, req) => {
       if (req.method !== 'POST') return text('POST', { status: 405 })
       if (crossSite(req)) return text('Forbidden', { status: 403 })
-      const sessions = await ctx.sessionsOf(url, req)
-      const record = await sessions?.of(req)
+      const record = await ctx.requestIdentityOf(url, req)
       if (!record)
         return text(ctx.translate(ctx.localeOf(url, req))('user_backend.error.unauthorized'), { status: 401 })
       const form = await readForm(req)

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { json, text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
 import { adminPage } from '../backend/screen.ts'
-import { USER_RECORD_MODAL_LABELS } from '../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../user/modal-labels.ts'
 import { promotionRecordScreen } from './screens/record.tsx'
 import { promotionsScreen } from './screens/list.tsx'
 import { programSummary, promotionExport, promotionRead, searchConfig, listLabels } from './list/read.ts'
@@ -97,7 +97,7 @@ export const promotionContext =
               key.startsWith('backend.relation.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

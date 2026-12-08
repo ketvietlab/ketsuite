@@ -1,7 +1,7 @@
 import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import { relationControl, relationLabels } from '../backend/relation-select.ts'
-import type { RelationOption } from '../backend/relation-select.ts'
+import type { RelationOption, RelationSelectConfig } from '../backend/relation-select.ts'
 
 type Req = Parameters<Route>[1]
 
@@ -58,13 +58,9 @@ export const brandControl = (
     },
   })
 
-export const uomControl = (
-  ctx: ServeContext,
-  url: URL,
-  req: Req,
+export const uomControlConfig = (
   _: Translator,
   options: {
-    id: string
     value?: string | null
     units: RelationOption[]
     required?: boolean
@@ -77,27 +73,26 @@ export const uomControl = (
      */
     rootId?: string | null
   },
-): Promise<JSXChild> =>
-  relationControl(ctx, url, req, options.id, {
-    name: 'uomId',
-    ariaLabel: _('product_backend.field.uom'),
-    value: options.value,
-    required: options.required,
-    options: [{ value: '', label: '—' }, ...options.units],
-    labels: relationLabels(_, _('product_backend.relation.units')),
-    manager: {
-      listFunction: 'uom.listUnits',
-      ...(options.rootId ? { listInput: { rootId: options.rootId } } : {}),
-      saveFunction: 'uom.saveUnit',
-      // `relativeFactor` is required by saveUnit, and `relativeUomId` is what
-      // keeps a new unit inside the tree the picker is restricted to.
-      ...(options.rootId ? { saveDefaults: { relativeUomId: options.rootId } } : {}),
-      fields: [
-        { name: 'name', label: _('product_backend.field.uom'), required: true },
-        { name: 'relativeFactor', label: _('product_backend.relation.unitFactor'), required: true },
-      ],
-    },
-  })
+): RelationSelectConfig => ({
+  name: 'uomId',
+  ariaLabel: _('product_backend.field.uom'),
+  value: options.value,
+  required: options.required,
+  options: [{ value: '', label: '—' }, ...options.units],
+  labels: relationLabels(_, _('product_backend.relation.units')),
+  manager: {
+    listFunction: 'uom.listUnits',
+    ...(options.rootId ? { listInput: { rootId: options.rootId } } : {}),
+    saveFunction: 'uom.saveUnit',
+    // `relativeFactor` is required by saveUnit, and `relativeUomId` is what
+    // keeps a new unit inside the tree the picker is restricted to.
+    ...(options.rootId ? { saveDefaults: { relativeUomId: options.rootId } } : {}),
+    fields: [
+      { name: 'name', label: _('product_backend.field.uom'), required: true },
+      { name: 'relativeFactor', label: _('product_backend.relation.unitFactor'), required: true },
+    ],
+  },
+})
 
 export const attributeControl = (
   ctx: ServeContext,

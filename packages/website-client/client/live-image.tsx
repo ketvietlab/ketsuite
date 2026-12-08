@@ -1,4 +1,4 @@
-import { Button, ModalSheet, Stack } from '@ketvietlab/design-system'
+import { Button, ModalSheet, Stack } from 'faifo-design'
 import { AttachmentImage } from './image-upload.tsx'
 import type { LiveDocProps } from '@ketvietlab/ketsuite/livedoc'
 import type { StudioContext } from './types.ts'

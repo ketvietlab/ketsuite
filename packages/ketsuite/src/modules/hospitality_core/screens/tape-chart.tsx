@@ -2,7 +2,7 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { EmptyState, LinkButton, PeekLayout } from '@ketvietlab/design-system'
+import { EmptyState, LinkButton, PeekLayout } from 'faifo-design'
 import { shell, WorkspacePage } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { addCalendarDays, zonedMidnight } from '../calendar.ts'

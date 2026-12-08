@@ -1,6 +1,6 @@
 import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../../account/date.ts'
-import { ours } from '../../sale/scope.ts'
+import { ours } from '../../sale/shared/scope.ts'
 
 const own = (ctx: Ctx, row: Row) => !row.companyId || row.companyId === ctx.scope.company
 const referenceModels: Record<string, string> = {

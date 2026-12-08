@@ -1,7 +1,7 @@
 import { marked } from 'marked'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { ImportRoot } from '../../../ui/crm-import.tsx'
 import { shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'

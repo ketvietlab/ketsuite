@@ -1,15 +1,15 @@
-import { Button, Notice } from '@ketvietlab/design-system'
-import { createRecordModal, recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { Button, Notice } from 'faifo-design'
+import { createRecordModal, recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 type Row = Record<string, unknown>
 type Data = { record: Row; save: boolean; draftId: string; products: Row[]; locations: Row[]; lots: Row[] }
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
-export const inventoryCountDefinition: RecordModalDefinition<Data> = {
+export const inventoryCountDefinition: RecordDefinition<Data> = {
   kind: 'stock.count',
   size: 'small',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -19,7 +19,7 @@ export const inventoryCountDefinition: RecordModalDefinition<Data> = {
   },
   title: (c) => c.t('stock_backend.adjustment.title'),
   body: (c) => (
-    <RecordModalForm
+    <RecordFieldForm
       columns={1}
       kind={c.kind}
       fields={[

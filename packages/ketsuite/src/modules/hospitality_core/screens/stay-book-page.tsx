@@ -1,6 +1,6 @@
 import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { LinkButton } from '@ketvietlab/design-system'
+import { LinkButton } from 'faifo-design'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { StayBookProps } from '../collections/stay-book.tsx'
 import { stayBookControls, stayBookFooter, stayBookResults } from '../collections/stay-book.tsx'

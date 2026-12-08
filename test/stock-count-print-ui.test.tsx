@@ -53,3 +53,21 @@ test('05-VT prints committee, quality, time and resolution; quantity copies omit
   assert.ok(valued.includes('stock_backend.count.value'))
   assert.ok(valued.includes('stock_backend.count.difference'))
 })
+
+test('05-VT on paper: the way back stays on screen, each line keeps together, the closing keeps with the last line', () => {
+  const lines = ['1', '2', '3'].map((id) => ({ ...data.lines[0], id, no: Number(id), code: `CODE-${id}` }))
+  const html = renderToString(
+    CountPrint({ _, data: { ...data, lines, valued: false }, back: '/admin/stock/counts' }),
+  )
+  const omitted = html.indexOf('data-print="omit"')
+  assert.ok(omitted >= 0 && omitted < html.indexOf('stock_backend.count.backToCount'))
+  assert.ok(html.indexOf('stock_backend.print.hint') < html.indexOf('Test company'))
+  // Two lines on their own, then one kept group of the last line, the resolution and the signatures.
+  const kept = [...html.matchAll(/data-print="keep"/g)].map((match) => match.index!)
+  assert.equal(kept.length, 4)
+  const closing = kept[2]!
+  assert.ok(closing < html.indexOf('CODE-3') && html.indexOf('CODE-2') < closing)
+  assert.ok(kept[3]! < html.indexOf('CODE-3'))
+  assert.ok(html.indexOf('CODE-3') < html.indexOf('stock_backend.count.resolution'))
+  assert.ok(html.indexOf('stock_backend.count.resolution') < html.indexOf('data-ui="signature-block"'))
+})

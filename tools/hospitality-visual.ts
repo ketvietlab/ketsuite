@@ -2,7 +2,7 @@
 // The target must be an explicit, new SQLite file; this tool never replaces data.
 
 import { existsSync } from 'node:fs'
-import { bootWorker, callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { bootWorker, callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter } from '@ketvietlab/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
@@ -15,7 +15,6 @@ const manifest = compose(modules, { companies: true })
 const adapter = sqliteAdapter(path)
 await adapter.open()
 await migrateOne(adapter, manifest)
-registerFunctions(modules)
 
 const scope = { company: 'default', companies: ['default'], branches: null }
 let visualActor: string | null = null

@@ -18,7 +18,7 @@ test('compact due dates keep year in accessible name, DS calendar and civil-date
   assert.match(out, />02\/10</)
   assert.match(out, /type="date"/)
   assert.match(out, /data-ui="date-picker"/)
-  assert.match(out, /name="kv-date-open"/)
+  assert.match(out, /name="faifo-date-open"/)
   assert.match(out, /min="2026-09-18"/)
   assert.match(out, /Bỏ hạn/)
   assert.match(out, /popover="auto" role="dialog"/)

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": ".test-build/hospitality-temporary",
+    "declaration": false,
+    "sourceMap": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "test/user-temporary-roles.test.ts",
+    "test/user-modal-access-view.test.tsx",
+    "test/user-modal-messages.test.ts"
+  ],
+  "exclude": [".build", "node_modules", "packages/*/dist", ".test-build"]
+}

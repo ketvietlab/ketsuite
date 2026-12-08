@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { recordDiscardAccepted } from '../packages/ketsuite/src/ui/client/record-modal.js'
+import { recordDiscardAccepted } from '../packages/ketsuite/src/ui/client/record-runtime.js'
 
 const draft = {
   values: { name: 'Edited' },

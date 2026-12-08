@@ -224,6 +224,62 @@ const employeesPage = async (
     },
   })
 
+export const rosterRouteWith =
+  (requireManageList: boolean) =>
+  (ctx: ServeContext): Route =>
+  async (url, req) => {
+    if (requireManageList && !(await ctx.allows('hr.roster.manageList', url, req)))
+      return text('Forbidden', { status: 403 })
+    if (req.method === 'POST' && crossSite(req)) return text('Forbidden', { status: 403 })
+    const _ = ctx.translate(ctx.localeOf(url, req))
+    let branchId = url.searchParams.get('branch') ?? '',
+      weekStart = url.searchParams.get('week') ?? ''
+    let result: unknown = { ok: true }
+    if (req.method === 'POST') {
+      const form = await readForm(req)
+      branchId = form.branchId || url.searchParams.get('branch') || ''
+      weekStart = form.weekStart || url.searchParams.get('week') || ''
+      result =
+        form.action === 'publish'
+          ? await ctx.call(
+              'hr.roster.managePublish',
+              { id: url.searchParams.get('id'), version: Number(url.searchParams.get('version')) },
+              url,
+              req,
+            )
+          : form.action === 'reopen'
+            ? await ctx.call(
+                'hr.roster.manageReopen',
+                { id: url.searchParams.get('id'), reason: _('hr_backend.roster.reopenReason') },
+                url,
+                req,
+              )
+            : await ctx.call('hr.roster.generate', { branchId, weekStart }, url, req)
+      if ((result as { ok?: boolean }).ok) return seeOther(rosterPath(url, branchId, weekStart))
+    } else if (req.method !== 'GET') return text('GET or POST', { status: 405 })
+    const rows =
+      branchId && weekStart
+        ? ((await ctx.call('hr.roster.manageList', { branchId, weekStart }, url, req)) as AnyRow[])
+        : []
+    return adminPage(ctx, url, req, {
+      title: 'hr_backend.roster.title',
+      active: '/admin/hr/roster',
+      body: (_, frame) =>
+        rosterScreen(
+          _,
+          {
+            action: rosterPath(url),
+            branchId,
+            errors: errors(result, _),
+            rows,
+            weekStart,
+            workflowAction: (roster) => rosterWorkflowPath(url, roster, branchId, weekStart),
+          },
+          frame,
+        ),
+    })
+  }
+
 export const routes: Record<string, RouteEntry> = {
   '/admin/hr':
     (ctx: ServeContext): Route =>
@@ -281,58 +337,7 @@ export const routes: Record<string, RouteEntry> = {
         Boolean(editingRow),
       )
     },
-  '/admin/hr/roster':
-    (ctx: ServeContext): Route =>
-    async (url, req) => {
-      if (req.method === 'POST' && crossSite(req)) return text('Forbidden', { status: 403 })
-      const _ = ctx.translate(ctx.localeOf(url, req))
-      let branchId = url.searchParams.get('branch') ?? '',
-        weekStart = url.searchParams.get('week') ?? ''
-      let result: unknown = { ok: true }
-      if (req.method === 'POST') {
-        const form = await readForm(req)
-        branchId = form.branchId || url.searchParams.get('branch') || ''
-        weekStart = form.weekStart || url.searchParams.get('week') || ''
-        result =
-          form.action === 'publish'
-            ? await ctx.call(
-                'hr.roster.managePublish',
-                { id: url.searchParams.get('id'), version: Number(url.searchParams.get('version')) },
-                url,
-                req,
-              )
-            : form.action === 'reopen'
-              ? await ctx.call(
-                  'hr.roster.manageReopen',
-                  { id: url.searchParams.get('id'), reason: _('hr_backend.roster.reopenReason') },
-                  url,
-                  req,
-                )
-              : await ctx.call('hr.roster.generate', { branchId, weekStart }, url, req)
-        if ((result as { ok?: boolean }).ok) return seeOther(rosterPath(url, branchId, weekStart))
-      } else if (req.method !== 'GET') return text('GET or POST', { status: 405 })
-      const rows =
-        branchId && weekStart
-          ? ((await ctx.call('hr.roster.manageList', { branchId, weekStart }, url, req)) as AnyRow[])
-          : []
-      return adminPage(ctx, url, req, {
-        title: 'hr_backend.roster.title',
-        active: '/admin/hr/roster',
-        body: (_, frame) =>
-          rosterScreen(
-            _,
-            {
-              action: rosterPath(url),
-              branchId,
-              errors: errors(result, _),
-              rows,
-              weekStart,
-              workflowAction: (roster) => rosterWorkflowPath(url, roster, branchId, weekStart),
-            },
-            frame,
-          ),
-      })
-    },
+  '/admin/hr/roster': rosterRouteWith(false),
   '/admin/hr/leaves':
     (ctx: ServeContext): Route =>
     async (url, req) => {

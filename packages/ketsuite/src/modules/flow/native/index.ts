@@ -954,10 +954,10 @@ export function createFlowModule(options: NativeFlowOptions = {}) {
     permissions,
     assets: new URL('.', import.meta.resolve('@ketvietlab/flow-ui')),
     styles: [
-      new URL(import.meta.resolve('@ketvietlab/design-system/tokens.css')),
+      new URL(import.meta.resolve('faifo-design/tokens.css')),
       ...(options.designSystemStyles === false
         ? []
-        : [new URL(import.meta.resolve('@ketvietlab/design-system/styles.css'))]),
+        : [new URL(import.meta.resolve('faifo-design/styles.css'))]),
       'styles.css',
     ],
   })

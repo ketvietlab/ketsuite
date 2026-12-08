@@ -129,7 +129,7 @@ export const cleaningTaskDetailScreen = (
             {
               id: 'assignee',
               label: _('hospitality_core.col.assignee'),
-              value: task.assigneeId || '—',
+              value: task.assigneeName ?? task.assigneeId ?? '—',
             },
           ]}
           navigation={linkButton({

@@ -1,22 +1,25 @@
-import { packagingGridConfig } from '../packages/ketsuite/src/modules/product_backend/modal/packaging-grid.tsx'
-import { recordDraftHasChanges } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import { variantPageInput } from '../packages/ketsuite/src/modules/product_backend/screens/template/variants-card.tsx'
+import { packagingGridConfig } from '../packages/ketsuite/src/modules/product_backend/screens/template/packaging-grid.tsx'
+import { recordDraftHasChanges } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import type { VariantEditorSetup } from '../packages/ketsuite/src/ui/client/variant-editor-view.tsx'
 import {
-  configureInput,
-  parseNumber,
-  templateModalDefinition,
+  productTemplateDefinition as templateModalDefinition,
   templatePageDefinition,
-  type TemplateModalData,
-  type TemplateRecord,
-  type WarehouseRow,
-} from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
-import { supplierGridConfig } from '../packages/ketsuite/src/modules/product_backend/modal/supplier-grid.tsx'
-import { workspaceMessages } from '../packages/ketsuite/src/modules/product_backend/workspace-messages.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/template/page.tsx'
+import { parseNumber } from '../packages/ketsuite/src/modules/product_backend/screens/template/shared.ts'
+import type {
+  TemplateModalData,
+  TemplateRecord,
+  WarehouseRow,
+  WorkspaceVariant,
+} from '../packages/ketsuite/src/modules/product_backend/screens/template/types.ts'
+import { supplierGridConfig } from '../packages/ketsuite/src/modules/product_backend/screens/template/supplier-grid.tsx'
+import { workspaceMessages } from '../packages/ketsuite/src/modules/product_backend/screens/template/workspace-words.ts'
 
 test('product copy keeps its source on the island before fragment navigation updates the URL', () => {
   const context = templatePageDefinition('source /?&').context
@@ -33,7 +36,50 @@ test('product copy keeps its source on the island before fragment navigation upd
   assert.equal(new URL(empty.route('new', true), 'http://localhost').searchParams.has('duplicate'), false)
 })
 
-// The product page (product_backend/modal/product-modal-view.tsx): what it renders
+// The Store and Mirror behind the page are the suite's (test/record-page-runtime.test.ts);
+// what is the product's own is the request it asks them to read.
+test('product page reads its context through the record page runtime, in its tenant scope', async (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'location')
+  Object.defineProperty(globalThis, 'location', {
+    value: new URL(
+      'https://product.test/admin/product/templates/new?company=commerce&branch=store&duplicate=old',
+    ),
+    configurable: true,
+  })
+  const lifetime = new AbortController()
+  t.after(() => {
+    lifetime.abort()
+    if (original) Object.defineProperty(globalThis, 'location', original)
+    else Reflect.deleteProperty(globalThis, 'location')
+  })
+  const definition = templatePageDefinition('requested')
+  assert.ok('route' in definition.context)
+  assert.ok(definition.pageRuntime, 'the product page keeps its state in the record page runtime')
+  const runtime = definition.pageRuntime()
+  runtime.attach(lifetime.signal)
+  const fetcher = t.mock.method(globalThis, 'fetch', async (target: string, init: RequestInit) => {
+    const url = new URL(target)
+    assert.equal(url.origin, 'https://product.test')
+    assert.equal(url.pathname, '/admin/product/templates/new/context')
+    assert.equal(url.searchParams.get('company'), 'commerce')
+    assert.equal(url.searchParams.get('branch'), 'store')
+    assert.equal(url.searchParams.get('duplicate'), 'requested')
+    assert.equal(init.credentials, 'same-origin')
+    return Response.json({ data: { record: { revisionId: '1' } } })
+  })
+  const answer = await runtime.read(
+    definition.context.route('new', true),
+    new AbortController().signal,
+    definition.context.query,
+  )
+  assert.deepEqual(answer, { ok: true, value: { data: { record: { revisionId: '1' } } } })
+  assert.equal(fetcher.mock.callCount(), 1)
+  // The save names no form schema: its fields are filtered by permission and extended by
+  // other modules, so `product.saveRecord` is what validates them.
+  assert.equal(definition.commands?.save?.form, undefined)
+})
+
+// The product page (product_backend/screens/template/page.tsx): what it renders
 // for whom, and what each command sends.
 
 type Options = {
@@ -42,10 +88,7 @@ type Options = {
   state?: Record<string, string>
 }
 
-const contextOf = (
-  data: TemplateModalData,
-  options: Options = {},
-): RecordModalContext<TemplateModalData> => ({
+const contextOf = (data: TemplateModalData, options: Options = {}): RecordContext<TemplateModalData> => ({
   kind: 'product.template',
   id: options.creating ? 'new' : data.record.id,
   creating: options.creating === true,
@@ -166,7 +209,7 @@ const data = (overrides: Partial<TemplateModalData> = {}): TemplateModalData => 
   categories: [{ value: 'care', label: 'Chăm sóc da' }],
   uoms: [
     { value: 'bottle', label: 'Chai' },
-    { value: 'box6', label: 'Hộp 6 · 6 Chai' },
+    { value: 'box6', label: 'Hộp 6', description: '6 Chai' },
   ],
   uomName: 'Chai',
   brands: [],
@@ -338,7 +381,7 @@ test('P45 combo form switches by native type state, preserves choice drafts and 
   assert.match(html, /product_backend.ws.field.comboIds/)
   assert.match(html, /choice-10/)
   for (const name of ['isStorable', 'tracking', 'costPrice']) assert.equal(control(html, name), '')
-  assert.ok(control(html, 'uomId'))
+  assert.ok(uomConfig(html), 'a combo picks its unit as a product does')
   const input = commands.create!.input!(
     form({
       name: 'Combo',
@@ -366,6 +409,13 @@ test('P45 combo form switches by native type state, preserves choice drafts and 
   assert.doesNotMatch(readonly, /product_backend.ws.marginLabel/)
 })
 const dialogs = templateModalDefinition.dialogs!
+/** The configs of the page's relation pickers, as their islands carry them. */
+const relationConfigs = (html: string): Array<Record<string, any>> =>
+  [...html.matchAll(/data-island="backend.relation-select" data-props="([^"]+)"/g)].map(
+    (match) => JSON.parse(match[1]!.replaceAll('&quot;', '"').replaceAll('&amp;', '&')).config,
+  )
+const uomConfig = (html: string) => relationConfigs(html).find((config) => config.name === 'uomId')
+
 /** The opening tag of the control a field renders, by its name. */
 const control = (html: string, name: string): string =>
   new RegExp(`<(?:input|select|textarea)[^>]*name="${name.replace(/[.[\]]/gu, '\\$&')}"[^>]*>`, 'u').exec(
@@ -377,7 +427,7 @@ test('product page: one form spans the record cards; cards other modules add fol
   const formStart = html.indexOf('id="product-record"')
   const formEnd = html.indexOf('</form>', formStart)
   assert.ok(formStart > 0, 'the record form renders')
-  for (const title of ['ws.general', 'ws.media', 'ws.pricing', 'ws.inventory', 'ws.variants']) {
+  for (const title of ['ws.general', 'ws.media', 'ws.pricing', 'ws.inventory', 'ws.p27.title']) {
     const at = html.indexOf(title)
     assert.ok(at > formStart && at < formEnd, `${title} sits inside the record form`)
   }
@@ -402,6 +452,12 @@ test('product page: a reader who may not save sees facts, not controls, and no s
   assert.doesNotMatch(html, /id="product-record"/)
   assert.doesNotMatch(html, /name="listPrice"/)
   assert.match(html, /data-ui="description-list"/)
+  const boxed = render(
+    templateModalDefinition.body!(
+      contextOf(data({ permissions: { money: true }, record: { ...data().record, uomId: 'box6' } })),
+    ),
+  )
+  assert.match(boxed, /Hộp 6 · 6 Chai/, 'a derived unit read back names what it counts')
   const actions = render(templateModalDefinition.pageActions!(c))
   assert.doesNotMatch(actions, /ws\.save|ws\.duplicate|ws\.archive/)
   assert.match(actions, /ws\.back/)
@@ -452,20 +508,18 @@ test('product page: a product with variants edits identity, measures and cost pe
   assert.match(html, /ws\.identityVariants/)
   assert.match(html, /ws\.measureVariants/)
   assert.match(html, /ws\.costVariants/)
-  assert.match(html, /50 ml \(\+/, 'the attribute line shows its extra')
-  assert.match(html, /ws\.missing/, 'a selling variant without barcode is flagged')
-  assert.match(
-    html,
-    /data-ui="row-link" href="[^"]*\?dialog=editVariant&amp;dialogId=v50"/,
-    'the whole variant row opens its editor',
-  )
-  assert.doesNotMatch(html, /data-record-dialog="editVariant"/, 'no separate edit button')
-  assert.match(
-    html,
-    /<th data-ui="col" data-col="label" data-align="start" data-kind="text" data-width="medium"/,
-    'the variant name is a text column with room to read, not a picture-wide media column',
-  )
-  assert.doesNotMatch(html, /ws\.editNamed/)
+  assert.match(html, /data-ui="disclosure-leading"/)
+  // No variant dialog (T-35): its fields are typed on the line, each once.
+  assert.doesNotMatch(html, /dialog=editVariant/)
+  for (const field of ['defaultCode', 'barcode', 'hsCode', 'weight', 'volume', 'costPrice', 'active'])
+    assert.equal(html.match(new RegExp(`name="variants\\.v50\\.${field}"`, 'gu'))?.length, 1, field)
+  // Without the packaging barcode right, each packaging's barcode is read, not typed.
+  assert.equal(control(html, 'variants.v50.packaging.box6'), '')
+  assert.match(html, /ws\.packagingBarcode · Hộp 6/)
+  assert.match(html, /name="variantPrice.50"/)
+  for (const group of ['identity', 'price', 'shipping'])
+    assert.match(html, new RegExp(`ws\\.variantGroup\\.${group}`), group)
+  assert.doesNotMatch(html, /name="extra\./)
   const reader = render(
     templateModalDefinition.body!(
       contextOf(
@@ -477,22 +531,126 @@ test('product page: a product with variants edits identity, measures and cost pe
       ),
     ),
   )
-  assert.doesNotMatch(reader, /dialog=editVariant/, 'a role that may not edit variants gets plain rows')
+  assert.doesNotMatch(reader, /dialog=editVariant/)
 })
 
-test('product page: the image dialog shows the chosen picture before it is sent', () => {
-  const empty = render(dialogs.addImage!.view(contextOf(data())))
-  assert.match(empty, /name="image"/)
-  assert.doesNotMatch(empty, /data-ui="upload-preview"/, 'nothing is chosen yet')
-  const chosen = render(
-    dialogs.addImage!.view(
-      contextOf(data(), {
-        state: { 'file:image': 'blob:http://ket.local/1', 'file:image:name': 'serum.png' },
-      }),
+test('product page: pictures are a picture grid that uploads and removes through forms of their own', () => {
+  const images = [
+    { mediaId: 'media-1', attachmentId: 'att-1', alt: null, primary: true },
+    { mediaId: 'media-2', attachmentId: 'att-2', alt: 'Back', primary: false },
+  ]
+  const html = render(templateModalDefinition.body!(contextOf(data({ images }))))
+  const grid = html.match(/data-ui="picture-grid"[\s\S]*?<\/ul>/)?.[0] ?? ''
+  assert.ok(grid, 'the media card holds a picture grid')
+  assert.doesNotMatch(html, /data-ui="media-gallery"/, 'the read-only gallery is gone')
+  assert.match(html, /<input[^>]*id="product-image-file"[^>]*name="image"[^>]*form="product-image-add"/)
+  assert.match(grid, /data-picture-id="media-1"/)
+  assert.match(grid, /data-picture-id="media-2"/)
+  // Both forms sit outside the page's save form, which the grid is drawn in.
+  const page = html.match(/<form[^>]*id="product-record"[\s\S]*?<\/form>/)?.[0] ?? ''
+  assert.doesNotMatch(page, /id="product-image-add"/)
+  assert.match(html, /<form[^>]*data-record-dropzone=""[^>]*id="product-image-add"/)
+  assert.match(html, /<form[^>]*id="product-image-remove"[\s\S]*?name="mediaId"/)
+  // Who may only look sees the pictures without a picker that can add.
+  const reader = render(
+    templateModalDefinition.body!(
+      contextOf(
+        data({
+          images,
+          permissions: { ...data().permissions, uploadImage: false, removeImage: false, viewImages: true },
+        }),
+      ),
     ),
   )
-  assert.match(chosen, /<img data-ui="upload-preview" src="blob:http:\/\/ket\.local\/1" alt="serum\.png"/)
-  assert.match(chosen, /data-ui="upload-status"[^>]*>(?:<!--k\[-->)?serum\.png</)
+  assert.doesNotMatch(reader, /id="product-image-file"/)
+  assert.doesNotMatch(reader, /data-ui="picture-grid-add"/)
+  assert.doesNotMatch(reader, /id="product-image-add"/)
+  assert.doesNotMatch(reader, /id="product-image-remove"/)
+  // The preview dialog still opens for them: the picture actions are not locked.
+  assert.match(reader, /data-picture-action="preview">(?:<!--k\[-->)*<button(?![^>]*disabled)/)
+  assert.doesNotMatch(reader, /data-picture-action="remove"/)
+  // Who may remove but not upload keeps the remove action.
+  const remover = render(
+    templateModalDefinition.body!(
+      contextOf(
+        data({
+          images,
+          permissions: { ...data().permissions, uploadImage: false, removeImage: true, viewImages: true },
+        }),
+      ),
+    ),
+  )
+  assert.doesNotMatch(remover, /data-ui="picture-grid-add"/)
+  assert.match(remover, /data-picture-action="remove">(?:<!--k\[-->)*<button(?![^>]*disabled)/)
+  assert.match(remover, /<form[^>]*id="product-image-remove"/)
+})
+
+test('product page: Move handles reorder the pictures through a form of their own', () => {
+  const images = [
+    { mediaId: 'media-1', attachmentId: 'att-1', alt: null, primary: true },
+    { mediaId: 'media-2', attachmentId: 'att-2', alt: 'Back', primary: false },
+  ]
+  const permissions = (reorderImage: boolean) => ({ ...data().permissions, viewImages: true, reorderImage })
+  const html = render(
+    templateModalDefinition.body!(contextOf(data({ images, permissions: permissions(true) }))),
+  )
+  assert.match(html, /data-picture-action="move">(?:<!--k\[-->)*<button(?![^>]*disabled)/)
+  const page = html.match(/<form[^>]*id="product-record"[\s\S]*?<\/form>/)?.[0] ?? ''
+  assert.doesNotMatch(page, /id="product-image-add-reorder"/, 'the reorder form sits outside the save form')
+  assert.match(html, /<form[^>]*id="product-image-add-reorder"[\s\S]*?name="ids" value=""/)
+  // Whoever may not reorder, and an archived product, keep the order as it is.
+  for (const [label, pageData] of [
+    ['viewer', data({ images, permissions: permissions(false) })],
+    ['archived', data({ images, permissions: permissions(true), record: record({ active: false }) })],
+  ] as const) {
+    const other = render(templateModalDefinition.body!(contextOf(pageData)))
+    assert.doesNotMatch(other, /data-picture-action="move"/, label)
+    assert.doesNotMatch(other, /id="product-image-add-reorder"/, label)
+  }
+  const c = contextOf(data())
+  assert.equal(commands.reorderImages!.fn, 'product_media.reorderMedia')
+  assert.deepEqual(commands.reorderImages!.input(form({ ids: '["media-2","media-1"]' }), c, {}), {
+    templateId: c.id,
+    ids: ['media-2', 'media-1'],
+  })
+  assert.deepEqual(commands.reorderImages!.input(form({ ids: 'media-2,media-1' }), c, {}), {
+    templateId: c.id,
+    ids: [],
+  })
+})
+
+test('product page: islands other modules fill into template.media sit under the pictures, given the template', () => {
+  const images = [{ mediaId: 'media-1', attachmentId: 'att-1', alt: null, primary: true }]
+  const html = render(
+    templateModalDefinition.body!(
+      contextOf(data({ images, mediaExtension: [{ id: 'channel', island: 'channel.template-media' }] })),
+    ),
+  )
+  const grid = html.indexOf('data-ui="picture-grid"')
+  const placed = html.indexOf('data-island="channel.template-media"')
+  assert.ok(grid > 0 && placed > grid, 'the island follows the picture grid')
+  assert.match(
+    html,
+    /data-island="channel.template-media" data-props="\{&quot;templateId&quot;:&quot;tpl-1&quot;\}"/,
+  )
+  // With no picture to show and none to add, the island still has its place under the empty state.
+  const empty = render(
+    templateModalDefinition.body!(
+      contextOf(
+        data({
+          images: [],
+          mediaExtension: [{ id: 'channel', island: 'channel.template-media' }],
+          permissions: { ...data().permissions, uploadImage: false, viewImages: true },
+        }),
+      ),
+    ),
+  )
+  assert.match(empty, /data-island="channel.template-media"/)
+  // Nothing filled, nothing placed.
+  assert.doesNotMatch(
+    render(templateModalDefinition.body!(contextOf(data({ images })))),
+    /channel\.template-media/,
+  )
 })
 
 test('product page: fields another role or the stock own are locked with the reason, and left out of the save', () => {
@@ -503,12 +661,14 @@ test('product page: fields another role or the stock own are locked with the rea
     }),
   )
   const html = render(templateModalDefinition.body!(c))
-  for (const name of ['uomId', 'isStorable', 'tracking'])
+  for (const name of ['isStorable', 'tracking'])
     assert.match(control(html, name), /disabled/, `${name} is locked`)
+  assert.equal(uomConfig(html)?.disabled, true, 'uomId is locked')
+  assert.equal(uomConfig(html)?.manager?.saveFunction, undefined, 'a locked unit offers no create')
   assert.match(html, /ws\.uomLocked/)
   assert.match(html, /ws\.stockSetup/)
   assert.match(control(html, 'type'), /disabled/, 'the type is chosen once, at creation')
-  const input = commands.save!.input(form({ name: 'Serum', listPrice: '250.000' }), c, {})
+  const input = commands.save!.input(form({ name: 'Serum', listPrice: '250000' }), c, {})
   assert.equal(Object.hasOwn(input, 'uomId'), false, 'a locked unit is not sent, so it is kept')
   for (const name of ['costPrice']) assert.match(control(html, name), /disabled/, `${name} is locked`)
   const locked = commands.save!.input(form({ name: 'Serum', costPrice: '1', isStorable: '1' }), c, {})
@@ -523,7 +683,7 @@ test('product page: physical stock locks cost and tracking without resetting omi
   for (const name of ['costPrice', 'isStorable', 'tracking'])
     assert.match(control(html, name), /disabled/, `${name} is locked by physical positions`)
   assert.match(html, /ws\.stockLocked/)
-  const input = commands.save!.input(form({ name: 'Updated name', listPrice: '250.000' }), c, {})
+  const input = commands.save!.input(form({ name: 'Updated name', listPrice: '250000' }), c, {})
   for (const name of ['costPrice', 'isStorable', 'tracking'])
     assert.equal(Object.hasOwn(input, name), false, `saving another field preserves ${name}`)
   assert.equal(input.name, 'Updated name')
@@ -630,44 +790,58 @@ test('product page: the sales tax is left to accounting, so no field shows it an
   }
 })
 
-test('product page: save reads numbers as the reader typed them and sets the cost only when it changed', () => {
+test('product page: save reads numbers as the localized fields post them and sets the cost only when it changed', () => {
   const c = contextOf(data())
+  const html = render(templateModalDefinition.body!(c))
+  // Money and measures are localized number fields, so the design system's runtime posts their
+  // plain decimal: "1.234" kg is a weight of 1.234, not 1234.
+  for (const name of ['listPrice', 'compareAtPrice', 'costPrice', 'weight', 'volume'])
+    assert.match(control(html, name), /data-number-locale="vi"/, `${name} is localized`)
   const typed = form({
     name: 'Serum',
     type: 'goods',
     uomId: 'bottle',
-    listPrice: '250.000',
-    compareAtPrice: '300.000',
-    weight: '0,25',
+    listPrice: '250000',
+    compareAtPrice: '300000',
+    weight: '1.234',
     hsCode: '3304.99',
     saleOk: '1',
-    costPrice: '100.000',
+    costPrice: '100000',
   })
   const input = commands.save!.input(typed, c, {})
   assert.equal(input.listPrice, '250000')
   assert.equal(input.compareAtPrice, '300000')
-  assert.equal(input.weight, '0.25')
+  assert.equal(input.weight, '1.234')
   assert.equal(input.expectedRevisionId, 'rev-1')
   assert.equal(input.saleOk, true)
   assert.equal(input.purchaseOk, false)
-  assert.equal(commands.save!.also, undefined, 'one command saves the page')
+  assert.ok(
+    (commands.save!.also ?? []).every((step) => step.when?.(c, typed) === false),
+    'one command saves the page: the make-to-order step needs manufacturing',
+  )
   assert.equal(Object.hasOwn(input, 'costPrice'), false, 'the same cost is not sent again')
   assert.equal(
     Object.hasOwn(commands.save!.input(form({ name: 'Serum' }), c, {}), 'costPrice'),
     false,
     'a form without the cost leaves it alone',
   )
-  assert.equal(commands.save!.input(form({ costPrice: '120.000' }), c, {}).costPrice, '120000')
+  assert.equal(commands.save!.input(form({ costPrice: '120000' }), c, {}).costPrice, '120000')
 })
 
-test('product page: numbers parse in the reader’s language', () => {
+test('product page: numbers parse as posted, and in the reader’s language before the runtime has', () => {
+  // What the localized fields post: a plain decimal, kept as it is.
+  assert.equal(parseNumber('1.234', 'vi'), '1.234')
+  assert.equal(parseNumber('-28600', 'vi'), '-28600')
+  // Text not yet made plain is read as the reader writes numbers.
   assert.equal(parseNumber('1.250.000', 'vi'), '1250000')
   assert.equal(parseNumber('0,25', 'vi'), '0.25')
   assert.equal(parseNumber('0.25', 'vi'), '0.25', 'a dot that groups no thousands is a decimal point')
   assert.equal(parseNumber('1.250,5', 'vi'), '1250.5')
   assert.equal(parseNumber('1,250,000', 'en'), '1250000')
   assert.equal(parseNumber('  ', 'vi'), null)
-  assert.equal(parseNumber('120.000 ₫', 'vi'), '120000')
+  assert.equal(parseNumber('1.200.000 ₫', 'vi'), '1200000')
+  // Text that is no number goes as typed, for the save to refuse on its field.
+  assert.equal(parseNumber('abc', 'vi'), 'abc')
 })
 
 test('product page: stock by warehouse shows the min/max rules and sets them per warehouse', () => {
@@ -706,137 +880,267 @@ test('product page: stock by warehouse shows the min/max rules and sets them per
   assert.equal(commands.levels!.issueField!('rules.0.maxQuantity', form({}), dialog), 'max.tpl-1:default')
 })
 
-test('product page: configuring attributes sends every row at once and maps refusals back to their controls', () => {
-  const c = contextOf(data({ hasVariants: true, variantSetup: setup() }), {
-    dialog: { name: 'configureAttributes', params: {} },
-    state: { lines: 'size,new-1', 'added.size': '1' },
-  })
-  const view = render(dialogs.configureAttributes!.view(c))
-  assert.match(view, /name="lines" value="size,new-1"/)
-  assert.match(view, /name="attributeName\.new-1"/)
-  assert.match(view, /name="newValue\.size\.0"/)
-  assert.match(view, /name="extra\.50"[^>]*value="80\.000"/, 'a chosen value shows its saved extra')
-  const submitted = form({
-    lines: 'size,new-1',
-    'values[size][]': ['30', '100'],
-    'extra.30': '0',
-    'extra.100': '150.000',
-    'newValue.size.0': '200 ml',
-    'newExtra.size.0': '-20.000',
-    'attributeName.new-1': 'Màu',
-    'newValue.new-1.0': 'Hồng',
-  })
-  const { lines, paths } = configureInput(submitted, c)
-  assert.deepEqual(lines, [
-    {
-      attributeId: 'size',
-      values: [
-        { valueId: '30', priceExtra: '0' },
-        { valueId: '100', priceExtra: '150000' },
-        { name: '200 ml', priceExtra: '-20000' },
-      ],
-    },
-    { name: 'Màu', values: [{ name: 'Hồng', priceExtra: '0' }] },
-  ])
-  assert.equal(paths.get('lines.0.values.2.name'), 'newValue.size.0')
-  assert.equal(paths.get('lines.0.values.1.priceExtra'), 'extra.100')
-  assert.equal(commands.configureAttributes!.issueField!('lines.1.name', submitted, c), 'attributeName.new-1')
-  assert.deepEqual(commands.configureAttributes!.input(submitted, c, {}), { templateId: 'tpl-1', lines })
+test('product page: attributes are added from a menu and managed in their own modal over the page', () => {
+  const page = (permissions: Record<string, boolean>, state: Record<string, string> = {}) =>
+    render(
+      templateModalDefinition.body!(
+        contextOf(
+          data({
+            hasVariants: true,
+            variantSetup: setup(),
+            permissions: { ...data().permissions, ...permissions },
+          }),
+          { state },
+        ),
+      ),
+    )
+  const html = page({ manageAttributes: true })
+  // The section's button opens a menu of the attributes not used yet; choosing one adds its line at once.
+  assert.match(html, /data-ui="menu-panel" id="product-add-attribute-panel" role="menu"/)
+  assert.match(html, /name="__state\.attributeKeys" value="size,color"/)
+  assert.doesNotMatch(html, /name="__addAttribute"/)
+  assert.doesNotMatch(html, /name="__state\.attributeKeys" value="size,size"/)
+  // Its last entry makes an attribute in the attribute's modal, over this page.
+  assert.match(html, /href="\/\?record=product\.attribute%3Anew"[^>]*>[\s\S]*?p27\.addAttributeNew/)
+  // Each line opens its attribute in that modal, beside the way to take it off.
+  assert.match(
+    html,
+    /href="\/\?record=product\.attribute%3Asize"[^>]*aria-label="product_backend\.ws\.p27\.editAttribute: Dung tích"/,
+  )
+  assert.match(html, /aria-label="product_backend\.ws\.p27\.removeAttribute: Dung tích"/)
+  // Who may not change attributes sees neither the gear nor the create entry; the menu stays.
+  const reader = page({ manageAttributes: false })
+  assert.doesNotMatch(reader, /record=product\.attribute/)
+  assert.match(reader, /name="__state\.attributeKeys" value="size,color"/)
+  // Every attribute in use: the menu says so.
+  assert.match(page({ manageAttributes: true }, { attributeKeys: 'size,color' }), /p27\.addAttributeAllUsed/)
+  // The page reads again when an attribute changes, keeping what was typed.
+  assert.deepEqual(templateModalDefinition.refreshOn, ['product.attribute'])
 })
 
-test('product page: editing a variant sends the whole setup with only that variant changed', () => {
-  const variants = setup()
+test('product page: tag choices preview combinations and submit prices only with the page save', () => {
+  const c = contextOf(data({ hasVariants: true, variantSetup: setup() }), {
+    state: { attributeKeys: 'size', 'attributeValues.size': '30,50,100' },
+  })
+  const html = render(templateModalDefinition.body!(c))
+  assert.match(html, /&quot;presentation&quot;:&quot;tags&quot;/)
+  assert.match(html, /name="variantPrice.100"/)
+  assert.match(html, /data-ui="disclosure-leading"/)
+  assert.doesNotMatch(html, /data-record-dialog="configureAttributes"|name="extra\./)
+  assert.equal(dialogs.configureAttributes, undefined)
+  const submitted = form({
+    attributeKeys: 'size',
+    'attributeValues.size': '30,100',
+    'variantPrice.30': '125000',
+    'variantPrice.100': '',
+  })
+  assert.deepEqual(variantPageInput(submitted, c), {
+    attributeLines: [
+      {
+        attributeId: 'size',
+        values: [
+          { valueId: '30', priceExtra: '0' },
+          { valueId: '100', priceExtra: '0' },
+        ],
+      },
+    ],
+    variantPrices: { '30': '125000', '100': null },
+  })
+  const locked = contextOf(
+    data({ permissions: { ...data().permissions, configureAttributes: false, saveVariantSetup: false } }),
+  )
+  assert.deepEqual(variantPageInput(submitted, locked), {})
+})
+
+test('product page: extending an attribute preserves the existing variant own price', () => {
   const c = contextOf(
     data({
       hasVariants: true,
-      variantSetup: variants,
+      variantSetup: setup(),
       variants: [
         {
           id: 'v30',
           label: '30 ml',
           defaultCode: 'SR-30',
-          barcode: '8930000000301',
-          weight: '0.1',
-          volume: null,
-          active: true,
-          price: '250000',
-          costPrice: '90000',
-          image: null,
-        },
-        {
-          id: 'v50',
-          label: '50 ml',
-          defaultCode: 'SR-50',
           barcode: null,
           weight: null,
           volume: null,
           active: true,
-          price: '330000',
+          price: '125000',
+          listPriceOverride: '125000',
           costPrice: null,
           image: null,
         },
       ],
     }),
-    { dialog: { name: 'editVariant', params: { id: 'v50' } } },
+    { state: { attributeKeys: 'size,color', 'attributeValues.color': 'red' } },
   )
-  const submitted = form({
-    defaultCode: 'SR-50',
-    barcode: '8930000000509',
-    weight: '0,15',
-    volume: '',
-    costPrice: '110.000',
-    listPrice: '125.000',
-    hsCode: '3304.99',
-  })
-  const input = commands.editVariant!.input(submitted, c, {}) as {
-    variants: Array<Record<string, unknown>>
-    lines: unknown[]
-  }
-  assert.deepEqual(input.lines, [
-    {
-      attributeId: 'size',
-      values: [
-        { valueId: '30', priceExtra: '0' },
-        { valueId: '50', priceExtra: '80000' },
-      ],
-    },
-  ])
-  assert.deepEqual(input.variants[0], {
+  const html = render(templateModalDefinition.body!(c))
+  assert.match(html, /name="variantPrice.30,red"[^>]*value="125\.000"/)
+  assert.match(html, /SR-30/)
+})
+
+const lineRows = (): WorkspaceVariant[] => [
+  {
     id: 'v30',
-    valueIds: { size: '30' },
+    label: '30 ml',
     defaultCode: 'SR-30',
     barcode: '8930000000301',
     weight: '0.1',
     volume: '0',
     active: true,
-  })
-  assert.deepEqual(input.variants[1], {
+    price: '250000',
+    costPrice: '90000',
+    hsCode: null,
+    image: null,
+    packagingBarcodes: {},
+  },
+  {
     id: 'v50',
-    valueIds: { size: '50' },
+    label: '50 ml',
     defaultCode: 'SR-50',
-    barcode: '8930000000509',
-    weight: '0.15',
+    barcode: null,
+    weight: '0',
     volume: '0',
-    active: false,
-    // Typed the way the reader writes numbers; the server drops the dots of an HS code.
-    listPrice: '125000',
-    hsCode: '3304.99',
-  })
-  // Without stock setup the barcode is not edited: the saved one is sent back unchanged.
-  const withoutStockSetup = {
+    active: true,
+    price: '330000',
+    costPrice: null,
+    hsCode: '33049930',
+    image: null,
+    packagingBarcodes: { box6: '18930000000502' },
+  },
+]
+/** The page form as drawn for each variant, unchanged: what a save with nothing typed posts. */
+const variantForm = (overrides: Record<string, string | null> = {}): FormData => {
+  const values: Record<string, string> = { name: 'Serum' }
+  for (const row of lineRows()) {
+    const at = (field: string) => `variants.${row.id}.${field}`
+    values[at('defaultCode')] = row.defaultCode ?? ''
+    values[at('barcode')] = row.barcode ?? ''
+    values[at('hsCode')] = row.hsCode ?? ''
+    values[at('weight')] = (row.weight ?? '').replace('.', ',')
+    values[at('volume')] = row.volume ?? ''
+    values[at('costPrice')] = row.costPrice ?? ''
+    values[at('packaging.box6')] = row.packagingBarcodes?.box6 ?? ''
+    values[at('active')] = '1'
+  }
+  for (const [name, value] of Object.entries(overrides))
+    if (value === null) delete values[name]
+    else values[name] = value
+  return form(values)
+}
+const variantPage = (permissions: Record<string, boolean> = {}, more: Partial<TemplateModalData> = {}) =>
+  contextOf(
+    data({
+      hasVariants: true,
+      variantSetup: setup(),
+      variants: lineRows(),
+      permissions: { ...data().permissions, packagingBarcodes: true, ...permissions },
+      ...more,
+    }),
+  )
+
+test('product page: the page save sends each variant only the fields typed on its line that changed', () => {
+  const c = variantPage()
+  const untouched = commands.save!.input(variantForm(), c, {}) as Record<string, unknown>
+  assert.equal(Object.hasOwn(untouched, 'variants'), false, 'nothing typed sends no variants')
+  const input = commands.save!.input(
+    variantForm({
+      'variants.v50.defaultCode': 'SR-50B',
+      'variants.v50.weight': '0.25',
+      'variants.v50.active': null,
+      'variants.v50.costPrice': '95000',
+      'variants.v50.hsCode': '3304.99.10',
+      'variants.v50.packaging.box6': '',
+    }),
+    c,
+    {},
+  ) as { variants: unknown[] }
+  assert.deepEqual(input.variants, [
+    {
+      id: 'v50',
+      defaultCode: 'SR-50B',
+      weight: '0.25',
+      active: false,
+      hsCode: '3304.99.10',
+      costPrice: '95000',
+      packagingBarcodes: { box6: null },
+    },
+  ])
+  // An emptied cost keeps the stored one, as the dialog did; it is never sent empty.
+  const empty = commands.save!.input(variantForm({ 'variants.v30.costPrice': '' }), c, {})
+  assert.equal(Object.hasOwn(empty, 'variants'), false)
+})
+
+test('product page: a small weight or volume reads as stored and an untouched save leaves it', () => {
+  const rows = lineRows().map((row) =>
+    row.id === 'v30' ? { ...row, weight: '0.0005', volume: '0.0012' } : row,
+  )
+  const c = variantPage({}, { variants: rows })
+  const html = render(templateModalDefinition.body!(c))
+  assert.match(html, /name="variants\.v30\.weight"[^>]*value="0,0005"/)
+  assert.match(html, /name="variants\.v30\.volume"[^>]*value="0,0012"/)
+  const untouched = commands.save!.input(
+    variantForm({ 'variants.v30.weight': '0,0005', 'variants.v30.volume': '0,0012' }),
+    c,
+    {},
+  )
+  assert.equal(Object.hasOwn(untouched, 'variants'), false, 'nothing typed rewrites no measure')
+  // A value with more digits than drawn is kept as long as its field is left as drawn.
+  const fine = variantPage(
+    {},
+    { variants: rows.map((row) => (row.id === 'v30' ? { ...row, volume: '0.00000012' } : row)) },
+  )
+  const drawn = render(templateModalDefinition.body!(fine)).match(
+    /name="variants\.v30\.volume"[^>]*value="([^"]*)"/,
+  )?.[1]
+  const kept = commands.save!.input(
+    variantForm({ 'variants.v30.weight': '0,0005', 'variants.v30.volume': drawn ?? null }),
+    fine,
+    {},
+  )
+  assert.equal(Object.hasOwn(kept, 'variants'), false)
+  const typed = commands.save!.input(
+    variantForm({ 'variants.v30.weight': '0,0005', 'variants.v30.volume': '0,002' }),
+    c,
+    {},
+  ) as { variants: unknown[] }
+  assert.deepEqual(typed.variants, [{ id: 'v30', volume: '0.002' }])
+})
+
+test('product page: each variant group opens to whoever holds it; the others read', () => {
+  // Stock setup only: barcode and HS code are typed, the catalogue's fields and the cost are read.
+  const stock = variantPage({ saveVariantSetup: false, setCost: false })
+  const html = render(templateModalDefinition.body!(stock))
+  for (const field of ['defaultCode', 'weight', 'volume', 'active', 'costPrice'])
+    assert.equal(control(html, `variants.v50.${field}`), '', `${field} is read only`)
+  assert.match(control(html, 'variants.v50.barcode'), /<input/)
+  assert.match(control(html, 'variants.v50.hsCode'), /<input/)
+  assert.match(html, /SR-50/, 'the reference still shows')
+  const sent = commands.save!.input(
+    variantForm({ 'variants.v50.barcode': '8930000000509', 'variants.v50.defaultCode': 'HACK' }),
+    stock,
+    {},
+  ) as { variants: unknown[] }
+  assert.deepEqual(sent.variants, [{ id: 'v50', barcode: '8930000000509' }])
+  // Without the right to see costs the cost is not on the line at all.
+  const blind = render(templateModalDefinition.body!(variantPage({ money: false })))
+  assert.doesNotMatch(blind, /variants\.v50\.costPrice/)
+  assert.doesNotMatch(blind, /ws\.field\.costPrice/)
+  // A page with a packaging grid holds packaging barcodes there, so the line does not repeat them.
+  const grid = render(templateModalDefinition.body!(variantPage({}, { packagingGrid: packagingGridData() })))
+  assert.doesNotMatch(grid, /variants\.v50\.packaging\./)
+})
+
+test('product page: a refusal names the variant field, which opens its line under that field', () => {
+  const c = variantPage()
+  const refused = {
     ...c,
-    data: { ...c.data, permissions: { ...c.data.permissions, setBarcode: false } },
+    fieldError: (name: string) => (name === 'variants.v50.hsCode' ? 'Mã HS gồm 4 đến 10 chữ số.' : null),
   }
-  const kept = commands.editVariant!.input(submitted, withoutStockSetup as typeof c, {}) as {
-    variants: Array<Record<string, unknown>>
-  }
-  assert.equal(kept.variants[1]!.barcode, null)
-  assert.equal(kept.variants[1]!.hsCode, null, 'the HS code is stock setup too: the saved one goes back')
-  assert.equal(commands.editVariant!.issueField!('variants.1.barcode', submitted, c), 'barcode')
-  assert.equal(commands.editVariant!.issueField!('variants.0.barcode', submitted, c), 'variants.0.barcode')
-  const cost = commands.editVariant!.also![0]!
-  assert.equal(cost.when!(c, submitted), true)
-  assert.deepEqual(cost.input(submitted, c, {}), { productId: 'v50', standardPrice: '110000' })
+  const html = render(templateModalDefinition.body!(refused))
+  assert.match(html, /<details[^>]*open[^>]*>[\s\S]*?50 ml/, 'the refused line opens')
+  assert.match(html, /id="product-v50-hsCode-error"[^>]*>[\s\S]*?Mã HS gồm 4 đến 10 chữ số/)
 })
 
 test('product page: create keeps its id on retry and duplicate opens an unsaved create page', () => {
@@ -849,14 +1153,14 @@ test('product page: create keeps its id on retry and duplicate opens an unsaved 
       name: 'Toner',
       type: 'goods',
       uomId: 'bottle',
-      listPrice: '90.000',
-      costPrice: '40.000',
+      listPrice: '90000',
+      costPrice: '40000',
     }),
     creating,
     {},
   )
   const retry = commands.create!.input(
-    form({ name: 'Toner', type: 'goods', uomId: 'bottle', listPrice: '90.000' }),
+    form({ name: 'Toner', type: 'goods', uomId: 'bottle', listPrice: '90000' }),
     creating,
     {},
   )
@@ -933,10 +1237,11 @@ test('product page: archive and image removal ask in a small confirmation; a rol
     {},
   )
   assert.equal(restore.active, true)
-  const removing = contextOf(data(), { dialog: { name: 'removeImage', params: { id: 'media-2' } } })
-  assert.deepEqual(commands.removeImage!.input(form({}), removing, {}), { id: 'media-2' })
-  const blocked = render(dialogs.configureAttributes!.view(contextOf(data({ permissions: { save: true } }))))
-  assert.match(blocked, /ws\.denied/)
+  assert.deepEqual(commands.removeImage!.input(form({ mediaId: 'media-2' }), contextOf(data()), {}), {
+    id: 'media-2',
+  })
+  assert.equal(commands.removeImage!.confirm!(contextOf(data())), 'product_backend.ws.removeImageBody')
+  assert.equal(dialogs.configureAttributes, undefined, 'attribute setup now belongs to the page save')
 })
 
 test('product page: the rail words each issue and links what is missing to its control', () => {
@@ -990,7 +1295,7 @@ test('product page: the rail words each issue and links what is missing to its c
   assert.match(html, /ws\.issue\.belowCost</)
   assert.match(html, /ws\.issue\.variantBarcodesHelp\{&quot;count&quot;:2/)
   assert.doesNotMatch(html, /variantBarcodesMore/, 'a counted issue has no line for others')
-  assert.match(html, /data-record-dialog="addImage"/)
+  assert.match(html, /href="#product-image-file"/, 'a missing image points at the picture grid')
   assert.match(html, /href="#product-record-description"/)
   assert.equal(templateModalDefinition.pageAside!(contextOf(data(), { creating: true })), undefined)
 })
@@ -1163,58 +1468,6 @@ test('product page: packagings list their units and barcodes, and add, edit and 
   })
 })
 
-test('product page: a variant sets its barcode in each packaging in its own dialog', () => {
-  const variant = {
-    id: 'v50',
-    label: '50 ml',
-    defaultCode: 'SR-50',
-    barcode: null,
-    weight: null,
-    volume: null,
-    active: true,
-    price: '330000',
-    costPrice: null,
-    image: null,
-    packagingBarcodes: { box6: '8930000000024' },
-  }
-  const c = contextOf(
-    data({
-      hasVariants: true,
-      permissions: { ...data().permissions, packagingBarcodes: true },
-      variantSetup: setup(),
-      variants: [variant],
-      packagings: [
-        { id: 'box6', name: 'Hộp 6', quantity: 6, active: true, barcode: null },
-        { id: 'carton', name: 'Thùng 24', quantity: 24, active: true, barcode: null },
-      ],
-    }),
-    { dialog: { name: 'editVariant', params: { id: 'v50' } } },
-  )
-  const html = render(dialogs.editVariant!.view(c))
-  assert.match(
-    html,
-    /name="packaging\.box6"[^>]*value="8930000000024"|value="8930000000024"[^>]*name="packaging\.box6"/,
-  )
-  assert.match(html, /name="packaging\.carton"/)
-  const body = render(templateModalDefinition.body!(c))
-  assert.match(body, /ws\.packagingVariantHelp/, 'with variants the barcodes live with each variant')
-  assert.doesNotMatch(body, /data-record-dialog="packagingBarcode"/)
-
-  const step = commands.editVariant!.also!.find((one) => one.fn === 'product.setPackagingBarcodes')!
-  const unchanged = form({ 'packaging.box6': '8930000000024', 'packaging.carton': '' })
-  assert.equal(step.when!(c, unchanged), false, 'an untouched barcode is not written again')
-  const changed = form({ 'packaging.box6': '8930000000024', 'packaging.carton': '8930000000031' })
-  assert.equal(step.when!(c, changed), true)
-  assert.deepEqual(step.input(changed, c, {}), {
-    productId: 'v50',
-    barcodes: [
-      { uomId: 'box6', barcode: '8930000000024' },
-      { uomId: 'carton', barcode: '8930000000031' },
-    ],
-  })
-  assert.equal(commands.editVariant!.issueField!('barcodes.1.barcode', changed, c), 'packaging.carton')
-})
-
 test('product accounts use searchable relation controls and omit unauthorized edits', () => {
   const accounts = {
     incomeAccountId: null,
@@ -1248,6 +1501,43 @@ test('product accounts use searchable relation controls and omit unauthorized ed
   assert.match(reader, /REV · Revenue/)
   assert.match(reader, /INV · Goods purchases/)
   assert.doesNotMatch(reader, /&quot;name&quot;:&quot;incomeAccountId&quot;/)
+})
+
+test('product tags are typed into the field, and a tag manager creates a missing one there', () => {
+  const tagConfig = (context: RecordContext<TemplateModalData>) =>
+    [
+      ...render(templateModalDefinition.body!(context)).matchAll(
+        /data-island="backend.relation-select" data-props="([^"]+)"/g,
+      ),
+    ]
+      .map((match) => JSON.parse(match[1]!.replaceAll('&quot;', '"').replaceAll('&amp;', '&')).config)
+      .find((entry) => entry.name === 'tagIds')
+  // A tenant with no tag yet still offers to create the typed one.
+  const manager = contextOf(data({ tags: [], permissions: { ...data().permissions, createTag: true } }))
+  const config = tagConfig(manager)
+  assert.ok(config, 'the tag field is a relation picker')
+  assert.equal(config.presentation, 'tags')
+  assert.equal(config.multiple, true)
+  assert.equal(config.triggerId, 'product-record-tagIds')
+  assert.deepEqual(config.options, [])
+  assert.equal(config.manager.saveFunction, 'product.createTag')
+  assert.equal(config.manager.listFunction, 'product.listTags')
+  assert.deepEqual(config.manager.saveDefaults, { lang: 'vi' })
+  assert.deepEqual(config.manager.fields, [
+    { name: 'name', label: 'product_backend.ws.tagName', required: true },
+  ])
+  assert.equal(config.labels.createNamed, 'product_backend.ws.p27.createNamed')
+  assert.equal(config.labels.createTitle, 'product_backend.ws.tagCreateTitle')
+  assert.match(render(templateModalDefinition.body!(manager)), /product_backend\.ws\.tagsCreateHelp/)
+  // A chosen tag, new or not, is posted with the page save.
+  assert.deepEqual(commands.save!.input(form({ name: 'Serum', tagIds: 'new-tag' }), manager, {}).tagIds, [
+    'new-tag',
+  ])
+  // Whoever may not create a tag searches the tags there are, with no create command.
+  const chooser = tagConfig(contextOf(data({ tags: [{ value: 'hot', label: 'Bán chạy' }] })))
+  assert.equal(chooser.presentation, 'tags')
+  assert.equal(chooser.manager, undefined)
+  assert.deepEqual(chooser.options, [{ value: 'hot', label: 'Bán chạy' }])
 })
 
 test('P48 native supplier grid has independent form, cost permission and retained draft', () => {
@@ -1455,4 +1745,462 @@ test('P35 single SKU hides variant choice; readers and untouched grids omit pack
       'packagings',
     ),
   )
+})
+
+// ── A variant's line: manufacturing, its count ratio, its pictures ─────────────
+
+const variantRows = () => [
+  {
+    id: 'v30',
+    label: '30 ml',
+    defaultCode: 'SR-30',
+    barcode: null,
+    weight: null,
+    volume: null,
+    active: true,
+    price: '250000',
+    costPrice: null,
+    image: null,
+    images: [{ mediaId: 'vm-1', attachmentId: 'va-1', alt: null, primary: true }],
+  },
+  {
+    id: 'v50',
+    label: '50 ml',
+    defaultCode: 'SR-50',
+    barcode: null,
+    weight: null,
+    volume: null,
+    active: true,
+    price: '330000',
+    costPrice: null,
+    image: null,
+    images: [],
+  },
+]
+const withVariants = (overrides: Partial<TemplateModalData> = {}) =>
+  data({
+    hasVariants: true,
+    variantSetup: setup(),
+    variants: variantRows(),
+    permissions: { ...data().permissions, saveRecord: true },
+    ...overrides,
+  })
+const manufacturing = (overrides: Partial<NonNullable<TemplateModalData['variantManufacturing']>> = {}) => ({
+  canCreate: true,
+  canMakeToOrder: true,
+  variants: {
+    v30: {
+      bom: {
+        id: 'bom-30',
+        code: 'BOM-SR30',
+        version: 2,
+        state: 'active' as const,
+        quantity: '10',
+        toOrder: false,
+      },
+      listed: false,
+    },
+    v50: { bom: null, listed: true },
+  },
+  ...overrides,
+})
+const counts = (canConfigure = true) => ({
+  canConfigure,
+  units: [{ value: 'piece', label: 'cái' }],
+  variants: {
+    v30: {
+      id: 'v30',
+      enabled: true,
+      countUnitId: 'piece',
+      pieces: '36',
+      productWeight: '9.0000',
+      state: 's30',
+    },
+    v50: { id: 'v50', enabled: false, countUnitId: null, pieces: '36', productWeight: '9', state: 's50' },
+  },
+})
+/** The disclosure of one variant's line, from its summary label to the next line. */
+const line = (html: string, label: string) => {
+  const found = new RegExp(`<span data-ui="disclosure-label">(?:<!--k\\[-->)?${label}`).exec(html)
+  if (!found) return ''
+  const start = found.index
+  const open = html.lastIndexOf('<details', start)
+  return html.slice(open, html.indexOf('</details>', start) + 10)
+}
+
+test('product page: each variant line shows its bill of materials, linked by its own id, or that it has none', () => {
+  const html = render(
+    templateModalDefinition.body!(contextOf(withVariants({ variantManufacturing: manufacturing() }))),
+  )
+  const made = line(html, '30 ml')
+  assert.match(made, /product_backend\.ws\.mfg\.title/)
+  assert.match(made, /href="\/admin\/manufacturing\/boms\/bom-30" target="_blank"/)
+  assert.match(
+    made,
+    /ws\.mfg\.bomVersion\{&quot;code&quot;:&quot;BOM-SR30&quot;,&quot;version&quot;:&quot;2&quot;\}/,
+  )
+  assert.match(made, /ws\.mfg\.state\.active/, 'its state reads on the closed line and in the section')
+  assert.match(made, /10 Chai/, 'the batch is in the product unit')
+  const bare = line(html, '50 ml')
+  assert.doesNotMatch(bare, /data-ui="empty"|ws\.mfg\.emptyTitle/, 'no large empty state')
+  assert.match(bare, /href="\/admin\/manufacturing\/boms\/new\?productId=v50"/)
+  assert.match(bare, /name="makeToOrder\.v50"[^>]*checked/, 'a listed variant is made to order')
+  assert.doesNotMatch(
+    html,
+    /data-ui="surface-title"[^<]*<span[^>]*>product_backend\.ws\.mfg\.title/,
+    'no template-level manufacturing card',
+  )
+  // A reader who may not create one is told who does.
+  const reading = render(
+    templateModalDefinition.body!(
+      contextOf(
+        withVariants({ variantManufacturing: manufacturing({ canCreate: false, canMakeToOrder: false }) }),
+      ),
+    ),
+  )
+  assert.doesNotMatch(line(reading, '50 ml'), /boms\/new/, 'a reader gets no create link')
+  assert.doesNotMatch(reading, /boms\/new/)
+  assert.doesNotMatch(reading, /name="makeToOrder\.v50"/, 'the switch is only for who may change the list')
+  // Without manufacturing or its read, the line has no manufacturing at all, and no error.
+  const none = render(templateModalDefinition.body!(contextOf(withVariants())))
+  assert.doesNotMatch(none, /ws\.mfg\./)
+})
+
+test('product page: a bill of materials that makes to order locks the switch and says where to change it', () => {
+  const byBom = manufacturing({
+    variants: {
+      v30: {
+        bom: {
+          id: 'bom-30',
+          code: 'BOM-SR30',
+          version: 2,
+          state: 'active' as const,
+          quantity: '10',
+          toOrder: true,
+        },
+        listed: false,
+      },
+      v50: { bom: null, listed: false },
+    },
+  })
+  const c = contextOf(withVariants({ variantManufacturing: byBom }))
+  const made = line(render(templateModalDefinition.body!(c)), '30 ml')
+  assert.doesNotMatch(made, /name="makeToOrder\.v30"/)
+  assert.match(made, /ws\.mfg\.toOrderByBom\{&quot;code&quot;:&quot;BOM-SR30&quot;\}/)
+  assert.match(made, /ws\.mfg\.yes/)
+  // Turning v50 on adds it to the list; v30, decided by its bill of materials, is never sent.
+  // It goes with the page's own save, in its transaction: no step runs after it.
+  assert.equal(
+    commands.save!.also?.some((entry) => entry.fn === 'manufacturing.saveMakeToOrder') ?? false,
+    false,
+  )
+  const save = (data: FormData, ctx = c) => commands.save!.input(data, ctx, {}) as Record<string, unknown>
+  const on = form({ name: 'Serum', 'makeToOrder.v50.__drawn': '1', 'makeToOrder.v50': 'true' })
+  assert.deepEqual(save(on).makeToOrder, { added: ['v50'], removed: [] })
+  const unchanged = form({ name: 'Serum', 'makeToOrder.v50.__drawn': '1' })
+  assert.equal(Object.hasOwn(save(unchanged), 'makeToOrder'), false)
+  const listed = contextOf(withVariants({ variantManufacturing: manufacturing() }))
+  assert.deepEqual(save(form({ name: 'Serum', 'makeToOrder.v50.__drawn': '1' }), listed).makeToOrder, {
+    added: [],
+    removed: ['v50'],
+  })
+  assert.equal(
+    Object.hasOwn(save(form({ name: 'Serum' }), listed), 'makeToOrder'),
+    false,
+    'a line not drawn changes nothing',
+  )
+})
+
+test('product page: the counting unit is a picker that empties to "not counted" and creates a unit only for whoever may', () => {
+  const unitOf = (html: string, id: string) =>
+    relationConfigs(line(html, id === 'v30' ? '30 ml' : '50 ml')).find(
+      (config) => config.name === `variantCount.${id}.unit`,
+    )!
+  const creator = contextOf(
+    withVariants({
+      countSetup: counts(),
+      permissions: { ...withVariants().permissions, listUoms: true, createUom: true },
+    }),
+  )
+  const html = render(templateModalDefinition.body!(creator))
+  assert.equal(control(html, 'variantCount.v30.unit'), '', 'no bare select stands for the counting unit')
+  const counted = unitOf(html, 'v30')
+  assert.equal(counted.triggerId, 'product-v30-count-unit', 'the field label names the picker')
+  assert.equal(counted.required, undefined, 'the counting unit may stay empty')
+  assert.deepEqual(
+    counted.options,
+    [
+      { value: '', label: 'product_backend.ws.count.none' },
+      { value: 'piece', label: 'cái' },
+    ],
+    'only the units the count read offers, after the choice that empties it',
+  )
+  assert.equal(counted.labels.choose, 'product_backend.ws.count.none', 'an empty picker reads "Not counted"')
+  assert.equal(counted.manager.listFunction, 'uom.listUnits')
+  assert.deepEqual(counted.manager.excludeIds, ['bottle'], "the product's own unit never counts it")
+  assert.equal(
+    counted.manager.saveFunction,
+    'uom.createUnit',
+    'the unit picker of the product creates as it does',
+  )
+  assert.equal(counted.manager.editable, false, 'a unit that exists changes on the units screen: no Edit')
+  assert.deepEqual(counted.manager.saveDefaults, { lang: 'vi' })
+  assert.deepEqual(
+    counted.manager.fields.map((field: { name: string; required: boolean }) => [field.name, field.required]),
+    [['name', true]],
+  )
+  assert.equal(counted.labels.createTitle, 'product_backend.ws.count.unitCreateTitle')
+  assert.equal(counted.labels.createNamed, 'product_backend.ws.p27.createNamed')
+  assert.match(html, /product_backend\.ws\.count\.createHelp/)
+  assert.equal(unitOf(html, 'v50').value, null, 'a variant not counted holds no unit')
+  // Choosing "Not counted" posts an empty unit: with the other two empty, counting turns off.
+  const off = commands.save!.input(
+    form({
+      'variantCount.v30.pieces': '',
+      'variantCount.v30.unit': '',
+      'variantCount.v30.weight': '',
+      'variantCount.v50.pieces': '',
+      'variantCount.v50.unit': '',
+      'variantCount.v50.weight': '',
+    }),
+    creator,
+    {},
+  )
+  assert.deepEqual(off.variantCounts, [
+    { productId: 'v30', pieces: null, countUnitId: null, weight: null, expectedState: 's30' },
+  ])
+  // Without the unit configuration the picker only chooses; without the unit list it is local.
+  const chooser = unitOf(
+    render(
+      templateModalDefinition.body!(
+        contextOf(
+          withVariants({
+            countSetup: counts(),
+            permissions: { ...withVariants().permissions, listUoms: true },
+          }),
+        ),
+      ),
+    ),
+    'v30',
+  )
+  assert.equal(chooser.manager.listFunction, 'uom.listUnits')
+  assert.equal(chooser.manager.saveFunction, undefined)
+  assert.equal(chooser.manager.fields, undefined)
+  const plain = render(templateModalDefinition.body!(contextOf(withVariants({ countSetup: counts() }))))
+  assert.equal(unitOf(plain, 'v30').manager, undefined)
+  assert.doesNotMatch(plain, /ws\.count\.createHelp/)
+  assert.match(plain, /ws\.count\.help/)
+})
+
+test('product page: a count ratio is typed on the variant line and only a changed one is sent', () => {
+  const c = contextOf(withVariants({ countSetup: counts() }))
+  const html = render(templateModalDefinition.body!(c))
+  const counted = line(html, '30 ml')
+  assert.match(counted, /name="variantCount\.v30\.pieces"[^>]*value="36"/)
+  const unitPicker = relationConfigs(counted).find((config) => config.name === 'variantCount.v30.unit')!
+  assert.equal(unitPicker.value, 'piece', 'the counting unit is a picker holding the saved unit')
+  assert.match(
+    counted,
+    /name="variantCount\.v30\.weight"[^>]*value="9"/,
+    'the weight reads in Vietnamese decimals',
+  )
+  assert.match(counted, /ws\.count\.help/)
+  const off = line(html, '50 ml')
+  assert.match(
+    off,
+    /name="variantCount\.v50\.pieces"[^>]*value=""/,
+    'a variant not counted shows three empty fields',
+  )
+  const same = form({
+    'variantCount.v30.pieces': '36',
+    'variantCount.v30.unit': 'piece',
+    'variantCount.v30.weight': '9',
+    'variantCount.v50.pieces': '',
+    'variantCount.v50.unit': '',
+    'variantCount.v50.weight': '',
+  })
+  assert.equal(Object.hasOwn(commands.save!.input(same, c, {}), 'variantCounts'), false)
+  const typed = form({
+    'variantCount.v30.pieces': '36',
+    'variantCount.v30.unit': 'piece',
+    'variantCount.v30.weight': '9',
+    'variantCount.v50.pieces': '12',
+    'variantCount.v50.unit': 'piece',
+    'variantCount.v50.weight': '2,5',
+  })
+  assert.deepEqual(commands.save!.input(typed, c, {}).variantCounts, [
+    { productId: 'v50', pieces: '12', countUnitId: 'piece', weight: '2.5', expectedState: 's50' },
+  ])
+  // Who may not change it reads the ratio aloud, and sends nothing.
+  const reader = contextOf(withVariants({ countSetup: counts(false) }))
+  const read = render(templateModalDefinition.body!(reader))
+  assert.doesNotMatch(read, /name="variantCount\./)
+  assert.match(line(read, '30 ml'), /36 cái = 9 Chai/)
+  assert.equal(Object.hasOwn(commands.save!.input(typed, reader, {}), 'variantCounts'), false)
+})
+
+test('product page: a refused count opens its closed variant line on the refused field', () => {
+  const c = {
+    ...contextOf(withVariants({ countSetup: counts() })),
+    fieldError: (name: string) =>
+      name === 'variantCount.v50.unit' ? 'ketviet_manufacturing.error.countIncomplete' : null,
+  }
+  const html = render(templateModalDefinition.body!(c))
+  assert.match(line(html, '50 ml'), /^<details[^>]*\bopen\b/)
+  assert.doesNotMatch(line(html, '30 ml'), /^<details[^>]*\bopen\b/)
+  const refused = relationConfigs(line(html, '50 ml')).find(
+    (config) => config.name === 'variantCount.v50.unit',
+  )!
+  assert.equal(refused.invalid, true, 'the refused unit picker is marked invalid')
+  assert.equal(refused.describedBy, 'product-v50-count-unit-error', 'and names its error')
+})
+
+test('product page: a variant picture grid uploads to the variant through its own form', () => {
+  const c = contextOf(withVariants())
+  const html = render(templateModalDefinition.body!(c))
+  const first = line(html, '30 ml')
+  assert.match(first, /<input[^>]*name="variantImage"[^>]*form="product-variant-image-v30"/)
+  assert.match(first, /data-picture-id="vm-1"/)
+  assert.match(
+    html,
+    /<form[^>]*data-record-dropzone=""[^>]*id="product-variant-image-v30"[\s\S]*?name="productId" value="v30"/,
+  )
+  const input = commands.addVariantImage!.input(form({ productId: 'v30' }), c, {
+    variantImage: { id: 'att-9', name: 'front.png' },
+  })
+  assert.deepEqual(input, {
+    id: 'att-9',
+    attachmentId: 'att-9',
+    productId: 'v30',
+    alt: 'front.png',
+    primary: true,
+  })
+  assert.deepEqual(commands.addVariantImage!.upload!.variantImage!(form({ productId: 'v30' }), c), {
+    resModel: 'product.Product',
+    resId: 'v30',
+    resField: 'media',
+    public: 'false',
+  })
+})
+
+test('product page: a variant picture grid reorders the variant through its own form', () => {
+  const c = contextOf(withVariants({ permissions: { ...withVariants().permissions, reorderImage: true } }))
+  const html = render(templateModalDefinition.body!(c))
+  assert.match(
+    html,
+    /<form[^>]*id="product-variant-image-v30-reorder"[\s\S]*?name="productId" value="v30"[\s\S]*?name="ids" value=""/,
+  )
+  assert.doesNotMatch(render(templateModalDefinition.body!(contextOf(withVariants()))), /-reorder"/)
+  assert.equal(commands.reorderVariantImages!.fn, 'product_media.reorderMedia')
+  assert.deepEqual(
+    commands.reorderVariantImages!.input(form({ productId: 'v30', ids: '["vm-2","vm-1"]' }), c, {}),
+    { productId: 'v30', ids: ['vm-2', 'vm-1'] },
+  )
+})
+
+test('product page: a product without attributes has one line, for its default variant, when it has facts', () => {
+  const facts = {
+    canCreate: false,
+    canMakeToOrder: true,
+    variants: { 'tpl-1:default': { bom: null, listed: false } },
+  }
+  const c = contextOf(
+    data({ permissions: { ...data().permissions, saveRecord: true }, variantManufacturing: facts }),
+  )
+  const html = render(templateModalDefinition.body!(c))
+  const single = line(html, 'Serum')
+  assert.doesNotMatch(single, /data-ui="empty"|ws\.mfg\.emptyTitle/)
+  assert.match(single, /name="makeToOrder\.tpl-1:default"/)
+  assert.match(
+    html,
+    /name="makeToOrder\.tpl-1:default\.__drawn" value="1"/,
+    'the page form says the switch is drawn',
+  )
+  assert.doesNotMatch(html, /ws\.noVariants</, 'the line takes the place of the empty state')
+  const on = form({
+    name: 'Serum',
+    'makeToOrder.tpl-1:default.__drawn': '1',
+    'makeToOrder.tpl-1:default': 'true',
+  })
+  assert.deepEqual((commands.save!.input(on, c, {}) as Record<string, unknown>).makeToOrder, {
+    added: ['tpl-1:default'],
+    removed: [],
+  })
+  // Without facts for it there is no line, and the empty state stays.
+  const plain = render(templateModalDefinition.body!(contextOf(data())))
+  assert.doesNotMatch(plain, /data-ui="disclosure-label">(?:<!--k\[-->)?Serum/)
+})
+
+test('product page: the unit is a picker that creates a missing unit only for whoever may create one', () => {
+  const creator = contextOf(
+    data({ uomLocked: false, permissions: { ...data().permissions, listUoms: true, createUom: true } }),
+    { creating: true },
+  )
+  const html = render(templateModalDefinition.body!(creator))
+  assert.equal(control(html, 'uomId'), '', 'no bare select stands for the unit')
+  const config = uomConfig(html)!
+  assert.equal(config.required, true)
+  assert.equal(config.triggerId, 'product-record-uomId', 'the field label names the picker')
+  assert.deepEqual(
+    config.options,
+    [
+      { value: 'bottle', label: 'Chai' },
+      { value: 'box6', label: 'Hộp 6', description: '6 Chai' },
+    ],
+    'a unit is labelled by its name, as the server search labels it, so typing it finds it',
+  )
+  assert.equal(config.manager.listFunction, 'uom.listUnits')
+  assert.equal(config.manager.saveFunction, 'uom.createUnit', 'the picker writer keeps conversions')
+  assert.equal(config.manager.editable, false, 'a unit that exists changes on the units screen: no Edit')
+  assert.deepEqual(config.manager.saveDefaults, { lang: 'vi' }, 'a refusal reads in the page language')
+  assert.deepEqual(
+    config.manager.fields.map((field: { name: string; required: boolean }) => [field.name, field.required]),
+    [['name', true]],
+  )
+  assert.equal(config.labels.createNamed, 'product_backend.ws.p27.createNamed')
+  assert.equal(config.labels.createTitle, 'product_backend.ws.uomCreateTitle')
+  assert.match(config.describedBy, /product-record-uomId-help/)
+  assert.match(html, /product_backend\.ws\.uomCreateHelp/)
+  // A tenant with no unit yet still gets a picker that can create the first one.
+  const empty = uomConfig(
+    render(
+      templateModalDefinition.body!(
+        contextOf(
+          data({
+            uoms: [],
+            uomLocked: false,
+            permissions: { ...data().permissions, listUoms: true, createUom: true },
+          }),
+          { creating: true },
+        ),
+      ),
+    ),
+  )!
+  assert.deepEqual(empty.options, [])
+  assert.equal(empty.manager.saveFunction, 'uom.createUnit')
+  // Without the unit configuration the picker only chooses; the server refuses the save anyway.
+  const chooser = uomConfig(
+    render(
+      templateModalDefinition.body!(
+        contextOf(data({ uomLocked: false, permissions: { ...data().permissions, listUoms: true } }), {
+          creating: true,
+        }),
+      ),
+    ),
+  )!
+  assert.equal(chooser.manager.listFunction, 'uom.listUnits')
+  assert.equal(chooser.manager.saveFunction, undefined)
+  assert.equal(chooser.manager.fields, undefined)
+  // Without the unit list, the primed units are a local autocomplete.
+  const local = uomConfig(
+    render(templateModalDefinition.body!(contextOf(data({ uomLocked: false }), { creating: true }))),
+  )!
+  assert.equal(local.manager, undefined)
+  // The chosen unit is what the create command sends.
+  const input = commands.create!.input!(
+    form({ name: 'Serum', type: 'goods', uomId: 'box6' }),
+    creator,
+    {},
+  ) as Record<string, unknown>
+  assert.equal(input.uomId, 'box6')
 })

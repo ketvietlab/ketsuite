@@ -1,6 +1,8 @@
 import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { appendContentChange } from '../content.ts'
+import { missingContentReasons } from './catalogue-readiness.ts'
+import { propertyAddressOptionsFunction, propertyAddressLookupFunction } from './property-address.ts'
 import {
   claimVersion,
   hasPropertyScope,
@@ -42,13 +44,45 @@ const writes = [
 ]
 
 export const propertyContentFunctions: Record<string, FnSpec> = {
+  lookupPropertyBranches: defineFn({
+    input: {},
+    output: { id: 'id', code: 'text', name: 'text', active: 'bool', central: 'bool' },
+    effects: ['read:company.Branch'],
+    handler: async (ctx) => {
+      if (ctx.scope.branches?.length === 0) return []
+      const B = ctx.table('company.Branch')
+      let query = from(B)
+        .select(B.id, B.code, B.name, B.active, B.rootKey)
+        .where(eq(B.companyId, ctx.scope.company), eq(B.active, true))
+      if (ctx.scope.branches) query = query.where(inArray(B.id, ctx.scope.branches))
+      const rows = await ctx.db.all(query.orderBy(asc(B.name), asc(B.id)).limit(1000))
+      return rows.map(({ rootKey, ...row }) => ({ ...row, central: rootKey === ctx.scope.company }))
+    },
+  }),
+  getPropertyAddressOptions: propertyAddressOptionsFunction,
+  lookupPropertyAddressDivisions: propertyAddressLookupFunction,
   getPropertyProfile: defineFn({
     input: { id: 'id' },
     output: { property: 'json?' },
-    effects: ['read:hospitality_core.Property'],
+    effects: ['read:hospitality_core.Property', 'read:hospitality_core.PropertyContact'],
     handler: async (ctx, args) => {
       const property = await readRecord(ctx, 'hospitality_core.Property', args.id)
-      return { property: property && hasPropertyScope(ctx, property) ? property : null }
+      if (!property || !hasPropertyScope(ctx, property)) return { property: null }
+      const C = ctx.table('hospitality_core.PropertyContact')
+      const contact = await ctx.db.one(
+        from(C).where(
+          eq(C.companyId!, ctx.scope.company),
+          eq(C.propertyId, property.id),
+          eq(C.type, 'reservation'),
+        ),
+      )
+      return {
+        property: {
+          ...property,
+          reservationEmail: contact?.email ?? null,
+          reservationPhone: contact?.phone ?? null,
+        },
+      }
     },
   }),
   getCataloguePropertyContext: defineFn({
@@ -220,6 +254,8 @@ export const propertyContentFunctions: Record<string, FnSpec> = {
       missingContent: 'json',
       history: 'json',
       timezoneLocked: 'bool',
+      currency: 'text?',
+      branch: 'json',
     },
     effects: [
       ...reads,
@@ -232,9 +268,21 @@ export const propertyContentFunctions: Record<string, FnSpec> = {
       'read:hospitality_core.Room',
       'read:hospitality_core.CancellationPolicy',
       'read:user.User',
+      'read:company.Company',
+      'read:company.Branch',
     ],
     handler: async (ctx, args) => {
       const property = await propertyAccess(ctx, args.propertyId)
+      const C = ctx.table('company.Company')
+      const company = await ctx.db.one(from(C).select(C.currency).where(eq(C.id, ctx.scope.company!)))
+      const B = ctx.table('company.Branch')
+      const branch = property.branchId
+        ? await ctx.db.one(
+            from(B)
+              .select(B.id, B.code, B.name, B.active)
+              .where(eq(B.id, property.branchId), eq(B.companyId, ctx.scope.company!)),
+          )
+        : null
       const rows = async (model: string, fields: string[]) => {
         const T = ctx.table(`hospitality_core.${model}`)
         return ctx.db.all(
@@ -307,34 +355,23 @@ export const propertyContentFunctions: Record<string, FnSpec> = {
             .groupBy({ col: I.roomTypeId! }),
         ),
       ])
-      const counts = new Map(roomImages.map((row) => [row.key[0], row.count])),
-        missingContent: Array<{ code: string; roomTypeId?: string; name?: string }> = []
-      const propertyLocales = locales.filter((row) => !row.roomTypeId)
-      for (const locale of ['vi', 'en'])
-        if (
-          !propertyLocales.some((row) => row.locale === locale && String(row.description ?? '').trim()) &&
-          !(locale === 'vi' && String(property.description ?? '').trim())
-        )
-          missingContent.push({ code: `description_${locale}` })
-      if (imageCount < 5) missingContent.push({ code: 'property_images' })
-      if (!primary) missingContent.push({ code: 'primary_image' })
-      if (!roomTypes.some((row) => row.active)) missingContent.push({ code: 'room_types' })
-      for (const roomType of roomTypes.filter((row) => row.active))
-        if (Number(counts.get(roomType.id) ?? 0) < 3)
-          missingContent.push({
-            code: 'room_type_images',
-            roomTypeId: String(roomType.id),
-            name: String(roomType.name),
-          })
-      if (!property.defaultCheckIn || !property.defaultCheckOut) missingContent.push({ code: 'check_in_out' })
       const policy = property.defaultCancellationPolicyId
         ? await readRecord(ctx, 'hospitality_core.CancellationPolicy', property.defaultCancellationPolicyId)
         : null
-      if (!policy || policy.active !== true) missingContent.push({ code: 'cancellation_policy' })
+      const counts = new Map(roomImages.map((row) => [row.key[0], Number(row.count)]))
+      const missingContent = missingContentReasons({
+        property,
+        locales,
+        roomTypes,
+        imageCount,
+        primary: primary > 0,
+        roomImages: counts,
+        policy,
+      })
       const H = ctx.table('hospitality_core.OperationalChange')
       let history: Row[] = await ctx.db.all(
         from(H)
-          .select(H.id, H.action, H.entityId, H.actorId!, H.occurredAt, H.details)
+          .select(H.id, H.action, H.entityId, H.actorId!, H.occurredAt)
           .where(eq(H.companyId!, ctx.scope.company), eq(H.propertyId, property.id))
           .orderBy(desc(H.occurredAt), desc(H.id))
           .limit(50),
@@ -365,7 +402,7 @@ export const propertyContentFunctions: Record<string, FnSpec> = {
           roomCount: floorCounts.get(row.id) ?? 0,
           activeRoomCount: floorActive.get(row.id) ?? 0,
         })),
-        charges,
+        charges: charges.filter((row) => row.chargeType !== 'extra_bed'),
         locales,
         roomTypes: roomTypes.map((row) => ({ ...row, imageCount: Number(counts.get(row.id) ?? 0) })),
         imageCount,
@@ -373,6 +410,8 @@ export const propertyContentFunctions: Record<string, FnSpec> = {
         missingContent,
         history,
         timezoneLocked,
+        currency: company?.currency ?? null,
+        branch,
       }
     },
   }),

@@ -238,6 +238,11 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
 }
+.wt-public-signin__icon > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
 .wt-public-signin__benefits .wt-public-signin__icon {
   inline-size: 2.5rem;
   block-size: 2.5rem;

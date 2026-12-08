@@ -121,7 +121,8 @@ test('renaming a value renames the variants made from it', async ({ page }) => {
 
   await page.goto('/admin/product/templates/towel-face')
   await expect(page.getByRole('heading', { level: 1, name: 'Khăn mặt hai chất liệu' })).toBeVisible()
-  const table = page.getByRole('table', { name: 'Biến thể' })
-  await expect(table.getByRole('link', { name: 'Sợi tre' })).toBeVisible()
-  await expect(table.getByRole('link', { name: 'Tre', exact: true })).toHaveCount(0)
+  // Each variant is a row of the page's variant card, named by its values (#2144).
+  const variants = page.locator('#product-record-variants').locator('summary')
+  await expect(variants.filter({ hasText: 'Sợi tre' }).first()).toBeVisible()
+  await expect(variants.filter({ hasText: /(?<!Sợi )\bTre\b/u })).toHaveCount(0)
 })

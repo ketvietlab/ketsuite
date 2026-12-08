@@ -1,7 +1,7 @@
 import type { TableGroup } from '../../../ui/index.ts'
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 export const REPLENISHMENT_PATH = '/admin/stock/replenishment'
 export type ReplenishmentRow = Row & { id: string; product: string; editHref: string }
@@ -21,7 +21,7 @@ export type ReplenishmentProps = IslandProps & {
   query: ReplenishmentQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function replenishmentQuery(url: URL, pageSize?: number): ReplenishmentQuery {
   const clean = new URL(REPLENISHMENT_PATH, url)

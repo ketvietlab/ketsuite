@@ -249,6 +249,17 @@ export const createProductMediaFunctions = (
             invalid('reorder ids must contain every media item exactly once')
           for (let index = 0; index < ids.length; index += 1)
             await tx.db.update('product_media.Media', { id: ids[index] }, { sequence: (index + 1) * 10 })
+          // The first picture of the new order is the cover: pages list the primary picture first,
+          // so a primary left on another picture would keep the move from showing.
+          const cover = rows.find((row) => String(row.id) === ids[0])
+          if (cover && cover.primary !== true) {
+            await resetPrimary(tx, rows, cover.id)
+            await tx.db.update(
+              'product_media.Media',
+              { id: cover.id },
+              { primary: true, primarySlot: cover.targetKey },
+            )
+          }
           return { ok: true }
         })
       },

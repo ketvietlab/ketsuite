@@ -1,25 +1,22 @@
 // The product list, with what stock knows about each product.
 //
 // `product_backend.searchTemplates` is the list's read; this answers through the same
-// read (product_backend/list/read.ts) and adds the sellable quantity, the sort by it and
+// read (product_backend/screens/list/read.ts) and adds the sellable quantity, the sort by it and
 // the out-of-stock preset. They belong here because only an installation with stock has
 // them: without stock the list has no stock column at all.
 
 import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
-import {
-  PRODUCT_LIST_EFFECTS,
-  PRODUCT_LIST_OUTPUT,
-  readProductList,
-} from '../../product_backend/list/read.ts'
-import type { ProductListStock } from '../../product_backend/list/read.ts'
+import { readProductList } from '../../product_backend/screens/list/read.ts'
+import { PRODUCT_LIST_EFFECTS, PRODUCT_LIST_OUTPUT } from '../../product_backend/screens/list/shape.ts'
+import type { ProductListStock } from '../../product_backend/screens/list/types.ts'
 import {
   VARIANT_LIST_EFFECTS,
   VARIANT_LIST_INPUT,
   VARIANT_LIST_OUTPUT,
   readVariantList,
-} from '../../product_backend/variants/read.ts'
-import type { VariantListStock } from '../../product_backend/variants/read.ts'
+} from '../../product_backend/screens/variants/read.ts'
+import type { VariantListStock } from '../../product_backend/screens/variants/read.ts'
 
 /**
  * Sellable now, per template that keeps stock: on hand less reserved, over the internal

@@ -21,7 +21,7 @@ test('the catalogue adds a variant to the order and changes its quantity, then r
   await page.locator('[data-ui="record-page"]').getByRole('button', { name: 'Danh mục' }).click()
   await expect(page).toHaveURL(/\/admin\/sales\/catalogue\/quote-catalogue/)
   // Searched without accents; the filter stays in the address.
-  await page.getByRole('textbox', { name: 'Tìm tên, mã hoặc barcode' }).fill('serum b5')
+  await page.getByRole('searchbox', { name: 'Tìm tên, mã hoặc barcode' }).fill('serum b5')
   await page.getByRole('button', { name: 'Lọc', exact: true }).click()
   await expect(page).toHaveURL(/search=serum\+b5/)
   const serum = card(page, SERUM)

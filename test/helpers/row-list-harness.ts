@@ -38,7 +38,7 @@ export class AnchorFixture extends ElementFixture {
   }
   override closest(selector: string): unknown {
     if (selector === 'a[href]') return this
-    if (selector === '[data-ui="kt-row"]') return this.dataset.row ? this : null
+    if (selector === '[data-ui="ft-row"]') return this.dataset.row ? this : null
     return null
   }
   getAttribute(name: string): string | null {
@@ -68,7 +68,7 @@ export type Reply = (href: string) => Promise<Response>
 
 export const settled = () => new Promise<void>((resolve) => setImmediate(resolve))
 export const shownRows = (markup: string) =>
-  [...markup.matchAll(/data-ui="kt-row" data-row="([^"]+)"/g)].map((match) => match[1])
+  [...markup.matchAll(/data-ui="ft-row" data-row="([^"]+)"/g)].map((match) => match[1])
 
 export const rowListHarness = (
   t: TestContext,

@@ -27,7 +27,7 @@ const bootMoves = async (t: TestContext) => {
   return app
 }
 
-test('shared accounting detail aliases render FormPage with one-third collaboration and document semantics', async (t) => {
+test('shared accounting detail aliases render RecordPage with collaboration and document semantics', async (t) => {
   const app = await bootMoves(t)
   await app.client.call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Khách hàng' })
   await app.client.call('partner.savePartner', { id: 'vendor', kind: 'company', name: 'Nhà cung cấp' })
@@ -66,15 +66,18 @@ test('shared accounting detail aliases render FormPage with one-third collaborat
     const response = await app.client.get(`${path}?lang=vi`)
     const html = await response.text()
     assert.equal(response.status, 200, path)
-    assert.match(html, /data-ui="form-page" data-scope="account-move-detail-form-page" data-has-aside="true"/)
-    assert.match(html, /data-ui="form-page-layout"[\s\S]*?data-ui="form-page-aside"/)
+    assert.match(
+      html,
+      /data-ui="record-page" data-scope="account-document-record-page" data-has-aside="true"/,
+    )
+    assert.match(html, /data-ui="record-page-layout"[\s\S]*?data-ui="record-page-aside"/)
     assert.match(html, /data-island="mail\.chatter"/)
     assert.match(html, /data-island="activity\.record"/)
     assert.ok(html.includes(`action="${path}?lang=vi"`))
     assert.match(html, /name="action" value="post"/)
     assert.match(html, /name="expectedRevision" value="0"/)
-    assert.match(html, /id="account-move-line-form"/)
-    assert.match(html, /name="lineId" value="[^"]+"/)
+    assert.match(html, /id="account-document-lines"/)
+    assert.match(html, /name="action" value="save-lines"/)
     assert.doesNotMatch(html, /data-ui="record-workspace"|data-ui="record-aside"/)
     assert.ok(html.includes(id === 'entry-detail' ? 'Điều chỉnh HTTP' : 'Bút toán nháp'))
   }
@@ -107,7 +110,7 @@ test('shared accounting detail aliases render FormPage with one-third collaborat
   assert.equal((await app.client.get('/admin/accounting/entries/missing-move')).status, 404)
 })
 
-test('move detail HTTP preserves CSRF, rejected line values, version checks and stable retry IDs', async (t) => {
+test('move detail HTTP preserves CSRF, legacy line refusals, version checks and stable retry IDs', async (t) => {
   const app = await bootMoves(t)
   const accounts = (await app.client.call<Row[]>('account.listAccounts', {})).value
   const journals = (await app.client.call<Row[]>('account.listJournals', {})).value
@@ -154,7 +157,7 @@ test('move detail HTTP preserves CSRF, rejected line values, version checks and 
   )
   const staleHtml = await stale.text()
   assert.equal(stale.status, 200)
-  assert.match(staleHtml, /data-ui="form-page"/)
+  assert.match(staleHtml, /data-ui="record-page"/)
   assert.match(staleHtml, /data-ui="notice"[^>]*data-tone="danger"/)
   assert.equal((await app.client.call<Row>('account.getMove', { id: 'entry-write' })).value.state, 'draft')
 
@@ -221,8 +224,7 @@ test('move detail HTTP preserves CSRF, rejected line values, version checks and 
   )
   const missingAccountHtml = await missingAccount.text()
   assert.equal(missingAccount.status, 200)
-  assert.match(missingAccountHtml, /<option value="missing-account" selected="true">/)
-  assert.match(missingAccountHtml, /name="accountId"[^>]*aria-invalid="true"/)
+  assert.match(missingAccountHtml, /data-ui="notice"[^>]*data-tone="danger"/)
 
   const invalid = await app.client.post(
     `${linePath}?lang=vi`,
@@ -239,10 +241,8 @@ test('move detail HTTP preserves CSRF, rejected line values, version checks and 
   )
   const invalidHtml = await invalid.text()
   assert.equal(invalid.status, 200)
-  assert.match(invalidHtml, /name="lineId" value="stable-line-id"/)
-  assert.match(invalidHtml, /name="name"[^>]*value="Dòng nhập dở"/)
-  assert.match(invalidHtml, /name="debit"[^>]*value="10"[^>]*aria-invalid="true"/)
-  assert.match(invalidHtml, /name="credit"[^>]*value="10"/)
+  assert.match(invalidHtml, /data-ui="notice"[^>]*data-tone="danger"/)
+  assert.match(invalidHtml, /id="account-document-lines"/)
 
   const corrected = new URLSearchParams({
     action: 'add-line',

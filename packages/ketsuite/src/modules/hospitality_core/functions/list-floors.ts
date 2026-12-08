@@ -1,3 +1,4 @@
+import { propertyReadScope } from './property-read-scope.ts'
 import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
@@ -43,6 +44,7 @@ import {
 export const listFloorsHandler: FnSpec['handler'] = async (ctx: Ctx, args) => {
   const F = ctx.table('hospitality_core.Floor')
   let query = from(F).where(eq(F.propertyId, args.propertyId))
+  query = query.where(await propertyReadScope(ctx, F.propertyId, args.propertyId))
   if (args.includeArchived !== true) query = query.where(eq(F.active, true))
   if (args.buildingId) query = query.where(eq(F.buildingId, args.buildingId))
   return ctx.db.all(query.orderBy(asc(F.sequence), asc(F.name)).preload('building', 'rooms'))
@@ -63,7 +65,12 @@ export const listFloorsFunction = defineFn({
     building: 'json?',
     rooms: 'json?',
   },
-  effects: ['read:hospitality_core.Floor', 'read:hospitality_core.Building', 'read:hospitality_core.Room'],
+  effects: [
+    'read:hospitality_core.Property',
+    'read:hospitality_core.Floor',
+    'read:hospitality_core.Building',
+    'read:hospitality_core.Room',
+  ],
   agent: true,
   handler: listFloorsHandler,
 })

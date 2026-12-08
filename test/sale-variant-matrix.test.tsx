@@ -5,9 +5,9 @@ import {
   variantMatrixGridConfig,
   variantMatrixDefinition,
   type VariantMatrixData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/matrix-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { matrixMessages } from '../packages/ketsuite/src/modules/sale_backend/matrix-messages.ts'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/catalogue/matrix-view.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { matrixMessages } from '../packages/ketsuite/src/modules/sale_backend/screens/catalogue/matrix-words.ts'
 const context = (axes = 2, save = true) =>
   ({
     id: 'template',
@@ -44,9 +44,9 @@ const context = (axes = 2, save = true) =>
       matrixMessages.en[key.replace('sale_backend.', '') as keyof typeof matrixMessages.en] ?? key,
     draft: (_name: string, value: string) => value,
     fieldError: () => null,
-  }) as unknown as RecordModalContext<VariantMatrixData>
+  }) as unknown as RecordContext<VariantMatrixData>
 
-test('D28 quantities are edited in a KetGrid, one row per variant, never in fields set in a table', () => {
+test('D28 quantities are edited in a FaifoGrid, one row per variant, never in fields set in a table', () => {
   const config = variantMatrixGridConfig(context())
   assert.deepEqual(
     config.columns.map((column) => [column.key, column.editable === true]),

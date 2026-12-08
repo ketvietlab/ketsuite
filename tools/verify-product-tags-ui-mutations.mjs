@@ -12,28 +12,28 @@ const run = () =>
 const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 for (const [name, file, before, after] of [
-  ['ignore tag predicates', 'product_backend/tags/catalogue.js', "rule.field !== 'tagId'", 'true'],
+  ['ignore tag predicates', 'product_backend/screens/tags/catalogue.js', "rule.field !== 'tagId'", 'true'],
   [
     'drop product tag name search',
-    'product_backend/list/read.js',
-    '...codeMatches, ...tagMatches',
-    '...codeMatches',
+    'product_backend/screens/list/read.js',
+    '...matches, ...tagMatches',
+    '...matches',
   ],
   [
     'drop SKU tag filter',
-    'product_backend/variants/read.js',
+    'product_backend/screens/variants/read.js',
     'query.tagId ? tags.templates([query.tagId]) : null',
     'null',
   ],
   [
     'hide historical assigned tags',
-    'product/product-modal-context.js',
+    'product/template/context.js',
     'tag.active !== false || heldTags.includes(String(tag.id))',
     'tag.active !== false',
   ],
   [
     'forget create-from-source tags',
-    'product/functions/record.js',
+    'product/record/functions.js',
     'await writeTemplateTags(tx, args.id, copiedTags)',
     'void 0',
   ],

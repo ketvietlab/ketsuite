@@ -1,82 +1,88 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { DESKTOP, expect, fixtureFile, recordReady, signIn, test } from './support.js'
 
 test.use({ viewport: DESKTOP, locale: 'vi-VN' })
 
-const gallery = (page: Page) => page.getByRole('group', { name: 'Hình ảnh' }).getByRole('figure')
+/** The product's own picture grid, and the grid of the variant whose page is open. */
+const productGrid = (page: Page) => page.getByRole('group', { name: 'Ảnh sản phẩm' })
+const variantGrid = (page: Page) => page.getByRole('group', { name: 'Ảnh biến thể' })
 
-/** On the product page: "Thêm ảnh" opens a small dialog where the file is picked, then uploaded. */
-const addImage = async (page: Page, file: string) => {
-  await page.getByRole('button', { name: 'Thêm ảnh' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Thêm ảnh' })
-  await dialog.getByLabel('Tệp ảnh').setInputFiles(fixtureFile(file))
-  // The picked file shows before it is sent.
-  await expect(dialog.getByRole('img')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Tải ảnh lên' }).click()
-  await expect(dialog).toBeHidden()
-}
+/** The saved pictures of a grid: the tiles that open in the viewer; the add tile is not one. */
+const saved = (grid: Locator) =>
+  grid
+    .getByRole('listitem')
+    .filter({ has: grid.page().getByRole('button', { name: /^Xem /, disabled: false }) })
+
+/** Picking a file in the grid sends it at once: there is no dialog and no separate send step. */
+const pick = (grid: Locator, file: string) =>
+  grid.locator('input[type="file"]').setInputFiles(fixtureFile(file))
 
 test('adds the first image from a file and it becomes the cover', async ({ page }) => {
   await signIn(page, 'admin', '/admin/product/templates/soap-upload')
   await recordReady(page, 'Xà phòng cần ảnh')
-  await expect(page.getByText('Chưa có ảnh', { exact: true })).toBeVisible()
-  await addImage(page, 'serum-front.png')
-  await expect(gallery(page)).toHaveCount(1)
-  await expect(gallery(page).first()).toContainText('Ảnh bìa')
+  const grid = productGrid(page)
+  await expect(grid.getByRole('button', { name: /^Thêm ảnh/ })).toBeVisible()
+  await expect(saved(grid)).toHaveCount(0)
+  await pick(grid, 'serum-front.png')
+  await expect(saved(grid)).toHaveCount(1)
+  await expect(saved(grid).first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
   // The image is served back, not only previewed from the picked file.
   await expect
     .poll(() =>
-      gallery(page)
+      saved(grid)
         .first()
-        .getByRole('img')
+        .locator('img')
+        .first()
         .evaluate((img) => (img as HTMLImageElement).naturalWidth),
     )
     .toBeGreaterThan(0)
 
   await page.reload()
   await recordReady(page, 'Xà phòng cần ảnh')
-  await expect(gallery(page)).toHaveCount(1)
+  await expect(saved(productGrid(page))).toHaveCount(1)
 })
 
 test('removing an image leaves the others, and the first stays the cover', async ({ page }) => {
   await signIn(page, 'admin', '/admin/product/templates/balm-remove')
   await recordReady(page, 'Son dưỡng bỏ ảnh')
-  await expect(gallery(page)).toHaveCount(2)
-  await expect(gallery(page).first().getByRole('img')).toHaveAccessibleName('Ảnh giữ lại')
-  await gallery(page)
-    .filter({ has: page.getByRole('img', { name: 'Ảnh cần gỡ' }) })
-    .getByRole('button', { name: 'Gỡ ảnh' })
-    .click()
-  const confirm = page.getByRole('dialog', { name: 'Gỡ ảnh' })
-  await confirm.getByRole('button', { name: 'Gỡ ảnh' }).click()
+  const grid = productGrid(page)
+  await expect(saved(grid)).toHaveCount(2)
+  await expect(saved(grid).first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
+  await saved(grid).nth(1).getByRole('button', { name: 'Gỡ Ảnh cần gỡ' }).click()
+  // Taking a picture off asks first.
+  const confirm = page.getByRole('dialog')
+  await expect(confirm).toContainText('Ảnh kế tiếp trở thành ảnh bìa.')
+  await confirm.getByRole('button', { name: 'Tiếp tục' }).click()
   await expect(confirm).toBeHidden()
-  await expect(gallery(page)).toHaveCount(1)
-  await expect(page.getByRole('img', { name: 'Ảnh cần gỡ' })).toHaveCount(0)
+  await expect(saved(grid)).toHaveCount(1)
+  await expect(grid.getByRole('button', { name: 'Xem Ảnh cần gỡ' })).toHaveCount(0)
 
   await page.reload()
   await recordReady(page, 'Son dưỡng bỏ ảnh')
-  await expect(gallery(page)).toHaveCount(1)
-  await expect(gallery(page).first()).toContainText('Ảnh bìa')
+  await expect(saved(productGrid(page))).toHaveCount(1)
+  await expect(saved(productGrid(page)).first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
 })
 
-test('the images tab makes another image the cover', async ({ page }) => {
-  await signIn(page, 'admin', '/admin/product/templates/balm-media?tab=media')
-  const cards = page.getByRole('article').filter({ has: page.getByRole('img') })
-  await expect(cards).toHaveCount(2)
-  await expect(cards.first().getByRole('img')).toHaveAccessibleName('Son dưỡng mặt trước')
-  await expect(cards.first()).toContainText('Ảnh chính')
-  await cards.nth(1).getByRole('button', { name: 'Đặt làm ảnh chính' }).click()
-  const side = cards.filter({ has: page.getByRole('img', { name: 'Son dưỡng mặt bên' }) })
-  const front = cards.filter({ has: page.getByRole('img', { name: 'Son dưỡng mặt trước' }) })
-  await expect(side).toContainText('Ảnh chính')
-  await expect(front).not.toContainText('Ảnh chính')
-
-  // The product page shows the same cover.
-  await page.goto('/admin/product/templates/balm-media')
+test('moving an image to the front makes it the cover, and the new order stays', async ({ page }) => {
+  await signIn(page, 'admin', '/admin/product/templates/balm-media')
   await recordReady(page, 'Son dưỡng có ảnh')
-  await expect(
-    gallery(page).filter({ has: page.getByRole('img', { name: 'Son dưỡng mặt bên' }) }),
-  ).toContainText('Ảnh bìa')
+  const grid = productGrid(page)
+  await expect(saved(grid)).toHaveCount(2)
+  await expect(saved(grid).first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
+  await expect(saved(grid).nth(1).getByRole('button', { name: 'Xem Son dưỡng mặt bên' })).toBeVisible()
+  // The Move handle follows the arrow keys: a picture moved to the start becomes the cover.
+  const handle = saved(grid).nth(1).getByRole('button', { name: 'Kéo để đổi vị trí Son dưỡng mặt bên' })
+  await handle.focus()
+  await handle.press('Home')
+  await expect(saved(grid).first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
+  await expect(saved(grid).nth(1).getByRole('button', { name: 'Xem Son dưỡng mặt trước' })).toBeVisible()
+
+  // The order is saved, not only drawn.
+  await page.reload()
+  await recordReady(page, 'Son dưỡng có ảnh')
+  const after = saved(productGrid(page))
+  await expect(after).toHaveCount(2)
+  await expect(after.nth(1).getByRole('button', { name: 'Xem Son dưỡng mặt trước' })).toBeVisible()
 })
 
 test('a variant takes its own image on its page', async ({ page }) => {
@@ -86,9 +92,30 @@ test('a variant takes its own image on its page', async ({ page }) => {
     '/admin/product/templates/gel-variants/variants/gel-variants:capacity-30ml?tab=media',
   )
   await recordReady(page, '30ml')
-  await expect(page.getByRole('link', { name: /^Hình ảnh 0/ })).toBeVisible()
-  // Here the file field is the control: choosing a file sends it.
-  await page.locator('[data-ui="media-file-input"]').setInputFiles(fixtureFile('serum-box.png'))
-  await expect(page.getByRole('link', { name: /^Hình ảnh 1/ })).toBeVisible()
-  await expect(page.getByText('Chưa có hình ảnh.')).toHaveCount(0)
+  const grid = variantGrid(page)
+  await expect(grid.getByRole('button', { name: /^Thêm ảnh/ })).toBeVisible()
+  await expect(saved(grid)).toHaveCount(0)
+  // Choosing a file sends it.
+  await pick(grid, 'serum-box.png')
+  await expect(saved(grid)).toHaveCount(1)
+})
+
+test('a variant image picked before the page has finished loading is still sent', async ({ page }) => {
+  // The upload control's script arrives late, as on a slow connection: the file is chosen in the
+  // server's copy of the form, before anything listens for it.
+  let late = 0
+  await page.route(/\/product-variant\.mjs(\?|$)/u, async (route) => {
+    late += 1
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await signIn(page, 'admin', '/admin/product/templates/gel-variants/variants/gel-variants:default?tab=media')
+  await recordReady(page, '15ml')
+  const grid = variantGrid(page)
+  await expect(grid.getByRole('button', { name: /^Thêm ảnh/ })).toBeVisible()
+  await expect(saved(grid)).toHaveCount(0)
+  await pick(grid, 'serum-box.png')
+  await expect(saved(grid)).toHaveCount(1)
+  // The script was held back, so the file was indeed picked before it ran.
+  expect(late).toBeGreaterThan(0)
 })

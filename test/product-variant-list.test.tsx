@@ -4,14 +4,20 @@ import { test, type TestContext } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { effect, renderToString } from '@ketvietlab/ketjs-view'
 import productBackend from '../packages/ketsuite/src/modules/product_backend/index.ts'
-import { variantMessages } from '../packages/ketsuite/src/modules/product_backend/variants/messages.ts'
-import type { VariantAnswer } from '../packages/ketsuite/src/modules/product_backend/variants/shape.ts'
+import { variantMessages } from '../packages/ketsuite/src/modules/product_backend/screens/variants/words.ts'
+import type {
+  VariantAnswer,
+  VariantListLabels,
+} from '../packages/ketsuite/src/modules/product_backend/screens/variants/types.ts'
+import {
+  variantControlsView,
+  variantFooterView,
+  variantResultsView,
+} from '../packages/ketsuite/src/modules/product_backend/screens/variants/list.tsx'
 import {
   variantHref,
-  variantInput,
-  variantList,
-  type VariantListLabels,
-} from '../packages/ketsuite/src/modules/product_backend/variants/island.tsx'
+  variantQuery,
+} from '../packages/ketsuite/src/modules/product_backend/screens/variants/query.ts'
 
 // The Variants list island (Sản phẩm › Biến thể): one paged read per query, the URL as its
 // state, money and stock columns only when the read says the viewer may see them, and a row
@@ -36,6 +42,9 @@ class AnchorFixture extends ElementFixture {
   }
   getAttribute() {
     return this.href
+  }
+  hasAttribute() {
+    return false
   }
 }
 
@@ -95,16 +104,8 @@ const answer = (
   rows: Array<Partial<VariantAnswer['rows'][number]> & { id: string }>,
   extra: Partial<VariantAnswer> = {},
 ): VariantAnswer => ({
-  query: {
-    q: '',
-    type: 'all',
-    categoryId: null,
-    status: 'active',
-    sort: 'name',
-    dir: 'asc',
-    page: 1,
-    pageSize: 30,
-  },
+  // The read echoes the query it was asked; the harness fills it in from the input.
+  query: {} as VariantAnswer['query'],
   total: rows.length,
   page: 1,
   pages: 1,
@@ -154,6 +155,7 @@ type Reply = (input: Row) => VariantAnswer | Response | null | Promise<VariantAn
 
 const READ = 'stock_backend.searchProductVariants'
 
+let harnesses = 0
 const harness = (t: TestContext, start = '/admin/product/variants', first?: Reply) => {
   const origin = 'http://ket.local'
   let current = new URL(start, origin)
@@ -195,7 +197,9 @@ const harness = (t: TestContext, start = '/admin/product/variants', first?: Repl
       reads.push(input)
       const value = await reply(input)
       if (value === null) throw new TypeError('Failed to fetch')
-      return value instanceof Response ? value : Response.json({ ok: true, value })
+      return value instanceof Response
+        ? value
+        : Response.json({ ok: true, value: { ...value, query: { ...input, ...value.query } } })
     },
   }
   const previous = Object.keys(globals).map(
@@ -206,10 +210,19 @@ const harness = (t: TestContext, start = '/admin/product/variants', first?: Repl
   const lifetime = new AbortController()
   setMaxListeners(20, lifetime.signal)
   const root = new ElementFixture()
-  const island = variantList({ href: start, lang: 'vi', pageSize: 30, read: READ, labels })
+  const props = {
+    key: `variants:${start}:${++harnesses}`,
+    href: start,
+    lang: 'vi' as const,
+    query: variantQuery(new URL(start, origin), 30),
+    read: READ,
+    labels,
+  }
+  // The three islands share one store, as the shell renders them.
+  const islands = [variantControlsView(props), variantResultsView(props), variantFooterView(props)]
   let markup = ''
   const stop = effect(() => {
-    markup = renderToString(island.view())
+    markup = islands.map((island) => renderToString(island.view())).join('')
   })
   const initial = markup
   t.after(() => {
@@ -220,7 +233,9 @@ const harness = (t: TestContext, start = '/admin/product/variants', first?: Repl
       else Reflect.deleteProperty(globalThis, key)
     }
   })
-  island.mount!({ root: root as never, lifetime: lifetime.signal } as never)
+  // The results island reads first; the others only listen.
+  for (const island of [islands[1]!, islands[0]!, islands[2]!])
+    island.mount!({ root: root as never, lifetime: lifetime.signal } as never)
   const click = (href: string) => {
     const event = Object.assign(new Event('click', { cancelable: true, bubbles: true }), { button: 0 })
     Object.defineProperty(event, 'target', { value: new AnchorFixture(new URL(href, origin).href) })
@@ -244,7 +259,7 @@ const harness = (t: TestContext, start = '/admin/product/variants', first?: Repl
   const retry = () => {
     const event = new Event('click', { cancelable: true, bubbles: true })
     const button = Object.assign(new ElementFixture(), {
-      closest: (selector: string) => (selector === '[name="variants-retry"]' ? button : null),
+      closest: (selector: string) => (selector === '#variants-retry' ? button : null),
     })
     Object.defineProperty(event, 'target', { value: button })
     root.dispatchEvent(event)
@@ -268,11 +283,11 @@ const harness = (t: TestContext, start = '/admin/product/variants', first?: Repl
 
 /** One row's markup, up to the next row. */
 const rowMarkup = (markup: string, id: string) =>
-  markup.slice(markup.indexOf(`data-row="${id}"`)).split('data-ui="kt-row"')[0]!
+  markup.slice(markup.indexOf(`data-row="${id}"`)).split('data-ui="ft-row"')[0]!
 
 const settled = () => new Promise<void>((resolve) => setImmediate(resolve))
 const shownRows = (markup: string) =>
-  [...markup.matchAll(/data-ui="kt-row" data-row="([^"]+)"/g)].map((match) => match[1])
+  [...markup.matchAll(/data-ui="ft-row" data-row="([^"]+)"/g)].map((match) => match[1])
 
 test('variants list: the screen’s words survive the module’s messages', () => {
   const merged = productBackend.messages as Record<'vi' | 'en', Record<string, string>>
@@ -283,14 +298,20 @@ test('variants list: the screen’s words survive the module’s messages', () =
 
 test('variants list: the URL is the query, and a change resets the page', () => {
   assert.deepEqual(
-    variantInput('/admin/product/variants?q=%C3%A1o&type=goods&category=c1&page=3&sort=code&dir=desc', 30),
+    variantQuery(
+      new URL(
+        '/admin/product/variants?q=%C3%A1o&type=goods&category=c1&page=3&sort=code&dir=desc',
+        'http://ket.local',
+      ),
+      30,
+    ),
     {
       q: 'áo',
       // No use in the URL (P56 filters by one): the read takes every product.
       use: 'all',
       type: 'goods',
       // No tag in the URL (P42 filters by one): the read gets none.
-      tagId: '',
+      tagId: null,
       categoryId: 'c1',
       status: 'active',
       sort: 'code',
@@ -316,8 +337,8 @@ test('variants list island: one read per query, money and stock columns, a row o
       q: 'áo',
       use: 'all',
       type: 'goods',
-      tagId: '',
-      categoryId: '',
+      tagId: null,
+      categoryId: null,
       status: 'active',
       sort: 'name',
       dir: 'asc',
@@ -341,7 +362,7 @@ test('variants list island: one read per query, money and stock columns, a row o
   assert.match(html, /role="status" aria-live="polite">.*1–2\/2/s, 'the live region announces the range')
   assert.match(
     html,
-    /href="\/admin\/product\/templates\/shirt\?returnTo=%2Fadmin%2Fproduct%2Fvariants%3Ftype%3Dgoods%26q%3D%25C3%25A1o%23row%3Dlarge"/,
+    /href="\/admin\/product\/templates\/shirt\?returnTo=%2Fadmin%2Fproduct%2Fvariants%3Fq%3D%25C3%25A1o%26type%3Dgoods%23row%3Dlarge"/,
     'a row opens its product with the way back to the row',
   )
 
@@ -389,7 +410,13 @@ test('variants list island: typing filters after a pause, once', async (t) => {
   assert.equal(list.reads.length, 1)
   t.mock.timers.tick(1)
   await settled()
-  assert.deepEqual(list.writes, ['/admin/product/variants?q=nh%E1%BB%8F'])
+  // The shared store writes the address as the reader types (first keystroke pushes, the rest
+  // replace it) and reads once, after the pause.
+  assert.deepEqual(list.writes, [
+    '/admin/product/variants?q=n',
+    'replace /admin/product/variants?q=nh',
+    'replace /admin/product/variants?q=nh%E1%BB%8F',
+  ])
   assert.deepEqual(
     list.reads.map((read) => read.q),
     ['', 'nhỏ'],
@@ -403,8 +430,8 @@ test('variants list island: typing filters after a pause, once', async (t) => {
   await settled()
   assert.equal(
     list.writes.at(-1),
-    'replace /admin/product/variants?q=nh%E1%BB%8F+x',
-    'Back skips the keystrokes',
+    '/admin/product/variants?q=nh%E1%BB%8F+x',
+    'a new pause after a read starts a new entry',
   )
 })
 
@@ -418,7 +445,8 @@ test('variants list island: Back shows the page it left at once and reads it aga
   list.reply(() => new Promise(() => {}))
   assert.equal(list.back('/admin/product/variants'), true)
   assert.deepEqual(shownRows(list.html()), ['small', 'large'])
-  assert.equal(list.reads.length, 3)
+  // The shared store shows a page it has at once and does not read it again.
+  assert.equal(list.reads.length, 2)
 })
 
 test('variants list island: a page past the end is corrected without a new entry', async (t) => {

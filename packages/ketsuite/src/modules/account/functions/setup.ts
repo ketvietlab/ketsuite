@@ -1,3 +1,4 @@
+import { companyTaxPriceMode, isTaxPriceMode } from '../tax-price-policy.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { recordChange } from '../audit.ts'
@@ -38,13 +39,17 @@ export const getSetupFunction = defineFn({
 
 export async function getDefaultsHandler(ctx: Ctx) {
   await ensureCompanyAccounting(ctx)
-  return (await ctx.db.select('account.Defaults'))[0] ?? {}
+  return {
+    ...((await ctx.db.select('account.Defaults', { companyId: ctx.scope.company }))[0] ?? {}),
+    taxPriceMode: await companyTaxPriceMode(ctx),
+  }
 }
 
 export const getDefaultsFunction = defineFn({
   input: {},
   output: {
     id: 'id?',
+    taxPriceMode: 'text?',
     incomeAccountId: 'id?',
     expenseAccountId: 'id?',
     goodsPurchaseAccountId: 'id?',
@@ -55,12 +60,14 @@ export const getDefaultsFunction = defineFn({
     purchaseTaxAccountRoots: 'json?',
     pinned: 'json?',
   },
-  effects: ['read:account.Defaults', ...ACCOUNT_SETUP_EFFECTS],
+  effects: ['read:account.Defaults', 'read:account.Tax', ...ACCOUNT_SETUP_EFFECTS],
   agent: true,
   handler: getDefaultsHandler,
 })
 
 export async function saveDefaultsHandler(ctx: Ctx, args: Row) {
+  if (args.taxPriceMode !== undefined && !isTaxPriceMode(args.taxPriceMode))
+    return invalid('taxPriceMode', 'taxPriceModeInvalid')
   // Each default has a type the ledger will insist on later; refusing here
   // means the invoice that would have used it never fails in the first place.
   for (const [field, wanted] of [
@@ -97,7 +104,7 @@ export async function saveDefaultsHandler(ctx: Ctx, args: Row) {
     )
       return invalid(field, 'taxAccountRootFormat')
   }
-  const held = (await ctx.db.select('account.Defaults'))[0]
+  const held = (await ctx.db.select('account.Defaults', { companyId: ctx.scope.company }))[0]
   // What the standard fixes stays put: left out it keeps its account, and a different
   // account is refused rather than quietly ignored.
   const pinned = (held?.pinned ?? {}) as Record<string, unknown>
@@ -113,16 +120,29 @@ export async function saveDefaultsHandler(ctx: Ctx, args: Row) {
   )
   const values = {
     ...roots,
+    taxPriceMode: args.taxPriceMode ?? held?.taxPriceMode ?? null,
     goodsPurchaseAccountId: Object.hasOwn(args, 'goodsPurchaseAccountId')
       ? (args.goodsPurchaseAccountId ?? null)
       : (held?.goodsPurchaseAccountId ?? null),
     servicePurchaseAccountId: Object.hasOwn(args, 'servicePurchaseAccountId')
       ? (args.servicePurchaseAccountId ?? null)
       : (held?.servicePurchaseAccountId ?? null),
-    incomeAccountId: args.incomeAccountId ?? null,
-    expenseAccountId: args.expenseAccountId ?? null,
-    receivableAccountId: args.receivableAccountId ?? null,
-    payableAccountId: args.payableAccountId ?? null,
+    incomeAccountId:
+      args.incomeAccountId === undefined && args.taxPriceMode !== undefined
+        ? (held?.incomeAccountId ?? null)
+        : (args.incomeAccountId ?? null),
+    expenseAccountId:
+      args.expenseAccountId === undefined && args.taxPriceMode !== undefined
+        ? (held?.expenseAccountId ?? null)
+        : (args.expenseAccountId ?? null),
+    receivableAccountId:
+      args.receivableAccountId === undefined && args.taxPriceMode !== undefined
+        ? (held?.receivableAccountId ?? null)
+        : (args.receivableAccountId ?? null),
+    payableAccountId:
+      args.payableAccountId === undefined && args.taxPriceMode !== undefined
+        ? (held?.payableAccountId ?? null)
+        : (args.payableAccountId ?? null),
     ...pinned,
   }
   if (held) {
@@ -137,6 +157,7 @@ export async function saveDefaultsHandler(ctx: Ctx, args: Row) {
 
 export const saveDefaultsFunction = defineFn({
   input: {
+    taxPriceMode: 'text?',
     incomeAccountId: 'id?',
     expenseAccountId: 'id?',
     goodsPurchaseAccountId: 'id?',

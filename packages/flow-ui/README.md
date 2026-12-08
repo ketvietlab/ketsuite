@@ -1,6 +1,6 @@
 # Flow UI
 
-Compact work-management components for KétJS View: shell, lists, boards, task dialogs, documents and overview visuals. Styling comes entirely from the public `@ketvietlab/design-system` tokens.
+Compact work-management components for KétJS View: shell, lists, boards, task dialogs, documents and overview visuals. Styling comes entirely from the public `faifo-design` tokens.
 
 Flow uses one `FlowSearchTrigger` in the sidebar to open the only editable
 global input in `FlowSpotlight` (`./workspace`). The topbar has no search field.
@@ -34,9 +34,9 @@ Open `http://127.0.0.1:4190/`. Set `PORT` to change the port. The server binds o
 
 ## Ownership
 
-`@ketvietlab/flow-ui` is a public MIT package in Két Việt's `ketsuite/packages/flow-ui`. Product data, persistence, routing and paid features belong to consumers; see `AGENTS.md` for agent-facing rules.
+`@ketvietlab/flow-ui` is a public MIT package in Két Việt's `faifosuite/packages/flow-ui`. Product data, persistence, routing and paid features belong to consumers; see `AGENTS.md` for agent-facing rules.
 
-The shared foundations are `@ketvietlab/ketjs-view` and `@ketvietlab/design-system/tokens.css` from this repository. Colors, typography, spacing, radius, elevation, focus and motion inherit KétJS tokens. Flow owns its component structure and compact density, with `--flow-*` aliases to shared semantic tokens. It does not load Suite page layouts or Suite's document-wide runtime. Token names are checked against the design-system source in the same repository, so there is no pinned copy to drift.
+The shared foundations are `@ketvietlab/ketjs-view` and `faifo-design/tokens.css` from this repository. Colors, typography, spacing, radius, elevation, focus and motion inherit KétJS tokens. Flow owns its component structure and compact density, with `--flow-*` aliases to shared semantic tokens. It does not load Suite page layouts or Suite's document-wide runtime. Token names are checked against the design-system source in the same repository, so there is no pinned copy to drift.
 
 Below 768px or on a coarse pointer, controls and navigation targets use at least
 44px. This includes project/scope tabs, their picker, and scope-menu summaries;
@@ -64,7 +64,7 @@ supply the reason, data and callback. Neither slot changes confirmation geometry
 
 ## Design authority
 
-Use [Két Design System](../../skills/ket-design-system/SKILL.md) and its Flow
+Use [Faifo Design](https://github.com/ketvietlab/faifo-design/blob/develop/skills/faifo-design/SKILL.md) and its Flow
 compatibility reference for all visual rules. The API descriptions below document
 the existing implementation; visual decisions are maintained only in the skill.
 
@@ -86,7 +86,7 @@ Prop types are authored in JSDoc, checked by TypeScript and emitted as `.d.mts` 
 import { html, createRoot, domHost } from "@ketvietlab/ketjs-view";
 import { FlowButton, FlowStatus } from "@ketvietlab/flow-ui";
 import { attachFlowUI } from "@ketvietlab/flow-ui/runtime";
-import "@ketvietlab/design-system/tokens.css";
+import "faifo-design/tokens.css";
 import "@ketvietlab/flow-ui/styles.css"; // when using a CSS-capable bundler
 
 // container is an existing HTMLElement with data-flow-ui.
@@ -147,7 +147,7 @@ Import `@ketvietlab/flow-ui/workspace` for navigation, toolbar, sections, tables
 
 ## Document workspace
 
-`@ketvietlab/flow-ui/documents` exports `FlowDocsShell`, `FlowDocTree`, `FlowDocEditor`, `FlowDocOutline`, `FlowDocTool`, `FlowDocToolGroup`, `FlowDocPanel` and `FlowDocBlank`. They use the same `FlowFrame` as `FlowShell`, so the normal 240px Flow menu remains visible. The document area adds a 300px resizable tree, a flexible paper column and a 260px inspector at desktop widths. Reading text uses public `--kv-text-lg`; headers use the public heading scale. There is no Atlas CSS override.
+`@ketvietlab/flow-ui/documents` exports `FlowDocsShell`, `FlowDocTree`, `FlowDocEditor`, `FlowDocOutline`, `FlowDocTool`, `FlowDocToolGroup`, `FlowDocPanel` and `FlowDocBlank`. They use the same `FlowFrame` as `FlowShell`, so the normal 240px Flow menu remains visible. The document area adds a 300px resizable tree, a flexible paper column and a 260px inspector at desktop widths. Reading text uses public `--faifo-text-lg`; headers use the public heading scale. There is no Atlas CSS override.
 
 The toolbar acts on the focused block. Editor callbacks expose plain text, table cells and checklist state; HTML is escaped. The product controller owns drafts and saving. `FlowDocEditor.titleInContent` removes the separate visible/editable title when LiveDoc already contains the document heading. LiveDoc owns that heading's markup; the Flow shell does not duplicate it. The fallback projection preserves an explicit `h1` block. The product creates, names and autosaves notes; the UI kit owns no persistence or route.
 
@@ -156,7 +156,7 @@ desktop, 48px mobile). The toggle reserves `--flow-checkbox-hit-size` (24px/44px
 the library disclosure and evidence-person buttons use `--flow-control` as their
 minimum target height. Consumers do not add padding around these controls.
 
-Card surfaces share `--flow-card-radius: var(--kv-radius-lg)` (9px) and `--flow-card-padding: var(--kv-space-4)` (16px). Notices and every metric, including static colored metrics, have full inset padding and a rounded border. Task/resource cards and table/group containers share that radius; application shell separators retain straight edges.
+Card surfaces share `--flow-card-radius: var(--faifo-radius-lg)` (9px) and `--flow-card-padding: var(--faifo-space-4)` (16px). Notices and every metric, including static colored metrics, have full inset padding and a rounded border. Task/resource cards and table/group containers share that radius; application shell separators retain straight edges.
 
 ### Route-owned task dialog
 
@@ -282,7 +282,7 @@ existing accent-insensitive filter. Both modes keep native checkbox keyboard pat
 - `size: "sm"`: 28px minimum inline list control, up to three overlapping avatars and a `+N` overflow count, full names in the accessible label/tooltip. Both sizes use 44px minimum touch targets on coarse pointers.
 - Both open the same searchable multi-checkbox popover. Search ignores Vietnamese accents, arrow keys move between eligible users, Space/Enter toggles, and Escape/Xong dismisses. Selection stays open and calls `onChange` immediately; the consumer owns saving.
 - A disabled option already selected can be removed, but not added again. A disabled field blocks all edits. Consumers supply project eligibility and retained unavailable identities.
-- `FlowAvatar` accepts optional `src` with initials fallback. Initials take an identity hue from the name (`data-color` 0–4 → `--kv-chart-1..5`), so one person keeps one colour on every screen; never a status colour. In a group the separating ring is an outline, so 20px avatars keep the full width for their initials; `FlowAvatarGroup` is exported from the main package for read-only rows/cards. `FlowTaskRow.assigneeControl` accepts the compact picker; `FlowTask.assignees` supplies avatar display data.
+- `FlowAvatar` accepts optional `src` with initials fallback. Initials take an identity hue from the name (`data-color` 0–4 → `--faifo-chart-1..5`), so one person keeps one colour on every screen; never a status colour. In a group the separating ring is an outline, so 20px avatars keep the full width for their initials; `FlowAvatarGroup` is exported from the main package for read-only rows/cards. `FlowTaskRow.assigneeControl` accepts the compact picker; `FlowTask.assignees` supplies avatar display data.
 
 `FlowNavigation.search` owns the shared sidebar launcher. Supply `FlowSearchTrigger` with `onClick`, `disabled`, `open` and `dialogId`. The trigger is a button with dialog semantics, not a second editable search input. It stays visible below the workspace picker when mobile navigation is collapsed. Flow Core and Pro render one `FlowSpotlight` outside the shell when opened; click or Meta/Ctrl+K opens it, native Escape/backdrop closes it and returns focus. The topbar has no product search field. `FlowShell.search` and `FlowGlobalSearch` remain compatibility APIs for other consumers.
 

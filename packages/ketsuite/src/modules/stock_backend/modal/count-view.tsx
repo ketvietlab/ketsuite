@@ -1,5 +1,5 @@
 import {
-  KET_GRID_NO_CHANGES,
+  FAIFO_GRID_NO_CHANGES,
   ActionGroup,
   Badge,
   Button,
@@ -10,20 +10,16 @@ import {
   Notice,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps, KetGridIslandConfig, RelationSelectConfig } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps, FaifoGridIslandConfig, RelationSelectConfig } from 'faifo-design'
 import {
   createRecordModal,
   recordIsland,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
-import {
-  RecordActionForm,
-  RecordDialogTrigger,
-  RecordModalForm,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
+import { RecordActionForm, RecordDialogTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import { COUNT_REASONS } from '../../stock/count-reasons.ts'
 import { settlementForm, settlementInput } from './count-settlement-view.tsx'
@@ -44,7 +40,7 @@ export type CountData = {
   /** Lines carry `pieces` and `piecesEnabled` when the deployment counts some products in pieces. */
   pieces?: boolean
 }
-export type CountContext = RecordModalContext<CountData>
+export type CountContext = RecordContext<CountData>
 
 const TONES: Record<string, 'neutral' | 'positive' | 'warning' | 'danger'> = {
   counting: 'neutral',
@@ -251,7 +247,7 @@ function lineTable(c: CountContext) {
   )
 }
 
-/** K33 counting is entered in place: one grid for every line, saved at once (DS: editable grids are KetGrid). */
+/** K33 counting is entered in place: one grid for every line, saved at once (DS: editable grids are FaifoGrid). */
 const GRID_FORM = 'stock-count-lines-form'
 const countsInGrid = (c: CountContext) => counting(c) && c.data.permissions.saveCountLines === true
 const lineName = (c: CountContext, row: Row) =>
@@ -260,7 +256,7 @@ const lineName = (c: CountContext, row: Row) =>
   }`
 const amount = (value: unknown) => (value == null || value === '' ? null : Number(value))
 
-export function countGridConfig(c: CountContext): KetGridIslandConfig {
+export function countGridConfig(c: CountContext): FaifoGridIslandConfig {
   // A blind count shows no book, so neither the book nor the difference has a column.
   const book = !c.data.record.blind
   return {
@@ -345,14 +341,14 @@ export function countGridConfig(c: CountContext): KetGridIslandConfig {
     visibleRows: 8,
     name: 'lines',
     form: GRID_FORM,
-    carry: c.draft('lines', KET_GRID_NO_CHANGES),
+    carry: c.draft('lines', FAIFO_GRID_NO_CHANGES),
   }
 }
 
 function lineGrid(c: CountContext) {
   const error = c.fieldError('lines')
   return (
-    <RecordModalForm
+    <RecordFieldForm
       kind={c.kind}
       id={GRID_FORM}
       command="lines"
@@ -375,7 +371,7 @@ function startForm(c: CountContext) {
     <Surface
       title={t(c, 'count.session')}
       body={
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="start"
           columns={1}
@@ -400,12 +396,12 @@ function startForm(c: CountContext) {
   )
 }
 
-export const countSessionModalDefinition: RecordModalDefinition<CountData> = {
+export const countSessionModalDefinition: RecordDefinition<CountData> = {
   kind: 'stock.countSession',
   size: 'large',
   // The grid's figures count as unsaved changes, so Send for approval waits for them.
   observeDrafts: ['productId', 'lines', 'committee', 'resolution'],
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -509,7 +505,7 @@ export const countSessionModalDefinition: RecordModalDefinition<CountData> = {
         const productId = c.draft('productId', '')
         const tracked = c.data.choices.products.find((row) => row.id === productId)?.tracking
         return (
-          <RecordModalForm
+          <RecordFieldForm
             kind={c.kind}
             command="add"
             columns={1}
@@ -550,7 +546,7 @@ export const countSessionModalDefinition: RecordModalDefinition<CountData> = {
     return: {
       title: (c) => t(c, 'count.return'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="return"
           body={<Notice tone="info" title={t(c, 'count.returnEffect')} message={t(c, 'count.returnHint')} />}
@@ -564,7 +560,7 @@ export const countSessionModalDefinition: RecordModalDefinition<CountData> = {
     cancel: {
       title: (c) => t(c, 'count.cancel'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="cancel"
           body={

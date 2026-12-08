@@ -9,7 +9,7 @@ import activity from '../packages/ketsuite/src/modules/activity/index.ts'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import postgres from 'postgres'
 import crm from '../packages/ketsuite/src/modules/crm/index.ts'
-import { ketsuitePermissionModules } from '../packages/ketsuite/src/permission-catalogue.ts'
+import { faifosuitePermissionModules } from '../packages/ketsuite/src/permission-catalogue.ts'
 import { defaultImportRules } from '../packages/ketsuite/src/modules/crm/import-format.ts'
 
 /** Producer contracts for the CRM modules composed by Cosmetic; no other domain suite runs. */
@@ -53,7 +53,7 @@ async function boot(t: TestContext) {
       permissions: {
         requireCoverage: true,
         modules: Object.fromEntries(
-          [...selected.keys()].map((name) => [name, ketsuitePermissionModules[name]]),
+          [...selected.keys()].map((name) => [name, faifosuitePermissionModules[name]]),
         ),
       },
       worker: { queues: { default: 1 } },

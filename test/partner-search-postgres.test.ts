@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, type Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, type Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { address, partner } from '@ketvietlab/ketsuite'
 import { adminUrl, live } from './postgres-live.ts'
@@ -24,7 +24,6 @@ test(
       created = true
       await adapter.open()
       await migrateOne(adapter, manifest)
-      registerFunctions(modules)
       const call = async <T = Row>(name: string, input: Row = {}, company = 'search-test') =>
         (await callFn(name, input, { adapter, manifest, scope: { company, branches: null } })).value as T
       for (const id of ['canonical', 'legacy', 'archived'])

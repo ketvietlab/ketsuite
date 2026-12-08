@@ -16,7 +16,7 @@ import {
   Status,
   Tabs,
   TextField,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, icon } from '../ui.tsx'
 import { EMPTY_VALUE, formatTime } from './format.ts'
 import type { StatusView } from './format.ts'

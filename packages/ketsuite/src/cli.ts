@@ -62,8 +62,8 @@ try {
     } else {
       // Watch mode must build before loading the deployment or touching its database.
       const { serveDeployment } = await import('@ketvietlab/ketjs')
-      const { ketsuiteDeployments } = await import('./deployment.ts')
-      const deployment = ketsuiteDeployments[chosenDeployment()]!
+      const { faifosuiteDeployments } = await import('./deployment.ts')
+      const deployment = faifosuiteDeployments[chosenDeployment()]!
       if (flag('demo-data') && !['commerce', 'dev'].includes(chosenDeployment()))
         throw new Error('--demo-data supports commerce or dev')
       if (flag('dev-admin') || flag('demo-data')) {
@@ -95,8 +95,8 @@ try {
     // Where the local SQLite file and storage directory live, as `ket` creates it before any command.
     mkdirSync('.ket', { recursive: true })
     const { installWebsiteTheme } = await import('./modules/website_theme/install.ts')
-    const { ketsuiteDeployments } = await import('./deployment.ts')
-    const result = await installWebsiteTheme(ketsuiteDeployments[chosenDeployment()]!, {
+    const { faifosuiteDeployments } = await import('./deployment.ts')
+    const result = await installWebsiteTheme(faifosuiteDeployments[chosenDeployment()]!, {
       dir: resolve(dir),
       company,
       available: flag('available'),

@@ -90,7 +90,7 @@ export const createSalesKit = ({ view, ds, routes }) => {
     EmptyState,
     Field,
     FormGrid,
-    KetTable,
+    FaifoTable,
     LinkButton,
     Notice,
     RecordForm,
@@ -384,7 +384,7 @@ export const createSalesKit = ({ view, ds, routes }) => {
       })
     const amount = (value, short = false) =>
       Text({ children: short ? fmt.short(value) : fmt.money(value), variant: 'bodyMd', numeric: true })
-    // Every table is the suite's KetTable. A titled one sits in a Surface that runs its rows edge to
+    // Every table is the suite's FaifoTable. A titled one sits in a Surface that runs its rows edge to
     // edge and keeps its inset while empty; a row links to its subject instead of carrying buttons.
     const tableLabels = {
       selectAll: t('Chọn tất cả', 'Select all'),
@@ -412,7 +412,7 @@ export const createSalesKit = ({ view, ds, routes }) => {
       ...rest
     }) => {
       const content = rows.length
-        ? KetTable({
+        ? FaifoTable({
             id: (row) => String(row.id),
             caption: null,
             responsive: 'stack',

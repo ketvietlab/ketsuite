@@ -8,8 +8,9 @@ import {
   RecordForm,
   Section,
   Stack,
+  Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 export type NightAuditWorkbench = {
@@ -20,6 +21,8 @@ export type NightAuditWorkbench = {
   runState: string | null
   canClose: boolean
   pending: number
+  noticeAttention?: number
+  stockUnknown?: number
   arrivals: Array<{
     id: string
     code: string
@@ -41,6 +44,9 @@ export function nightAuditWorkbench(
     requestKey: string
     canDecide: boolean
     canClose: boolean
+    draft?: { reservationId: string; choice: 'hold' | 'no_show' }
+    noticeHref?: string
+    stockHref?: string
   },
 ): TemplateResult {
   const t = (key: string, params?: Record<string, unknown>) =>
@@ -48,6 +54,7 @@ export function nightAuditWorkbench(
     data = o.data
   const listUrl = new URL(o.url)
   listUrl.searchParams.delete('step')
+  for (const key of ['status', 'arrival', 'choice']) listUrl.searchParams.delete(key)
   const confirmUrl = new URL(listUrl)
   confirmUrl.searchParams.set('step', 'preview')
   const action = listUrl.pathname + listUrl.search,
@@ -56,10 +63,11 @@ export function nightAuditWorkbench(
   return (
     <Stack
       items={[
-        <Section
+        <Surface
           title={t('arrivals')}
           body={
             <Stack
+              divided
               items={[
                 data.arrivals.length ? (
                   data.arrivals.map((row) => (
@@ -94,6 +102,9 @@ export function nightAuditWorkbench(
                                 action={action}
                                 method="post"
                                 submitLabel={t('saveChoice')}
+                                unsavedPrompt={_('hospitality_core.form.discardDraft')}
+                                initialDraft={o.draft?.reservationId === row.id}
+                                errors={o.draft?.reservationId === row.id ? [t('choiceRefused')] : undefined}
                                 hidden={{
                                   operation: 'decide-arrival',
                                   propertyId: o.propertyId,
@@ -108,7 +119,10 @@ export function nightAuditWorkbench(
                                     name: 'choice',
                                     label: t('choice'),
                                     type: 'select',
-                                    value: row.choice ?? '',
+                                    layout: 'inline',
+                                    value:
+                                      o.draft?.reservationId === row.id ? o.draft.choice : (row.choice ?? ''),
+                                    error: o.draft?.reservationId === row.id ? t('choiceRefused') : undefined,
                                     required: true,
                                     options: [
                                       { value: '', label: t('choose') },
@@ -119,7 +133,15 @@ export function nightAuditWorkbench(
                                 ]}
                               />
                             ) : (
-                              <Text variant="bodySm">{t(row.choice === 'hold' ? 'hold' : 'noShow')}</Text>
+                              <Text variant="bodySm">
+                                {t(
+                                  row.choice === 'hold'
+                                    ? 'hold'
+                                    : row.choice === 'no_show'
+                                      ? 'noShow'
+                                      : 'undecided',
+                                )}
+                              </Text>
                             ),
                           ]}
                         />
@@ -133,6 +155,35 @@ export function nightAuditWorkbench(
             />
           }
         />,
+        <Surface
+          title={t('handover')}
+          body={
+            <Stack
+              items={[
+                <Text variant="bodySm">{t('handoverHint')}</Text>,
+                typeof data.noticeAttention === 'number' ? (
+                  o.noticeHref ? (
+                    <LinkButton
+                      href={o.noticeHref}
+                      label={t('noticeAttention', { count: data.noticeAttention })}
+                    />
+                  ) : (
+                    <Text variant="bodySm">{t('noticeAttention', { count: data.noticeAttention })}</Text>
+                  )
+                ) : (
+                  <Text variant="bodySm">{t('noticeUnavailable')}</Text>
+                ),
+                typeof data.stockUnknown === 'number' ? (
+                  o.stockHref ? (
+                    <LinkButton href={o.stockHref} label={t('stockUnknown', { count: data.stockUnknown })} />
+                  ) : (
+                    <Text variant="bodySm">{t('stockUnknown', { count: data.stockUnknown })}</Text>
+                  )
+                ) : null,
+              ]}
+            />
+          }
+        />,
         data.closing || data.runState === 'running' || data.runState === 'queued' ? (
           <Notice tone="info" title={t('running')} message={t('runningHint')} />
         ) : data.runState === 'completed' ? (
@@ -142,7 +193,7 @@ export function nightAuditWorkbench(
             message={t('completedHint', { date: o.auditDate })}
           />
         ) : (
-          <Section
+          <Surface
             title={t('close')}
             body={
               <Stack

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { renderToString } from '@ketvietlab/ketjs-view'
+import { recordForm } from '../packages/ketsuite/src/ui/form.tsx'
 import {
   installNativeFormGuard,
   nativeFormValues,
@@ -15,6 +17,24 @@ class Form extends EventTarget {
     return null
   }
 }
+
+test('compatibility forms opt into the same native guard and mark server-retained drafts', () => {
+  const options = {
+    action: '/admin/hospitality/buildings/synthetic',
+    fields: [{ name: 'name', value: 'Attempted name', label: 'Name' }],
+    submit: 'Save',
+    submitVariant: 'primary' as const,
+  }
+  const untouched = renderToString(recordForm(options))
+  assert.doesNotMatch(untouched, /data-unsaved-prompt/)
+  assert.doesNotMatch(untouched, /data-initial-draft/)
+  const refused = renderToString(
+    recordForm({ ...options, unsavedPrompt: 'Discard changes?', initialDraft: true }),
+  )
+  assert.match(refused, /data-unsaved-prompt="Discard changes\?"/)
+  assert.match(refused, /data-initial-draft="true"/)
+  assert.match(refused, /value="Attempted name"/)
+})
 class Anchor {
   target = ''
   href = 'http://local/other'
@@ -55,6 +75,7 @@ test('native draft guard retains changed hidden relations across declined links/
         location.href = url
       },
     }
+  let deferred: Promise<boolean> | undefined
   let accepted = false,
     prompts = 0,
     disconnected = false,
@@ -82,7 +103,17 @@ test('native draft guard retains changed hidden relations across declined links/
   for (const [key, value] of Object.entries(replacements))
     Object.defineProperty(globalThis, key, { value, configurable: true })
   const lifetime = new AbortController(),
-    cleanup = installNativeFormGuard(document as unknown as Document, lifetime.signal)
+    cleanup = installNativeFormGuard(document as unknown as Document, lifetime.signal, {
+      ask: () => {
+        prompts++
+        return deferred ?? Promise.resolve(accepted)
+      },
+      navigation: {
+        navigate: async (href) => {
+          location.href = String(href)
+        },
+      },
+    })
   t.after(() => {
     lifetime.abort()
     cleanup()
@@ -107,12 +138,14 @@ test('native draft guard retains changed hidden relations across declined links/
     'restores the committed URL, not the URL before fragment insertion',
   )
   assert.equal(form.elements[0]!.value, 'second')
+  await Promise.resolve()
   assert.equal(dispatch(window, 'beforeunload', window).defaultPrevented, true)
   assert.equal(
     dispatch(document, 'submit', {}).defaultPrevented,
     true,
     'other forms cannot discard the draft',
   )
+  await Promise.resolve()
   const prior = prompts
   assert.equal(dispatch(document, 'submit', form).defaultPrevented, false)
   await Promise.resolve()
@@ -132,7 +165,9 @@ test('native draft guard retains changed hidden relations across declined links/
   )
   form.elements[1]!.value = 'Modified'
   accepted = true
-  assert.equal(dispatch(document, 'click', anchor).defaultPrevented, false)
+  assert.equal(dispatch(document, 'click', anchor).defaultPrevented, true)
+  await Promise.resolve()
+  assert.equal(location.href, anchor.href)
   assert.equal(
     dispatch(window, 'beforeunload', window).defaultPrevented,
     false,
@@ -143,12 +178,31 @@ test('native draft guard retains changed hidden relations across declined links/
   forms[0] = retained
   rescan()
   accepted = false
+  anchor.href = 'http://local/next'
   assert.equal(
     dispatch(document, 'click', anchor).defaultPrevented,
     true,
     'server-retained refused values are already an unsaved draft',
   )
+  await Promise.resolve()
+  let answer!: (accepted: boolean) => void
+  deferred = new Promise<boolean>((resolve) => {
+    answer = resolve
+  })
+  const priorLocation = location.href
+  assert.equal(dispatch(document, 'click', anchor).defaultPrevented, true)
+  retained.elements[1]!.value = 'A newer draft'
+  answer(true)
+  await Promise.resolve()
+  assert.equal(location.href, priorLocation, 'a stale answer cannot discard a newer draft')
+  deferred = new Promise<boolean>((resolve) => {
+    answer = resolve
+  })
+  dispatch(document, 'click', anchor)
   lifetime.abort()
+  answer(true)
+  await Promise.resolve()
+  assert.equal(location.href, priorLocation, 'an aborted owner cannot navigate after a reply')
   cleanup()
   assert.equal(disconnected, true)
 })

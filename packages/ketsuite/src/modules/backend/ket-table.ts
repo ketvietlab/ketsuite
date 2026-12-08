@@ -1,15 +1,15 @@
 import type { Route, ServeContext } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import type { KetTableConfig } from '@ketvietlab/design-system'
+import type { FaifoTableConfig } from 'faifo-design'
 
 export type {
-  KetTableCellFormat,
-  KetTableColumn,
-  KetTableConfig,
-  KetTableGroup,
-  KetTableManager,
-  KetTableSelection,
-} from '@ketvietlab/design-system'
+  FaifoTableCellFormat,
+  FaifoTableColumn,
+  FaifoTableConfig,
+  FaifoTableGroup,
+  FaifoTableManager,
+  FaifoTableSelection,
+} from 'faifo-design'
 
 type Req = Parameters<Route>[1]
 
@@ -18,5 +18,5 @@ export const tableGrid = (
   url: URL,
   req: Req,
   id: string,
-  config: KetTableConfig,
+  config: FaifoTableConfig,
 ): Promise<JSXChild> => ctx.joint(url, req, 'backend:table.grid', { id, config })

@@ -60,7 +60,7 @@ keep a copied bundle:
 
 ```ts
 // File: src/modules/backend/index.ts
-const designSystemStyles = new URL(import.meta.resolve('@ketvietlab/design-system/styles.css'))
+const designSystemStyles = new URL(import.meta.resolve('faifo-design/styles.css'))
 
 export const backend = defineModule({
   name: 'backend',

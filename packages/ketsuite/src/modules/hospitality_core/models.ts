@@ -388,6 +388,7 @@ export const models: Record<string, ModelDef> = {
       categoryId: 'ref:hospitality_core.AmenityCategory?',
       code: 'text',
       name: 'text',
+      notes: 'text?',
       scope: 'text',
       sequence: 'int',
       active: 'bool',
@@ -446,6 +447,21 @@ export const models: Record<string, ModelDef> = {
       active: 'bool',
     },
     indexes: { code_company: { fields: ['companyId', 'code'], unique: true } },
+  },
+
+  /** Company catalogue action history; term text stays on the policy and agreed booking. */
+  PolicyChange: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      policyId: 'ref:hospitality_core.CancellationPolicy',
+      actorId: 'text?',
+      created: 'bool',
+      active: 'bool',
+      changedFields: 'json',
+      occurredAt: 'datetime',
+    },
+    indexes: { policy_time: { fields: ['companyId', 'policyId', 'occurredAt', 'id'] } },
   },
 
   PropertyContact: {
@@ -579,6 +595,8 @@ export const models: Record<string, ModelDef> = {
       // already-confirmed guest was entitled to, in both directions.
       cancellationPolicyId: 'ref:hospitality_core.CancellationPolicy?',
       cancellationPolicyType: 'text?',
+      cancellationPolicyName: 'text?',
+      cancellationPolicyDescription: 'text?',
       cancellationFeeRule: 'text?',
       guestVip: 'bool?',
       guestLoyaltyTier: 'text?',

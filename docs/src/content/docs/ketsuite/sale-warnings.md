@@ -29,10 +29,10 @@ Preview accepts identifiers only; warning text and company scope come from the
 server. It is a live advisory, not a historical snapshot on an invoice or delivery.
 
 Native Sale uses a read-only record panel for notices. Draft customer selection
-and KetGrid changes update the identifier selection before saving. Structural
+and FaifoGrid changes update the identifier selection before saving. Structural
 rows and removed lines do not contribute products. Parent `observeDrafts: ['lines']`
 reconciles the hidden native grid value; the runtime retains a grid reflecting its
-own carry so focus and undo remain owned by KetGrid. See the record-modal contract.
+own carry so focus and undo remain owned by FaifoGrid. See the record-modal contract.
 
 Sales record notices, facts, benefits, lines, configuration forms and customer
 profile blocks each own a working Surface. Only the page header sits directly on

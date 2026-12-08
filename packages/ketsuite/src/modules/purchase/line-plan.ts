@@ -2,7 +2,7 @@ import { supplierPrice, SUPPLIER_SELECTION_EFFECTS } from './supplier-selection.
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { quoteTaxLineForPosting } from '../account/functions.ts'
 import { compareDecimals } from '../account/money.ts'
-import { describeVariantName, VARIANT_NAME_EFFECTS } from '../product/functions/variants.ts'
+import { describeVariantName, VARIANT_NAME_EFFECTS } from '../product/variant/functions.ts'
 import { invalid, n, inUnit, productContext } from './functions/shared.ts'
 
 export const lineEffects = [
@@ -16,6 +16,7 @@ export const lineEffects = [
   'read:product.Product',
   'read:product.Template',
   'read:uom.Unit',
+  'read:account.Defaults',
   'read:account.Tax',
   'read:company.Company',
 ] as const
@@ -70,13 +71,17 @@ export async function planLine(ctx: Ctx, args: Record<string, unknown>): Promise
     args.datePlanned ??
       new Date(new Date(String(order.dateOrder)).getTime() + n(price?.delay ?? 1) * 86400000).toISOString(),
   )
-  const quote = await quoteTaxLineForPosting(ctx, {
-    taxIds: tax ? [tax.id] : [],
-    quantity: args.productQty,
-    priceUnit,
-    discount,
-    taxUse: 'purchase',
-  })
+  const quote = await quoteTaxLineForPosting(
+    ctx,
+    {
+      taxIds: tax ? [tax.id] : [],
+      quantity: args.productQty,
+      priceUnit,
+      discount,
+      taxUse: 'purchase',
+    },
+    { document: order },
+  )
   if (quote.ok !== true)
     return { error: invalid('taxId', String(quote.errors[0]?.message ?? 'invalid purchase tax')) }
   return {

@@ -14,7 +14,6 @@ import {
   migrateFleet,
   migrateOne,
   planMigration,
-  registerFunctions,
   schemaFromManifest,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
@@ -636,7 +635,6 @@ test('fleet: destructive changes are refused per tenant, not silently applied', 
 test('server: each request is served by its own tenant database', async () => {
   const pool = createAdapterPool({ create })
   await migrateFleet(pool, ['acme.test', 'globex.test'], manifest)
-  registerFunctions(mods)
 
   const app = await createKetServer({
     manifest,
@@ -701,7 +699,6 @@ test('tables: a framework table only appears once something uses it', async () =
     'migrating creates the app schema and the version record, nothing else',
   )
 
-  registerFunctions(mods)
   const app = await createKetServer({ manifest, adapter: a })
   assert.equal(
     'ket_stream' in (await a.introspect()),

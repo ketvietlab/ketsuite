@@ -2,13 +2,13 @@ import { effect, type IslandController } from '@ketvietlab/ketjs-view'
 import {
   createSearchFilterView,
   Button,
-  KetTable,
+  FaifoTable,
   ListChrome,
   Menu,
   Notice,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { VALUATION_PATH, valuationHref, valuationQuery } from './shared.ts'
@@ -185,7 +185,7 @@ function createBundle(props: ValuationProps) {
                 />
               ) : null,
               failed() && !answer ? null : (
-                <KetTable<ValuationRow>
+                <FaifoTable<ValuationRow>
                   columns={COLUMNS.map(([key, sort]) => ({
                     key,
                     label: labels[key]!,
@@ -244,7 +244,7 @@ function createBundle(props: ValuationProps) {
       window.addEventListener('online', () => store.retry(), { signal: ctx.lifetime })
       window.addEventListener('offline', () => store.retry(), { signal: ctx.lifetime })
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           const detail = (event as CustomEvent).detail
           if (!detail?.kind || String(detail.kind).startsWith('stock.')) {

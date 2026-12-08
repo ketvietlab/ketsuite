@@ -1,5 +1,5 @@
 import { validateSaleCode } from '../sale-code.ts'
-import { ours } from '../../sale/scope.ts'
+import { ours } from '../../sale/shared/scope.ts'
 import { refreshQuotationBenefits } from '../quotation-benefits.ts'
 import { claimSaleProgramNamespace } from '../programs.ts'
 import type { Ctx, Row } from '@ketvietlab/ketjs'

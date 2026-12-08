@@ -31,11 +31,11 @@ import {
   TextArea,
   TextField,
   Tree,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, icon } from '../ui.tsx'
 import { renderLayout, walkLayout, safeImage, galleryImages } from '../renderer.tsx'
 import { newId } from './format.ts'
-import type { TreeNode } from '@ketvietlab/design-system'
+import type { TreeNode } from 'faifo-design'
 import type {
   CommandArgs,
   Commands,

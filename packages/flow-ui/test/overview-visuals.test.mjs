@@ -109,7 +109,7 @@ test('a field row with one field gives the button only its own width, bottom-ali
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').replace(/\s+/g, '')
   assert.match(
     css,
-    /\[data-flow="field-row"\]\{display:grid;grid-template-columns:minmax\(0,1fr\)minmax\(88px,120px\)auto;gap:var\(--kv-space-2\);align-items:end;\}/,
+    /\[data-flow="field-row"\]\{display:grid;grid-template-columns:minmax\(0,1fr\)minmax\(88px,120px\)auto;gap:var\(--faifo-space-2\);align-items:end;\}/,
   )
   assert.match(
     css,

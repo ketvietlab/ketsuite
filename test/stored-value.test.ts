@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -28,7 +28,6 @@ async function boot(): Promise<Adapter> {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call(adapter, 'partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' })
   await call(adapter, 'partner.savePartner', { id: 'customer', kind: 'person', name: 'Customer' })
   await call(adapter, 'company.saveCompany', {

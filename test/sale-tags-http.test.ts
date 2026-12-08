@@ -212,7 +212,13 @@ test('D15 sales managers keep the tags; sellers tag orders; the warehouse does n
   const name = String((await r.call('sale.getOrder', { id: 'quote' })).name)
   const listed = async (q: string) =>
     (
-      await (await r.app.client.get(`/admin/sales/quotations?lang=vi&q=${encodeURIComponent(q)}`)).text()
+      await (
+        await r.app.client.request('/admin/sales/quotations/read?lang=vi', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ href: `/admin/sales/quotations?lang=vi&q=${encodeURIComponent(q)}` }),
+        })
+      ).text()
     ).includes(name)
   assert.deepEqual([await listed('khách vip'), await listed('không có')], [true, false])
   const order = (await (await r.app.client.get('/admin/sales/record/quote/context?lang=vi')).json()) as Row

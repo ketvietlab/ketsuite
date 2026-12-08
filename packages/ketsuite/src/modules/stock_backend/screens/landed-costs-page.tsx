@@ -1,7 +1,7 @@
 import { text, parseListState } from '@ketvietlab/ketjs'
 import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { EmptyState, LinkButton } from '@ketvietlab/design-system'
+import { EmptyState, LinkButton } from 'faifo-design'
 import { ListPage, shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { adminPage } from '../../backend/screen.ts'

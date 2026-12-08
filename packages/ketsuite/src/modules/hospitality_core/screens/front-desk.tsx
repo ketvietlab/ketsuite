@@ -1,4 +1,4 @@
-import { ActivityTimeline } from '@ketvietlab/design-system'
+import { ActivityTimeline } from 'faifo-design'
 import { hospitalityScopedHref } from './scoped-href.ts'
 import {
   badge,

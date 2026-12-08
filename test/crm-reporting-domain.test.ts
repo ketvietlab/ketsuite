@@ -227,6 +227,12 @@ test('CRM snapshots attribute a win to its closing owner after reassignment and 
     },
     { scope },
   )
+  // A team takes only staff who belong to its company.
+  await app.fixture.call(
+    'user.grantCompany',
+    { id: 'successor:acme', userId: 'successor', companyId: 'acme' },
+    { scope },
+  )
   for (const userId of ['admin', 'successor'])
     assert.equal(
       (

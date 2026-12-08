@@ -1,6 +1,6 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { KetTableColumn, KetTableRow, SearchFilterConfig } from '@ketvietlab/design-system'
+import type { FaifoTableColumn, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import {
   collectionActions,
   collectionSelection,
@@ -34,7 +34,7 @@ const signInTime = (locale: string, value: string): string => {
   return `${formatDateTime(locale, at, { day: '2-digit', month: '2-digit', year: 'numeric' })} ${formatDateTime(locale, at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
 }
 
-export const userGridColumns = (_: Translator): KetTableColumn[] => [
+export const userGridColumns = (_: Translator): FaifoTableColumn[] => [
   {
     key: 'name',
     label: _('user_backend.field.name'),
@@ -108,7 +108,7 @@ export const userGridColumns = (_: Translator): KetTableColumn[] => [
 /** The JSON row the island draws: every value already in the reader's words. */
 export const userGridRow =
   (_: Translator) =>
-  (row: UserRow): KetTableRow => ({
+  (row: UserRow): FaifoTableRow => ({
     id: row.id,
     name: row.name,
     superuser: row.superuser,

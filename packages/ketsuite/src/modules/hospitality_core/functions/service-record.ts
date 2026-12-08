@@ -1,4 +1,7 @@
-import { asc, defineFn, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
+import { serviceSummaries, serviceSummaryReads } from './service-summary.ts'
+import { serviceTargetMatches } from './service-search.ts'
+import { readByIds } from './stay-book.ts'
+import { asc, defineFn, eq, from, ilike, inArray, likeLiteral } from '@ketvietlab/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 
 const bound = (value: unknown) => Math.min(100, Math.max(1, Math.trunc(Number(value) || 20)))
@@ -10,21 +13,14 @@ export const serviceRecordFunctions = {
     effects: [
       'read:hospitality_core.ExtraLine',
       'read:hospitality_core.Property',
-      'read:hospitality_core.Charge',
-      'read:hospitality_core.Folio',
-      'read:uom.Unit',
+      ...serviceSummaryReads.map(
+        (model) => `read:${model.includes('.') ? model : `hospitality_core.${model}`}`,
+      ),
     ],
     handler: async (ctx, args) => {
       const line = await readRecord(ctx, 'hospitality_core.ExtraLine', args.id)
       const property = line ? await readRecord(ctx, 'hospitality_core.Property', line.propertyId) : null
       if (!line || !property || !hasPropertyScope(ctx, property)) return { record: null }
-      const C = ctx.table('hospitality_core.Charge')
-      const folio = await readRecord(ctx, 'hospitality_core.Folio', line.folioId)
-      const locked =
-        !folio ||
-        folio.state !== 'open' ||
-        (await ctx.db.count(from(C).where(eq(C.extraLineId, line.id)))) > 0
-      const unit = line.uomId ? await readRecord(ctx, 'uom.Unit', line.uomId) : null
       const fields = [
         'id',
         'version',
@@ -42,10 +38,16 @@ export const serviceRecordFunctions = {
       ]
       return {
         record: {
-          ...Object.fromEntries(fields.map((key) => [key, line[key] ?? null])),
-          unitName: unit?.name ?? '',
+          ...(
+            await serviceSummaries(ctx, [
+              {
+                ...Object.fromEntries(fields.map((key) => [key, line[key] ?? null])),
+                reservationId: line.reservationId,
+                stayId: line.stayId,
+              },
+            ])
+          )[0],
           target: line.stayId ? `stay:${line.stayId}` : `reservation:${line.reservationId}`,
-          locked,
         },
       }
     },
@@ -56,6 +58,7 @@ export const serviceRecordFunctions = {
       'read:hospitality_core.Property',
       'read:hospitality_core.Reservation',
       'read:hospitality_core.Stay',
+      'read:hospitality_core.Room',
       'read:partner.Partner',
     ],
     handler: async (ctx, args) => {
@@ -64,6 +67,7 @@ export const serviceRecordFunctions = {
         : null
       if (!property || !hasPropertyScope(ctx, property)) return []
       const rows = []
+      const matches = args.search ? await serviceTargetMatches(ctx, String(args.search), property.id) : null
       for (const [kind, model, states] of [
         ['reservation', 'Reservation', ['draft', 'confirmed']],
         ['stay', 'Stay', ['checked_in']],
@@ -75,32 +79,27 @@ export const serviceRecordFunctions = {
           if (!String(args.id).startsWith(prefix)) continue
           query = query.where(eq(T.id, String(args.id).slice(prefix.length)))
         } else query = query.where(inArray(T.state!, [...states]))
-        if (args.search) {
-          const pattern = `%${likeLiteral(String(args.search).trim().slice(0, 200))}%`
-          const P = ctx.table('partner.Partner')
-          const guests = await ctx.db.all(
-            from(P)
-              .select(P.id)
-              .where(ilike(P.name!, pattern, true))
-              .limit(100),
-          )
-          query = query.where(
-            or(
-              ilike(T.code!, pattern, true),
-              inArray(
-                T.partnerId!,
-                guests.map((row) => row.id),
-              ),
-            ),
-          )
-        }
+        if (matches)
+          query = query.where(inArray(T.id, kind === 'stay' ? matches.stays : matches.reservations))
         const found = await ctx.db.all(
           query.orderBy(asc(T.code!), asc(T.id)).limit(bound(args.limit)).preload('partner'),
+        )
+        const rooms = await readByIds(
+          ctx,
+          'hospitality_core.Room',
+          found.map((row) => row.currentRoomId),
+          ['id', 'code', 'propertyId'],
         )
         rows.push(
           ...found.map((row) => ({
             id: `${kind}:${row.id}`,
-            name: [row.code, (row.partner as Record<string, unknown> | null)?.name]
+            name: [
+              (row.partner as Record<string, unknown> | null)?.name,
+              rooms.get(row.currentRoomId)?.propertyId === property.id
+                ? rooms.get(row.currentRoomId)?.code
+                : null,
+              row.code,
+            ]
               .filter(Boolean)
               .join(' · '),
             propertyId: row.propertyId,

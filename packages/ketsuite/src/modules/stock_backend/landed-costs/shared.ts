@@ -1,6 +1,6 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 
 export const LANDED_COSTS_PATH = '/admin/stock/landed-costs'
@@ -33,7 +33,7 @@ export type LandedCostProps = IslandProps & {
   query: LandedCostQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function landedCostQuery(url: URL, pageSize?: number): LandedCostQuery {
   const clean = new URL(LANDED_COSTS_PATH, url)

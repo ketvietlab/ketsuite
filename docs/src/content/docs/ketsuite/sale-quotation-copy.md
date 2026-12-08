@@ -40,7 +40,7 @@ schema migration must add this table and its typed order references before the
 new command is enabled on an existing database. No backfill or tenant migration
 is performed by the request, and local fixture migration is not production rollout.
 
-The native More action uses a small `RecordModalForm`, blocks pending parent
+The native More action uses a small `RecordFieldForm`, blocks pending parent
 changes and navigates to the new quotation while retaining only language/company/
 branch context. VI/EN Help explains repricing and history. Full refund, partial
 credit notes, portal signing/payment and renderer release are separate acceptance

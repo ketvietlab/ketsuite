@@ -1,5 +1,5 @@
-import { Badge, createKetTableView, Inline, MediaLabel, Text } from '@ketvietlab/design-system'
-import type { IconName, KetTableConfig, KetTableExtensions, KetTableGroup } from '@ketvietlab/design-system'
+import { Badge, createFaifoTableView, Inline, MediaLabel, Text } from 'faifo-design'
+import type { IconName, FaifoTableConfig, FaifoTableExtensions, FaifoTableGroup } from 'faifo-design'
 import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 
 // A thin, shared registration point — not a reimplementation like
@@ -8,7 +8,7 @@ import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 // `view:` in `backend/islands.ts` and this same file's client bundle entry
 // in `tools/build-backend-client.mjs`. Media and text use public DS primitives.
 /** Cells that read only their row, shared with the collection islands (row-list-island.tsx). */
-export const ketTableCellRenderers: KetTableExtensions = {
+export const ketTableCellRenderers: FaifoTableExtensions = {
   // A classification in words. `status` draws a badge, which is for states
   // and exceptions; a value most rows share would repeat the same pill down
   // the column and stop the colour meaning anything.
@@ -34,12 +34,12 @@ export const ketTableCellRenderers: KetTableExtensions = {
   },
 }
 
-export const ketTable = (props: IslandProps): IslandController =>
-  createKetTableView(props as never, {
+export const faifoTable = (props: IslandProps): IslandController =>
+  createFaifoTableView(props as never, {
     'thumbnail-label': (value, row, options) => {
       const image = row[String(options?.imageField ?? 'image')] as { src?: string } | null
-      const config = props.config as KetTableConfig
-      const collect = (groups: KetTableGroup[]): Record<string, unknown>[] =>
+      const config = props.config as FaifoTableConfig
+      const collect = (groups: FaifoTableGroup[]): Record<string, unknown>[] =>
         groups.flatMap((group) => [...(group.rows ?? []), ...collect(group.children ?? [])])
       const rows = [...(config.rows ?? []), ...collect(config.groups ?? [])]
       // A column that names a placeholder always shows one, so an imageless page keeps its icons

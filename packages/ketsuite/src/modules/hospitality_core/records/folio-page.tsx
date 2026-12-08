@@ -4,23 +4,24 @@ import {
   Badge,
   Button,
   DescriptionList,
-  KetTable,
+  FaifoTable,
   LinkButton,
   Notice,
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
 import {
   createRecordPage,
   RecordDialogTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordIsland,
-} from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
+} from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
 import { MANUAL_CHARGE_TYPES } from '../types.ts'
 import { compareDecimals } from '../../account/money.ts'
+import { formatMoney } from '../../../ui/money-format.ts'
 
 type Row = Record<string, unknown>
 type Page = { rows: Row[]; page: number; pages: number; total: number }
@@ -34,18 +35,56 @@ export type FolioPageData = {
   refreshHref: string
   scope: string
 }
-type Context = RecordModalContext<FolioPageData>
+type Context = RecordContext<FolioPageData>
 const row = (v: unknown) => (v ?? {}) as Row
 const shown = (v: unknown) => (v == null || v === '' ? '—' : String(v))
 const tr = (c: Context, key: string) => c.t(`hospitality_core.${key}`)
 const bill = (c: Context, key: string) => c.t(`hospitality_billing.workspace.${key}`)
 const label = (c: Context, key: string) => tr(c, `folioPage.${key}`)
+const invoiceBlockers = (c: Context) => {
+  const blockers = (c.data.finance?.blockers ?? []) as Row[]
+  if (!blockers.length) return null
+  return (
+    <Stack
+      items={[
+        <Notice
+          tone="warning"
+          title={bill(c, 'blocked')}
+          message={c.t('hospitality_billing.blocker.guidance')}
+        />,
+        <DescriptionList
+          columns={1}
+          items={blockers.map((item) => ({
+            id: String(item.code),
+            label: c.t(`hospitality_billing.blocker.${item.code}`, {
+              types: Array.isArray(row(item.params).types)
+                ? (row(item.params).types as string[]).map((type) => tr(c, `charge.${type}`)).join(', ')
+                : '',
+            }),
+            value: item.repairHref ? (
+              <LinkButton
+                href={String(item.repairHref)}
+                label={c.t(`hospitality_billing.blocker.action.${item.code}`)}
+              />
+            ) : (
+              <Text>
+                {c.t(
+                  item.code === 'folio_without_charges' && c.data.record.state !== 'open'
+                    ? 'hospitality_billing.blocker.noChargesClosed'
+                    : 'hospitality_billing.blocker.repairPermission',
+                )}
+              </Text>
+            ),
+          }))}
+        />,
+      ]}
+    />
+  )
+}
 const money = (c: Context, v: unknown) =>
-  new Intl.NumberFormat(c.data.locale, {
-    style: 'currency',
-    currency: String(c.data.record.currency),
+  formatMoney({ locale: c.data.locale }, Number(v ?? 0), c.data.record.currency, {
     maximumFractionDigits: 2,
-  }).format(Number(v ?? 0))
+  })
 const time = (c: Context, v: unknown) =>
   v
     ? new Intl.DateTimeFormat(c.data.locale, {
@@ -163,7 +202,7 @@ const journalPicker = (c: Context) =>
     },
   })
 const form = (c: Context, action: string, fields: FieldProps[]) => (
-  <RecordModalForm kind={c.kind} id={`folio-${action}-form`} fields={fields} />
+  <RecordFieldForm kind={c.kind} id={`folio-${action}-form`} fields={fields} />
 )
 const submit = (c: Context, action: string) =>
   allowed(c, action) ? (
@@ -287,6 +326,7 @@ export const folioPage = createRecordPage<FolioPageData>(
                         />
                       ) : null,
                       !finance.moveId ? <Text>{bill(c, 'ledgerHint')}</Text> : null,
+                      invoiceBlockers(c),
                     ]}
                   />
                 }
@@ -297,7 +337,7 @@ export const folioPage = createRecordPage<FolioPageData>(
               body={
                 <Stack
                   items={[
-                    <KetTable
+                    <FaifoTable
                       labels={tableLabels(c, tr(c, 'folio.section.charges'))}
                       rows={charges.rows}
                       id={(r) => String(r.id)}
@@ -383,7 +423,7 @@ export const folioPage = createRecordPage<FolioPageData>(
                 body={
                   <Stack
                     items={[
-                      <KetTable
+                      <FaifoTable
                         labels={tableLabels(c, label(c, 'payments'))}
                         rows={(finance.payments as Page).rows}
                         id={(r) => String(r.id)}
@@ -595,17 +635,7 @@ export const folioPage = createRecordPage<FolioPageData>(
           allowed(c, 'invoice') ? (
             <Stack
               items={[
-                ...((c.data.finance?.blockers ?? []) as Row[]).map((item) => (
-                  <Text>
-                    {c.t(`hospitality_billing.blocker.${item.code}`, {
-                      types: Array.isArray(row(item.params).types)
-                        ? (row(item.params).types as string[])
-                            .map((type) => tr(c, `charge.${type}`))
-                            .join(', ')
-                        : '',
-                    })}
-                  </Text>
-                )),
+                invoiceBlockers(c),
                 form(c, 'invoice', [
                   field(c, 'buyerType', bill(c, 'buyerType'), {
                     type: 'select',

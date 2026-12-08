@@ -218,7 +218,7 @@ const assets: SpecAssets = {
 }
 const files: Record<string, [string, string]> = {
   '/assets/ketspec.mjs': ['packages/ketspec/src/browser/ketspec.mjs', 'text/javascript'],
-  '/assets/design-system.css': ['packages/design-system/dist/styles.css', 'text/css'],
+  '/assets/design-system.css': ['node_modules/faifo-design/dist/styles.css', 'text/css'],
   '/assets/ketspec.css': ['packages/ketspec/src/styles.css', 'text/css'],
   '/assets/logo-light.svg': ['packages/ketspec/src/assets/logo-light.svg', 'image/svg+xml'],
   '/assets/logo-dark.svg': ['packages/ketspec/src/assets/logo-dark.svg', 'image/svg+xml'],
@@ -477,7 +477,7 @@ try {
   assert.equal(await evaluate<string>('document.title'), 'Orders API · Spec')
   assert.equal(await evaluate<string>(`document.querySelector('h1')?.textContent`), 'Orders API')
   assert.equal(
-    await evaluate<string>('document.documentElement.dataset.kvInteractions ?? "none"'),
+    await evaluate<string>('document.documentElement.dataset.faifoInteractions ?? "none"'),
     'none',
     'the page binds the runtime itself, not auto.js',
   )

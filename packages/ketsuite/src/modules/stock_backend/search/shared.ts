@@ -1,6 +1,6 @@
 import type { Row } from '@ketvietlab/ketjs'
 import type { IslandProps } from '@ketvietlab/ketjs-view'
-import type { KetTableLabels } from '@ketvietlab/design-system'
+import type { FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 export const SEARCH_PATH = '/admin/stock/search'
 export const SEARCH_PAGE_SIZE = 25
@@ -44,7 +44,7 @@ export type SearchProps = IslandProps & {
   key: string
   query: SearchQuery
   source: string
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function searchQuery(url: URL): SearchQuery {
   const clean = new URL(SEARCH_PATH, url)

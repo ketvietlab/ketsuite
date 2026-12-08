@@ -12,20 +12,20 @@ const run = () =>
   })
 assert.equal(run().status, 0, 'baseline must pass')
 const cases = [
-  ['stop at root', 'product/category-tree.js', 'children.get(pending[i]) ?? []', '[]'],
+  ['stop at root', 'product/category/tree.js', 'children.get(pending[i]) ?? []', '[]'],
   [
     'variants use only exact category',
-    'product_backend/variants/read.js',
+    'product_backend/screens/variants/read.js',
     'categoryDescendants(categories, [query.categoryId])',
     'new Set([query.categoryId])',
   ],
   [
     'invert exclusion',
-    'product/category-tree.js',
+    'product/category/tree.js',
     "node.operator === 'notEquals' ? not(matched) : matched",
     'matched',
   ],
-  ['flatten OR into AND', 'product/category-tree.js', "(node.op === 'and' ? and : or)", 'and'],
+  ['flatten OR into AND', 'product/category/tree.js', "(node.op === 'and' ? and : or)", 'and'],
 ]
 for (const [name, file, before, after] of cases) {
   const path = resolve(root, '.build/packages/ketsuite/src/modules', file),

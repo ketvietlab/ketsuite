@@ -8,26 +8,47 @@ import {
   DataTable,
   DescriptionList,
   Surface,
+  Text,
   Notice,
   Stack,
-} from '@ketvietlab/design-system'
-import type { FieldProps, RelationSelectConfig } from '@ketvietlab/design-system'
-import { createRecordPage, recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
+} from 'faifo-design'
+import type { FieldProps, RelationSelectConfig } from 'faifo-design'
+import type { JSXChild } from '@ketvietlab/ketjs-view'
+import { createRecordPage, recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import {
-  RecordModalForm,
+  RecordFieldForm,
   RecordDialogTrigger,
   RecordActionForm,
   RecordCloseTrigger,
-} from '../../../ui/client/record-modal-form.tsx'
+} from '../../../ui/client/record-form.tsx'
 import { HELP } from '../../product_backend/screens/help-words.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
-import { linesInGrid, PickingLineGrid } from './transfer-grid.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
+import { PickingLineGrid } from './transfer-grid.tsx'
 import { postedPickingLines } from './transfer-grid-draft.ts'
-import { postedTransferMoves } from './transfer-moves-draft.ts'
-import { movesInGrid, TransferMovesGrid } from './transfer-moves-grid.tsx'
-import { scheduledLabelKey } from '../scheduled.ts'
+import { moveLines, postedTransferProducts, rowLine } from './transfer-products-draft.ts'
+import {
+  pickedLots,
+  pickedQuantity,
+  productsInGrid,
+  TransferProductsGrid,
+} from './transfer-products-grid.tsx'
+import { allocationSurface, postedAllocations } from './receipt-allocation.tsx'
+import type { ReceiptAllocation } from './receipt-allocation.tsx'
+import {
+  createShipmentDialog,
+  SHIPMENT_DRAFTS,
+  shipmentCommands,
+  shipmentLeadsValidation,
+  shipmentRail,
+  shipmentStepAction,
+} from './picking-shipment-view.tsx'
+import type { PickingShipment } from './picking-shipment.ts'
+import { doneLabelKey, scheduledLabelKey } from '../scheduled.ts'
 import { transferStatus } from '../transfer-status.ts'
+import { FourAcross } from '../../../ui/choice-cards.tsx'
+import { formatMoney } from '../../../ui/money-format.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 type Row = Record<string, unknown>
 type Valuation = {
   currency: string | null
@@ -56,6 +77,7 @@ type Data = {
   scheduled?: { label: string; day: string } | null
   /** The operation's kind, `incoming`, `outgoing` or `internal`, which names the scheduled day. */
   kind?: string | null
+  lotLinks?: Record<string, string>
   permissions: Record<string, boolean>
   /** Present only for a viewer who may read stock value (K25). */
   valuation?: Valuation | null
@@ -70,16 +92,10 @@ type Data = {
     addHref: string | null
     costs: Array<{ id: string; name: string; stateText: string; amountText: string | null; href: string }>
   } | null
-  /** K48: a delivery's shipment, and whether the viewer may make one now. */
-  shipment?: {
-    create: boolean
-    parcel: {
-      name: string
-      href: string
-      statusText: string
-      tone: 'neutral' | 'info' | 'positive' | 'warning' | 'danger'
-    } | null
-  } | null
+  /** K61: a receipt's allocation to the operations waiting for what it brings. */
+  allocation?: ReceiptAllocation | null
+  /** K48: a delivery's parcel and its next step, or what a new one would start with. */
+  shipment?: PickingShipment | null
   /** K65: the printed copies the viewer may open; the copy with values only for who reads stock value. */
   reports?: Array<{ label: string; href: string }>
   /** K19: the transfers this one came from and those that followed it. */
@@ -91,7 +107,7 @@ type Data = {
   } | null
   draftId: string
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 type RelatedLink = { id: string; name: string; href: string }
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, key: string) => c.t(`stock_backend.${key}`)
@@ -224,14 +240,9 @@ const dialog = (c: Context, name: string, label: string) => (
     <Button label={t(c, label)} disabled={c.busy} />
   </RecordDialogTrigger>
 )
+// A unit cost is finer than the currency's own precision: it reads as stored.
 const money = (c: Context, value: unknown) =>
-  value == null || value === ''
-    ? '—'
-    : new Intl.NumberFormat(lang() === 'en' ? 'en-US' : 'vi-VN', {
-        style: 'currency',
-        currency: c.data.valuation?.currency || 'VND',
-        maximumFractionDigits: 6,
-      }).format(Number(value))
+  formatMoney({ locale: lang() }, value, c.data.valuation?.currency, { maximumFractionDigits: 6 })
 const valuedReceipt = (c: Context, row: Row) =>
   Boolean(c.data.record.moves.find((move) => move.id === row.moveId)?.valuedReceipt)
 /** The receipt price column: the line's own cost, or the average it will take when left blank. */
@@ -300,6 +311,65 @@ const printMenu = (c: Context) =>
         />,
       ]
     : []
+/**
+ * The transfer's facts: whom it deals with alone on the first row, at half its width; where its goods go from
+ * and to, when, and as what operation four to a row under it; then how it is held and what it relates to.
+ */
+const informationBody = (c: Context) => {
+  type Item = { id: string; label: string; value: JSXChild }
+  const partner: Item[] = c.data.record.partnerId
+    ? [
+        {
+          id: 'partner',
+          // A delivery or a return deals with a customer, a receipt with a supplier (K19).
+          label: t(c, c.data.record.partnerRole === 'customer' ? 'kind.customer' : 'replenishment.vendor'),
+          value: String(c.data.record.partnerName ?? c.data.record.partnerId),
+        },
+      ]
+    : []
+  const where: Item[] = [
+    ...(['locationId', 'locationDestId'] as const).map((key, index) => ({
+      id: key,
+      label: t(c, index === 0 ? 'field.sourceLocation' : 'field.destinationLocation'),
+      value: String(
+        c.data.choices.locations?.find((row) => row.id === c.data.record[key])?.name ?? c.data.record[key],
+      ),
+    })),
+    ...(c.data.scheduled
+      ? [{ id: 'scheduled', label: t(c, scheduledLabelKey(c.data.kind)), value: c.data.scheduled.label }]
+      : []),
+    {
+      id: 'type',
+      label: t(c, 'field.operationType'),
+      value: String(
+        c.data.choices.pickingTypes?.find((row) => row.id === c.data.record.pickingTypeId)?.name ??
+          c.data.record.pickingTypeName ??
+          c.data.record.pickingTypeId,
+      ),
+    },
+  ]
+  const rest: Item[] = [
+    ...(c.data.record.priority === true
+      ? [{ id: 'priority', label: t(c, 'transfer.priority'), value: t(c, 'modal.yes') }]
+      : []),
+    ...(reservationText(c)
+      ? [{ id: 'reservation', label: t(c, 'transfer.reservation'), value: reservationText(c)! }]
+      : []),
+    ...relatedItems(c),
+  ]
+  return (
+    <Stack
+      items={[
+        partner.length ? <DescriptionList columns={2} items={partner} /> : null,
+        <FourAcross>
+          <Stack
+            items={[<DescriptionList items={where} />, rest.length ? <DescriptionList items={rest} /> : null]}
+          />
+        </FourAcross>,
+      ]}
+    />
+  )
+}
 /** K63: the accountant adjusts what a completed receipt is worth from its page. */
 const revalueButton = (c: Context) =>
   !c.creating && c.data.permissions.revaluePicking && c.data.valuation?.revaluable?.length
@@ -401,41 +471,147 @@ const landedCostRail = (c: Context) =>
       }
     />
   ) : null
-/** K48: the delivery's shipment on the rail, with its status. */
-const shipmentRail = (c: Context) =>
-  c.data.shipment?.parcel ? (
+/** K30: saved receipt lines, grouped by product, lot and unit (never add unlike units). */
+const receiptLotRows = (c: Context) => {
+  if ((c.data.kind ?? c.data.record.pickingTypeCode) !== 'incoming') return null
+  const moves = c.data.record.moves
+  if (!moves.some((move) => move.receiptLotInput || ((move.lines as Row[]) ?? []).some((line) => line.lotId)))
+    return null
+  const rows = new Map<
+    string,
+    { id: string; label: string; lot: string; lotId: string | null; quantity: number; unit: string }
+  >()
+  for (const move of moves) {
+    for (const line of (move.lines as Row[]) ?? []) {
+      if (!line.lotId && line.receiptLotName == null) continue
+      const unitId = line.productUomId ?? move.productUomId
+      const lot = String(line.receiptLotNumber || line.receiptLotName || t(c, 'modal.receiptAutomatic'))
+      const id = JSON.stringify([move.productId, line.lotId ?? lot, unitId])
+      const row = rows.get(id) ?? {
+        id,
+        label: String(move.name),
+        lot,
+        lotId: line.lotId ? String(line.lotId) : null,
+        quantity: 0,
+        unit: String(c.data.choices.units?.find((unit) => unit.id === unitId)?.name ?? unitId ?? ''),
+      }
+      row.quantity += Number(line.quantity ?? 0)
+      rows.set(id, row)
+    }
+  }
+  return [...rows.values()]
+}
+const receiptLotRail = (c: Context) => {
+  const rows = receiptLotRows(c)
+  if (rows === null) return null
+  return (
     <Surface
-      title={t(c, 'shipment.ofPicking')}
+      title={t(c, 'transfer.lots')}
       body={
-        <DescriptionList
-          items={[
-            {
-              id: 'shipment',
-              label: c.data.shipment.parcel.statusText,
-              value: <Link label={c.data.shipment.parcel.name} href={c.data.shipment.parcel.href} />,
-            },
-          ]}
-        />
+        rows.length ? (
+          <DescriptionList
+            items={rows.map((row) => ({
+              id: row.id,
+              label: row.label,
+              value:
+                row.lotId && c.data.lotLinks?.[row.lotId] ? (
+                  <Link
+                    href={c.data.lotLinks[row.lotId]!}
+                    label={`${row.lot} · ${formatNumber(lang(), row.quantity, 6)} ${row.unit}`}
+                  />
+                ) : (
+                  `${row.lot} · ${formatNumber(lang(), row.quantity, 6)} ${row.unit}`
+                ),
+            }))}
+          />
+        ) : (
+          <Text>{t(c, 'transfer.lotsEmpty')}</Text>
+        )
       }
     />
-  ) : null
-const shipmentAction = (c: Context) =>
-  c.data.shipment?.create
-    ? [
-        <RecordActionForm kind={c.kind} command="createShipment">
-          <Button type="submit" label={t(c, 'shipment.create')} variant="secondary" disabled={c.busy} />
-        </RecordActionForm>,
-      ]
-    : []
+  )
+}
+
+/**
+ * The transfer's products as a reader sees them: one row a product, with what was picked of it, its lots
+ * and, for a reader of stock value, its price or value.
+ */
+const productsTable = (c: Context) => {
+  const valued =
+    c.data.valuation &&
+    (c.data.valuation.lines.length || c.data.record.moves.some((move) => move.valuedReceipt))
+  return (
+    <DataTable
+      emptyTitle={t(c, 'modal.noProducts')}
+      emptyMessage={t(c, 'modal.noProductsHint')}
+      rows={c.data.record.moves}
+      id={(row) => String(row.id)}
+      responsive="scroll"
+      columns={[
+        { key: 'name', label: t(c, 'field.product'), cell: (row) => String(row.name) },
+        {
+          key: 'demand',
+          label: t(c, 'modal.demand'),
+          align: 'end',
+          cell: (row) => formatNumber(lang(), Number(row.productUomQty ?? 0), 6),
+        },
+        {
+          key: 'quantity',
+          label: t(c, doneLabelKey(c.data.kind ?? c.data.record.pickingTypeCode)),
+          align: 'end',
+          cell: (row) => (moveLines(row).length ? formatNumber(lang(), pickedQuantity(row), 6) : '—'),
+        },
+        { key: 'lot', label: t(c, 'field.lot'), cell: (row) => pickedLots(c, row) || '—' },
+        {
+          key: 'picked',
+          label: t(c, 'modal.pickedColumn'),
+          cell: (row) =>
+            moveLines(row).length
+              ? t(c, moveLines(row).every((line) => line.picked === true) ? 'modal.yes' : 'modal.no')
+              : '—',
+        },
+        { key: 'state', label: t(c, 'transfer.list.col.state'), cell: (row) => t(c, `state.${row.state}`) },
+        ...(valued
+          ? [
+              {
+                key: 'cost',
+                label: t(c, open(c) ? 'modal.unitCost' : 'modal.value'),
+                kind: 'currency' as const,
+                cell: (row: Row) => {
+                  // Done: what its lines were worth together; open: the price of its one line.
+                  if (!open(c)) {
+                    const ids = new Set(moveLines(row).map((line) => line.id))
+                    const values = c.data.valuation!.lines.filter((line) => ids.has(line.moveLineId))
+                    return values.length
+                      ? money(
+                          c,
+                          values.reduce((sum, line) => sum + Number(line.value), 0),
+                        )
+                      : '—'
+                  }
+                  const line = rowLine(row)
+                  return line ? costCell(c, line) : '—'
+                },
+              },
+            ]
+          : []),
+      ]}
+    />
+  )
+}
+
+/** Completing a delivery that has no parcel yet says it goes without a carrier (K48). */
+const validateLabel = (c: Context) =>
+  c.data.shipment?.step === 'create' ? 'action.validateWithoutCarrier' : 'action.validate'
 const saveButton = (c: Context) => (
   <Button type="submit" label={c.t('recordModal.save')} variant="primary" disabled={c.busy} />
 )
-export const transferModalDefinition: RecordModalDefinition<Data> = {
+export const transferModalDefinition: RecordDefinition<Data> = {
   kind: 'stock.transfer',
   // The lines grid's posted value: its edits are the transfer's unsaved changes.
-  observeDrafts: ['lines', 'moves'],
+  observeDrafts: ['products', 'lines', 'allocations', ...SHIPMENT_DRAFTS],
   size: (c) => (c.creating ? 'small' : 'default'),
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -453,7 +629,7 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
     c.creating ? (
       <Surface
         body={
-          <RecordModalForm
+          <RecordFieldForm
             kind={c.kind}
             command="create"
             columns={1}
@@ -476,151 +652,13 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
                 <ActionGroup actions={[dialog(c, 'edit', 'modal.edit')]} />
               ) : undefined
             }
-            body={
-              <DescriptionList
-                items={[
-                  ...(c.data.record.partnerId
-                    ? [
-                        {
-                          id: 'partner',
-                          // A delivery or a return deals with a customer, a receipt with a supplier (K19).
-                          label: t(
-                            c,
-                            c.data.record.partnerRole === 'customer'
-                              ? 'kind.customer'
-                              : 'replenishment.vendor',
-                          ),
-                          value: String(c.data.record.partnerName ?? c.data.record.partnerId),
-                        },
-                      ]
-                    : []),
-                  {
-                    id: 'type',
-                    label: t(c, 'field.operationType'),
-                    value: String(
-                      c.data.choices.pickingTypes?.find((row) => row.id === c.data.record.pickingTypeId)
-                        ?.name ??
-                        c.data.record.pickingTypeName ??
-                        c.data.record.pickingTypeId,
-                    ),
-                  },
-                  ...(c.data.scheduled
-                    ? [
-                        {
-                          id: 'scheduled',
-                          label: t(c, scheduledLabelKey(c.data.kind)),
-                          value: c.data.scheduled.label,
-                        },
-                      ]
-                    : []),
-                  ...(c.data.record.priority === true
-                    ? [{ id: 'priority', label: t(c, 'transfer.priority'), value: t(c, 'modal.yes') }]
-                    : []),
-                  ...(reservationText(c)
-                    ? [{ id: 'reservation', label: t(c, 'transfer.reservation'), value: reservationText(c)! }]
-                    : []),
-                  ...(['locationId', 'locationDestId'] as const).map((key, index) => ({
-                    id: key,
-                    label: t(c, index === 0 ? 'field.sourceLocation' : 'field.destinationLocation'),
-                    value: String(
-                      c.data.choices.locations?.find((row) => row.id === c.data.record[key])?.name ??
-                        c.data.record[key],
-                    ),
-                  })),
-                  ...relatedItems(c),
-                ]}
-              />
-            }
+            body={informationBody(c)}
           />,
           <Surface
             title={t(c, 'modal.products')}
-            body={
-              movesInGrid(c) ? (
-                <TransferMovesGrid context={c} />
-              ) : (
-                <DataTable
-                  emptyTitle={t(c, 'modal.noProducts')}
-                  emptyMessage={t(c, 'modal.noProductsHint')}
-                  rows={c.data.record.moves}
-                  id={(row) => String(row.id)}
-                  responsive="scroll"
-                  columns={[
-                    { key: 'name', label: t(c, 'field.product'), cell: (row) => String(row.name) },
-                    { key: 'demand', label: t(c, 'modal.demand'), cell: (row) => String(row.productUomQty) },
-                    {
-                      key: 'state',
-                      label: t(c, 'transfer.list.col.state'),
-                      cell: (row) => t(c, `state.${row.state}`),
-                    },
-                  ]}
-                />
-              )
-            }
+            body={productsInGrid(c) ? <TransferProductsGrid context={c} /> : productsTable(c)}
           />,
-          <Surface
-            title={t(c, 'modal.picked')}
-            body={
-              linesInGrid(c) ? (
-                <PickingLineGrid context={c} />
-              ) : (
-                <DataTable
-                  emptyTitle={t(c, 'modal.noPicked')}
-                  emptyMessage={t(c, 'modal.noPickedHint')}
-                  rows={c.data.record.moves.flatMap((move) =>
-                    ((move.lines as Row[]) ?? []).map((line): Row => ({ ...line, name: move.name })),
-                  )}
-                  id={(row) => String(row.id)}
-                  responsive="scroll"
-                  columns={[
-                    { key: 'name', label: t(c, 'field.product'), cell: (row) => String(row.name) },
-                    { key: 'quantity', label: t(c, 'modal.quantity'), cell: (row) => String(row.quantity) },
-                    {
-                      key: 'lot',
-                      label: t(c, 'field.lot'),
-                      cell: (row) =>
-                        String(
-                          row.receiptLotNumber ||
-                            c.data.choices.lots?.find((lot) => lot.id === row.lotId)?.name ||
-                            (row.receiptLotName === '' ? t(c, 'modal.receiptAutomatic') : row.lotId) ||
-                            '—',
-                        ),
-                    },
-                    ...(c.data.record.moves.some((move) => move.receiptLotInput)
-                      ? [
-                          {
-                            key: 'receiptExpiryDate',
-                            label: t(c, 'modal.receiptExpiry'),
-                            cell: (row: Row) =>
-                              String(
-                                row.receiptExpiryDate ||
-                                  (typeof row.receiptLotName === 'string'
-                                    ? t(c, 'modal.receiptDefaultExpiry')
-                                    : '—'),
-                              ),
-                          },
-                        ]
-                      : []),
-                    {
-                      key: 'picked',
-                      label: t(c, 'modal.picked'),
-                      cell: (row) => t(c, row.picked ? 'modal.yes' : 'modal.no'),
-                    },
-                    ...(c.data.valuation &&
-                    (c.data.valuation.lines.length || c.data.record.moves.some((move) => move.valuedReceipt))
-                      ? [
-                          {
-                            key: 'cost',
-                            label: t(c, open(c) ? 'modal.unitCost' : 'modal.value'),
-                            kind: 'currency' as const,
-                            cell: (row: Row) => costCell(c, row),
-                          },
-                        ]
-                      : []),
-                  ]}
-                />
-              )
-            }
-          />,
+          allocationSurface(c),
           // K25: what the completed transfer was worth and the entry that booked it.
           c.data.valuation && !open(c) && c.data.valuation.lines.length ? (
             <Surface
@@ -689,10 +727,13 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
                 c.data.permissions.unreservePicking
                   ? [action(c, 'unreserve', 'unreserve')]
                   : []),
-                ...(c.data.record.state !== 'draft' && c.data.permissions.validatePicking
+                // K48: a delivery with a parcel is completed by handing the parcel over.
+                ...(c.data.record.state !== 'draft' &&
+                c.data.permissions.validatePicking &&
+                !shipmentLeadsValidation(c)
                   ? [
                       <RecordDialogTrigger dialog="validate">
-                        <Button label={t(c, 'action.validate')} disabled={c.busy || c.recordChanged} />
+                        <Button label={t(c, validateLabel(c))} disabled={c.busy || c.recordChanged} />
                       </RecordDialogTrigger>,
                     ]
                   : []),
@@ -700,7 +741,8 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
               ]),
         ...scrapLink(c),
         ...landedCostLink(c),
-        ...shipmentAction(c),
+        // K48: the parcel's next step leads.
+        ...(c.creating ? [] : shipmentStepAction(c)),
       ]}
     />
   ),
@@ -711,10 +753,13 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
       c.data.editor?.length ||
       c.data.collaboration?.length ||
       c.data.landedCosts?.costs.length ||
-      c.data.shipment?.parcel
+      c.data.shipment?.parcel ||
+      c.data.shipment?.draft ||
+      receiptLotRows(c) !== null
     ) ? undefined : (
       <Stack
         items={[
+          receiptLotRail(c),
           shipmentRail(c),
           landedCostRail(c),
           ...(c.data.editor ?? []).map((entry) =>
@@ -746,6 +791,12 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
   // The rail sits beside the transfer only where the grids keep room for their columns.
   pageAsideBreakpoint: 'wide',
   dialogs: {
+    // A product picked from several lots, or one more lot of it, is entered line by line.
+    picking: {
+      title: (c) => t(c, 'modal.pickingDetail'),
+      size: 'large',
+      view: (c) => <PickingLineGrid context={c} />,
+    },
     revalue: {
       title: (c) => t(c, 'revaluation.dialogTitle'),
       view: (c) => (
@@ -756,7 +807,7 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
               title={t(c, 'revaluation.noticeTitle')}
               message={t(c, 'revaluation.notice')}
             />,
-            <RecordModalForm
+            <RecordFieldForm
               kind={c.kind}
               command="revalue"
               fields={revaluationFields(c)}
@@ -771,14 +822,14 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
     edit: {
       title: (c) => t(c, 'modal.edit'),
       view: (c) => (
-        <RecordModalForm kind={c.kind} command="edit" fields={editFields(c)} actions={[saveButton(c)]} />
+        <RecordFieldForm kind={c.kind} command="edit" fields={editFields(c)} actions={[saveButton(c)]} />
       ),
     },
     // K18: the stock manager cancels with a reason the transfer keeps.
     cancel: {
       title: (c) => t(c, 'modal.cancelTitle'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="cancel"
           fields={[field(c, 'reason', 'modal.cancelReason', { type: 'textarea', required: true })]}
@@ -793,10 +844,11 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
         />
       ),
     },
+    createShipment: createShipmentDialog,
     validate: {
-      title: (c) => t(c, 'action.validate'),
+      title: (c) => t(c, validateLabel(c)),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="validate"
           fields={[
@@ -811,19 +863,15 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
             }),
           ]}
           actions={[
-            <Button type="submit" label={t(c, 'action.validate')} variant="primary" disabled={c.busy} />,
+            <Button type="submit" label={t(c, validateLabel(c))} variant="primary" disabled={c.busy} />,
           ]}
         />
       ),
     },
   },
   commands: {
-    // K48: a draft shipment of this delivery; the page then leads to it.
-    createShipment: {
-      fn: 'stock.createShipment',
-      input: (_form, c) => ({ id: crypto.randomUUID(), pickingId: c.id }),
-      after: 'reload',
-    },
+    // K48: the delivery's parcel, made from its dialog, and handed to its carrier.
+    ...shipmentCommands(),
     // K63: one adjustment a reading; a retried post writes it once.
     revalue: {
       fn: 'stock.revaluePicking',
@@ -861,20 +909,27 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
       }),
       after: 'reload',
     },
-    // Every product the grid added, in one call (`addMoves`).
-    moves: {
-      fn: 'stock.addMoves',
-      input: (form, c) => ({
-        pickingId: c.id,
-        // A new product line takes this reading's draft id, so a retried save writes it once.
-        moves: postedTransferMoves(
-          c.data.choices.products ?? [],
-          String(form.get('moves') ?? ''),
-          (gridId) => `${c.data.draftId}:${gridId}`,
-        ),
-      }),
+    // What the products grid changed of what was picked (`savePickingLines`), then the products it
+    // added (`addMoves`). A new row and a new line take this reading's draft id: a retried save writes once.
+    products: {
+      fn: 'stock.savePickingLines',
+      input: (form, c) => ({ id: c.id, lines: postedProducts(form, c)?.lines ?? null }),
+      also: [
+        {
+          fn: 'stock.addMoves',
+          input: (form, c) => ({ pickingId: c.id, moves: postedProducts(form, c)?.moves ?? null }),
+          when: (c, form) => Boolean(postedProducts(form, c)?.moves.length),
+        },
+      ],
       // Every refusal shows once, above the grid that posted the products.
-      issueField: () => 'moves',
+      issueField: () => 'products',
+      after: 'reload',
+    },
+    // A reader who adds products but enters nothing picked.
+    addProducts: {
+      fn: 'stock.addMoves',
+      input: (form, c) => ({ pickingId: c.id, moves: postedProducts(form, c)?.moves ?? null }),
+      issueField: () => 'products',
       after: 'reload',
     },
     // Every line the grid changed, in one call (`savePickingLines`).
@@ -891,6 +946,18 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
       }),
       // Every refusal shows once, above the grid that posted the lines.
       issueField: () => 'lines',
+      after: 'reload',
+    },
+    // K61: every candidate's allocation, in one call (`allocateReceipt`).
+    allocate: {
+      fn: 'stock.allocateReceipt',
+      input: (form, c) => ({
+        id: c.id,
+        allocations: postedAllocations(c.data.allocation, String(form.get('allocations') ?? '')),
+      }),
+      issueField: () => 'allocations',
+      // Holding goods first changes which operations still lack them: read them again.
+      refreshOnRefusal: true,
       after: 'reload',
     },
     // K60: confirming follows the warehouse's reservation method.
@@ -918,6 +985,15 @@ export const transferModalDefinition: RecordModalDefinition<Data> = {
       after: 'reload',
     },
   },
+}
+/** The products grid's posted changes, as `addMoves` and `savePickingLines` read them. */
+function postedProducts(form: FormData, c: Context) {
+  return postedTransferProducts(
+    c.data.record.moves,
+    c.data.choices.products ?? [],
+    String(form.get('products') ?? ''),
+    (gridId) => `${c.data.draftId}:${gridId}`,
+  )
 }
 /** A transfer's page, keeping the reader's language, company and branch. */
 const transferPath = (id: string) => {

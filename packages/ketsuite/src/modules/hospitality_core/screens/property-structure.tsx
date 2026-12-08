@@ -13,8 +13,8 @@ import {
   Stack,
   Text,
   TreeGrid,
-} from '@ketvietlab/design-system'
-import type { MenuEntry } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { MenuEntry } from 'faifo-design'
 import type { PropertyWorkbench } from './property-workbench.tsx'
 import type { PropertyDetail } from './shared.tsx'
 

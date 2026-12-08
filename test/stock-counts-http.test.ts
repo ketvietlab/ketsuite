@@ -944,10 +944,8 @@ test('2014 settlement posts historical differences once, rejects locked periods 
   const remaining = lines
     .filter((line) => line.id !== shortage.id && Number(line.difference) !== 0)
     .map((line) => ({ lineId: line.id, method: Number(line.difference) > 0 ? '711' : '632' }))
-  await r.app.adapter!.run(sql('UPDATE account_period_policy SET "hardThrough" = ? WHERE id = ?'), [
-    '2030-02-01',
-    'policy',
-  ])
+  // A company's period policy is keyed by the company; this deployment holds one company.
+  await r.app.adapter!.run(sql('UPDATE account_period_policy SET "hardThrough" = ?'), ['2030-02-01'])
   const next = { ...early, id: 'settle-rest', lines: remaining }
   assert.equal(
     r.key(await r.as('accountant', 'stock.settleCountDifference', next)),
@@ -1117,5 +1115,45 @@ test('05-VT freezes approved values, protects values and validates committee and
   assert.deepEqual(
     (await r.as('accountant', 'stock.getValuedCountReport', { id: 'minutes' })).lines,
     valued.lines,
+  )
+})
+
+test('#2130 settling a fractional count keeps plain decimal quantities on the journal lines', async (t) => {
+  const r = await seed(t)
+  await r.save('stock.adjustInventory', {
+    id: 'fractional-opening',
+    productId: r.productId,
+    locationId: 'wh:stock',
+    inventoryLocationId: 'count',
+    countedQuantity: '0.3',
+    productUomId: 'each',
+  })
+  await r.as('keeper', 'stock.startCountSession', {
+    id: 'fractional',
+    warehouseId: 'wh',
+    productIds: [r.productId],
+  })
+  await r.countAll('keeper', 'fractional', ['0.1'])
+  assert.equal((await r.as('keeper', 'stock.submitCountSession', { id: 'fractional' })).ok, true)
+  assert.equal((await r.as('manager', 'stock.approveCountSession', { id: 'fractional' })).ok, true)
+  const [line] = await r.lines('fractional')
+  assert.equal(
+    (
+      await r.as('accountant', 'stock.settleCountDifference', {
+        id: 'fractional-settlement',
+        sessionId: 'fractional',
+        accountingDate: '2030-02-01',
+        lines: [{ lineId: line!.id, method: '632' }],
+      })
+    ).ok,
+    true,
+  )
+  const entries = await r.app.adapter!.all(sql('SELECT quantity FROM account_move_line WHERE "moveId" = ?'), [
+    'count-settlement:fractional-settlement',
+  ])
+  assert.equal(entries.length, 2)
+  assert.deepEqual(
+    entries.map((row) => row.quantity),
+    ['0.2', '0.2'],
   )
 })

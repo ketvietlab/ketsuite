@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderIsland, renderToString } from '@ketvietlab/ketjs-view'
 import type { Translator } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig } from '@ketvietlab/design-system'
+import type { SearchFilterConfig } from 'faifo-design'
 import {
   ROW_LIST_KEY,
   rowList,
@@ -142,8 +142,8 @@ test('collection islands: the server renders the loading state only, and the fir
     key: ROW_LIST_KEY,
   })
   assert.match(body, /data-people-list="true" aria-busy="true"/)
-  assert.match(body, /data-ui="kt-placeholder"/)
-  assert.doesNotMatch(body, /data-ui="kt-row" data-row="(?!loading-)/, 'placeholders, no rows')
+  assert.match(body, /data-ui="ft-placeholder"/)
+  assert.doesNotMatch(body, /data-ui="ft-row" data-row="(?!loading-)/, 'placeholders, no rows')
   const controls = renderToString(rowListControls(peopleProps(`${PEOPLE}?q=An`)).view())
   assert.match(controls, /data-ui="list-search-input" id="people-list-search"[^>]*value="An"/)
   // The counts are not known before the first read; a choice shows none rather than a guess.
@@ -270,8 +270,8 @@ test('collection islands: a slow read dims the rows on screen; the skeleton is f
   assert.deepEqual(shownRows(list.html()), ['a', 'b'], 'the previous rows stay')
   assert.doesNotMatch(list.html(), /data-busy="true"/, 'a quick read does not flash')
   await new Promise((resolve) => setTimeout(resolve, 200))
-  assert.match(list.html(), /data-ui="ket-table"[^>]*data-busy="true"/)
-  assert.doesNotMatch(list.html(), /data-ui="kt-placeholder"/)
+  assert.match(list.html(), /data-ui="faifo-table"[^>]*data-busy="true"/)
+  assert.doesNotMatch(list.html(), /data-ui="ft-placeholder"/)
   release!()
   await settled()
   assert.deepEqual(shownRows(list.html()), ['c'])
@@ -341,7 +341,7 @@ test('collection islands: a saved record is read again here, not by the shell', 
   const list = rowListHarness(t, peopleProps, peopleAnswer, PEOPLE)
   await settled()
   const before = list.reads.length
-  const saved = new CustomEvent('ket:records-changed', {
+  const saved = new CustomEvent('faifo:records-changed', {
     cancelable: true,
     detail: { kind: 'x', ids: ['a'] },
   })
@@ -356,7 +356,7 @@ test('collection islands: a row opens its page with the way back at that row', a
   await settled()
   assert.match(
     list.html(),
-    /data-ui="kt-row-link"[^>]*href="\/admin\/people\/a\?returnTo=%2Fadmin%2Fpeople%3Fq%3Dn%23row%3Da"/,
+    /data-ui="ft-row-link"[^>]*href="\/admin\/people\/a\?returnTo=%2Fadmin%2Fpeople%3Fq%3Dn%23row%3Da"/,
   )
   // Following it leaves the list to the shell, and this entry now names the row for Back.
   assert.equal(
@@ -372,7 +372,7 @@ test('collection islands: coming back to a row marks it current', async (t) => {
   await settled()
   assert.match(
     list.html(),
-    /data-ui="kt-row" data-row="b"[^>]*data-current="true"|data-row="b"[^>]*aria-current="true"/,
+    /data-ui="ft-row" data-row="b"[^>]*data-current="true"|data-row="b"[^>]*aria-current="true"/,
   )
 })
 
@@ -455,7 +455,7 @@ test('collection islands: a row opens its record over the list, which the shell 
   assert.deepEqual(list.reads, [`${ROLES}?screen=kinds&q=n`])
   assert.match(
     list.html(),
-    /data-ui="kt-row-link"[^>]*href="\/admin\/kinds\?screen=kinds&amp;q=n&amp;record=kinds\.kind%3Ab&amp;tab=rule"/,
+    /data-ui="ft-row-link"[^>]*href="\/admin\/kinds\?screen=kinds&amp;q=n&amp;record=kinds\.kind%3Ab&amp;tab=rule"/,
   )
   assert.equal(list.click(`${ROLES}?screen=kinds&q=n&record=kinds.kind:b&tab=rule`, { row: 'b' }), false)
   // A parameter that names the page rather than the query makes a link another page.
@@ -495,4 +495,22 @@ test('collection islands: the bar follows the query each read applied', async (t
   await settled()
   assert.deepEqual(list.writes.at(-1), ['push', `${ROLES}?screen=kinds&preset=managed`])
   assert.doesNotMatch(list.html(), /value="Bì"/, 'the bar now holds the query the read applied')
+})
+
+test('collection summaries refresh with filtering and escape server text', async (t) => {
+  const list = rowListHarness(
+    t,
+    peopleProps,
+    (href) => {
+      const answer = peopleAnswer(href)
+      return { ...answer, summary: `Total ${answer.total} <safe>` }
+    },
+    PEOPLE,
+  )
+  await settled()
+  assert.match(list.html(), /Total 3 &lt;safe&gt;/)
+  list.click(PEOPLE + '?q=An')
+  await settled()
+  assert.match(list.html(), /Total 1 &lt;safe&gt;/)
+  assert.doesNotMatch(list.html(), /Total 3/)
 })

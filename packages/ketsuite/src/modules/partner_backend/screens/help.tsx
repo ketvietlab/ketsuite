@@ -1,4 +1,4 @@
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { marked } from 'marked'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 const guide = {
@@ -20,7 +20,7 @@ flowchart TD
   B --> C[Lưu cảnh báo khách hoặc sản phẩm]
   C --> D[Chọn khách và sản phẩm trên báo giá]
   D --> E[Đọc lưu ý rồi tiếp tục giao dịch]
-  class E kv-positive
+  class E faifo-positive
 \`\`\``,
   },
   en: {
@@ -41,7 +41,7 @@ flowchart TD
   B --> C[Save customer or product note]
   C --> D[Select customer and products on quotation]
   D --> E[Read notes and continue]
-  class E kv-positive
+  class E faifo-positive
 \`\`\``,
   },
 }

@@ -21,6 +21,8 @@ export const partnerRelationControl = (
     allowEmpty?: boolean
     excludeIds?: string[]
     companiesOnly?: boolean
+    /** Role a partner created from this picker takes (customer picker → 'customer'). */
+    role?: 'customer' | 'supplier' | 'employee'
   },
 ): Promise<JSXChild> =>
   relationControl(ctx, url, req, options.id, {
@@ -43,8 +45,8 @@ export const partnerRelationControl = (
         ...(options.companiesOnly ? { kind: 'company' } : {}),
       },
       excludeIds: options.excludeIds,
-      saveFunction: 'partner.savePartner',
-      saveDefaults: { kind: 'company' },
+      saveFunction: options.role ? 'partner.createPartnerInRole' : 'partner.savePartner',
+      saveDefaults: { kind: 'company', ...(options.role ? { role: options.role } : {}) },
       fields: [
         { name: 'name', label: _('partner_backend.field.name'), required: true },
         ...(options.companiesOnly

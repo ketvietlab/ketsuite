@@ -10,13 +10,13 @@ import * as esbuild from 'esbuild'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const UI_CLIENT_DIR = join(ROOT, 'packages/ketsuite/src/ui/client')
 const BACKEND_CLIENT_DIR = join(ROOT, 'packages/ketsuite/src/modules/backend/design/client')
-const DESIGN_SYSTEM_DIR = join(ROOT, 'packages/design-system/src')
+const DESIGN_SYSTEM_DIR = join(ROOT, 'node_modules/faifo-design/dist')
 const CRM_BACKEND_DIR = join(ROOT, 'packages/ketsuite/src/modules/crm_backend')
 const USER_BACKEND_DIR = join(ROOT, 'packages/ketsuite/src/modules/user_backend')
 const PRODUCT_BACKEND_DIR = join(ROOT, 'packages/ketsuite/src/modules/product_backend')
 const entries = [
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/modal/matrix-view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/catalogue/matrix-view.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-variant-matrix.mjs'),
   },
   {
@@ -93,6 +93,15 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/pricing_backend/client/pricelist-page.mjs'),
   },
   {
+    source: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/modal/import-view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/client/supplier-import-modal.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/modal/bill-grid-view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/client/bill-grid-modal.mjs'),
+  },
+
+  {
     source: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/modal/pricelist-view.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/client/vendor-pricelist-modal.mjs'),
   },
@@ -113,15 +122,27 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_template_backend/client/template-list.mjs'),
   },
   {
+    source: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/record/view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/client/expense-page.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/record/settings-view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/client/expense-settings.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/list/island.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/expense_backend/client/expense-list.mjs'),
+  },
+  {
     source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/record/customer-warning.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-customer-warning.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/customers/island.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/customers/list.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-customer-list.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/customers/view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/customers/page.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-customer-page.mjs'),
   },
   {
@@ -133,27 +154,43 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sales-configuration-page.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/tags/island.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/overview/view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-overview.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/collections/view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-collections.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/analysis/view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-analysis.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/analysis/product-view.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-product-analysis.mjs'),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/tags/list.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-tag-list.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/tags/modal-view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/tags/modal.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-tag-modal.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/teams/island.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/teams/list.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-team-list.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/teams/modal-view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/teams/modal.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-team-modal.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/policies/island.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/policies/list.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-policy-list.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/policies/modal-view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/policies/modal.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-policy-modal.mjs'),
   },
   {
@@ -193,15 +230,22 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/client/purchase-order-modal.mjs'),
   },
   {
-    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'),
+    source: join(ROOT, 'packages/ketsuite/src/modules/purchase_backend/modal/configuration-view.tsx'),
+    output: join(
+      ROOT,
+      'packages/ketsuite/src/modules/purchase_backend/client/purchase-configuration-page.mjs',
+    ),
+  },
+  {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-order-modal.mjs'),
   },
   {
-    source: join(DESIGN_SYSTEM_DIR, 'interactions/ket-grid/index.tsx'),
+    source: join(DESIGN_SYSTEM_DIR, 'interactions/faifo-grid/index.js'),
     output: join(BACKEND_CLIENT_DIR, 'ket-grid.mjs'),
   },
   {
-    source: join(DESIGN_SYSTEM_DIR, 'interactions/relation-select/index.tsx'),
+    source: join(DESIGN_SYSTEM_DIR, 'interactions/relation-select/index.js'),
     output: join(BACKEND_CLIENT_DIR, 'relation-select.mjs'),
   },
   {
@@ -218,7 +262,7 @@ const entries = [
     output: join(BACKEND_CLIENT_DIR, 'row-list.mjs'),
   },
   {
-    source: join(DESIGN_SYSTEM_DIR, 'interactions/lightbox/index.tsx'),
+    source: join(DESIGN_SYSTEM_DIR, 'interactions/lightbox/index.js'),
     output: join(BACKEND_CLIENT_DIR, 'lightbox.mjs'),
   },
   {
@@ -257,47 +301,51 @@ const entries = [
     source: join(USER_BACKEND_DIR, 'modal/access-policy-modal-view.tsx'),
     output: join(USER_BACKEND_DIR, 'client/access-policy-modal.mjs'),
   },
-  // The product template record modal, including the catalogue's create action.
+  // Product detail and creation share the same page runtime.
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/product-modal-view.tsx'),
-    output: join(PRODUCT_BACKEND_DIR, 'client/product-modal.mjs'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/template/page.tsx'),
+    output: join(PRODUCT_BACKEND_DIR, 'client/product-template.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/attribute-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/variant/page.tsx'),
+    output: join(PRODUCT_BACKEND_DIR, 'client/product-variant.mjs'),
+  },
+  {
+    source: join(PRODUCT_BACKEND_DIR, 'screens/attributes/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/attribute-modal.mjs'),
   },
   // The catalogue's list island.
   {
-    source: join(PRODUCT_BACKEND_DIR, 'list/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/list/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/product-list.mjs'),
   },
   // The Units of measure list, and a unit's record modal over any admin page.
   {
-    source: join(PRODUCT_BACKEND_DIR, 'combos/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/combos/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/combo-list.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'search/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/search/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/catalogue-search.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'imports/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/imports/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/import-list.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/filter-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/list/filters/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/filter-modal.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/bulk-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/list/bulk/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/bulk-modal.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/import-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/imports/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/import-modal.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/combo-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/combos/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/combo-modal.mjs'),
   },
   {
@@ -338,32 +386,36 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/stock_backend/client/stock-search.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'tags/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/attributes/list.tsx'),
+    output: join(PRODUCT_BACKEND_DIR, 'client/attribute-list.mjs'),
+  },
+  {
+    source: join(PRODUCT_BACKEND_DIR, 'screens/tags/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/tag-list.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/tag-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/tags/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/tag-modal.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'categories/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/categories/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/category-list.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/category-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/categories/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/category-modal.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'units/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/units/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/uom-list.mjs'),
   },
   // The Variants list.
   {
-    source: join(PRODUCT_BACKEND_DIR, 'variants/island.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/variants/list.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/variant-list.mjs'),
   },
   {
-    source: join(PRODUCT_BACKEND_DIR, 'modal/uom-modal-view.tsx'),
+    source: join(PRODUCT_BACKEND_DIR, 'screens/units/modal.tsx'),
     output: join(PRODUCT_BACKEND_DIR, 'client/uom-modal.mjs'),
   },
   // Loaded when the template modal opens its Attributes & variants tab.
@@ -383,6 +435,11 @@ const ketViewRuntime = {
     }))
     build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/jsx-runtime$/ }, () => ({
       path: '/_ket/view/jsx-runtime.js',
+      external: true,
+    }))
+    // Store and Mirror import the same signal module as the root view runtime.
+    build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/(store|mirror)$/ }, (args) => ({
+      path: `/_ket/view/${args.path.slice(args.path.lastIndexOf('/') + 1)}.js`,
       external: true,
     }))
   },

@@ -30,7 +30,7 @@ import { HOOKS as calendar } from './calendar.ts'
 import { HOOKS as record } from './record.tsx'
 import { HOOKS as recordDetail } from './record-detail.tsx'
 import { HOOKS as modal } from './modal.tsx'
-import { HOOKS as recordModal } from './record-modal.tsx'
+import { HOOKS as recordModal } from './record-islands.tsx'
 import { HOOKS as auth } from './auth.tsx'
 
 const ALL = [

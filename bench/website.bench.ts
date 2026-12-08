@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, createTheme, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, createTheme, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import {
   address,
   paperTheme,
@@ -24,7 +24,6 @@ const modules = [address, partner, website, websiteMenu, websiteSeo, websiteForm
 const composeStarted = performance.now()
 const manifest = compose(modules, { companies: true })
 const composeMs = performance.now() - composeStarted
-registerFunctions(modules)
 const adapter = sqliteAdapter()
 await adapter.open()
 

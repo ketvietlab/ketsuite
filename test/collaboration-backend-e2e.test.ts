@@ -2,9 +2,22 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { createTestDeployment, TestHttpError } from '@ketvietlab/ketjs/testing'
+import { renderToString } from '@ketvietlab/ketjs-view'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
+import { islands as activityIslands } from '../packages/ketsuite/src/modules/activity_backend/islands.ts'
+import { islands as mailIslands } from '../packages/ketsuite/src/modules/mail_backend/islands.ts'
 
 const SCOPE = { company: 'acme', branches: null }
+
+/** The islands the product template page's context names for its rail, as `module:island`. */
+const templateCollaboration = async (e2e: { client: { get: (path: string) => Promise<Response> } }) => {
+  const response = await e2e.client.get('/admin/product/templates/tpl-collab/context?lang=en')
+  assert.equal(response.status, 200, await response.clone().text())
+  const { data } = (await response.json()) as {
+    data: { collaboration: Array<{ id: string; island: string }> }
+  }
+  return data.collaboration.map(({ id, island }) => `${id}:${island}`)
+}
 
 async function boot(t: TestContext, worker = false) {
   const e2e = await createTestDeployment(ketsuite, { worker })
@@ -115,21 +128,27 @@ test('Chatter backend E2E: Partner bridge renders and persists its timeline', as
 test('Chatter backend E2E: Product bridge renders, follows, posts attachments and updates inbox', async (t) => {
   const { e2e, call, member } = await boot(t)
 
-  // General and Variants now open in the record-modal; this route only still
-  // renders a page for Media, which is where the collaboration bridge lives.
-  const productPage = await e2e.client.get('/admin/product/templates/tpl-collab?tab=media&lang=en', {
+  // The template page is drawn client side; its context names the bridge's island, which the page
+  // places on `product.Template` (product_backend/screens/template/cards.tsx).
+  const productPage = await e2e.client.get('/admin/product/templates/tpl-collab?lang=en', {
     headers: { accept: 'text/html' },
   })
   assert.equal(productPage.status, 200)
   const html = await productPage.text()
-  assert.match(html, /data-island="mail\.chatter"/)
-  assert.match(html, /&quot;resModel&quot;:&quot;product\.Template&quot;/)
-  assert.match(html, /data-ui="chatter" data-state="loading"/)
-  assert.match(html, /data-ui="chatter-kind" data-kind="comment"/)
-  assert.doesNotMatch(html, /data-ui="chatter-composer"/)
+  assert.match(html, /data-island="product\.template-page"/)
   assert.match(html, /data-island="mail\.inbox-indicator"/)
+  assert.ok((await templateCollaboration(e2e)).includes('product_mail_backend:mail.chatter'))
+  // The chatter the page places, as it first draws: loading, on comments, no composer yet.
+  const chatter = renderToString(
+    mailIslands['mail.chatter']
+      .view({ resModel: 'product.Template', resId: 'tpl-collab', lang: 'en' })
+      .view(),
+  )
+  assert.match(chatter, /data-ui="chatter" data-state="loading"/)
+  assert.match(chatter, /data-ui="chatter-kind" data-kind="comment"/)
+  assert.doesNotMatch(chatter, /data-ui="chatter-composer"/)
 
-  const navigation = await e2e.client.get('/admin/product/templates/tpl-collab?tab=media&lang=en', {
+  const navigation = await e2e.client.get('/admin/product/templates/tpl-collab?lang=en', {
     headers: { accept: 'text/html', 'x-ket-navigation': 'fragment-v1' },
   })
   assert.equal(navigation.status, 200)
@@ -222,20 +241,27 @@ test('Chatter backend E2E: Product bridge renders, follows, posts attachments an
   )
 })
 
-test('Product Variant form keeps its own Chatter, activities and partial-save workspace', async (t) => {
+test('Product Variant island keeps its own Chatter and activities after a save', async (t) => {
   const { e2e, call, member } = await boot(t)
-  const path = '/admin/product/templates/tpl-collab/variants/variant-collab?tab=general&lang=vi'
-  const page = await e2e.client.get(path, { headers: { accept: 'text/html' } })
+  const path = '/admin/product/templates/tpl-collab/variants/variant-collab'
+  const page = await e2e.client.get(`${path}?tab=general&lang=vi`, { headers: { accept: 'text/html' } })
   assert.equal(page.status, 200)
   const html = await page.text()
-  assert.match(html, /data-ui="form-page"[^>]*data-scope="product-variant-form-page"/)
-  assert.match(html, /data-ui="form-page-aside"/)
-  assert.match(html, /data-island="mail\.chatter"/)
-  assert.match(html, /data-island="activity\.record"/)
-  assert.match(html, /&quot;resModel&quot;:&quot;product\.Product&quot;/)
-  assert.match(html, /data-island="product\.editor"/)
-  assert.match(html, /data-scope="product-variant"/)
-  assert.match(html, /id="product-variant-form"/)
+  assert.match(html, /data-island="product\.variant-page"/)
+  assert.doesNotMatch(html, /id="product-variant-form"/)
+  const context = async () => {
+    const response = await e2e.client.get(`${path}/context?lang=vi`)
+    assert.equal(response.status, 200)
+    return (await response.json()) as {
+      data: { collaboration: Array<{ id: string; island: string }>; record: Row }
+    }
+  }
+  const before = await context()
+  // Each bridge names its island; the page places it on `product.Product` (variant/page.tsx).
+  assert.deepEqual(before.data.collaboration.map(({ id, island }) => `${id}:${island}`).sort(), [
+    'product_variant_activity_backend:activity.record',
+    'product_variant_mail_backend:mail.chatter',
+  ])
 
   await member.call('product_variant_mail_backend.follow', { targetId: 'variant-collab' })
   await call('product_variant_mail_backend.post', {
@@ -280,9 +306,9 @@ test('Product Variant form keeps its own Chatter, activities and partial-save wo
   assert.equal(activities.length, 1)
   assert.equal(activities[0]!.summary, 'Check barcode')
 
-  const partial = await e2e.client.post(
+  const saved = await e2e.client.post(
     path,
-    new URLSearchParams({
+    JSON.stringify({
       defaultCode: 'COLLAB-UPDATED',
       barcode: '8938500000003',
       weight: '1.25',
@@ -291,23 +317,13 @@ test('Product Variant form keeps its own Chatter, activities and partial-save wo
       uomId: 'unit',
       uomBarcode: '8938500000010',
     }),
-    { headers: { accept: 'text/html', 'x-ket-partial': 'product-variant' } },
+    { headers: { 'content-type': 'application/json' } },
   )
-  assert.equal(partial.status, 200)
-  assert.equal(partial.headers.get('content-type'), 'text/vnd.ket.fragments+html; charset=utf-8')
-  const partialHtml = await partial.text()
-  assert.deepEqual(
-    [...partialHtml.matchAll(/<template data-ket-slot="([^"]+)"/g)].map((match) => match[1]),
-    ['product.record-header', 'product.record-body'],
-  )
-  assert.doesNotMatch(partialHtml, /<!doctype|data-ui="shell"|data-ui="record-aside"/)
-  // The chatter and the activity list live outside the replaced slots and keep
-  // their DOM across a partial save, so the fragment must not carry them.
-  assert.doesNotMatch(partialHtml, /data-island="(?:product\.editor|mail\.chatter|activity\.record)"/)
-  // A relation control is a field of the record body, so it is part of what the
-  // save replaces; islands inside a fragment are reconciled by key.
-  assert.match(partialHtml, /data-island="backend\.relation-select"/)
-  assert.match(partialHtml, /COLLAB-UPDATED/)
+  assert.equal(saved.status, 200)
+  assert.deepEqual(await saved.json(), { ok: true, value: { id: 'variant-collab' } })
+  const after = await context()
+  assert.equal(after.data.record.defaultCode, 'COLLAB-UPDATED')
+  assert.deepEqual(after.data.collaboration, before.data.collaboration)
 })
 
 test('Chatter backend E2E: Stock bridge is company-scoped and owns the transfer screen joint', async (t) => {
@@ -437,11 +453,13 @@ test('Activity backend E2E: Product scheduling, due state, atomic completion and
   ).value.activity
   assert.equal(scheduled.threadId, 'thread:acme:product.Template:tpl-collab')
 
-  const productPage = await e2e.client.get('/admin/product/templates/tpl-collab?tab=media&lang=en', {
-    headers: { accept: 'text/html' },
-  })
-  const productHtml = await productPage.text()
-  assert.match(productHtml, /data-island="activity\.record"/)
+  // The template page places the activity island its context names, on `product.Template`.
+  assert.ok((await templateCollaboration(e2e)).includes('product_activity_backend:activity.record'))
+  const productHtml = renderToString(
+    activityIslands['activity.record']
+      .view({ resModel: 'product.Template', resId: 'tpl-collab', lang: 'en' })
+      .view(),
+  )
   assert.match(productHtml, /data-ui="activity-record" data-state="loading"/)
   assert.match(productHtml, /data-ui="activity-schedule-trigger"/)
   assert.doesNotMatch(productHtml, /data-ui="activity-schedule"/)

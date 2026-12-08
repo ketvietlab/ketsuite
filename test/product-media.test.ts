@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  migrateOne,
-  registerFunctions,
-  renderToString,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, renderToString, sqliteAdapter } from '@ketvietlab/ketjs'
 import {
   company,
   mediaPanel,
@@ -57,7 +50,6 @@ test('product media: metadata is ordered and primary is unique per target', asyn
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const scope = { company: 'acme', branches: null }
   const call = (name: string, args: Record<string, unknown>) =>
     callFn(name, args, { adapter, manifest, scope })
@@ -104,6 +96,21 @@ test('product media: metadata is ordered and primary is unique per target', asyn
       ],
     )
 
+    // Moving another picture to the front makes it the cover: the pages list the primary first,
+    // so a primary left on the old cover would put it back in front.
+    await call('product_media.reorderMedia', { templateId: 'tpl', ids: ['m:a1', 'm:a2'] })
+    const moved = (await call('product_media.listMedia', { templateId: 'tpl' })).value as Array<{
+      id: string
+      primary: boolean
+    }>
+    assert.deepEqual(
+      moved.map((row) => [row.id, row.primary]),
+      [
+        ['m:a1', true],
+        ['m:a2', false],
+      ],
+    )
+
     // The product image route serves a file only while an image of a product links it.
     await call('storage.createAttachment', {
       id: 'loose',
@@ -135,12 +142,6 @@ test('product media: backend retains named integration joints and Product stays 
   )
   assert.deepEqual(manifest.joints['product_backend:template.media']!.props, { templateId: 'id' })
   assert.deepEqual(manifest.joints['product_backend:variant.media']!.props, { productId: 'id' })
-  assert.deepEqual(manifest.joints['product_backend:media.upload']!.props, {
-    identity: 'text',
-    action: 'text',
-    label: 'text',
-  })
-  assert.ok(manifest.islands['product.media-upload'])
   assert.equal('product.Media' in manifest.models, false)
   assert.ok(manifest.models['product_media.Media'])
 })
@@ -151,7 +152,6 @@ test('product media: re-attaching the same image keeps it primary', async () => 
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const scope = { company: 'acme', branches: null }
   const call = (name: string, args: Record<string, unknown>) =>
     callFn(name, args, { adapter, manifest, scope })

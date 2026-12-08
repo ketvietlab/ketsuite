@@ -1,4 +1,4 @@
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { marked } from 'marked'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 const guide = {

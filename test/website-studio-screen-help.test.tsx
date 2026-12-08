@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { coreRoutes } from '../packages/website-client/client/routes.ts'
 import { tr } from '../packages/website-client/client/i18n.ts'
 import { screenHelpSource, helpLexer, screenHelpLabels } from '../packages/website-client/client/help.tsx'

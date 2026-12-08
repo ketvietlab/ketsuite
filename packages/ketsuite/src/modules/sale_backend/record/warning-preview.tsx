@@ -1,11 +1,11 @@
-import { Notice, Stack } from '@ketvietlab/design-system'
-import { createRecordPanel, type RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { Notice, Stack } from 'faifo-design'
+import { createRecordPanel, type RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 type Data = { warnings: { id: string; name: string; message: string }[]; lang: 'vi' | 'en' }
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
-export const warningPreviewDefinition: RecordModalDefinition<Data> = {
+export const warningPreviewDefinition: RecordDefinition<Data> = {
   kind: 'sale.warningPreview',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id) => `/admin/sales/warnings/preview?selection=${encodeURIComponent(id)}&lang=${lang()}`,
     query: ['company', 'branch'],

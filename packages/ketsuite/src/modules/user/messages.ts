@@ -1,5 +1,11 @@
 export const messages = {
   vi: {
+    'error.temporaryConflict': 'Quyền đã thay đổi hoặc request không khớp. Tải lại trang trước khi thử lại.',
+    'error.temporaryActor': 'Cần người thao tác rõ ràng.',
+    'error.temporaryWindow': 'Thời điểm hết hạn phải hợp lệ, ở tương lai và sau lúc bắt đầu hoặc hạn cũ.',
+    'error.temporaryUser': 'Cần tài khoản nội bộ đang hoạt động.',
+    'error.temporaryDuplicate': 'Đã có quyền tạm thời cho vai trò và phạm vi này.',
+    'error.temporaryEnded': 'Quyền đã kết thúc. Tạo lần cấp mới thay vì gia hạn quyền cũ.',
     'login.title': 'Đăng nhập',
     'login.subtitle': 'Đăng nhập để tiếp tục vào KetSuite.',
     'login.brand': 'KetSuite — Extensible Open ERP',
@@ -60,6 +66,12 @@ export const messages = {
     'error.provisionExists': 'Hệ thống đã có công ty hoặc người dùng và không thể bootstrap lại.',
   },
   en: {
+    'error.temporaryConflict': 'Access changed or this request conflicts. Reload before retrying.',
+    'error.temporaryActor': 'An explicit operator is required.',
+    'error.temporaryWindow': 'Use a valid future deadline after the start or previous deadline.',
+    'error.temporaryUser': 'An active internal account is required.',
+    'error.temporaryDuplicate': 'A temporary grant already exists for this role and scope.',
+    'error.temporaryEnded': 'This grant has ended. Create a new grant instead of extending the old one.',
     'login.title': 'Sign in',
     'login.subtitle': 'Sign in to continue to KetSuite.',
     'login.brand': 'KetSuite — Extensible Open ERP',

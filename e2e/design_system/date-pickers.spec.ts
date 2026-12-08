@@ -133,7 +133,7 @@ test('native form submits only civil-date fields and reset preserves defaults', 
   const query = new URL(page.url()).searchParams
   expect(query.get('from')).toBe('2026-09-24')
   expect(query.get('to')).toBe('2026-09-30')
-  expect(query.has('kv-date-command')).toBe(false)
+  expect(query.has('faifo-date-command')).toBe(false)
   expect(query.has('disabledDate')).toBe(false)
   expect(query.get('readonlyDate')).toBe('2026-09-15')
 })

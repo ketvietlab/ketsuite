@@ -94,6 +94,28 @@ export const fixtureFile = (name: string) => join(here, 'fixtures', name)
 export const DESKTOP = { width: 1440, height: 900 }
 export const MOBILE = { width: 390, height: 844 }
 
+// Posted from the page, as its own form is: the session cookie is Secure, which the browser sends on
+// this loopback origin but Playwright's own request client does not, so `page.request` calls in
+// anonymously and every guarded route answers 403 whoever signed in.
+export const post = (page: Page, url: string, data: unknown) =>
+  page.evaluate(
+    async ([url, data]) => {
+      const response = await fetch(url as string, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      const text = await response.text()
+      let body: unknown = null
+      try {
+        body = JSON.parse(text)
+      } catch {}
+      return { status: response.status, body }
+    },
+    [url, data] as const,
+  )
+
 /** Signs in through the login form, the way a person does, and lands on `next`. */
 export const signIn = async (
   page: Page,
@@ -103,6 +125,9 @@ export const signIn = async (
     | 'reader'
     | 'outsider'
     | 'stockkeeper'
+    | 'thukho'
+    | 'thungan'
+    | 'xemlenh'
     | 'bookkeeper'
     | `role-${string}` = 'admin',
   next = '/admin/product/templates',
@@ -142,6 +167,17 @@ export const recordReady = async (page: Page, name: string | RegExp) => {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
 }
 
+/** A new product's unit is required and starts empty: picks the unit called `name` from its picker. */
+export const chooseUnit = async (page: Page, name = 'Cái', label = 'Đơn vị tính') => {
+  const unit = page.getByRole('combobox', { name: label, exact: true })
+  await unit.click()
+  await page
+    .locator(`[id="${await unit.getAttribute('aria-controls')}"]`)
+    .getByRole('option', { name: new RegExp(`^${name}`, 'u') })
+    .click()
+  await expect(unit).toHaveText(name)
+}
+
 /** A row of the product list (table view), by the product's name. */
 export const productRow = (page: Page, name: string) =>
   page.locator('[data-product-list="true"] tbody tr').filter({ hasText: name })
@@ -149,7 +185,7 @@ export const productRow = (page: Page, name: string) =>
 /** Names of the rows the list shows, top to bottom (the name line, without the code under it). */
 export const rowNames = async (page: Page) =>
   page
-    .locator('[data-product-list="true"] [data-ui="kt-row-link"]')
+    .locator('[data-product-list="true"] [data-ui="ft-row-link"]')
     .evaluateAll((links) =>
       links.map((link) => (link.querySelector('[data-ui="text"]')?.textContent ?? '').trim()),
     )
@@ -197,6 +233,45 @@ export const addGridLine = async (
 export const saveGridLines = async (page: Page) => {
   await page.locator('[data-ui="record-page"]').getByRole('button', { name: 'Lưu các dòng' }).click()
   await expect(quotationGrid(page).locator('[data-unsaved="true"]')).toHaveCount(0)
+}
+
+/** The product page's variant card (#2144): attribute tags above, one Disclosure per variant. */
+export const variantCard = (page: Page) => page.locator('#product-record-variants')
+
+/** A variant of the card, by the values its row is named after (`S`, `30ml`, `Cotton / Xanh`). */
+export const variantRow = (page: Page, label: string) =>
+  variantCard(page)
+    .locator('details[data-ui="disclosure"]')
+    .filter({ has: page.locator('[data-ui="disclosure-label"]').getByText(label, { exact: true }) })
+
+/** Opens a variant's row and returns it, with its own price, facts and edit link in view. */
+export const openVariant = async (page: Page, label: string) => {
+  const row = variantRow(page, label)
+  if ((await row.getAttribute('open')) === null) await row.locator('summary').click()
+  return row
+}
+
+/** The variant card's "Thêm thuộc tính" menu button (P27): the attributes the product does not use yet. */
+export const addAttributeButton = (page: Page) =>
+  variantCard(page).getByRole('button', { name: 'Thêm thuộc tính', exact: true })
+
+/** Adds an attribute from that menu: choosing its item adds the line at once. */
+export const addAttribute = async (page: Page, name: string) => {
+  await addAttributeButton(page).click()
+  await variantCard(page)
+    // An item's name is the attribute's then its first values ("Màu Đỏ, Xanh"); fixture names are plain text.
+    .getByRole('menuitem', { name: new RegExp(`^${name}(\\s|$)`) })
+    .click()
+  await expect(variantCard(page).getByRole('combobox', { name, exact: true })).toBeVisible()
+}
+
+/** Chooses a value of an attribute line from its tag picker. */
+export const chooseValue = async (page: Page, attribute: string, value: string) => {
+  await variantCard(page).getByRole('combobox', { name: attribute, exact: true }).fill(value)
+  await page
+    .getByRole('listbox', { name: attribute })
+    .getByRole('option', { name: value, exact: true })
+    .click()
 }
 
 /** The page does not scroll sideways: nothing is wider than the viewport. */

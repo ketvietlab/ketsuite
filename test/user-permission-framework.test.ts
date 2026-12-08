@@ -7,7 +7,6 @@ import {
   defineDeployment,
   defineModule,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { ModelDef } from '@ketvietlab/ketjs'
@@ -165,7 +164,6 @@ test('authorization schema preserves legacy rows through the explicit scope-inde
   ])
 
   await migrateOne(adapter, currentManifest, { allowDestructive: true })
-  registerFunctions(currentModules)
   const role = (await adapter.all('SELECT mode, revision FROM user_role WHERE id = ?', ['legacy-role']))[0]
   const assignment = (
     await adapter.all('SELECT "scopeKey" FROM user_assignment WHERE id = ?', ['legacy-assignment'])
@@ -532,8 +530,11 @@ test('managed roles and scoped assignments resolve live, audited, and fail close
   try {
     const bulkAccess = await run<{ functions: unknown[] }>('user.effectiveAccess', { userId: 'operator' })
     assert.equal(bulkAccess.functions.length, bulkActions.length)
-    // One tenant-local query adds independently owned policy assignments; still constant per resolver.
-    assert.ok(queryCount <= 11, `effective resolver executed ${queryCount} queries`)
+    // One tenant-local query adds independently owned policy assignments, and one more reads the
+    // user's active temporary (expiring) assignments from user.TemporaryAssignment, a model of its
+    // own that the query builder cannot union with the other two. Both stay constant per resolver:
+    // neither grows with roles, grants or functions.
+    assert.ok(queryCount <= 12, `effective resolver executed ${queryCount} queries`)
   } finally {
     countedAdapter.all = originalAll
   }

@@ -25,9 +25,9 @@ test('2014 adjustment → independent approval → settlement → 05-VT', async 
     }
     await openAs('keeper')
     await page.getByRole('link', { name: 'Điều chỉnh tồn kho', exact: true }).click()
-    await dialog().getByRole('button', { name: 'Sản phẩm', exact: true }).click()
+    await dialog().getByRole('combobox', { name: 'Sản phẩm', exact: true }).click()
     await page.getByRole('option', { name: 'Goods · GOODS', exact: true }).click()
-    await dialog().getByRole('button', { name: 'Vị trí', exact: true }).click()
+    await dialog().getByRole('combobox', { name: 'Vị trí', exact: true }).click()
     await page.getByRole('option', { name: 'Stock', exact: true }).click()
     await dialog().getByRole('button', { name: 'Mở phiên kiểm kê', exact: true }).click()
     await expect(page.getByRole('grid', { name: 'Dòng kiểm kê', exact: true })).toBeVisible()

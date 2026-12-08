@@ -7,6 +7,7 @@ export const permissions = {
     archivePartner: ['configure', 'configure', 'partner.configuration-audit'],
     archivePartners: ['configure', 'configure', 'partner.configuration-audit'],
     normalizePartnerPhones: ['configure', 'configure', 'partner.configuration-audit'],
+    createPartnerInRole: ['configure', 'configure', 'partner.configuration-audit'],
     countPartners: ['read', 'view'],
     getPartner: ['read', 'view'],
     getTerms: ['read', 'view'],

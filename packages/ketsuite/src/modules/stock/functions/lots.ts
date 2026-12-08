@@ -3,7 +3,7 @@ import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { invalid, InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'
-import { claimStockConfiguration } from '../../product/stock-policy.ts'
+import { claimStockConfiguration } from '../../product/record/stock-policy.ts'
 import { lotDateFields, lotDateInput, lotDatePatch, LotRefused } from '../lot-policy.ts'
 import { mutateQuant, reserveEffects, reserveMoveInContext } from '../stock-ledger.ts'
 

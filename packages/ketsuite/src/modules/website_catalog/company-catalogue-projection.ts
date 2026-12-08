@@ -1,6 +1,6 @@
 import type { Row } from '@ketvietlab/ketjs'
-import { catalogueIdDetector, catalogueIdentityResolver } from '../product/company-migration.ts'
-import type { CatalogueCompanyProjection } from '../product/company-migration.ts'
+import { catalogueIdDetector, catalogueIdentityResolver } from '../product/company/migration.ts'
+import type { CatalogueCompanyProjection } from '../product/company/migration.ts'
 
 const productCard = 'website_catalog.product_card'
 

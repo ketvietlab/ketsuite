@@ -1,7 +1,7 @@
 import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import { LinkButton } from '@ketvietlab/design-system'
+import { LinkButton } from 'faifo-design'
 import type { ReservationBookProps } from '../collections/reservation-book.tsx'
 import {
   reservationBookControls,

@@ -12,7 +12,7 @@ import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -67,7 +67,6 @@ async function boot(): Promise<Adapter> {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
 
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'Ket Hotel JSC' }, adapter)
   await call(

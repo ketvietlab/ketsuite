@@ -1,4 +1,4 @@
-import { clearFieldError, showFieldError } from '@ketvietlab/design-system'
+import { clearFieldError, showFieldError } from 'faifo-design'
 
 type EmailMessages = Record<'checking' | 'available' | 'taken' | 'invalid' | 'unknown', string>
 

@@ -1,3 +1,4 @@
+import { companyTaxPriceMode, taxesWithPriceMode } from './tax-price-policy.ts'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import {
   canonicalDecimalText,
@@ -13,6 +14,7 @@ import {
 } from './money.ts'
 import { invalid, Refusal, refused, n } from './validation.ts'
 import { ledgerOf } from './ledger.ts'
+import { productSaleTaxId } from './buyer-tax.ts'
 
 const dayOf = (value: unknown): string | null =>
   value == null || value === '' ? null : String(value).slice(0, 10)
@@ -178,7 +180,7 @@ export async function quoteTaxLineForPosting(
     allowNegativePrice?: boolean
     discountLine?: boolean
   },
-  options: { allowZeroQuantity?: boolean } = {},
+  options: { allowZeroQuantity?: boolean; document?: Row } = {},
 ): Promise<(Omit<TaxQuote, 'shares'> & { shares: TaxShare[] }) | TaxQuoteRefusal> {
   let quantity: string
   let priceUnit: string
@@ -206,16 +208,20 @@ export async function quoteTaxLineForPosting(
     const product = (await ctx.db.select('product.Product', { id: input.productId }))[0]
     if (!product) return invalid('productId', 'productMissing')
     const mapping = (await ctx.db.select('account.ProductTax', { templateId: product.templateId }))[0]
-    wanted = mapping?.taxId ? [String(mapping.taxId)] : []
+    // A product may keep a second tax for organisations; the document names who buys.
+    const taxId = await productSaleTaxId(ctx, mapping, options.document ?? null)
+    wanted = taxId ? [taxId] : []
   } else wanted = []
 
+  const mode = options.document ? options.document.taxPriceMode : await companyTaxPriceMode(ctx)
+  if (!options.document && mode === null) return invalid('taxIds', 'taxPriceModeRequired')
   const taxes: Row[] = []
   for (const id of wanted) {
     const tax = (await ctx.db.select('account.Tax', { id }))[0]
     if (!tax || tax.active === false) return invalid('taxIds', 'taxMissing')
     if (![input.taxUse ?? 'sale', 'none'].includes(String(tax.typeTaxUse)))
       return invalid('taxIds', 'taxDirectionMismatch', { name: tax.name })
-    taxes.push(tax)
+    taxes.push(...taxesWithPriceMode([tax], mode))
   }
   const { currency, scale } = await ledgerOf(ctx)
   try {
@@ -259,7 +265,7 @@ export async function quoteTaxLineForPosting(
 export async function quoteTaxLine(
   ctx: Ctx,
   input: Parameters<typeof quoteTaxLineForPosting>[1],
-  options: { allowZeroQuantity?: boolean } = {},
+  options: { allowZeroQuantity?: boolean; document?: Row } = {},
 ): Promise<TaxQuote | TaxQuoteRefusal> {
   const quote = await quoteTaxLineForPosting(ctx, input, options)
   if (quote.ok !== true) return quote

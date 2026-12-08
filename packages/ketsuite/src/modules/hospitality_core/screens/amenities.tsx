@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { prepareCollectionTable } from '../../../ui/index.ts'
 import { ListScreenFrame } from './page-frame.tsx'
 import {
@@ -26,6 +27,7 @@ export const amenitiesScreen = (
   state?: string | null,
   modal?: {
     open: boolean
+    canCreate?: boolean
     createHref: string
     closeHref: string
     action: string
@@ -46,11 +48,15 @@ export const amenitiesScreen = (
       translator={_}
       title={_('hospitality_core.screen.amenities.title')}
       frame={collection.frame}
-      headerActions={linkButton({
-        label: _('hospitality_core.screen.amenities.create'),
-        href: modal?.createHref ?? '/admin/hospitality/amenities?create=1',
-        variant: 'primary',
-      })}
+      headerActions={
+        modal?.canCreate !== false
+          ? linkButton({
+              label: _('hospitality_core.screen.amenities.create'),
+              href: modal?.createHref ?? '/admin/hospitality/amenities?create=1',
+              variant: 'primary',
+            })
+          : undefined
+      }
       body={stack([
         feedback(_, state),
         collection.table.rows.length || table?.groups?.length
@@ -62,7 +68,7 @@ export const amenitiesScreen = (
       ])}
     />
   )
-  if (!modal?.open) return list
+  if (modal?.canCreate === false || !modal?.open) return list
   return modalWorkspace(
     list,
     modalForm({
@@ -71,6 +77,7 @@ export const amenitiesScreen = (
       description: _('hospitality_core.screen.amenities.createHint'),
       closeHref: modal.closeHref,
       closeLabel: _('hospitality_core.action.cancel'),
+      unsavedPrompt: _('hospitality_core.form.discardDraft'),
       presentation: 'dialog',
       form: {
         id: 'hospitality-amenity-create-form',
@@ -81,7 +88,12 @@ export const amenitiesScreen = (
         errors: modal.errors,
         cancelHref: modal.closeHref,
         cancelLabel: _('hospitality_core.action.cancel'),
-        hidden: { operation: 'save-amenity' },
+        hidden: {
+          operation: 'save-amenity',
+          id: modal.values?.id || randomUUID(),
+          expectedVersion: modal.values?.expectedVersion || '0',
+          requestKey: modal.values?.requestKey || randomUUID(),
+        },
         fields: [
           { name: 'code', label: _('hospitality_core.col.code'), value: modal.values?.code, required: true },
           { name: 'name', label: _('hospitality_core.col.name'), value: modal.values?.name, required: true },

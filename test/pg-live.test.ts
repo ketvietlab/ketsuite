@@ -23,7 +23,6 @@ import {
   migrateFleet,
   planMigration,
   migrateOne,
-  registerFunctions,
   renderSql,
   schemaFromManifest,
   table,
@@ -165,7 +164,6 @@ async function fresh(): Promise<Adapter> {
     await a.exec(`DROP TABLE IF EXISTS "${t}" CASCADE`)
   }
   for (const sql of renderSql(planMigration(null, schemaFromManifest(manifest)), a)) await a.exec(sql)
-  registerFunctions(mods)
   return a
 }
 
@@ -459,7 +457,6 @@ test('live pg: a database per tenant, migrated as a fleet', live, async () => {
         }
       })
     }
-    registerFunctions(mods)
 
     const first = await migrateFleet(pool, ['ketjs_t1', 'ketjs_t2'], manifest)
     assert.ok(
@@ -539,7 +536,6 @@ test('live pg: a decimal column is NUMERIC, and gives back exactly what it was g
       )
       assert.equal(cols['rounding'], 'numeric')
 
-      registerFunctions([uom])
       await callFn(
         'uom.saveUnit',
         { id: 'root', name: 'Reference', relativeFactor: '1' },
@@ -586,7 +582,6 @@ test('live pg: exact decimal queries and aggregates match the portable contract'
   await withPg(async (a) => {
     const schema = schemaFromManifest(decimalManifest)
     for (const sql of renderSql(planMigration(null, schema), a)) await a.exec(sql)
-    registerFunctions([decimalLive])
 
     const entries = [
       ['rank-00', '-9007199254740993.2', 'rank'],
@@ -740,7 +735,6 @@ test('live pg: concurrent partner defaults, roles and terms stay unique', live, 
     for (const tableName of Object.keys(partnerSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, partnerSchema), a)) await a.exec(sql)
-    registerFunctions(partnerModules)
     const options = { adapter: a, manifest: partnerManifest, scope: SCOPE }
     await callFn('partner.savePartner', { id: 'p1', kind: 'company', name: 'ACME' }, options)
 
@@ -790,7 +784,6 @@ test('live pg: concurrent company roots and user memberships stay unique', live,
     for (const tableName of Object.keys(identitySchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, identitySchema), a)) await a.exec(sql)
-    registerFunctions(identityModules)
     const options = { adapter: a, manifest: identityManifest, scope: SCOPE }
     await callFn('partner.savePartner', { id: 'company-party', kind: 'company', name: 'ACME' }, options)
 
@@ -851,7 +844,6 @@ test('live pg: identity login, role edges, throttles and token CAS survive concu
     for (const tableName of Object.keys(identitySchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, identitySchema), a)) await a.exec(sql)
-    registerFunctions(identityModules)
     const options = { adapter: a, manifest: identityManifest, scope: SCOPE }
 
     const users = await Promise.all(
@@ -964,7 +956,6 @@ test('live pg: concurrent admin provisioning creates exactly one complete bootst
     for (const tableName of Object.keys(identitySchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, identitySchema), a)) await a.exec(sql)
-    registerFunctions(identityModules)
     const peers = [a, postgresAdapter(URL), postgresAdapter(URL), postgresAdapter(URL)]
     await Promise.all(peers.slice(1).map((adapter) => adapter.open()))
     try {
@@ -1017,7 +1008,6 @@ test(
       for (const tableName of Object.keys(accountSchema.tables))
         await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
       for (const sql of renderSql(planMigration(null, accountSchema), a)) await a.exec(sql)
-      registerFunctions(accountModules)
       const options = { adapter: a, manifest: accountManifest, scope: SCOPE }
       await callFn(
         'partner.savePartner',
@@ -1053,7 +1043,6 @@ test('live pg: concurrent stock reservations never over-reserve one quant', live
     for (const tableName of Object.keys(stockSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, stockSchema), a)) await a.exec(sql)
-    registerFunctions(stockModules)
     const options = { adapter: a, manifest: stockManifest, scope: SCOPE }
     await callFn('uom.saveUnit', { id: 'unit', name: 'Unit', relativeFactor: '1' }, options)
     await callFn('product.saveTemplate', { id: 'tpl', name: 'Áo', type: 'goods', uomId: 'unit' }, options)
@@ -1114,7 +1103,6 @@ test('live pg: concurrent accounting posts assign one gapless journal sequence',
     for (const tableName of Object.keys(accountSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, accountSchema), a)) await a.exec(sql)
-    registerFunctions(accountModules)
     const options = { adapter: a, manifest: accountManifest, scope: SCOPE }
     await callFn('partner.savePartner', { id: 'company-party', kind: 'company', name: 'ACME' }, options)
     await callFn('company.saveCompany', { id: 'c1', partnerId: 'company-party', currency: 'VND' }, options)
@@ -1265,7 +1253,6 @@ test('live pg: concurrent RFQs assign one gapless purchase sequence', live, asyn
     for (const tableName of Object.keys(purchaseSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, purchaseSchema), a)) await a.exec(sql)
-    registerFunctions(purchaseModules)
     const options = { adapter: a, manifest: purchaseManifest, scope: SCOPE }
     await callFn('partner.savePartner', { id: 'company-party', kind: 'company', name: 'ACME' }, options)
     await callFn('partner.savePartner', { id: 'vendor', kind: 'company', name: 'Vendor' }, options)
@@ -1313,7 +1300,6 @@ test('live pg: concurrent quotations assign one gapless sales sequence', live, a
     for (const tableName of Object.keys(saleSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, saleSchema), a)) await a.exec(sql)
-    registerFunctions(saleModules)
     const options = { adapter: a, manifest: saleManifest, scope: SCOPE }
     await callFn('partner.savePartner', { id: 'company-party', kind: 'company', name: 'ACME' }, options)
     await callFn('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, options)
@@ -1342,7 +1328,6 @@ const setupLivePos = async (a: Adapter) => {
   for (const tableName of Object.keys(posSchema.tables))
     await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
   for (const sql of renderSql(planMigration(null, posSchema), a)) await a.exec(sql)
-  registerFunctions(posModules)
   const options = { adapter: a, manifest: posManifest, scope: SCOPE }
   const call = (name: string, input: Record<string, unknown>) => callFn(name, input, options)
 
@@ -1609,7 +1594,6 @@ test('live pg: OAuth provider, identity and transaction races settle atomically'
     for (const tableName of Object.keys(oauthSchema.tables))
       await a.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, oauthSchema), a)) await a.exec(sql)
-    registerFunctions(oauthModules)
     const options = {
       adapter: a,
       manifest: oauthManifest,
@@ -1782,7 +1766,6 @@ test('live pg: concurrent online reservations admit one winner without overselli
     for (const tableName of Object.keys(schema.tables))
       await first.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
     for (const sql of renderSql(planMigration(null, schema), first)) await first.exec(sql)
-    registerFunctions(hospitalityModules)
     const options = (adapter: Adapter) => ({
       adapter,
       manifest: hospitalityManifest,

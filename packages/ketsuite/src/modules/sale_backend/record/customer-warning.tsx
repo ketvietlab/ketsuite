@@ -1,16 +1,16 @@
-import { Button, Surface, Text } from '@ketvietlab/design-system'
-import { createRecordPanel, type RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { RecordDialogTrigger, RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { Button, Surface, Text } from 'faifo-design'
+import { createRecordPanel, type RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { RecordDialogTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 type Data = {
   record: { message: string; revision: number; enabled: boolean }
   save: boolean
   lang: 'vi' | 'en'
 }
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
-export const customerWarningDefinition: RecordModalDefinition<Data> = {
+export const customerWarningDefinition: RecordDefinition<Data> = {
   kind: 'sale.customerWarning',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id) => `/admin/sales/customers/${encodeURIComponent(id)}/warning?lang=${lang()}`,
     query: ['company', 'branch'],
@@ -42,7 +42,7 @@ export const customerWarningDefinition: RecordModalDefinition<Data> = {
       title: (c) => c.t('sale_backend.configuration.warnings'),
       size: 'small',
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="save"
           columns={1}

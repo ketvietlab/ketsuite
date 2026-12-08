@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { KetTable, ListPage, LinkButton } from '@ketvietlab/design-system'
-import type { KetTableServerProps } from '@ketvietlab/design-system'
+import { FaifoTable, ListPage, LinkButton } from 'faifo-design'
+import type { FaifoTableServerProps } from 'faifo-design'
 import { collectionTable } from '../packages/ketsuite/src/ui/table.tsx'
-import { ketTableDemoConfig } from '../packages/design-system/src/interactions/ket-table/demo.ts'
+import { faifoTableDemoConfig } from '#faifo-design/interactions/faifo-table/demo.js'
 import { ListPage as CollectionPage } from '../packages/ketsuite/src/ui/list-page.tsx'
 import { collectionActions, collectionControls } from '../packages/ketsuite/src/ui/collection.tsx'
 import type { Frame } from '../packages/ketsuite/src/ui/layout.tsx'
@@ -15,7 +15,7 @@ const translate = ((key: string) => key) as Translator
 type Row = { id: string; name: string; amount: string }
 const row: Row = { id: 'a/b', name: 'A & B', amount: '9007199254740993.01' }
 
-test('KetTable server collection preserves semantic cells, exact values, native navigation and external bulk forms', () => {
+test('FaifoTable server collection preserves semantic cells, exact values, native navigation and external bulk forms', () => {
   const html = renderToString(
     collectionTable(translate, {
       rows: [row],
@@ -40,42 +40,42 @@ test('KetTable server collection preserves semantic cells, exact values, native 
       ],
     }),
   )
-  assert.match(html, /data-ui="ket-table" data-server="true" data-responsive="stack"/)
-  assert.match(html, /data-ui="kt-caption"[^>]*>[\s\S]*?Accounts/)
-  assert.match(html, /data-ui="kt-row-link"[^>]*href="\/admin\/accounts\/a%2Fb\?lang=vi"/)
+  assert.match(html, /data-ui="faifo-table" data-server="true" data-responsive="stack"/)
+  assert.match(html, /data-ui="ft-caption"[^>]*>[\s\S]*?Accounts/)
+  assert.match(html, /data-ui="ft-row-link"[^>]*href="\/admin\/accounts\/a%2Fb\?lang=vi"/)
   assert.match(html, /<strong>[\s\S]*?A &amp; B[\s\S]*?<\/strong>/)
   assert.match(html, /data-amount="9007199254740993.01"/)
   assert.match(html, /name="chosen.a\/b" value="1" form="bulk-accounts"/)
   assert.match(html, /aria-sort="ascending"/)
   assert.match(
     html,
-    /data-ui="kt-select-all"[^>]*form="bulk-accounts"/,
+    /data-ui="ft-select-all"[^>]*form="bulk-accounts"/,
     'select-all shares the native bulk form reset',
   )
   assert.match(html, /href="\?sort=name:desc&amp;lang=vi"/)
-  assert.doesNotMatch(html, /data-ui="table"|kt-select-persisted|\[object Object\]/)
+  assert.doesNotMatch(html, /data-ui="table"|ft-select-persisted|\[object Object\]/)
 })
 
-test('KetTable server selection names each row by its leading field, not its id', () => {
+test('FaifoTable server selection names each row by its leading field, not its id', () => {
   const html = renderToString(
-    <KetTable
+    <FaifoTable
       rows={[row]}
       id={(item: Row) => item.id}
       columns={[{ key: 'name', label: 'Name', cell: (item: Row) => item.name }]}
-      labels={ketTableDemoConfig.labels}
+      labels={faifoTableDemoConfig.labels}
       selection={{ formId: 'bulk-accounts', fieldName: 'chosen' }}
     />,
   )
-  assert.match(html, new RegExp(`aria-label="${ketTableDemoConfig.labels.selectRow}: A &amp; B"`))
+  assert.match(html, new RegExp(`aria-label="${faifoTableDemoConfig.labels.selectRow}: A &amp; B"`))
   assert.doesNotMatch(html, /aria-label="[^"]*: a\/b"/)
 })
 
-test('KetTable server groups retain URL expansion, leaf paging and closed rows', () => {
-  const props: KetTableServerProps<Row> = {
+test('FaifoTable server groups retain URL expansion, leaf paging and closed rows', () => {
+  const props: FaifoTableServerProps<Row> = {
     rows: [],
     id: (item) => item.id,
     columns: [{ key: 'name', label: 'Name', cell: (item) => item.name }],
-    labels: ketTableDemoConfig.labels,
+    labels: faifoTableDemoConfig.labels,
     groups: [
       {
         id: 'open',
@@ -96,8 +96,8 @@ test('KetTable server groups retain URL expansion, leaf paging and closed rows',
       },
     ],
   }
-  const html = renderToString(<KetTable {...props} />)
-  assert.match(html, /data-ui="kt-group-toggle" href="\?closed=open" aria-expanded="true"/)
+  const html = renderToString(<FaifoTable {...props} />)
+  assert.match(html, /data-ui="ft-group-toggle" href="\?closed=open" aria-expanded="true"/)
   assert.match(html, /data-direction="next" href="\?groupPage=2&amp;lang=vi"/)
   assert.match(html, /A &amp; B/)
   assert.doesNotMatch(html, /Hidden child|data-ui="empty"/)
@@ -122,7 +122,7 @@ test('operational collection order is context, title/create/tools, filter, table
   assert.ok(
     positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1]!)),
   )
-  const css = readFileSync('packages/design-system/src/interactions/ket-table/styles.css', 'utf8')
+  const css = readFileSync('node_modules/faifo-design/dist/interactions/faifo-table/styles.css', 'utf8')
   assert.match(css, /data-responsive="stack"/)
   assert.match(css, /content: attr\(data-label\)/)
 })
@@ -167,7 +167,7 @@ test('collection frame places creation and tools together in the header and pres
   assert.match(render(frame, null), /data-ui="bulk-form"/)
   assert.doesNotMatch(
     render({ chrome: { create: frame.chrome!.create } }, null),
-    /data-kv-page-identity="actions"/,
+    /data-faifo-page-identity="actions"/,
   )
   const override = render(frame, <LinkButton label="Schedule record" href="/schedule" variant="primary" />)
   assert.match(override, /Schedule record/)
@@ -175,7 +175,7 @@ test('collection frame places creation and tools together in the header and pres
   assert.equal(collectionActions(translate, { chrome: { create: frame.chrome!.create } }), undefined)
 })
 
-test('a stacked KetTable row leaves tertiary columns to its record but keeps the cell with the row link', () => {
+test('a stacked FaifoTable row leaves tertiary columns to its record but keeps the cell with the row link', () => {
   const labels = {
     region: 'Bookings',
     selectAll: '',
@@ -191,7 +191,7 @@ test('a stacked KetTable row leaves tertiary columns to its record but keeps the
     emptyHint: '',
   }
   const html = renderToString(
-    KetTable({
+    FaifoTable({
       columns: [
         { key: 'code', label: 'Booking', priority: 'tertiary', cell: (item: Row) => item.id },
         { key: 'name', label: 'Guest', priority: 'primary', cell: (item: Row) => item.name },
@@ -209,25 +209,25 @@ test('a stacked KetTable row leaves tertiary columns to its record but keeps the
       caption: null,
       responsive: 'stack',
       labels,
-    } as KetTableServerProps<Row>),
+    } as FaifoTableServerProps<Row>),
   )
   // Every cell says its priority; the first carries the row link, so it stays in a stacked row.
   assert.match(
     html,
-    /<td data-ui="kt-cell" data-col="code"[^>]*data-priority="tertiary"[^>]*>(?:<!--[^>]*-->)*<a data-ui="kt-row-link"/,
+    /<td data-ui="ft-cell" data-col="code"[^>]*data-priority="tertiary"[^>]*>(?:<!--[^>]*-->)*<a data-ui="ft-row-link"/,
   )
-  assert.match(html, /<td data-ui="kt-cell" data-col="amount"[^>]*data-priority="tertiary"/)
-  assert.match(html, /<th data-ui="kt-col" data-col="amount"[^>]*data-priority="tertiary"/)
+  assert.match(html, /<td data-ui="ft-cell" data-col="amount"[^>]*data-priority="tertiary"/)
+  assert.match(html, /<th data-ui="ft-col" data-col="amount"[^>]*data-priority="tertiary"/)
 
-  const css = readFileSync('packages/design-system/src/interactions/ket-table/styles.css', 'utf8').replace(
-    /\s+/g,
-    ' ',
-  )
+  const css = readFileSync(
+    'node_modules/faifo-design/dist/interactions/faifo-table/styles.css',
+    'utf8',
+  ).replace(/\s+/g, ' ')
   // Whitespace is the formatter's; parentheses may wrap their contents onto lines of their own.
   const tight = css.replace(/\( /g, '(').replace(/ \)/g, ')')
   const stacked = tight.slice(tight.indexOf('@media (max-width: 47.9375rem)'))
   const rule =
-    ':where([data-kv-design-system]) [data-ui="ket-table"][data-responsive="stack"] :is([data-ui="kt-col"], [data-ui="kt-cell"])[data-priority="tertiary"]:not(:has([data-ui="kt-row-link"])) { display: none; }'
+    ':where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] :is([data-ui="ft-col"], [data-ui="ft-cell"])[data-priority="tertiary"]:not(:has([data-ui="ft-row-link"])) { display: none; }'
   assert.ok(
     stacked.slice(0, stacked.indexOf('@layer')).includes(rule),
     'tertiary columns hide only in the stacked phone layout',
@@ -235,15 +235,15 @@ test('a stacked KetTable row leaves tertiary columns to its record but keeps the
   assert.equal(css.split('[data-priority="tertiary"]').length, 2, 'a wide table keeps every column')
 })
 
-test('a stacked KetTable cell label breaks between words even when its cell wraps anywhere', () => {
-  const css = readFileSync('packages/design-system/src/interactions/ket-table/styles.css', 'utf8').replace(
-    /\s+/g,
-    ' ',
-  )
+test('a stacked FaifoTable cell label breaks between words even when its cell wraps anywhere', () => {
+  const css = readFileSync(
+    'node_modules/faifo-design/dist/interactions/faifo-table/styles.css',
+    'utf8',
+  ).replace(/\s+/g, ' ')
   const stacked = css.slice(css.indexOf('@media (max-width: 47.9375rem)'))
-  assert.match(css, /\[data-ui="kt-cell"\]\[data-wrap="true"\] \{[^}]*overflow-wrap: anywhere;/)
+  assert.match(css, /\[data-ui="ft-cell"\]\[data-wrap="true"\] \{[^}]*overflow-wrap: anywhere;/)
   assert.match(
     stacked,
-    /\[data-ui="ket-table"\]\[data-responsive="stack"\] \[data-ui="kt-cell"\]::before \{ content: attr\(data-label\);[^}]*overflow-wrap: normal; \}/,
+    /\[data-ui="faifo-table"\]\[data-responsive="stack"\] \[data-ui="ft-cell"\]::before \{ content: attr\(data-label\);[^}]*overflow-wrap: normal; \}/,
   )
 })

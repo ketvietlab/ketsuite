@@ -10,7 +10,7 @@
    from the element's laid-out box, so the box is what these rules set, and
    `maintainAspectRatio: false` on the client side is what makes it obey. */
 
-@layer ket.app {
+@layer faifo.app {
   [data-ui="chart"] {
     display: grid;
     gap: var(--admin-gap);

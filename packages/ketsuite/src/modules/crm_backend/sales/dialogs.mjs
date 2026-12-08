@@ -2,11 +2,18 @@
 // The CRM sales dialogs, drawn by the island from the address (`dialog=<name>`) and the screen's read.
 // Each is one native command form; a refusal reopens it with the draft, the reason and the fields to fix.
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0)
-export const quoteNet = (line) =>
+const enteredAmount = (line) =>
   Math.round(
     (Number(line.quantity) || 0) * (Number(line.price) || 0) * (1 - (Number(line.discount) || 0) / 100),
   )
-export const quoteTax = (line) => Math.round((quoteNet(line) * (Number(line.tax) || 0)) / 100)
+export const quoteNet = (line, mode = 'excluded') =>
+  mode === 'included'
+    ? Math.round(enteredAmount(line) / (1 + (Number(line.tax) || 0) / 100))
+    : enteredAmount(line)
+export const quoteTax = (line, mode = 'excluded') =>
+  mode === 'included'
+    ? enteredAmount(line) - quoteNet(line, mode)
+    : Math.round((quoteNet(line, mode) * (Number(line.tax) || 0)) / 100)
 export const quoteLineKeys = ['product', 'quantity', 'price', 'discount', 'tax']
 
 export const createSalesDialogs = ({ view, ds }) => {
@@ -42,14 +49,19 @@ export const createSalesDialogs = ({ view, ds }) => {
     sheet(k, { title, closeHref, size: 'small', body: Notice({ tone: 'warning', title, message }) })
 
   /** The quote's product lines, edited in place: totals follow every keystroke. */
-  const quoteEditor = (k, key, initial, command) => {
+  const quoteEditor = (k, key, initial, command, mode) => {
     const { t, fmt } = k,
       lines = k.env.quoteLines(key, initial),
       products = k.model.products,
       mine = k.owns(command)
     const error = (name) => (mine && k.errors[name] ? (fmt.en ? 'Check this field.' : k.errors[name]) : null)
-    const subtotal = sum(lines, quoteNet),
-      taxes = sum(lines, quoteTax)
+    const modeOf = (line) =>
+      mode ??
+      (k.model.legacyTaxModes?.find((tax) => Number(tax.amount) === Number(line.tax))?.included
+        ? 'included'
+        : 'excluded')
+    const subtotal = sum(lines, (line) => quoteNet(line, modeOf(line))),
+      taxes = sum(lines, (line) => quoteTax(line, modeOf(line)))
     return html`<div data-crm-quote-editor=${key}>
       ${Stack({
         items: [
@@ -109,7 +121,7 @@ export const createSalesDialogs = ({ view, ds }) => {
                       ],
                     }),
                     Text({
-                      children: `${t('Thành tiền trước thuế', 'Net amount')}: ${fmt.money(quoteNet(line))}`,
+                      children: `${t('Thành tiền trước thuế', 'Net amount')}: ${fmt.money(quoteNet(line, modeOf(line)))}`,
                       variant: 'bodySm',
                       tone: 'muted',
                       numeric: true,
@@ -773,7 +785,13 @@ export const createSalesDialogs = ({ view, ds }) => {
           [
             k.field('lines', t('Sản phẩm', 'Products'), '', {
               span: 'full',
-              control: quoteEditor(k, key, initial, name),
+              control: quoteEditor(
+                k,
+                key,
+                initial,
+                name,
+                editing ? editing.taxPriceMode : model.taxPriceMode,
+              ),
             }),
             k.field('expires', t('Hiệu lực đến', 'Valid until'), editing?.expires ?? '', {
               type: 'date',
@@ -1042,9 +1060,18 @@ export const createSalesDialogs = ({ view, ds }) => {
           'member-save',
           t('Lưu thành viên', 'Save member'),
           [
-            k.choose('userId', t('Người dùng', 'User'), member?.userId ?? '', model.people, {
-              required: true,
-            }),
+            k.choose(
+              'userId',
+              t('Người dùng', 'User'),
+              member?.userId ?? '',
+              (model.memberCandidates ?? []).filter(
+                (person) =>
+                  person.id === member?.userId || !team.members.some((row) => row.userId === person.id),
+              ),
+              {
+                required: true,
+              },
+            ),
             k.field('capacity', t('Trọng số nhận việc', 'Assignment weight'), String(member?.capacity ?? 1), {
               type: 'number',
               min: 0,

@@ -4,7 +4,7 @@ import { postDelta } from '../loyalty/ledger.ts'
 import { randomUUID } from 'node:crypto'
 import { deleteFrom, eq, isDateText, type Ctx, type Row } from '@ketvietlab/ketjs'
 import { canonicalDecimalText, compareDecimals } from '../account/money.ts'
-import { companyKey, ours } from '../sale/scope.ts'
+import { companyKey, ours } from '../sale/shared/scope.ts'
 import { SaleRefused } from '../sale/functions/shared.ts'
 import { loyaltyTransaction } from './order-lifecycle.ts'
 

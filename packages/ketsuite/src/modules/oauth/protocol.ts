@@ -11,6 +11,8 @@ export type OidcDiscovery = {
   authorizationEndpoint: string
   tokenEndpoint: string
   jwksUri: string
+  /** The `userinfo_endpoint`, when the provider publishes one. */
+  userinfoEndpoint?: string
 }
 
 export type OidcProvider = {
@@ -28,6 +30,10 @@ export type OidcClaims = {
   emailVerified?: boolean
   name?: string
   preferredUsername?: string
+  /** OIDC `locale` (BCP 47), when the provider sends it. */
+  locale?: string
+  /** OIDC `zoneinfo` (an IANA time zone), when the provider sends it. */
+  zoneinfo?: string
   claims: Record<string, unknown>
 }
 
@@ -144,6 +150,9 @@ export async function discoverOidc(issuer: string, fetcher: Fetch = fetch): Prom
     authorizationEndpoint: authorizationEndpoint.toString(),
     tokenEndpoint: tokenEndpoint.toString(),
     jwksUri: jwksUri.toString(),
+    ...(document.userinfo_endpoint
+      ? { userinfoEndpoint: safeOidcUrl(String(document.userinfo_endpoint), 'userinfo_endpoint').toString() }
+      : {}),
   }
 }
 
@@ -309,13 +318,18 @@ const audienceIncludes = (audience: unknown, clientId: string): { matches: boole
   return { matches: audience.includes(clientId), multiple: audience.length > 1 }
 }
 
-export async function verifyOidcIdToken(
+/**
+ * The signature half of verifying a provider-signed JWT (an ID token or a JWT access token): size,
+ * shape, allowed algorithm, key id, the key in the provider's JWKS and the signature itself. The
+ * claims are returned with the signature proven but otherwise unchecked: the caller applies the
+ * rules of its own token kind.
+ */
+async function verifySignedJwt(
   token: string,
   discovery: OidcDiscovery,
-  provider: Pick<OidcProvider, 'clientId' | 'allowedAlgorithms'>,
-  input: { nonce?: string; nonceDigest?: string; now?: number },
-  fetcher: Fetch = fetch,
-): Promise<OidcClaims> {
+  provider: Pick<OidcProvider, 'allowedAlgorithms'>,
+  fetcher: Fetch,
+): Promise<JsonObject> {
   if (token.length > 64 * 1024) fail('oauth.error.idTokenInvalid', 'the ID token is too large')
   const parts = token.split('.')
   if (parts.length !== 3) fail('oauth.error.idTokenInvalid', 'the ID token is not a signed JWT')
@@ -366,6 +380,17 @@ export async function verifyOidcIdToken(
     fail('oauth.error.signatureInvalid', 'the ID token signature could not be verified')
   }
   if (!verified) fail('oauth.error.signatureInvalid', 'the ID token signature is invalid')
+  return claims
+}
+
+export async function verifyOidcIdToken(
+  token: string,
+  discovery: OidcDiscovery,
+  provider: Pick<OidcProvider, 'clientId' | 'allowedAlgorithms'>,
+  input: { nonce?: string; nonceDigest?: string; now?: number },
+  fetcher: Fetch = fetch,
+): Promise<OidcClaims> {
+  const claims = await verifySignedJwt(token, discovery, provider, fetcher)
 
   if (claims.iss !== discovery.issuer)
     fail('oauth.error.issuerMismatch', 'the ID token issuer does not match')
@@ -403,7 +428,106 @@ export async function verifyOidcIdToken(
     ...(typeof claims.preferred_username === 'string'
       ? { preferredUsername: claims.preferred_username }
       : {}),
+    ...(typeof claims.locale === 'string' ? { locale: claims.locale } : {}),
+    ...(typeof claims.zoneinfo === 'string' ? { zoneinfo: claims.zoneinfo } : {}),
     claims,
+  }
+}
+
+export type OidcAccessTokenClaims = {
+  issuer: string
+  subject: string
+  audience: string[]
+  /** The OAuth client the token was issued to (`client_id` or `azp`), when the token names one. */
+  clientId?: string
+  expiresAt: number
+  claims: Record<string, unknown>
+}
+
+/**
+ * Verify a JWT access token a client presents to this server as a bearer credential: the signature
+ * against the provider's JWKS, the issuer, that `audience` is among the token's audiences, that a
+ * client the token names is `clientId`, the expiry and the issue time. An opaque token (not a JWT)
+ * is refused. The identity key is issuer + `sub`; no claim here is an email.
+ */
+export async function verifyOidcAccessToken(
+  token: string,
+  discovery: OidcDiscovery,
+  provider: Pick<OidcProvider, 'allowedAlgorithms'> & { audience: string; clientId: string },
+  input: { now?: number } = {},
+  fetcher: Fetch = fetch,
+): Promise<OidcAccessTokenClaims> {
+  const claims = await verifySignedJwt(token, discovery, provider, fetcher)
+  if (claims.iss !== discovery.issuer)
+    fail('oauth.error.issuerMismatch', 'the access token issuer does not match')
+  if (!audienceIncludes(claims.aud, provider.audience).matches)
+    fail('oauth.error.audienceMismatch', 'the access token audience does not match')
+  // An ID token is addressed to the client (its `aud` is the client id) and is not a bearer credential:
+  // it carries the login's `nonce` and the `at_hash`/`c_hash` that bind it to the code or token it came with.
+  for (const claim of ['nonce', 'at_hash', 'c_hash'] as const)
+    if (claims[claim] !== undefined)
+      fail('oauth.error.tokenTypeInvalid', 'an ID token is not an access token')
+  for (const claim of ['client_id', 'azp'] as const)
+    if (claims[claim] !== undefined && claims[claim] !== provider.clientId)
+      fail('oauth.error.authorizedPartyMismatch', `the access token ${claim} does not match`)
+  if (
+    typeof claims.sub !== 'string' ||
+    !claims.sub ||
+    Buffer.byteLength(claims.sub) > 255 ||
+    !/^[\x20-\x7e]+$/.test(claims.sub)
+  )
+    fail('oauth.error.subjectInvalid', 'the access token subject is not a valid OIDC subject')
+  const now = Math.floor((input.now ?? Date.now()) / 1000)
+  if (typeof claims.exp !== 'number' || !Number.isFinite(claims.exp) || claims.exp < now - CLOCK_SKEW_SECONDS)
+    fail('oauth.error.idTokenExpired', 'the access token has expired')
+  if (typeof claims.iat !== 'number' || !Number.isFinite(claims.iat) || claims.iat > now + CLOCK_SKEW_SECONDS)
+    fail('oauth.error.idTokenTime', 'the access token issue time is invalid')
+  if (
+    claims.nbf !== undefined &&
+    (typeof claims.nbf !== 'number' || !Number.isFinite(claims.nbf) || claims.nbf > now + CLOCK_SKEW_SECONDS)
+  )
+    fail('oauth.error.idTokenTime', 'the access token is not valid yet')
+  return {
+    issuer: String(claims.iss),
+    subject: String(claims.sub),
+    audience: Array.isArray(claims.aud) ? (claims.aud as string[]) : [String(claims.aud)],
+    ...(typeof (claims.client_id ?? claims.azp) === 'string'
+      ? { clientId: String(claims.client_id ?? claims.azp) }
+      : {}),
+    expiresAt: Number(claims.exp),
+    claims,
+  }
+}
+
+/**
+ * The profile the provider holds for an access token's subject (`userinfo`), read only to create a
+ * customer's first account. The answer counts only when its `sub` is the token's own.
+ */
+export async function fetchOidcUserinfo(
+  accessToken: string,
+  discovery: OidcDiscovery,
+  subject: string,
+  fetcher: Fetch = fetch,
+): Promise<Omit<OidcClaims, 'issuer' | 'subject' | 'claims'>> {
+  if (!discovery.userinfoEndpoint)
+    return fail('oauth.error.discoveryInvalid', 'the provider has no userinfo endpoint')
+  const response = await fetched(
+    safeOidcUrl(discovery.userinfoEndpoint, 'userinfo_endpoint'),
+    { headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` } },
+    'oauth.error.providerUnavailable',
+    fetcher,
+  )
+  const document = await json(response, 'oauth.error.discoveryInvalid')
+  if (document.sub !== subject) fail('oauth.error.subjectInvalid', 'userinfo answers for another subject')
+  return {
+    ...(typeof document.email === 'string' ? { email: document.email } : {}),
+    ...(typeof document.email_verified === 'boolean' ? { emailVerified: document.email_verified } : {}),
+    ...(typeof document.name === 'string' ? { name: document.name } : {}),
+    ...(typeof document.preferred_username === 'string'
+      ? { preferredUsername: document.preferred_username }
+      : {}),
+    ...(typeof document.locale === 'string' ? { locale: document.locale } : {}),
+    ...(typeof document.zoneinfo === 'string' ? { zoneinfo: document.zoneinfo } : {}),
   }
 }
 

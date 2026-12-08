@@ -83,7 +83,10 @@ export const saveRoomHandler: FnSpec['handler'] = (ctx: Ctx, raw) =>
     const property = await record(tx, 'hospitality_core.Property', args.propertyId)
     if (!property || property.active !== true) errors.push(issue('propertyId', 'property_archived'))
     if (type && Number(args.capacity) > Number(type.maxAdults) + Number(type.maxChildren))
-      errors.push(issue('capacity', 'capacity'))
+      errors.push({
+        ...issue('capacity', 'capacity', { max: Number(type.maxAdults) + Number(type.maxChildren) }),
+        messageKey: 'hospitality_core.validation.capacity_exceeds_room_type',
+      })
     if (!type) errors.push(issue('roomTypeId', 'room_type_missing'))
     else if (type.propertyId !== args.propertyId) errors.push(issue('roomTypeId', 'property_mismatch'))
     if (!buildingId) errors.push(issue('buildingId', 'required'))

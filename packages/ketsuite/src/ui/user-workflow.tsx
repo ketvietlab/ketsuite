@@ -10,7 +10,7 @@ import {
   Stack,
   StagePath,
   Surface,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 

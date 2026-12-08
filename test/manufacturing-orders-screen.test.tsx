@@ -64,8 +64,8 @@ test('manufacturing orders list: ListPage is list-only and keeps localized workf
     ),
   )
 
-  assert.match(html, /data-ui="ket-table"/)
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
+  assert.match(html, /data-ui="faifo-table"/)
+  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="faifo-table"'))
   assert.match(html, /data-ui="list-page"/)
   assert.equal(html.match(/data-ui="list-page-actions"/g)?.length, 1)
   const headerStart = html.indexOf('data-ui="list-page-header"')

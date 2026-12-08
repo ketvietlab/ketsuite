@@ -1,3 +1,4 @@
+import { openingInventoryFunctions } from './opening-inventory.ts'
 import { receiptLotFunctions } from './receipt-lots.ts'
 import { orderpointFunctions } from './orderpoints.ts'
 import type { FnSpec } from '@ketvietlab/ketjs'
@@ -15,6 +16,7 @@ import { analysisFunctions } from './analysis.ts'
 import { revaluationFunctions } from './revaluation.ts'
 import { landedCostFunctions } from './landed-costs.ts'
 import { deliveryFunctions } from './delivery.ts'
+import { shipmentClaimFunctions } from './shipment-claims.ts'
 import { returnFunctions } from './returns.ts'
 import { scrapFunctions } from './scraps.ts'
 import { countSettlementFunctions } from './count-settlement.ts'
@@ -22,6 +24,7 @@ import { countReportFunctions } from './count-report.ts'
 import { countFunctions } from './counts.ts'
 import { pickingLineFunctions } from './picking-lines.ts'
 import { pickingMoveFunctions } from './picking-moves.ts'
+import { allocationFunctions } from './allocations.ts'
 export function assembleStockFunctions(groups: readonly Record<string, FnSpec>[]): Record<string, FnSpec> {
   const functions: Record<string, FnSpec> = {}
   for (const group of groups)
@@ -40,6 +43,7 @@ export const functions = assembleStockFunctions([
   pickingsFunctions,
   movesFunctions,
   inventoryFunctions,
+  openingInventoryFunctions,
   availabilityFunctions,
   orderpointFunctions,
   receiptLotFunctions,
@@ -48,6 +52,7 @@ export const functions = assembleStockFunctions([
   revaluationFunctions,
   landedCostFunctions,
   deliveryFunctions,
+  shipmentClaimFunctions,
   returnFunctions,
   scrapFunctions,
   countFunctions,
@@ -55,5 +60,6 @@ export const functions = assembleStockFunctions([
   countSettlementFunctions,
   pickingLineFunctions,
   pickingMoveFunctions,
+  allocationFunctions,
 ])
 export * from '../types.ts'

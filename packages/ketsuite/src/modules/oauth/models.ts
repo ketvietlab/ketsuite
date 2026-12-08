@@ -45,6 +45,8 @@ export const models: Record<string, ModelDef> = {
       email: 'text?',
       displayName: 'text?',
       preferredUsername: 'text?',
+      /** The provider's `email_verified` at the last sign-in; null when it never said. */
+      emailVerified: 'bool?',
       lastLoginAt: 'datetime?',
       createdAt: 'datetime',
       updatedAt: 'datetime',

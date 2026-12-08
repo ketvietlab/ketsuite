@@ -1,12 +1,12 @@
 ---
-title: Collection KetTable migration
+title: Collection FaifoTable migration
 description: Scope and compatibility boundaries for Product-format collection tables.
 ---
 
-# Collection KetTable migration
+# Collection FaifoTable migration
 
 Collection pages follow the application shell, navigation context, title with primary and collection
-actions, real query controls and table tools, and KetTable. The public server `KetTable` and interactive Product/Partner islands share one grid
+actions, real query controls and table tools, and FaifoTable. The public server `FaifoTable` and interactive Product/Partner islands share one grid
 renderer and stylesheet. Server cells retain existing links, native forms and decimal text; callbacks
 are never serialized. Existing filter, sort, group, paging and optional-column URLs remain authoritative.
 This migration covers 77 primary collection screens. Product and Partner retain their existing islands
@@ -21,7 +21,7 @@ such as period closing stay in their disclosure/body compatibility boundary.
 
 | Area | Primary collection screens |
 | --- | --- |
-| Product / Partner | Existing KetTable catalogues; shared operational layout order |
+| Product / Partner | Existing FaifoTable catalogues; shared operational layout order |
 | CRM | Cases, activity planner, leaderboard, configuration catalogues |
 | Flow | Projects, cross-project issues, project issues, all pages, all epics, sprints |
 | HR | Employees, leaves |
@@ -45,7 +45,7 @@ explicit visible fields and preserve locale and other filter parameters. Existin
 their query implementations. Table rows never perform data access, history mutation or browser work.
 
 The application shell progressively enhances native server-table selection and keyboard row
-navigation. Island-table selection retains its own controller; the shell only handles KetTable roots
+navigation. Island-table selection retains its own controller; the shell only handles FaifoTable roots
 marked `data-server="true"`. Captions, sort state, group expansion, external form names, empty states
 and narrow-screen labels remain part of the public contract.
 

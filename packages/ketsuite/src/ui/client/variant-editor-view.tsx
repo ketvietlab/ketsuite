@@ -42,11 +42,11 @@ import {
   Section,
   Select,
   TextField,
-} from '@ketvietlab/design-system'
-import type { LightboxLabels, RelationSelectLabels } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { LightboxLabels, RelationSelectLabels } from 'faifo-design'
 import { icon } from '../icons.ts'
 import { productImageUrl } from './product-image.ts'
-import { callRecordFunction } from './record-modal.tsx'
+import { callRecordFunction } from './record-runtime.tsx'
 import { createVariantAttributeForm } from './variant-attribute-create.tsx'
 
 export type VariantEditorValue = { valueId: string; name: string; priceExtra: string }
@@ -90,7 +90,7 @@ export type VariantEditorSetup = {
 
 export type VariantEditorProps = {
   id: string
-  /** The record kind announced in `ket:records-changed` after a save. */
+  /** The record kind announced in `faifo:records-changed` after a save. */
   kind: string
   setup: VariantEditorSetup
   editable: boolean
@@ -536,7 +536,7 @@ export function createVariantEditorView(props: VariantEditorProps): IslandContro
         ...row.images.filter((image) => image !== previous),
       ])
       document.dispatchEvent(
-        new CustomEvent('ket:records-changed', { detail: { kind: props.kind, ids: [saved.templateId] } }),
+        new CustomEvent('faifo:records-changed', { detail: { kind: props.kind, ids: [saved.templateId] } }),
       )
     } catch (error) {
       problem.set(error instanceof Error ? error.message : t('imageFailed'))
@@ -638,7 +638,7 @@ export function createVariantEditorView(props: VariantEditorProps): IslandContro
     reset()
     notice.set(t('saved', { created: result.value.created ?? 0, archived: result.value.archived ?? 0 }))
     document.dispatchEvent(
-      new CustomEvent('ket:records-changed', { detail: { kind: props.kind, ids: [saved.templateId] } }),
+      new CustomEvent('faifo:records-changed', { detail: { kind: props.kind, ids: [saved.templateId] } }),
     )
   }
 

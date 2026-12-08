@@ -76,11 +76,11 @@ test('stock locations list: keeps hierarchy, columns, search and pager in ListPa
     ),
   )
 
-  assert.match(html, /data-ui="ket-table"/)
+  assert.match(html, /data-ui="faifo-table"/)
   assert.match(html, /data-col="parentLocation"[\s\S]*?Kho trung tâm/)
   assert.match(html, /data-col="productCount"[\s\S]*?7/)
 
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
+  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="faifo-table"'))
   assert.equal(html.match(/data-ui="list-page-title"/g)?.length, 1)
   assert.doesNotMatch(html, /data-ui="topbar"/)
   assert.match(html, /data-ui="list-page-actions"[\s\S]*?href="\/admin\/stock\/locations\/new\?lang=vi"/)
@@ -91,7 +91,7 @@ test('stock locations list: keeps hierarchy, columns, search and pager in ListPa
   assert.match(html, /Kho trung tâm \/ Tồn kho \/ Kệ A-01/)
   assert.match(html, /data-col="usage"[\s\S]*?Nội bộ/)
   assert.match(html, /data-col="warehouse"[\s\S]*?Kho trung tâm/)
-  assert.match(html, /data-ui="kt-row-select"[^>]*form="stock-location-bulk"/)
+  assert.match(html, /data-ui="ft-row-select"[^>]*form="stock-location-bulk"/)
   assert.doesNotMatch(html, /location-create-form/)
   // K10: the screen's guide says each warehouse has its own vendor, customer, scrap and adjustment locations.
   assert.match(html, /id="stock-locations-help"/)

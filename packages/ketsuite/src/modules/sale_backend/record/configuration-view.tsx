@@ -1,8 +1,8 @@
-import { ActionGroup, AppSwitcherHelp, Button, Stack, Surface, Text } from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { createRecordPage, type RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { RecordCloseTrigger, RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { ActionGroup, AppSwitcherHelp, Button, Stack, Surface, Text } from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import { createRecordPage, type RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { RecordCloseTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 import { SalesConfigurationHelp } from '../screens/configuration-help.tsx'
 
@@ -12,16 +12,13 @@ type Data = {
     requireProduct: boolean
     saleWarnings: boolean
     quotationValidityDays: number | null
-    onlineSignature: boolean
-    onlinePayment: boolean
-    prepaymentPercent: string | null
     lockConfirmed: boolean
     goodsInvoicePolicy: 'order' | 'delivery'
   }
   save: boolean
   lang: 'vi' | 'en'
 }
-type Context = Parameters<NonNullable<RecordModalDefinition<Data>['body']>>[0]
+type Context = Parameters<NonNullable<RecordDefinition<Data>['body']>>[0]
 const t = (c: Context, key: string) => c.t(`sale_backend.configuration.${key}`)
 const check = (c: Context, name: keyof Data['record'], label: string, help?: string): FieldProps => ({
   id: `sale-configuration-${name}`,
@@ -40,9 +37,9 @@ const save = (c: Context) =>
     : []
 const flag = (form: FormData, name: string) => form.get(name) === '1'
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
-export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
+export const salesConfigurationDefinition: RecordDefinition<Data> = {
   kind: 'sale.configuration',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: { route: () => `/admin/sales/configuration/context?lang=${lang()}`, query: ['company', 'branch'] },
   title: (c) => c.t('sale_backend.configuration.title'),
   pageActions: (c) => (
@@ -61,7 +58,7 @@ export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
       items={[
         <Surface
           body={
-            <RecordModalForm
+            <RecordFieldForm
               id="sale-configuration-form"
               kind={c.kind}
               command="save"
@@ -76,11 +73,12 @@ export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
             />
           }
         />,
-        // What a new quotation asks for (D20).
+        // What a new quotation asks for (D20). Online signature and payment wait for the customer portal
+        // (#1672): their fields stay off this form, and leaving them out of the save keeps their stored values.
         <Surface
           title={t(c, 'quotations')}
           body={
-            <RecordModalForm
+            <RecordFieldForm
               id="sale-configuration-quotations"
               kind={c.kind}
               command="saveQuotations"
@@ -99,22 +97,6 @@ export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
                   error: c.fieldError('quotationValidityDays'),
                   disabled: c.busy || !c.data.save,
                 },
-                check(c, 'onlineSignature', 'signature'),
-                check(c, 'onlinePayment', 'payment'),
-                {
-                  id: 'sale-configuration-prepaymentPercent',
-                  name: 'prepaymentPercent',
-                  type: 'number',
-                  min: 0,
-                  max: 100,
-                  step: '0.01',
-                  inputMode: 'decimal',
-                  label: t(c, 'prepayment'),
-                  help: t(c, 'prepaymentHint'),
-                  value: c.draft('prepaymentPercent', String(c.data.record.prepaymentPercent ?? '')),
-                  error: c.fieldError('prepaymentPercent'),
-                  disabled: c.busy || !c.data.save,
-                },
               ]}
               body={<Text>{t(c, 'newOnly')}</Text>}
               actions={save(c)}
@@ -125,7 +107,7 @@ export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
         <Surface
           title={t(c, 'orders')}
           body={
-            <RecordModalForm
+            <RecordFieldForm
               id="sale-configuration-orders"
               kind={c.kind}
               command="saveOrders"
@@ -169,9 +151,6 @@ export const salesConfigurationDefinition: RecordModalDefinition<Data> = {
         quotationValidityDays: String(form.get('quotationValidityDays') ?? '').trim()
           ? Number(form.get('quotationValidityDays'))
           : null,
-        onlineSignature: flag(form, 'onlineSignature'),
-        onlinePayment: flag(form, 'onlinePayment'),
-        prepaymentPercent: String(form.get('prepaymentPercent') ?? '').trim() || null,
         expectedRevision: c.data.record.revision,
       }),
       after: 'reload',

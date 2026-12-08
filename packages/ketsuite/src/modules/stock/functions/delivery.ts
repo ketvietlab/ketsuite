@@ -1,19 +1,27 @@
+import {
+  payShipmentFreightHandler,
+  partialDeliveryHandler,
+  changeShipmentCodModeHandler,
+  postShipmentCustody,
+  COD_MODES,
+} from '../cod-custody.ts'
+import { COLLECTION_EFFECTS, COLLECTION_READ_EFFECTS } from '../../sale/collection/collections-functions.ts'
+import { collectionCommand } from '../../sale/collection/ledger.ts'
+import { collectionSignature, collectionAmount, fundOf } from '../../sale/collection/collections.ts'
+import { collectionTotals } from '../../sale/collection/collections.ts'
+import { checkRecipient, recipientDivisions, RECIPIENT_FIELDS, RECIPIENT_INPUT } from '../recipient.ts'
 import { randomUUID } from 'node:crypto'
 import { and, defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
 import { minorText } from '../../account/money.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'
-import {
-  moneyMinor,
-  postStockEntry,
-  scaleFor,
-  share,
-  stockJournalSetting,
-  VALUATION_EFFECTS,
-} from '../valuation.ts'
-import { completePickingHandler, pickingsFunctions } from './pickings.ts'
+import { moneyMinor, postStockEntry, scaleFor, stockJournalSetting, VALUATION_EFFECTS } from '../valuation.ts'
+import { completeDeliveryBelowZero, completePickingHandler, pickingsFunctions } from './pickings.ts'
+import { trackingOf } from '../stock-ledger.ts'
+import { carrierCollects, carryingFee, collectionFee, hundredths } from '../shipment-fees.ts'
 import { createReturnHandler, returnFunctions } from './returns.ts'
+import { shipmentClaimsOf } from './shipment-claims.ts'
 
 /**
  * K7, K45–K49: shipping on the books. The company deals with its carriers itself: it keeps their rates,
@@ -78,23 +86,10 @@ const nameOf = async (ctx: Ctx, model: string, id: unknown) =>
 
 // ---------------------------------------------------------------------------------------------- what it costs
 
-/** A parcel's weight in hundredths of a kilogram, from its text ("1.25"). */
-const hundredths = (weight: unknown) => {
-  const [whole, fraction = ''] = String(weight ?? '0').split('.')
-  return BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2))
-}
 const weightText = (value: bigint) =>
   `${value / 100n}${value % 100n ? `.${String(value % 100n).padStart(2, '0')}`.replace(/0$/, '') : ''}`
 
-/** What a carrier charges to carry a parcel (K46): its first kilogram, and each kilogram begun after it. */
-export const carryingFee = (carrier: Row, weight: unknown, scale: number) => {
-  const over = hundredths(weight) - 100n
-  const extra = over > 0n ? (over + 99n) / 100n : 0n
-  return moneyMinor(carrier.baseFee, scale) + extra * moneyMinor(carrier.extraKgFee, scale)
-}
-/** What a carrier charges to collect cash on delivery: its rate, a percentage, of the amount. */
-export const collectionFee = (carrier: Row, cod: bigint) =>
-  share(cod, moneyMinor(carrier.codFeeRate, 2), 10000n)
+export { carryingFee, collectionFee }
 
 // ---------------------------------------------------------------------------------------------- carriers
 
@@ -102,6 +97,14 @@ const carrierView = (carrier: Row): Row => ({
   ...carrier,
   state: carrier.active === false ? 'archived' : 'active',
 })
+
+export async function listRecipientDivisionsHandler(_ctx: Ctx, args: Row) {
+  return recipientDivisions(
+    args.province as string | undefined,
+    String(args.search ?? ''),
+    Number(args.limit ?? 100),
+  )
+}
 
 export async function listCarriersHandler(ctx: Ctx, args: Row = {}) {
   const currency = await currencyOf(ctx)
@@ -162,7 +165,11 @@ export async function saveCarrierHandler(ctx: Ctx, args: Row) {
       // A company with no other default makes this one the default, whatever the form says.
       const isDefault = wasDefault || !others.some((row) => row.isDefault) || args.isDefault === true
       if (isDefault && !active) throw refuse('isDefault', 'carrierDefaultArchived')
+      const codModes = args.codModes ?? existing?.codModes ?? ['carrier']
+      if (!Array.isArray(codModes) || !codModes.length || codModes.some((mode) => !COD_MODES.includes(mode)))
+        throw refuse('codModes', 'carrierManagementUnavailable')
       const values = {
+        codModes: [...new Set(codModes)],
         code,
         name,
         ...fees,
@@ -261,6 +268,48 @@ const fullyHeld = (moves: Row[]) => {
 }
 
 /**
+ * Whether a delivery may be handed over short, its source going below zero (owner 22-11-2026). A trusted
+ * policy the deployment composes through `stockWithHandOverBelowZero`, never a request flag: Stock on its
+ * own says no to every delivery.
+ */
+export type HandOverBelowZero = (ctx: Ctx, picking: Row) => Promise<boolean>
+type HandOverPolicy = { belowZero?: HandOverBelowZero }
+
+/** Moves a short hand-over may complete: confirmed and waiting on stock, not on another transfer. */
+const SHORT_MOVE = ['confirmed', 'partially_available']
+
+/**
+ * A delivery not fully held that the policy lets go below zero, through the one path M11 has: every good
+ * not held is of a product without lots and leaves an owned location. A lot-tracked good still waits to be
+ * held, as M11 refuses it for production.
+ */
+async function shortAllowed(ctx: Ctx, picking: Row, moves: Row[], policy: HandOverPolicy) {
+  if (!policy.belowZero) return false
+  const live = moves.filter((move) => move.state !== 'cancel')
+  if (!live.length) return false
+  for (const move of live) {
+    if (move.state === 'assigned' || move.state === 'done') continue
+    if (!SHORT_MOVE.includes(String(move.state))) return false
+    if ((await trackingOf(ctx, move.productId)) !== 'none') return false
+    const source = (await ours(ctx, 'stock.Location', { id: move.locationId }))[0]
+    if (source?.usage !== 'internal') return false
+  }
+  return policy.belowZero(ctx, picking)
+}
+
+/** What deciding a short hand-over reads, on top of the policy's own reads. */
+export const SHORT_HAND_OVER_EFFECTS = [
+  'read:stock.Move',
+  'read:stock.Location',
+  'read:product.Product',
+  'read:product.Template',
+]
+
+/** Ready to hand over: every good held, or what is not may go below zero. */
+const readyToHandOver = async (ctx: Ctx, picking: Row, moves: Row[], policy: HandOverPolicy) =>
+  fullyHeld(moves) || (await shortAllowed(ctx, picking, moves, policy))
+
+/**
  * The sales order a delivery serves, read only where sales is installed: what it totals and whether it is
  * paid on delivery (every line of its payment term due at once).
  */
@@ -276,6 +325,7 @@ async function orderOf(ctx: Ctx, moves: Row[], scale: number) {
   return {
     id: String(order.id),
     name: String(order.name),
+    shippingAddressId: order.shippingAddressId,
     total: moneyMinor(order.amountTotal, scale),
     onDelivery:
       terms.length > 0 &&
@@ -294,7 +344,12 @@ async function codLimit(
   scale: number,
 ) {
   if (!order) return moneyMinor(MAX_COD, scale)
-  let left = order.total
+  const salesOrder = ctx.manifest.models['sale.Collection']
+    ? (await ours(ctx, 'sale.Order', { id: order.id }))[0]
+    : null
+  let left = salesOrder
+    ? moneyMinor((await collectionTotals(ctx, salesOrder, true)).remaining, scale)
+    : order.total
   for (const row of await ours(ctx, 'stock.Shipment', { saleOrderId: order.id }))
     if (row.state !== 'cancel' && row.id !== except) left -= moneyMinor(row.cod, scale)
   return left > 0n ? left : 0n
@@ -332,21 +387,88 @@ async function nextShipmentName(ctx: Ctx, warehouse: Row) {
   return `${prefix}${String(last + 1).padStart(4, '0')}`
 }
 
-/** A new draft parcel of a delivery: the default carrier, a kilogram, and what its order collects. */
+/**
+ * What a new draft parcel of a delivery starts with: the default carrier, or the one chosen, a kilogram, what
+ * its order collects, the COD mode the company prefers as that carrier takes it, and the customer's delivery
+ * address. A delivery that no longer waits, or has a parcel, takes none.
+ */
+async function shipmentDefaults(
+  ctx: Ctx,
+  delivery: Awaited<ReturnType<typeof deliveryFor>>,
+  scale: number,
+  carrierId?: unknown,
+) {
+  const { picking, order } = delivery
+  if (!OPEN_PICKING.includes(String(picking.state))) throw refuse('pickingId', 'shipmentPickingClosed')
+  const open = (await ours(ctx, 'stock.Shipment', { openPickingId: picking.id }))[0]
+  if (open) throw refuse('pickingId', 'shipmentHasParcel')
+  const carrier = carrierId ? await activeCarrier(ctx, carrierId) : await defaultCarrier(ctx)
+  if (!carrier) throw refuse('carrierId', 'shipmentCarrier')
+  const cod = order?.onDelivery ? await codLimit(ctx, order, null, scale) : 0n
+  const policy = ctx.manifest.models['sale.CollectionPolicy']
+    ? (await ours(ctx, 'sale.CollectionPolicy'))[0]
+    : null
+  const preferred = String(policy?.codMode ?? 'carrier')
+  const codMode = codModeFor(carrier, preferred)
+  const partner =
+    picking.partnerId && ctx.manifest.models['partner.Partner']
+      ? (await ctx.db.select('partner.Partner', { id: picking.partnerId }))[0]
+      : undefined
+  const addresses =
+    partner && ctx.manifest.models['partner.Address']
+      ? await ctx.db.select('partner.Address', { partnerId: partner.id })
+      : []
+  const defaults =
+    partner && ctx.manifest.models['partner.AddressDefault']
+      ? await ctx.db.select('partner.AddressDefault', { partnerId: partner.id, use: 'delivery' })
+      : []
+  const address =
+    addresses.find((row) => row.id === order?.shippingAddressId) ??
+    addresses.find((row) => row.id === defaults[0]?.addressId) ??
+    addresses.find((row) => row.use === 'delivery') ??
+    addresses[0]
+  const commune =
+    address?.divisionId && ctx.manifest.models['address.Division']
+      ? (await ctx.db.select('address.Division', { id: address.divisionId }))[0]
+      : undefined
+  const province = commune?.parentId
+    ? (await ctx.db.select('address.Division', { id: commune.parentId }))[0]
+    : undefined
+  return {
+    carrier,
+    preferred,
+    values: {
+      codMode,
+      recipientName: (partner?.name as string | undefined) ?? null,
+      recipientPhone: (partner?.phone as string | undefined) ?? null,
+      recipientProvince: (province?.code as string | undefined) ?? null,
+      recipientCommune: (commune?.code as string | undefined) ?? null,
+      recipientStreet: (address?.street1 as string | undefined) ?? null,
+      carrierId: carrier.id,
+      weight: '1',
+      cod: minorText(cod, scale),
+    },
+  }
+}
+
+/** How a carrier collects a parcel's cash: the company's way when it does it, else its first. */
+const codModeFor = (carrier: Row, preferred: string) => {
+  const modes = Array.isArray(carrier.codModes) ? carrier.codModes.map(String) : ['carrier']
+  return modes.includes(preferred) ? preferred : (modes[0] ?? 'carrier')
+}
+
+/** A new draft parcel of a delivery, as `shipmentDefaults` starts it. */
 async function insertShipment(
   ctx: Ctx,
   id: string,
   delivery: Awaited<ReturnType<typeof deliveryFor>>,
   scale: number,
+  carrierId?: unknown,
 ) {
   const { picking, warehouse, order } = delivery
-  if (!OPEN_PICKING.includes(String(picking.state))) throw refuse('pickingId', 'shipmentPickingClosed')
-  const open = (await ours(ctx, 'stock.Shipment', { openPickingId: picking.id }))[0]
-  if (open) throw refuse('pickingId', 'shipmentHasParcel')
-  const carrier = await defaultCarrier(ctx)
-  if (!carrier) throw refuse('carrierId', 'shipmentCarrier')
-  const cod = order?.onDelivery ? await codLimit(ctx, order, null, scale) : 0n
+  const { values } = await shipmentDefaults(ctx, delivery, scale, carrierId)
   await ctx.db.insert('stock.Shipment', {
+    ...values,
     id,
     name: await nextShipmentName(ctx, warehouse),
     pickingId: picking.id,
@@ -354,9 +476,6 @@ async function insertShipment(
     warehouseId: warehouse.id,
     partnerId: picking.partnerId ?? null,
     saleOrderId: order?.id ?? null,
-    carrierId: carrier.id,
-    weight: '1',
-    cod: minorText(cod, scale),
     note: null,
     state: 'draft',
     trackingCode: null,
@@ -404,10 +523,14 @@ async function advance(ctx: Ctx, row: Row, patch: Row) {
   if (!matched(done)) throw refuse('id', 'deliveryChanged')
 }
 
-async function shipmentIn(ctx: Ctx, id: unknown, states: string[]) {
+async function shipmentIn(ctx: Ctx, id: unknown, states: string[], expectedRevision?: unknown) {
   const row = (await ours(ctx, 'stock.Shipment', { id }))[0]
   if (!row) throw refuse('id', 'shipmentMissing')
+  if (expectedRevision !== undefined && Number(expectedRevision) !== Number(row.revision))
+    throw refuse('expectedRevision', 'deliveryChanged')
   if (!states.includes(String(row.state))) throw refuse('id', 'shipmentState')
+  // #2338: a lost or damaged claim freezes the parcel; withdrawing it is the only way back to these steps.
+  if (row.claimId) throw refuse('id', 'shipmentClaimed')
   return row
 }
 
@@ -415,13 +538,13 @@ async function shipmentIn(ctx: Ctx, id: unknown, states: string[]) {
 const parcelFees = (row: Row, carrier: Row | undefined, scale: number) => {
   if (row.state !== 'draft')
     return {
-      shipping: moneyMinor(row.shippingFee, scale),
+      shipping: moneyMinor(row.shippingFee, scale) - moneyMinor(row.freightPaid, scale),
       cod: moneyMinor(row.codFee, scale),
     }
   return carrier
     ? {
         shipping: carryingFee(carrier, row.weight, scale),
-        cod: collectionFee(carrier, moneyMinor(row.cod, scale)),
+        cod: collectionFee(carrier, carrierCollects(row, scale)),
       }
     : { shipping: 0n, cod: 0n }
 }
@@ -475,7 +598,7 @@ export async function listShipmentsHandler(ctx: Ctx, args: Row = {}) {
 }
 
 /** A parcel's page (K46): its delivery, order, carrier and fees, the cash it collects and where that went. */
-export async function getShipmentHandler(ctx: Ctx, args: Row) {
+export async function getShipmentHandler(ctx: Ctx, args: Row, policy: HandOverPolicy = {}) {
   const row = (await ours(ctx, 'stock.Shipment', { id: args.id }))[0]
   if (!row) return null
   const scale = await scaleFor(ctx)
@@ -509,11 +632,19 @@ export async function getShipmentHandler(ctx: Ctx, args: Row) {
       cod: minorText(fees.cod, scale),
       total: minorText(fees.shipping + fees.cod, scale),
     },
+    returnLines: moves.map((move) => ({
+      id: move.id,
+      name: String(move.productId),
+      quantity: move.quantity,
+    })),
     codLimit: minorText(await codLimit(ctx, order, row.id, scale), scale),
     // Handing over waits for every good of the delivery to be held.
-    ready: Boolean(picking && (picking.state === 'done' || fullyHeld(moves))),
+    ready: Boolean(
+      picking && (picking.state === 'done' || (await readyToHandOver(ctx, picking, moves, policy))),
+    ),
     pickingOpen: Boolean(picking && OPEN_PICKING.includes(String(picking.state))),
     carriers: carriers.map((value) => ({ id: value.id, name: value.name, state: value.state })),
+    claims: ctx.manifest.models['storage.Attachment'] ? await shipmentClaimsOf(ctx, row.id) : [],
   }
 }
 
@@ -521,7 +652,7 @@ export async function getShipmentHandler(ctx: Ctx, args: Row) {
  * The delivery queue (K48): every open customer delivery not yet handed to a carrier, with its parcel. A row
  * with a parcel opens it; one without opens its delivery.
  */
-export async function listDispatchQueueHandler(ctx: Ctx, args: Row = {}) {
+export async function listDispatchQueueHandler(ctx: Ctx, args: Row = {}, policy: HandOverPolicy = {}) {
   const scale = await scaleFor(ctx)
   const currency = await currencyOf(ctx)
   const open = new Map(
@@ -544,7 +675,7 @@ export async function listDispatchQueueHandler(ctx: Ctx, args: Row = {}) {
       ? 'noShipment'
       : parcel.state === 'draft'
         ? 'toBook'
-        : fullyHeld(moves)
+        : (await readyToHandOver(ctx, picking, moves, policy))
           ? 'toHandOver'
           : 'waiting'
     rows.push({
@@ -644,10 +775,74 @@ export async function createShipmentHandler(ctx: Ctx, args: Row) {
           ? { ok: true, id: existing.id }
           : refusal('id', 'deliveryChanged')
       const scale = await scaleFor(tx)
-      await insertShipment(tx, String(args.id), await deliveryFor(tx, args.pickingId, scale), scale)
+      await insertShipment(
+        tx,
+        String(args.id),
+        await deliveryFor(tx, args.pickingId, scale),
+        scale,
+        args.carrierId,
+      )
+      // K48: made from the delivery's dialog, the parcel carries what was typed there, booked at once when
+      // asked, in the one transaction: a refusal leaves no parcel behind.
+      if (PARCEL_INPUT_KEYS.some((key) => args[key] !== undefined)) {
+        const row = await shipmentIn(tx, args.id, ['draft'])
+        if (args.book === true) await bookDraft(tx, row, args, scale)
+        else await saveDraft(tx, row, args, scale)
+      }
       return { ok: true, id: args.id }
     }),
   )
+}
+
+/**
+ * K48: what a delivery's new parcel would start with, and the carriers it may go with at their rates, so the
+ * delivery's page offers the parcel and quotes it as it is typed. Null when the delivery takes no new parcel.
+ */
+export async function getShipmentDraftHandler(ctx: Ctx, args: Row) {
+  try {
+    const scale = await scaleFor(ctx)
+    const delivery = await deliveryFor(ctx, args.pickingId, scale)
+    const { values, preferred } = await shipmentDefaults(ctx, delivery, scale)
+    const province = values.recipientProvince
+      ? (await recipientDivisions()).find((row) => row.id === values.recipientProvince)
+      : undefined
+    const commune =
+      values.recipientProvince && values.recipientCommune
+        ? (await recipientDivisions(values.recipientProvince, '', 1000)).find(
+            (row) => row.id === values.recipientCommune,
+          )
+        : undefined
+    const carriers = (await ours(ctx, 'stock.Carrier'))
+      .filter((row) => row.active !== false && row.management === 'tenant')
+      .sort(
+        (a, b) =>
+          Number(b.isDefault === true) - Number(a.isDefault === true) ||
+          String(a.name).localeCompare(String(b.name), 'vi'),
+      )
+    return {
+      ...values,
+      recipientProvinceName: province?.name ?? null,
+      recipientCommuneName: commune?.name ?? null,
+      codLimit: minorText(await codLimit(ctx, delivery.order, null, scale), scale),
+      currency: await currencyOf(ctx),
+      scale,
+      carriers: carriers.map((row) => ({
+        id: row.id,
+        code: row.code,
+        name: row.name,
+        baseFee: row.baseFee,
+        extraKgFee: row.extraKgFee,
+        codFeeRate: row.codFeeRate,
+        codModes: Array.isArray(row.codModes) ? row.codModes : ['carrier'],
+        // The way the parcel's cash is collected if it goes with this carrier.
+        codMode: codModeFor(row, preferred),
+        isDefault: row.isDefault === true,
+      })),
+    }
+  } catch (error) {
+    if (error instanceof DeliveryRefused) return null
+    throw error
+  }
 }
 
 /**
@@ -689,12 +884,24 @@ export async function saveShipmentHandler(ctx: Ctx, args: Row) {
   return run(() =>
     ctx.tx(async (tx) => {
       const scale = await scaleFor(tx)
-      const row = await shipmentIn(tx, args.id, ['draft'])
-      const { values } = await parcelValues(tx, row, args, scale)
-      await advance(tx, row, values)
+      const row = await shipmentIn(tx, args.id, ['draft'], args.expectedRevision)
+      await saveDraft(tx, row, args, scale)
       return { ok: true, id: row.id }
     }),
   )
+}
+
+/** What a draft parcel's page or its delivery's dialog types: carrier, weight, cash, note and recipient. */
+const PARCEL_INPUT_KEYS = ['carrierId', 'weight', 'cod', 'note', 'trackingCode', 'book', ...RECIPIENT_FIELDS]
+
+async function saveDraft(tx: Ctx, row: Row, args: Row, scale: number) {
+  const { values } = await parcelValues(tx, row, args, scale)
+  if (RECIPIENT_FIELDS.some((key) => args[key] !== undefined)) {
+    const recipient = await checkRecipient({ ...row, ...args })
+    if (recipient.errors.length) throw new DeliveryRefused({ ok: false, errors: recipient.errors })
+    Object.assign(values, recipient.values)
+  }
+  await advance(tx, row, values)
 }
 
 /**
@@ -711,41 +918,51 @@ export async function bookShipmentHandler(ctx: Ctx, args: Row) {
         (!args.trackingCode || row.trackingCode === String(args.trackingCode).trim())
       )
         return { ok: true, id: row.id }
-      const draft = await shipmentIn(tx, args.id, ['draft'])
-      const { carrier, values } = await parcelValues(tx, draft, args, scale)
-      const picking = (await ours(tx, 'stock.Picking', { id: draft.pickingId }))[0]
-      if (!picking || !OPEN_PICKING.includes(String(picking.state)))
-        throw refuse('id', 'shipmentPickingClosed')
-      const today = await companyCivilDate(tx)
-      const others = (await ours(tx, 'stock.Shipment', { carrierId: carrier.id })).filter(
-        (other) => other.id !== draft.id && other.state !== 'cancel',
-      )
-      let trackingCode = String(args.trackingCode ?? '')
-        .trim()
-        .toUpperCase()
-      if (trackingCode) {
-        if (!/^[A-Z0-9-]{4,40}$/.test(trackingCode)) throw refuse('trackingCode', 'shipmentTrackingInvalid')
-        if (others.some((other) => other.trackingCode === trackingCode))
-          throw refuse('trackingCode', 'shipmentTrackingTaken')
-      } else {
-        const prefix = `${String(carrier.code)}${today.slice(0, 4)}`
-        let last = 0
-        for (const other of await ours(tx, 'stock.Shipment', { carrierId: carrier.id }))
-          if (String(other.trackingCode ?? '').startsWith(prefix))
-            last = Math.max(last, Number(String(other.trackingCode).slice(prefix.length)) || 0)
-        trackingCode = `${prefix}${String(last + 1).padStart(5, '0')}`
-      }
-      await advance(tx, draft, {
-        ...values,
-        state: 'booked',
-        bookedDate: today,
-        trackingCode,
-        shippingFee: minorText(carryingFee(carrier, values.weight, scale), scale),
-        codFee: minorText(collectionFee(carrier, moneyMinor(values.cod, scale)), scale),
-      })
+      const draft = await shipmentIn(tx, args.id, ['draft'], args.expectedRevision)
+      await bookDraft(tx, draft, args, scale)
       return { ok: true, id: draft.id }
     }),
   )
+}
+
+/**
+ * Books a draft with its carrier (K46) while its delivery is open: the code the carrier gave (or the next of
+ * the carrier's own), and the fees its rates charge now, fixed from here.
+ */
+async function bookDraft(tx: Ctx, draft: Row, args: Row, scale: number) {
+  const { carrier, values } = await parcelValues(tx, draft, args, scale)
+  const recipient = await checkRecipient({ ...draft, ...args })
+  if (recipient.errors.length) throw new DeliveryRefused({ ok: false, errors: recipient.errors })
+  Object.assign(values, recipient.values)
+  const picking = (await ours(tx, 'stock.Picking', { id: draft.pickingId }))[0]
+  if (!picking || !OPEN_PICKING.includes(String(picking.state))) throw refuse('id', 'shipmentPickingClosed')
+  const today = await companyCivilDate(tx)
+  const others = (await ours(tx, 'stock.Shipment', { carrierId: carrier.id })).filter(
+    (other) => other.id !== draft.id && other.state !== 'cancel',
+  )
+  let trackingCode = String(args.trackingCode ?? '')
+    .trim()
+    .toUpperCase()
+  if (trackingCode) {
+    if (!/^[A-Z0-9-]{4,40}$/.test(trackingCode)) throw refuse('trackingCode', 'shipmentTrackingInvalid')
+    if (others.some((other) => other.trackingCode === trackingCode))
+      throw refuse('trackingCode', 'shipmentTrackingTaken')
+  } else {
+    const prefix = `${String(carrier.code)}${today.slice(0, 4)}`
+    let last = 0
+    for (const other of await ours(tx, 'stock.Shipment', { carrierId: carrier.id }))
+      if (String(other.trackingCode ?? '').startsWith(prefix))
+        last = Math.max(last, Number(String(other.trackingCode).slice(prefix.length)) || 0)
+    trackingCode = `${prefix}${String(last + 1).padStart(5, '0')}`
+  }
+  await advance(tx, draft, {
+    ...values,
+    state: 'booked',
+    bookedDate: today,
+    trackingCode,
+    shippingFee: minorText(carryingFee(carrier, values.weight, scale), scale),
+    codFee: minorText(collectionFee(carrier, carrierCollects({ ...draft, ...values }, scale)), scale),
+  })
 }
 
 /**
@@ -753,28 +970,174 @@ export async function bookShipmentHandler(ctx: Ctx, args: Row) {
  * its order counts it delivered. Completing commits on its own, so a retry finds the delivery done and only
  * moves the parcel on.
  */
-export async function handOverShipmentHandler(ctx: Ctx, args: Row) {
+export async function handOverShipmentHandler(
+  ctx: Ctx,
+  args: Row,
+  options: { inTransaction?: boolean } & HandOverPolicy = {},
+): Promise<Row> {
   return run(async () => {
     const row = (await ours(ctx, 'stock.Shipment', { id: args.id }))[0]
     if (row?.state === 'shipping' && row.handedDate) return { ok: true, id: row.id }
-    const booked = await shipmentIn(ctx, args.id, ['booked'])
+    const booked = await shipmentIn(ctx, args.id, ['booked'], args.expectedRevision)
+    if (booked.codMode && booked.codMode !== 'carrier' && !booked.collectionFundId)
+      return { ok: false, errors: [{ field: 'collectionFundId', messageKey: 'sale.collection.error.fund' }] }
+    // Always take the company collection gate before picking locks, including standalone
+    // handover. A refusal must roll back stock completion together with the cash entry.
+    if (booked.collectionFundId && !options.inTransaction) {
+      return collectionCommand(ctx, async (tx) => {
+        const result = await handOverShipmentHandler(tx, args, { ...options, inTransaction: true })
+        if (result.ok !== true) throw new DeliveryRefused(result)
+        return result
+      })
+    }
     const picking = (await ours(ctx, 'stock.Picking', { id: booked.pickingId }))[0]
     if (!picking || picking.state === 'cancel') throw refuse('id', 'shipmentNotReady')
     if (picking.state !== 'done') {
-      if (!fullyHeld(await ours(ctx, 'stock.Move', { pickingId: picking.id })))
-        throw refuse('id', 'shipmentNotReady')
-      const completed = (await completePickingHandler(ctx, { id: picking.id })) as Row
+      const moves = await ours(ctx, 'stock.Move', { pickingId: picking.id })
+      const inTransaction = { inTransaction: options.inTransaction }
+      let completed: Row
+      if (fullyHeld(moves))
+        completed = (await completePickingHandler(ctx, { id: picking.id }, inTransaction)) as Row
+      // Short of stock, only the policy's deliveries complete, below zero through M11's one path.
+      else if (await shortAllowed(ctx, picking, moves, options))
+        completed = await completeDeliveryBelowZero(ctx, picking.id, inTransaction)
+      else throw refuse('id', 'shipmentNotReady')
       if (completed.ok !== true) return completed
     }
+    const finish = async (tx: Ctx) => {
+      const current = await shipmentIn(tx, args.id, ['booked'])
+      const custody = await postShipmentCustody(tx, current, 'shipping')
+      await advance(tx, current, {
+        state: 'shipping',
+        handedDate: await companyCivilDate(tx),
+        attempts: 1,
+        ...custody,
+      })
+      return { ok: true, id: current.id }
+    }
+    if (booked.collectionFundId) return finish(ctx)
     await advance(ctx, booked, { state: 'shipping', handedDate: await companyCivilDate(ctx), attempts: 1 })
     return { ok: true, id: booked.id }
   })
 }
 
+/** Confirmed receipt: all selected parcels and their cash entries commit together. */
+async function receiveHandover(ctx: Ctx, args: Row, policy: HandOverPolicy) {
+  return run(() =>
+    collectionCommand(ctx, async (tx) => {
+      const reject = (field: string, key: string): never => {
+        throw new DeliveryRefused({
+          ok: false,
+          errors: [{ field, messageKey: `sale.collection.error.${key}` }],
+        })
+      }
+      const ids = args.ids as unknown[]
+      if (!Array.isArray(ids) || !ids.length || ids.length > MAX_TICKED || new Set(ids).size !== ids.length)
+        reject('ids', 'allocation')
+      const receiptId = String(args.receiptId ?? '').trim()
+      const handedBy = String(args.handedBy ?? '').trim()
+      if (!receiptId || receiptId.length > 100 || !handedBy || handedBy.length > 200 || !tx.actor)
+        reject('handedBy', 'allocation')
+      const signature = collectionSignature(args)
+      const previous = (await ours(tx, 'stock.ShipmentHandover', { id: receiptId }))[0]
+      if (previous) {
+        if (previous.signature !== signature) reject('receiptId', 'reused')
+        if (previous.fundId) await fundOf(tx, previous.fundId)
+        return { ok: true, duplicate: true, handoverId: previous.id, done: previous.shipments, skipped: [] }
+      }
+      const scale = await scaleFor(tx)
+      const allocations = args.allocations as Row[]
+      if (!Array.isArray(allocations) || allocations.length !== ids.length)
+        reject('allocations', 'allocation')
+      const amounts = new Map<string, bigint>()
+      for (const item of allocations) {
+        if (!item || !ids.includes(item.shipmentId) || amounts.has(String(item.shipmentId)))
+          reject('allocations', 'allocation')
+        amounts.set(String(item.shipmentId), collectionAmount(item.amount, scale, true))
+      }
+      const actual = collectionAmount(args.amount, scale, true)
+      if ([...amounts.values()].reduce((a, b) => a + b, 0n) !== actual) reject('amount', 'bankTotal')
+      const parcels: Row[] = []
+      let planned = 0n
+      for (const id of ids) {
+        const parcel = await shipmentIn(tx, id, ['booked'])
+        if (parcel.collectionFundId || parcel.codMode === 'advance') await fundOf(tx, parcel.collectionFundId)
+        if (
+          parcels.length &&
+          (parcel.collectionFundId !== parcels[0]!.collectionFundId ||
+            parcel.carrierId !== parcels[0]!.carrierId)
+        )
+          reject('allocations', 'fund')
+        const amount = amounts.get(String(id))!
+        if (parcel.codMode !== 'advance' && amount !== 0n) reject('allocations', 'allocation')
+        if (amount > moneyMinor(parcel.cod, scale)) reject('allocations', 'exceeds')
+        planned += parcel.codMode === 'advance' ? moneyMinor(parcel.advanceAmount ?? parcel.cod, scale) : 0n
+        parcels.push(parcel)
+      }
+      if (actual !== planned && !String(args.reason ?? '').trim()) reject('reason', 'reason')
+      const shipments: Row[] = []
+      for (const parcel of parcels) {
+        if (parcel.codMode === 'advance') {
+          const changed = await changeShipmentCodModeHandler(
+            tx,
+            {
+              id: parcel.id,
+              expectedRevision: parcel.revision,
+              codMode: 'advance',
+              fundId: parcel.collectionFundId,
+              advanceAmount: minorText(amounts.get(String(parcel.id))!, scale),
+            },
+            { inTransaction: true },
+          )
+          if (changed.ok !== true) throw new DeliveryRefused(changed)
+        }
+        const result = await handOverShipmentHandler(
+          tx,
+          { id: parcel.id },
+          { ...policy, inTransaction: true },
+        )
+        if (result.ok !== true) throw new DeliveryRefused(result)
+        const row = (await ours(tx, 'stock.Shipment', { id: parcel.id }))[0]!
+        shipments.push({
+          id: row.id,
+          name: row.name,
+          carrierId: row.carrierId,
+          fundId: row.collectionFundId,
+          advanceEntryId: row.advanceEntryId,
+          advanceAmount: minorText(amounts.get(String(row.id))!, scale),
+        })
+      }
+      await tx.db.insert('stock.ShipmentHandover', {
+        id: receiptId,
+        date: await companyCivilDate(tx),
+        actorId: tx.actor,
+        receivedBy: tx.actor,
+        handedBy,
+        fundId: parcels[0]!.collectionFundId,
+        carrierId: parcels[0]!.carrierId,
+        state: 'received',
+        signature,
+        reason: String(args.reason ?? '').trim(),
+        plannedAmount: minorText(planned, scale),
+        advanceAmount: minorText(actual, scale),
+        shipments,
+        currency: await currencyOf(tx),
+      })
+      return { ok: true, handoverId: receiptId, done: shipments, skipped: [] }
+    }),
+  )
+}
+
 /** Hands the ticked parcels over (K48): each booked one whose goods are all held; the rest say why. */
-export async function handOverShipmentsHandler(ctx: Ctx, args: Row) {
+export async function handOverShipmentsHandler(ctx: Ctx, args: Row, policy: HandOverPolicy = {}) {
+  if (args.receiptId) return receiveHandover(ctx, args, policy)
   const ids = [...new Set(((args.ids as unknown[] | null) ?? []).map(String))]
   if (!ids.length) return refusal('ids', 'deliverySelectionRequired')
+  for (const id of ids) {
+    const row = (await ours(ctx, 'stock.Shipment', { id }))[0]
+    if (row?.codMode === 'advance' && row.state === 'booked')
+      return { ok: false, errors: [{ field: 'receiptId', messageKey: 'sale.collection.error.allocation' }] }
+  }
   if (ids.length > MAX_TICKED) return refusal('ids', 'deliveryTooMany')
   const done: Row[] = []
   const skipped: Row[] = []
@@ -788,7 +1151,7 @@ export async function handOverShipmentsHandler(ctx: Ctx, args: Row) {
       skipped.push({ id, name: row.name, reason: 'notBooked' })
       continue
     }
-    const result = await handOverShipmentHandler(ctx, { id })
+    const result = await handOverShipmentHandler(ctx, { id }, policy)
     if (result.ok === true)
       done.push({ id, name: row.name, pickingName: await nameOf(ctx, 'stock.Picking', row.pickingId) })
     else {
@@ -802,22 +1165,53 @@ export async function handOverShipmentsHandler(ctx: Ctx, args: Row) {
       })
     }
   }
-  return { ok: true, done, skipped }
+  let handoverId: string | null = null
+  if (done.length) {
+    const scale = await scaleFor(ctx),
+      shipments = []
+    let amount = 0n
+    for (const item of done) {
+      const row = (await ours(ctx, 'stock.Shipment', { id: item.id }))[0]!
+      const advance = row.advanceEntryId ? moneyMinor(row.advanceAmount ?? row.cod, scale) : 0n
+      amount += advance
+      shipments.push({
+        id: row.id,
+        name: row.name,
+        carrierId: row.carrierId,
+        fundId: row.collectionFundId,
+        advanceEntryId: row.advanceEntryId,
+        advanceAmount: minorText(advance, scale),
+      })
+    }
+    handoverId = randomUUID()
+    await ctx.db.insert('stock.ShipmentHandover', {
+      id: handoverId,
+      date: await companyCivilDate(ctx),
+      actorId: ctx.actor ?? null,
+      shipments,
+      advanceAmount: minorText(amount, scale),
+      currency: await currencyOf(ctx),
+    })
+  }
+  return { ok: true, done, skipped, handoverId }
 }
 
 /** The carrier delivered (K46): cash it collected moves from the customer's debt to the carrier's, today. */
 export async function deliverShipmentHandler(ctx: Ctx, args: Row) {
+  const transaction = ctx.manifest.models['sale.Collection']
+    ? (body: (tx: Ctx) => Promise<Row>) => collectionCommand(ctx, body)
+    : (body: (tx: Ctx) => Promise<Row>) => ctx.tx(body)
   return run(() =>
-    ctx.tx(async (tx) => {
+    transaction(async (tx) => {
       const row = (await ours(tx, 'stock.Shipment', { id: args.id }))[0]
       if (row?.state === 'delivered') return { ok: true, id: row.id }
-      const parcel = await shipmentIn(tx, args.id, ['shipping'])
+      const parcel = await shipmentIn(tx, args.id, ['shipping'], args.expectedRevision)
       const scale = await scaleFor(tx)
       const today = await companyCivilDate(tx)
       const cod = moneyMinor(parcel.cod, scale)
       const setting = cod > 0n ? await stockJournalSetting(tx) : null
       let codEntryId: string | null = null
-      if (setting) {
+      if (setting && !parcel.collectionFundId) {
         if (!setting.carrierCodAccountId || !setting.receivableAccountId)
           throw refuse('id', 'deliveryAccountMissing')
         const carrier = (await ours(tx, 'stock.Carrier', { id: parcel.carrierId }))[0]!
@@ -848,7 +1242,8 @@ export async function deliverShipmentHandler(ctx: Ctx, args: Row) {
           scale,
         )
       }
-      await advance(tx, parcel, { state: 'delivered', deliveredDate: today, codEntryId })
+      const custody = parcel.collectionFundId ? await postShipmentCustody(tx, parcel, 'delivered') : {}
+      await advance(tx, parcel, { state: 'delivered', deliveredDate: today, codEntryId, ...custody })
       return { ok: true, id: parcel.id }
     }),
   )
@@ -857,7 +1252,7 @@ export async function deliverShipmentHandler(ctx: Ctx, args: Row) {
 /** The carrier could not deliver (K46): why, so someone decides to try again or take the goods back. */
 export async function failShipmentHandler(ctx: Ctx, args: Row) {
   return run(async () => {
-    const parcel = await shipmentIn(ctx, args.id, ['shipping'])
+    const parcel = await shipmentIn(ctx, args.id, ['shipping'], args.expectedRevision)
     const failReason = reasonOf(args)
     await advance(ctx, parcel, { state: 'failed', failedDate: await companyCivilDate(ctx), failReason })
     return { ok: true, id: parcel.id }
@@ -867,7 +1262,7 @@ export async function failShipmentHandler(ctx: Ctx, args: Row) {
 /** Sends a failed parcel out again, one attempt more. */
 export async function retryShipmentHandler(ctx: Ctx, args: Row) {
   return run(async () => {
-    const parcel = await shipmentIn(ctx, args.id, ['failed'])
+    const parcel = await shipmentIn(ctx, args.id, ['failed'], args.expectedRevision)
     await advance(ctx, parcel, {
       state: 'shipping',
       failedDate: null,
@@ -885,10 +1280,23 @@ export async function returnShipmentHandler(ctx: Ctx, args: Row) {
   return run(async () => {
     const row = (await ours(ctx, 'stock.Shipment', { id: args.id }))[0]
     if (row?.state === 'returned') return { ok: true, id: row.id, returnId: row.returnPickingId }
-    const parcel = await shipmentIn(ctx, args.id, ['failed'])
+    const parcel = await shipmentIn(ctx, args.id, ['failed'], args.expectedRevision)
     const returnId = `${String(parcel.id)}:return`
     const back = (await createReturnHandler(ctx, { id: parcel.pickingId, returnId })) as Row
     if (back.ok !== true) return back
+    if (parcel.collectionFundId)
+      return collectionCommand(ctx, async (tx) => {
+        const current = await shipmentIn(tx, args.id, ['failed'])
+        const custody = await postShipmentCustody(tx, current, 'returned')
+        await advance(tx, current, {
+          state: 'returned',
+          returnPickingId: returnId,
+          returnedDate: await companyCivilDate(tx),
+          codFee: minorText(0n, await scaleFor(tx)),
+          ...custody,
+        })
+        return { ok: true, id: current.id, returnId }
+      })
     await advance(ctx, parcel, {
       state: 'returned',
       returnPickingId: returnId,
@@ -904,7 +1312,7 @@ export async function cancelShipmentHandler(ctx: Ctx, args: Row) {
   return run(async () => {
     const row = (await ours(ctx, 'stock.Shipment', { id: args.id }))[0]
     if (row?.state === 'cancel') return { ok: true, id: row.id }
-    const parcel = await shipmentIn(ctx, args.id, ['draft', 'booked'])
+    const parcel = await shipmentIn(ctx, args.id, ['draft', 'booked'], args.expectedRevision)
     const cancelReason = reasonOf(args)
     const zero = minorText(0n, await scaleFor(ctx))
     await advance(ctx, parcel, {
@@ -938,9 +1346,11 @@ async function statable(ctx: Ctx, carrierId: unknown, date: string, statementId:
     .sort((a, b) => String(a.name).localeCompare(String(b.name)))
 }
 
-async function statementIn(ctx: Ctx, id: unknown, states: string[]) {
+async function statementIn(ctx: Ctx, id: unknown, states: string[], expectedRevision?: unknown) {
   const row = (await ours(ctx, 'stock.DeliveryStatement', { id }))[0]
   if (!row) throw refuse('id', 'statementMissing')
+  if (expectedRevision !== undefined && Number(expectedRevision) !== Number(row.revision))
+    throw refuse('expectedRevision', 'deliveryChanged')
   if (!states.includes(String(row.state))) throw refuse('id', 'statementState')
   return row
 }
@@ -985,8 +1395,17 @@ export async function saveDeliveryStatementHandler(ctx: Ctx, args: Row) {
         shipmentId: row.id,
         openShipmentId: row.id,
         // A parcel brought back collected nothing; only its carrying is charged.
-        cod: minorText(row.state === 'delivered' ? moneyMinor(row.cod, scale) : 0n, scale),
-        shippingFee: minorText(moneyMinor(row.shippingFee, scale), scale),
+        cod: minorText(
+          row.state === 'delivered' && row.codMode !== 'staff'
+            ? moneyMinor(row.cod, scale) -
+                (row.codMode === 'advance' ? moneyMinor(row.advanceAmount ?? row.cod, scale) : 0n)
+            : 0n,
+          scale,
+        ),
+        shippingFee: minorText(
+          moneyMinor(row.shippingFee, scale) - moneyMinor(row.freightPaid, scale),
+          scale,
+        ),
         codFee: minorText(moneyMinor(row.codFee, scale), scale),
         sequence: index + 1,
       }))
@@ -1097,7 +1516,8 @@ export async function listSettlementJournalsHandler(ctx: Ctx) {
 
 /**
  * Settles a posted statement on a day from its own to today (K47): the carrier's fees come off what it
- * collected, so 331 and 1388 clear, and the bank takes what is left, or pays it when the fees are more.
+ * collected, so 331 and the carrier's line on the account tracking its cash (for example 131 detailed by
+ * carrier) clear, and the bank takes what is left, or pays it when the fees are more.
  */
 export async function settleDeliveryStatementHandler(ctx: Ctx, args: Row) {
   return run(() =>
@@ -1269,9 +1689,17 @@ export async function getDeliveryStatementHandler(ctx: Ctx, args: Row) {
 // ---------------------------------------------------------------------------------------------- functions
 
 const OUTPUT = { ok: 'bool', id: 'id?', errors: 'json?' } as const
-const BULK_OUTPUT = { ok: 'bool', done: 'json?', skipped: 'json?', errors: 'json?' } as const
+const BULK_OUTPUT = {
+  ok: 'bool',
+  duplicate: 'bool?',
+  handoverId: 'id?',
+  done: 'json?',
+  skipped: 'json?',
+  errors: 'json?',
+} as const
 const CARRIER_READ = ['read:stock.Carrier', 'read:company.Company']
 const SHIPMENT_READ = [
+  ...COLLECTION_READ_EFFECTS,
   ...CARRIER_READ,
   'read:stock.Shipment',
   'read:stock.DeliveryStatement',
@@ -1282,16 +1710,57 @@ const SHIPMENT_READ = [
   'read:stock.Location',
   'read:stock.Warehouse',
   'read:partner.Partner',
+  'read:partner.Address',
+  'read:partner.AddressDefault',
+  'read:address.Division',
   'read:sale.Order',
   'read:sale.OrderLine',
   'read:account.PaymentTermLine',
   'read:account.Move',
 ]
 const SHIPMENT_WRITE = [...SHIPMENT_READ, 'write:stock.Shipment']
-const POSTING = [...new Set([...VALUATION_EFFECTS, ...SHIPMENT_WRITE])]
+const POSTING = [...new Set([...VALUATION_EFFECTS, ...SHIPMENT_WRITE, ...COLLECTION_EFFECTS])]
 const STATEMENT_WRITE = [...POSTING, 'write:stock.DeliveryStatement', 'write:stock.DeliveryStatementLine']
 
 export const deliveryFunctions: Record<string, FnSpec> = {
+  payShipmentFreight: defineFn({
+    input: {
+      id: 'id',
+      requestId: 'id',
+      expectedRevision: 'int',
+      amount: 'decimal',
+      returnFee: 'decimal?',
+      reason: 'text?',
+    },
+    effects: POSTING,
+    idempotent: true,
+    handler: payShipmentFreightHandler,
+  }),
+  partialDelivery: defineFn({
+    input: { id: 'id', expectedRevision: 'int', amount: 'decimal', reason: 'text', lines: 'json' },
+    effects: [...POSTING, ...returnFunctions.createReturn!.effects!],
+    idempotent: true,
+    handler: partialDeliveryHandler,
+  }),
+  changeShipmentCodMode: defineFn({
+    input: {
+      id: 'id',
+      expectedRevision: 'int',
+      codMode: 'text',
+      fundId: 'id?',
+      custodianId: 'id?',
+      advanceAmount: 'decimal?',
+      reason: 'text?',
+    },
+    effects: POSTING,
+    idempotent: true,
+    handler: changeShipmentCodModeHandler,
+  }),
+  listRecipientDivisions: defineFn({
+    input: { province: 'text?', search: 'text?', limit: 'int?' },
+    effects: [],
+    handler: listRecipientDivisionsHandler,
+  }),
   listCarriers: defineFn({
     input: { includeArchived: 'bool?', withId: 'id?' },
     effects: CARRIER_READ,
@@ -1300,6 +1769,7 @@ export const deliveryFunctions: Record<string, FnSpec> = {
   getCarrier: defineFn({ input: { id: 'id' }, effects: CARRIER_READ, handler: getCarrierHandler }),
   saveCarrier: defineFn({
     input: {
+      codModes: 'json?',
       id: 'id',
       code: 'text?',
       name: 'text?',
@@ -1333,20 +1803,47 @@ export const deliveryFunctions: Record<string, FnSpec> = {
     effects: SHIPMENT_READ,
     handler: listShipmentsHandler,
   }),
-  getShipment: defineFn({ input: { id: 'id' }, effects: SHIPMENT_READ, handler: getShipmentHandler }),
+  getShipment: defineFn({
+    input: { id: 'id' },
+    effects: [
+      ...SHIPMENT_READ,
+      'read:stock.ShipmentClaim',
+      'read:storage.Attachment',
+      'read:user.Membership',
+      'read:user.User',
+    ],
+    handler: getShipmentHandler,
+  }),
   listDispatchQueue: defineFn({
     input: { warehouseId: 'id?' },
     effects: SHIPMENT_READ,
     handler: listDispatchQueueHandler,
   }),
   getDeliveryOverview: defineFn({ input: {}, effects: SHIPMENT_READ, handler: getDeliveryOverviewHandler }),
+  // K48: a delivery's page makes its parcel as its dialog was typed, booked at once when asked; without them,
+  // a draft as `shipmentDefaults` starts it.
   createShipment: defineFn({
-    input: { id: 'id', pickingId: 'id' },
+    input: {
+      id: 'id',
+      pickingId: 'id',
+      carrierId: 'id?',
+      weight: 'text?',
+      cod: 'text?',
+      note: 'text?',
+      trackingCode: 'text?',
+      book: 'bool?',
+      ...RECIPIENT_INPUT,
+    },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
     // The parcel's own id makes a retried create make it once.
     idempotent: true,
     handler: createShipmentHandler,
+  }),
+  getShipmentDraft: defineFn({
+    input: { pickingId: 'id' },
+    effects: SHIPMENT_READ,
+    handler: getShipmentDraftHandler,
   }),
   createShipments: defineFn({
     input: { ids: 'json' },
@@ -1357,7 +1854,15 @@ export const deliveryFunctions: Record<string, FnSpec> = {
     handler: createShipmentsHandler,
   }),
   saveShipment: defineFn({
-    input: { id: 'id', carrierId: 'id?', weight: 'text?', cod: 'text?', note: 'text?' },
+    input: {
+      expectedRevision: 'int?',
+      id: 'id',
+      carrierId: 'id?',
+      weight: 'text?',
+      cod: 'text?',
+      note: 'text?',
+      ...RECIPIENT_INPUT,
+    },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
     idempotent: true,
@@ -1365,12 +1870,14 @@ export const deliveryFunctions: Record<string, FnSpec> = {
   }),
   bookShipment: defineFn({
     input: {
+      expectedRevision: 'int?',
       id: 'id',
       carrierId: 'id?',
       weight: 'text?',
       cod: 'text?',
       note: 'text?',
       trackingCode: 'text?',
+      ...RECIPIENT_INPUT,
     },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
@@ -1378,49 +1885,68 @@ export const deliveryFunctions: Record<string, FnSpec> = {
     handler: bookShipmentHandler,
   }),
   handOverShipment: defineFn({
-    input: { id: 'id' },
+    input: { expectedRevision: 'int?', id: 'id' },
     output: OUTPUT,
-    effects: [...new Set([...SHIPMENT_WRITE, ...(pickingsFunctions.completePicking!.effects ?? [])])],
+    effects: [
+      ...new Set([
+        ...POSTING,
+        'write:stock.ShipmentHandover',
+        ...(pickingsFunctions.completePicking!.effects ?? []),
+      ]),
+    ],
     idempotent: true,
     handler: handOverShipmentHandler,
   }),
   handOverShipments: defineFn({
-    input: { ids: 'json' },
+    input: {
+      ids: 'json',
+      receiptId: 'id?',
+      handedBy: 'text?',
+      amount: 'decimal?',
+      allocations: 'json?',
+      reason: 'text?',
+    },
     output: BULK_OUTPUT,
-    effects: [...new Set([...SHIPMENT_WRITE, ...(pickingsFunctions.completePicking!.effects ?? [])])],
+    effects: [
+      ...new Set([
+        ...POSTING,
+        'write:stock.ShipmentHandover',
+        ...(pickingsFunctions.completePicking!.effects ?? []),
+      ]),
+    ],
     idempotent: true,
     handler: handOverShipmentsHandler,
   }),
   deliverShipment: defineFn({
-    input: { id: 'id' },
+    input: { expectedRevision: 'int?', id: 'id' },
     output: OUTPUT,
     effects: POSTING,
     idempotent: true,
     handler: deliverShipmentHandler,
   }),
   failShipment: defineFn({
-    input: { id: 'id', reason: 'text' },
+    input: { expectedRevision: 'int?', id: 'id', reason: 'text' },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
     idempotent: true,
     handler: failShipmentHandler,
   }),
   retryShipment: defineFn({
-    input: { id: 'id' },
+    input: { expectedRevision: 'int?', id: 'id' },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
     idempotent: true,
     handler: retryShipmentHandler,
   }),
   returnShipment: defineFn({
-    input: { id: 'id' },
+    input: { expectedRevision: 'int?', id: 'id' },
     output: { ...OUTPUT, returnId: 'id?' },
-    effects: [...new Set([...SHIPMENT_WRITE, ...(returnFunctions.createReturn!.effects ?? [])])],
+    effects: [...new Set([...POSTING, ...(returnFunctions.createReturn!.effects ?? [])])],
     idempotent: true,
     handler: returnShipmentHandler,
   }),
   cancelShipment: defineFn({
-    input: { id: 'id', reason: 'text' },
+    input: { expectedRevision: 'int?', id: 'id', reason: 'text' },
     output: OUTPUT,
     effects: SHIPMENT_WRITE,
     idempotent: true,

@@ -28,6 +28,13 @@ import { GUARANTEE_READS, reservationGuaranteeValid } from './guarantee-source.t
 const project = (row: Row, fields: readonly string[]): Row =>
   Object.fromEntries(fields.filter((field) => field in row).map((field) => [field, row[field]]))
 const bookingFields = [
+  'cancellationPolicyId',
+  'cancellationPolicyType',
+  'cancellationFeeRule',
+  'cancellationPolicyName',
+  'cancellationPolicyDescription',
+  'freeCancellationHours',
+  'penaltyPercent',
   'guestVip',
   'guestLoyaltyTier',
   'guestLoyaltyProgram',
@@ -168,7 +175,18 @@ export const getReservationWorkspaceHandler: FnSpec['handler'] = async (ctx, arg
       .orderBy(desc(E.occurredAt), desc(E.id)),
     args.historyPage,
   )
-  history.rows = history.rows.map((row) => project(row, ['id', 'action', 'actorId', 'occurredAt']))
+  history.rows = history.rows.map((row) => ({
+    ...project(row, ['id', 'action', 'actorId', 'occurredAt']),
+    // Only the operational reason is public here; never expose arbitrary details
+    // or the identity declarations kept by other commands.
+    ...(['amendReservation', 'adjustStayDeparture'].includes(String(row.action)) &&
+    row.details &&
+    typeof row.details === 'object' &&
+    !Array.isArray(row.details) &&
+    typeof (row.details as Row).reason === 'string'
+      ? { reason: String((row.details as Row).reason).slice(0, 500) }
+      : {}),
+  }))
   const SG = ctx.table('hospitality_core.StayGuest')
   const arrivalGuests = ownedStay
     ? await ctx.db.all(

@@ -60,7 +60,7 @@ test('an accountant invoices a sales order, cancels the draft, and the order can
     ['Tài khoản doanh thu', 'Doanh thu bán hàng'],
     ['Tài khoản phải thu', 'Phải thu của khách hàng'],
   ]) {
-    await dialog.getByRole('button', { name: field, exact: true }).click()
+    await dialog.getByRole('combobox', { name: field, exact: true }).click()
     await dialog.getByRole('option', { name: option, exact: true }).click()
   }
   await dialog.getByRole('button', { name: 'Tạo hoá đơn' }).click()

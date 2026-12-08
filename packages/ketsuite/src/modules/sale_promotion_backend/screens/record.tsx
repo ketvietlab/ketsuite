@@ -1,7 +1,7 @@
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { Translator } from '@ketvietlab/ketjs'
 import { shell, type Frame } from '../../../ui/index.ts'
-import type { RecordPageIslandProps } from '../../../ui/record-modal.tsx'
+import type { RecordPageIslandProps } from '../../../ui/record-islands.tsx'
 import { promotionPageIsland } from '../record/island.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 export function promotionRecordScreen(_: Translator, frame: Frame, props: RecordPageIslandProps) {

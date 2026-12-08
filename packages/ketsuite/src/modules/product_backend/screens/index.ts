@@ -1,13 +1,4 @@
-export { attributesScreen } from './attributes.tsx'
-export { productsScreen } from './list.tsx'
-export type { MenuNode } from './list.tsx'
+export { productsScreen } from './list/shell.tsx'
+export type { MenuNode } from './list/shell.tsx'
 
-export { favoriteModal, favoriteScreen } from './favorite.tsx'
-
-export { productDetailScreen, PRODUCT_DETAIL_TABS } from './detail.tsx'
-export type { ProductDetailTab } from './detail.tsx'
-
-export { templatePageScreen } from './template-page.tsx'
-
-export { variantScreen, VARIANT_DETAIL_TABS } from './variant.tsx'
-export type { VariantDetailTab } from './variant.tsx'
+export { templatePageScreen, variantPageScreen } from './page-shell.tsx'

@@ -29,7 +29,10 @@ logic.
 | --- | --- |
 | `Bom`, `BomLine`, `Byproduct` | Define the expected inputs and outputs for a reference quantity. |
 | `WorkCenter`, `Operation` | Define the ordered work and where it is performed. |
-| `Production` | Own the manufacturing-order lifecycle and stock picking references. |
+| `Production` | Own the manufacturing-order lifecycle and stock picking references; `bomId` is optional. |
+| `AddedComponent` | A component line added on an order beyond its BOM, before any use is recorded on it. |
+| `PlannedComponent` | A material typed for a draft order, its need loss included; confirming takes it and lets it go. |
+| `MakeToOrder` | One row per product the company makes to order without a BOM of its own. |
 | `ProductionMove` | Classify linked stock moves as component, finished, or byproduct. |
 | `WorkOrder` | Track operation execution independently from inventory completion. |
 
@@ -112,7 +115,7 @@ has no state and reads as active, so existing callers of `saveBom` keep working;
   decimals; `lossPercent` is 0–50. An operation with `timeMode: 'quantity'` scales its minutes by the
   order; `fixed`, and null as before, keeps them per order.
 - `consumption` (`flexible`, `warning`, `strict`) is stored for the consumption policy of execution.
-- Row refusals carry `params.line` (from 1). The backend page saves its settings and both KetGrids in
+- Row refusals carry `params.line` (from 1). The backend page saves its settings and both FaifoGrids in
   one `saveBom` and words such a refusal as "grid, row N: reason".
 
 `kit` stays a valid `type` for API callers, but the page creates normal BOMs only; exploding kits on
@@ -126,16 +129,58 @@ then scheduled start. Each open order carries `material`:
 
 - `ready`: on-hand stock in internal locations covers what it still needs;
 - `waiting`: it does not, but open receipts into stock from outside it cover the rest;
-- `short`: neither does.
+- `short`: neither does, or use was recorded past the stock (`shortUsed`, below).
 
 Confirmed and in-progress orders take stock (then receipts) in queue order, so a later order sees
 what an earlier one left. A draft reads what the confirmed orders left and takes nothing, so two
-drafts never compete for the same stock. `shortages` lists each short component with its need,
+drafts never compete for the same stock. The queue reads the move links of the orders that take stock in one
+query, and none of a closed order's, so the read does not grow with the history (T-16). `shortages` lists each short component with its need,
 what is available and what is incoming, as exact decimal strings.
 
 `saveProduction` may name a `productId` instead of a `bomId`; it then takes the product's version
-in use and refuses a product without one (`manufacturing.error.noBom`). `cancelProduction` stores an
-optional `reason` (the backend requires one) and refuses an order with output already booked.
+in use, or makes the order without a BOM when the product has none or `bomId` is `null` (M11). Any
+active goods product can be ordered this way. A BOM named must be active and of the product named.
+`cancelProduction` stores an optional `reason` (the backend requires one) and refuses an order with
+output already booked.
+
+### A draft's materials and the BOM from an order
+
+**A draft says what it is made of (M11, owner 04/12/2026).** `getProduction` answers a draft's
+`plan`: the materials typed for it (`planSaved: true`), or else what its BOM asks for its quantity,
+loss included (`lineId` names the BOM line), or none without a BOM. Each line is
+`{ id, productId, uomId, quantity }`. `saveProduction` takes `plan` as
+`[{ productId, quantity, uomId? }]`, each a need loss included, and keeps it as `PlannedComponent`
+rows in place of what was typed before; a quantity in another unit is brought to the product's own.
+Left out, what was typed stays, unless the draft is now of another product: then it is dropped and
+the draft follows that product's BOM. A line is refused, with its `line` number, as
+`manufacturing.error.planProduct` (not goods in use, the order's own product, or a product already
+on another line) or `manufacturing.error.planQty` (not above zero); a refusal keeps nothing.
+
+**Confirming takes the materials.** `confirmProduction` takes an optional `plan` (as above), else
+what was typed for the draft, else what the BOM asks: lines from the BOM keep its line ids in their
+move ids, as before; typed ones are `plan-<n>`. What was typed is then dropped.
+
+- A product without a BOM in use keeps what its order was confirmed with as its BOM: a new `Bom`
+  (`<order>:bom`), active at once as version 1 of its own family, `flexible`, for the order's
+  quantity, its lines the needs without loss, `toOrder` when the product is made to order, requested
+  and approved by who confirmed (the company's own review is not asked yet). The order is then made
+  from it. A product that has a BOM in use by then, though its draft asked for none, gets no second
+  one. An order confirmed with no materials makes no BOM, confirms with no component demand and no
+  work orders, takes its lines as they are used and closes like any other.
+- An order of a product with a BOM takes its lines as changed, and the BOM stays, unless
+  `updateBom: true` and the materials were typed: the BOM in use is then rewritten where it is, under
+  every policy, its operations, by-products, code and version untouched. A line left as the BOM asks
+  stays as it was; any other keeps its loss and operation, and its quantity is the order's need
+  brought back to the BOM's quantity before loss. It needs `manufacturing.saveBom` as well
+  (`manufacturing.error.bomEditDenied`); a deployment without permissions, a job or a fixture may.
+
+The order page shows, on a draft, a **Materials** grid (`plan`, form `manufacturing-order-plan`):
+**Save changes** posts it through `saveProduction`, **Confirm** posts it with the confirmation, and
+a reader who may edit BOMs sees **Update the BOM from this order** when the order has a BOM. The
+page posts the grid only when it changed. A refused save or confirmation shows the grid as posted.
+Every order shows **What to make** read-only: the product, the quantity, **Made** and the start.
+`getProduction` answers the order's locations and scheduled dates so the page can save a draft as
+it is. `PlannedComponent` is a new table, created by the additive migration of a deploy.
 
 ### Recorded use
 
@@ -149,10 +194,69 @@ returning the excess is its own command), `consumeStrict` (a `strict` BOM used p
 `consumeShort` (with what is `available`); any refusal moves nothing. `flexible` and `warning` BOMs
 record past the need and answer `overused`.
 
+**Use past the stock (M11).** A product not tracked by lot is recorded even when the source holds
+less than the increase: the issue moves what the source holds, then takes the rest below zero at
+the source location. The component's line keeps that rest as `short` (summed over the order's
+issues), `getConsumption` reads it per component, and `productionQueue` reads the order as
+`material: 'short'` with `shortUsed: true` from then on. The order page warns **Used more than is in
+stock** with each short product and marks the line **Short** in the grid's note column; the order
+list labels it **Components short** and keeps it under that filter. A product tracked by lot is
+still refused with `consumeShort`, counting only lots it may be taken from: a quarantined, expired,
+removed or archived lot is no stock to use, so a record that would need one is refused and no issue
+is left done at 0 with its line reading as used (T-16). A lot that becomes unusable while the record
+runs refuses it the same way: `stock.error.lotUnavailable` when the issue already held it,
+`consumeShort` when it did not. Only this issue goes below zero: deliveries, transfers and the
+till keep the stock rules they have, and `stock.completePicking` cannot be asked to. A later receipt
+adds to the stock below zero, so quantity and value come back level; the units taken below zero are
+valued at the move's price (the product's cost).
+
+When other transfers hold the same stock (another order's components, a delivery), the issue gives
+back just enough of what they hold that the location never holds more than it has, and all of it
+once the stock is below zero (owner, 11-11-2026). Other orders give way before deliveries; among
+each, the transfer scheduled latest gives way first (for orders, the one confirmed last), then the
+latest named. A move given back waits for goods with what it still holds, shown as partly
+available when it keeps some. It is not paused: a delivery or transfer of a warehouse that
+reserves on its own holds again when goods arrive, as any transfer waiting for them does. An order's
+component issue follows the warehouse of the location it takes from: one that reserves on its own
+holds it on confirmation and again when goods arrive, and one that reserves by hand leaves it to a
+person (K60). Goods too few for everyone waiting go priority first, then soonest scheduled (an order
+by its scheduled start), then by name; an order has no turn ahead of a delivery.
+A record that fails after its issue keeps none of it, what others gave back included. A delivery given back still
+ships only stock that is there. The order that gave way records its
+own use below zero, flagged short, and closes.
+
+**Lines beyond the BOM (M11, M12, Q18, Q22).** Under any policy an order may add a line and drop an
+unused one (Q22, owner 04/12/2026); under a BOM set to `warning` or `strict` the lines it gave keep
+their product, and the policy judges only their use. What is recorded replaces the BOM on that
+order only: recording use never writes the BOM. `components` may name a product with no line yet:
+it is added as an `AddedComponent` with need 0, and use on it is never overuse, whatever the BOM's
+`consumption`. `removed` lists products whose lines go: the component demand is
+cancelled (its link becomes `dropped`) and an added line is deleted. A swap is a removal and an
+addition in one call. A line with use, a return or scrap recorded, or with a picked line on its
+open component move (as a shop-floor channel records use), is refused with
+`manufacturing.error.componentUsed`, and the order's own product, an archived product or a service
+with `manufacturing.error.componentProduct`; either refusal changes nothing. `getConsumption` marks
+each line `extra` when it is not from the BOM, and `recorded` when its component move has a picked
+line. A deployment whose channel records use elsewhere wraps `consumeProduction` and
+`getConsumption` to refuse dropping such a line and read it as `recorded` too, even before anything
+is picked. The order page's grid offers the same: a used line keeps
+its product and cannot be removed (the FaifoGrid `keptField`), a new row is offered under any
+policy, and under a `warning` or `strict` BOM a line it gave keeps its product (`productLocked`).
+The grid's save, **Save materials used**, sits under it; the finished goods section records a batch
+with **Receive finished goods** and reads **Made x / y**.
+
+`getConsumption` also answers `policy` (the BOM's `consumption`, null without a BOM), `fixed` (the
+BOM's lines keep their product) and `prefill`: the lines are free and nothing was recorded on the order yet (no line used,
+returned or scrapped, and no `ConsumptionReport`). While `prefill` holds, the order page shows each
+line's `need` as its use, and a posted grid records every line it left alone at that `need`, beside
+the lines it changed (M12).
+
 `getConsumption` reads `need` (the demand recorded at confirmation, kept on the component link as
 `demand`), `consumed` and `remaining` per component. Completion takes only what remains, so a
-component used up early takes nothing more. Like completion, a record is not one transaction: the
-stock commands open their own, and the availability check runs before any of them.
+component used up early takes nothing more. A record is one transaction (#2244): the stock commands
+it calls join it, and the availability check runs before any of them. A stock step that refuses (a
+lot that cannot be taken, a stock rule, a transfer changed under it) answers as that refusal, the
+one the record passed on, and keeps nothing; anything else is a fault and is thrown (T-16).
 
 **Pieces on the use grid (#1880).** `manufacturingBackendWith({ countPieces })` names a function with
 the stock count's contract (`{lines: [{id, productId, counted}]}` to `[{id, enabled, pieces}]`). The
@@ -160,7 +264,48 @@ order page then adds a **Pieces** column after **Needed**: the recorded use read
 editable only on a component that counts in pieces. Typed pieces are posted as `pieces` beside the
 component, and the deployment's `consumeProduction` converts them into the total on the server; a
 deployment without such a wrapper never shows the column. Pieces are a way of entering use, never a
-figure the order stores: the stock move keeps its own piece count.
+figure the order stores: the stock move keeps its own piece count. A wrapper that converts them
+passes the whole count on under the symbol `Symbol.for('ketsuite.manufacturing.countedPieces')` on
+the posted line, and the record of use keeps it beside the kilograms. Posted JSON cannot carry a
+symbol, so a caller cannot put a count of its own in the record: a `countedPieces` field is ignored,
+and only a whole count is kept.
+
+**Sales records for the floor (M11, Q20).** `consumeProduction` is in two bundles: `operate`, for the
+floor, and `sale-record`, which also reads the production orders: their list (`listProductions`,
+`productionQueue`) and the order page (`getProduction`, `getConsumption`, `recordingOptions`,
+`listConsumptionReports`). BOMs (`getBom`, `listBoms`), operations, costs and lot tracing stay with
+`view` and `cost`: the order page reads the BOM's policy with the lines, and the list shows no
+**New order** without `saveProduction`. Who may record on which
+order is decided on the server, from what the reader holds. Holding the marker
+`manufacturing.recordsForFloor` (in `operate`) records on every order, as before. Without it, the
+order must come from a sale (`manufacturing.error.recordNoSale`), and the sale must be the reader's
+own (`sale.Order.userId`, else `manufacturing.error.recordNotYourSale`), unless they hold the marker
+`manufacturing.recordsForAnySale` (`sale-record-all`). Either way the sale must name a salesperson
+(`manufacturing.error.recordNoSeller`): the order's seller is its sale's. Sales must name who on the floor reported the
+figures as `reportedBy`: someone who runs operations (`startWorkOrder`), else
+`manufacturing.error.reporterRequired`. The floor reported them itself unless it names someone. A
+job, a fixture or a deployment that does not account for permissions records as the floor.
+
+Each record that issues stock is kept as a `ConsumptionReport`: who recorded it, who reported it,
+whether sales recorded it, the transfer, and per line the increase, the total after and the pieces.
+The use closing takes for the BOM is not a report. A save that only drops or adds lines is kept
+too, with no transfer (`pickingId` null) and no line raised, numbered `<order>:lines:<n>` after the
+order's other such saves; two in flight at once each keep a row, the later taking the next free
+number (T-16). Any report keeps the lines its save
+dropped and added as `changes` (`{ removed, added }`), and the page lists them as **Dropped …** and
+**Added …** beside what was used. Such a save is no report of use: the sale's page does not count it
+as `reported`. `listConsumptionReports` reads them latest first.
+`recordingOptions` tells the order page whether the reader records the order and for whom, and lists
+who may report. The page then asks **Reported by** (sales must choose; the floor defaults to **I
+counted myself**) and lists **Use reports**. Actions the reader may not take are not offered (close,
+cancel, an operation's start), and an operation is linked only for a reader who may open it. The
+sales roles of a deployment hold `sale-record` and `manufacturing_backend.view` (the list's filter
+bar), and the sales lead also holds `sale-record-all`.
+
+Migration: the table `manufacturing_consumption_report` is created by the same plan as the other M11
+tables. Run `migrateProductionWithoutBom` before deploying, because a tenant deploy does not migrate
+by itself. A refused migration throws `ManufacturingMigrationRefusedError`; callers may give
+operator guidance for that error while propagating database and I/O failures unchanged.
 
 Accounting entries for the use follow the stock valuation: an issue to the production location is a
 `consumption` layer at the running average. With the company's stock accounting set it posts debit
@@ -202,7 +347,7 @@ enough to be given the work. `saveOperatorSkill` writes one row; level 0 keeps t
 skill. A work center without a skill can be given to anyone.
 
 **Operator skills screen (#1931).** `/admin/manufacturing/skills`, behind the settings gear beside the
-work centers, edits every row in one KetGrid: person, skill, level 0–5 and lead. The people offered
+work centers, edits every row in one FaifoGrid: person, skill, level 0–5 and lead. The people offered
 come from `listOperatorCandidates`: active members of the company who may run operations
 (`manufacturing.startWorkOrder` among their effective grants; every member without a permission
 catalogue). The skills offered are those the active work centers name. `saveOperatorSkills` saves
@@ -370,7 +515,7 @@ check. Every required criterion needs a reading (`qualityMissing`, `qualityValue
 passes only when every required one passes. An optional criterion out of range is recorded and
 listed in `failed` but holds nothing. Each result copies its criterion into `QualityResult`, so
 editing the template later leaves checks already made as they were; a pending check reads the
-template as it is now. The order page enters a template check on a KetGrid per lot: a reading for
+template as it is now. The order page enters a template check on a FaifoGrid per lot: a reading for
 a range, a verdict for a pass/fail. The checks table lists each result and marks the ones that
 failed. Templates are set up at `/admin/manufacturing/quality-templates`, behind the settings gear,
 on their own record page with the criteria in one grid. Sampling plans (every lot, every Nth lot)
@@ -423,6 +568,11 @@ location. It stays a draft: nothing is confirmed on anyone's behalf.
   product line whose product's BOM in use makes to order: the line's quantity in the product's unit,
   `origin` the sale's name, the deadline its commitment date. A line that already has an order other
   than a cancelled one gets none; a line added to a confirmed sale gets its own.
+- **Made to order without a BOM (M11).** Manufacturing › Configuration › *Products made to order*
+  (`listMakeToOrder`, `saveMakeToOrder` with the configure permission) lists products the company
+  makes to order. A listed product with no BOM in use gets a draft without a BOM; a listed one with a
+  BOM in use is drafted with that BOM, one order per line. A product neither listed nor with a
+  `toOrder` BOM gets no draft, but can still be ordered by hand.
 - **Following the sale (#1949).** After any such call, the sale's drafts are reconciled. A sale
   cancelled or back to a quotation cancels its drafts. A changed line quantity resizes its draft; a
   line removed or brought to zero cancels it. An order someone already confirmed is never changed on

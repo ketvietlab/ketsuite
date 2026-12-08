@@ -1,5 +1,6 @@
 import type { Row, Translator } from '@ketvietlab/ketjs'
 import { formatMoney } from '../../ui/format.ts'
+import { formatNumber } from '../../ui/number-format.ts'
 
 // One sentence for what a program gives, shared by the program list and page and by the quotation's
 // benefit dialogs, so a seller reads the same words a manager configured.
@@ -31,10 +32,7 @@ export function rewardTerms(
   }
 }
 
-const quantityText = (_: Translator, value: unknown) =>
-  new Intl.NumberFormat(_.locale === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: 3 }).format(
-    Number(value ?? 0),
-  )
+const quantityText = (_: Translator, value: unknown) => formatNumber(_.locale, Number(value ?? 0), 3)
 
 /** One line of what a program gives, as the mock writes it: "Giảm 10% trên đơn (tối đa 200.000 ₫)". */
 export function rewardSummary(_: Translator, row: Row): string {

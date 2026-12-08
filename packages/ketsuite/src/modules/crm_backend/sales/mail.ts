@@ -3,7 +3,7 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { addTimeline, canEditCase, invalid, issue } from '../../crm/index.ts'
 import { functions as transport, queueTemplate, writeTemplate } from '../../mail_transport/index.ts'
-import { quotationSendEffects, sendQuotationTo } from '../../sale/functions/quotation-send.ts'
+import { quotationSendEffects, sendQuotationTo } from '../../sale/order/quotation-send.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 
 /** The delivery of a record's email. */

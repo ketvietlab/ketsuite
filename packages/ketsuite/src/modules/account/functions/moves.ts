@@ -283,9 +283,12 @@ export const createMoveFunction = defineFn({
   handler: createMoveHandler,
 })
 
-export async function addMoveLineHandler(ctx: Ctx, args: Row) {
+export async function addMoveLineHandler(ctx: Ctx, args: Row, options: { inTransaction?: boolean } = {}) {
+  const transact: Ctx['tx'] = options.inTransaction ? (work) => work(ctx) : ctx.tx.bind(ctx)
   const move = (await ctx.db.select('account.Move', { id: args.moveId }))[0]
   if (!move) return invalid('moveId', 'lineDraftOnly')
+  if (move.sourceModule === 'account.asset') return invalid('moveId', 'assetPeriodOwned')
+  if (move.sourceModule === 'costing') return invalid('moveId', 'moveSourceOwned')
   const account = await accountOf(ctx, args.accountId)
   if (!account) return invalid('accountId', 'accountMissing')
   if (args.taxId && !(await ctx.db.select('account.Tax', { id: args.taxId }))[0])
@@ -339,7 +342,7 @@ export async function addMoveLineHandler(ctx: Ctx, args: Row) {
     Boolean(held && rowMatches(held, row, MOVE_LINE_CREATE_FIELDS))
 
   try {
-    return await ctx.tx(async (tx) => {
+    return await transact(async (tx) => {
       const current = (await tx.db.select('account.Move', { id: args.moveId }))[0]
       if (!current) throw new Refusal('lineDraftOnly')
 
@@ -402,6 +405,7 @@ export const addMoveLineFunction = defineFn({
     'read:account.Move',
     'read:account.MoveLine',
     'read:account.Account',
+    'read:account.Defaults',
     'read:account.Tax',
     'write:account.Move',
     'write:account.MoveLine',

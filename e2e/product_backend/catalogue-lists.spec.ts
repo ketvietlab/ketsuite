@@ -103,7 +103,7 @@ for (const [login, label, cost] of [
     await expect(headers.filter({ hasText: 'Giá bán' })).toHaveCount(1)
   })
 
-test('the Product menu lists Products, Variants, Attributes and Units, marking the one open', async ({
+test('the Product sidebar keeps Products and Variants, marking the one open; attributes and units are behind the gear', async ({
   page,
 }) => {
   await signIn(page, 'admin', VARIANTS)
@@ -113,10 +113,19 @@ test('the Product menu lists Products, Variants, Attributes and Units, marking t
   for (const [name, href] of [
     ['Sản phẩm', PRODUCTS],
     ['Biến thể', VARIANTS],
+  ])
+    await expect(items.filter({ hasText: new RegExp(`^${name}$`) })).toHaveAttribute('href', href)
+  // Configuration, not daily work (owner #1665, D6): the settings page holds them in the Product block.
+  for (const name of ['Thuộc tính', 'Đơn vị tính'])
+    await expect(items.filter({ hasText: new RegExp(`^${name}$`) })).toHaveCount(0)
+  await page.goto('/admin/settings')
+  await settled(page)
+  const block = page.getByRole('main').getByRole('article', { name: 'Sản phẩm', exact: true })
+  for (const [name, href] of [
     ['Thuộc tính', '/admin/product/attributes'],
     ['Đơn vị tính', '/admin/product/uoms'],
   ])
-    await expect(items.filter({ hasText: new RegExp(`^${name}$`) })).toHaveAttribute('href', href)
+    await expect(block.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
 })
 
 test.describe('in English on a phone', () => {

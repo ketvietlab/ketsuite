@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 const root = resolve(import.meta.dirname, '..')
-const path = resolve(root, '.build/packages/ketsuite/src/modules/product/functions/category-record.js')
+const path = resolve(root, '.build/packages/ketsuite/src/modules/product/category/record-functions.js')
 const run = () =>
   spawnSync(process.execPath, ['--test', '.build/test/product-category-record-http.test.js'], {
     cwd: root,

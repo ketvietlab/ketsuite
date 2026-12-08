@@ -131,7 +131,7 @@ export function groupsForChanges(files) {
  * The two files the permission-coverage job runs, and everything that can move
  * what they read.
  */
-const PERMISSION_TESTS = ['test/permission-bundles.test.ts', 'test/ketsuite-permission-catalogue.test.ts']
+const PERMISSION_TESTS = ['test/permission-bundles.test.ts', 'test/faifosuite-permission-catalogue.test.ts']
 
 /**
  * Changes that cannot add, remove or reclassify a function.
@@ -221,8 +221,8 @@ function isLiveGated(testPath) {
   return /\bKET_TEST_(?:PG|S3)/.test(readFileSync(testPath, 'utf8'))
 }
 
-/** @param {string | undefined} group */
-function runGroup(group) {
+/** @param {string | undefined} group @param {string[]} flags */
+function runGroup(group, flags) {
   if (!group || !GROUPS.includes(/** @type {TestGroup} */ (group))) {
     throw new Error(`unknown CI test group: ${group ?? ''}`)
   }
@@ -231,14 +231,24 @@ function runGroup(group) {
   const skippedLive = process.env.CI ? [] : discovered.filter(isLiveGated)
   const tests = discovered.filter((test) => !skippedLive.includes(test))
   if (!tests.length) throw new Error(`CI test group has no tests: ${group}`)
+  const shard = flags[0]?.match(/^--shard=([1-9]\d*)\/([1-9]\d*)$/)
+  if (
+    flags.length &&
+    (!shard || flags.length !== 1 || Number(shard[1]) > Number(shard[2]) || Number(shard[2]) > tests.length)
+  )
+    throw new Error('Expected --shard=INDEX/TOTAL with 1 <= INDEX <= TOTAL <= test files')
   if (skippedLive.length)
     console.log(
       `Skipping ${skippedLive.length} live-Postgres/S3 test file(s) outside CI: ${skippedLive.join(', ')}`,
     )
-  console.log(`Running ${group}: ${tests.length} test files`)
-  const result = spawnSync(process.execPath, [...RUNNER_FLAGS, ...tests.map(emittedPath)], {
-    stdio: 'inherit',
-  })
+  console.log(`Running ${group}: ${tests.length} test files${shard ? `, shard ${shard[1]}/${shard[2]}` : ''}`)
+  const result = spawnSync(
+    process.execPath,
+    [...RUNNER_FLAGS, ...(shard ? [`--test-shard=${shard[1]}/${shard[2]}`] : []), ...tests.map(emittedPath)],
+    {
+      stdio: 'inherit',
+    },
+  )
   if (result.error) throw result.error
   process.exit(result.status ?? 1)
 }
@@ -260,12 +270,14 @@ function printPlan(base, head) {
 
 if (process.argv[1]?.endsWith('ci-test-groups.mjs')) {
   const [command, ...args] = process.argv.slice(2)
-  if (command === 'run') runGroup(args[0])
+  if (command === 'run') runGroup(args[0], args.slice(1))
   else if (command === 'plan') printPlan(args[0], args[1])
   else if (command === 'list') {
     for (const group of GROUPS) console.log(`${group}: ${discoverTests(group).length}`)
   } else {
-    console.error('usage: node tools/ci-test-groups.mjs <list|plan BASE HEAD|run GROUP>')
+    console.error(
+      'usage: node tools/ci-test-groups.mjs <list|plan BASE HEAD|run GROUP [--shard=INDEX/TOTAL]>',
+    )
     process.exit(1)
   }
 }

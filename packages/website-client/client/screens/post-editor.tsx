@@ -12,7 +12,7 @@ import {
   LinkButton,
   Notice,
   Status,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, fragments } from '../ui.tsx'
 import { LiveDescription } from '../live-description.tsx'
 import { AttachmentImage } from '../image-upload.tsx'

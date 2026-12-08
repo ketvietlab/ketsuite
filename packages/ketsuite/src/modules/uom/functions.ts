@@ -1,6 +1,7 @@
-import { asc, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
+import { KetError, asc, defineFn, eq, from, inArray, translator } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { compareQty, convertQty, roundTo, type Unit, type UomError } from './convert.ts'
+import { UNIT_NAME_MAX } from './limits.ts'
 
 const PRECISION_ID = 'product'
 
@@ -293,6 +294,38 @@ export const functions: Record<string, FnSpec> = {
         }
       })
       return { ok: true, id: args.id }
+    },
+  }),
+
+  /**
+   * A unit created from a relation picker (the product page's unit field): a typed name
+   * becomes a new reference unit (factor 1, no parent), so a tenant with no unit yet can
+   * make its first product. Boxes and cartons that count it are set up on the units screen,
+   * and so is every change to a unit that exists: the picker's own **Edit** command is
+   * refused here, because that screen keeps the rules for a unit in use. It keeps every rule
+   * of `saveUnit` and the screen's name length. A refusal is thrown with its message in the
+   * caller's language, because the picker shows an error it is answered with and would read
+   * a returned `{ ok: false }` as a saved unit.
+   */
+  createUnit: defineFn({
+    input: { id: 'id', name: 'text', lang: 'text?' },
+    output: { id: 'id', name: 'text' },
+    effects: ['read:uom.Unit', 'write:uom.Unit', 'read:uom.Precision', 'write:uom.Precision'],
+    idempotent: true,
+    handler: async (ctx: Ctx, args) => {
+      const say = translator(ctx.manifest, args.lang === 'en' ? 'en' : 'vi')
+      const refuse = (key: string, params: Record<string, unknown> = {}): never => {
+        throw new KetError({ code: 'E_UOM_UNIT_REFUSED', module: 'uom', message: say(key, params) })
+      }
+      const name = String(args.name ?? '').trim()
+      if ((await ctx.db.select('uom.Unit', { id: args.id })).length) refuse('uom.error.editOnScreen')
+      if (name.length > UNIT_NAME_MAX) refuse('uom.error.nameLength', { max: UNIT_NAME_MAX })
+      const saved = (await functions.saveUnit!.handler(ctx, { id: args.id, name, relativeFactor: '1' })) as {
+        ok: boolean
+        errors?: { code?: string }[]
+      }
+      if (!saved.ok) refuse(saved.errors?.[0]?.code ?? 'uom.error.nameRequired')
+      return { id: args.id, name }
     },
   }),
 

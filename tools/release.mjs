@@ -18,28 +18,13 @@ const command = process.argv[2] ?? 'check'
 // @ketvietlab/ketsuite and @ketvietlab/website-client depend on each other.
 const workspaces = [
   {
-    name: '@ketvietlab/design-system',
-    dir: 'packages/design-system',
-    // Code is MIT; the bundled Lucide icons are ISC and Inter is OFL-1.1. KÉT Sans is
-    // not part of the package (see src/foundations/fonts/README.md).
-    license: 'MIT AND ISC AND OFL-1.1',
-    // 0.1.41 packs 1,926,353 bytes: 139 catalogue components, the public runtime,
-    // inventory and relocatable stylesheet with embedded Inter fonts. Raw font assets
-    // remain for the separate token stylesheets. Audited archive contains only dist,
-    // notices, docs and metadata; no tests, dependencies or build caches.
-    // 0.1.42 packs 2,267,675 bytes / 618 files: KÉT Sans Optical fonts, QR code, column
-    // chart, Markdown/Help runtime, dock, peek, settings directory and stage path. The
-    // audited archive still contains only dist, notices, docs and metadata.
-    // Dropping KÉT Sans brings the 0.1.43 tree from 2,432,646 to 2,275,654 bytes / 663 files.
-    maxPackedBytes: 2_350_000,
-  },
-  {
     name: '@ketvietlab/ketspec',
     dir: 'packages/ketspec',
     // 0.1.40 packs 139,014 bytes: the server renderer, CLI, typings and the self-contained
     // browser bundle (design system and ketjs-view included), styles and three logo SVGs.
     // 0.1.42 packs 165,640 bytes / 51 files; only the browser bundle and its map grew.
-    maxPackedBytes: 175_000,
+    // 0.1.45 packs 215,499 bytes: the bundled faifo-design moved from 0.2.0 to 0.5.3 since 0.1.44.
+    maxPackedBytes: 225_000,
     requiredPaths: [
       'LICENSE',
       'README.md',
@@ -176,8 +161,7 @@ const verifyMetadata = () => {
     if (manifest.version !== version)
       fail(`${workspace.name} is ${manifest.version}; all public packages must be ${version}`)
     if (manifest.private === true) fail(`${workspace.name} is private`)
-    const declared = workspace.license ?? 'MIT'
-    if (manifest.license !== declared) fail(`${workspace.name} must declare the license ${declared}`)
+    if (manifest.license !== 'MIT') fail(`${workspace.name} must declare the license MIT`)
     if (manifest.engines?.node !== '>=24.0.0') fail(`${workspace.name} must retain the Node >=24 contract`)
     if (manifest.publishConfig?.access !== 'public') fail(`${workspace.name} is not configured public`)
     if (manifest.publishConfig?.provenance !== true) fail(`${workspace.name} does not require provenance`)
@@ -258,9 +242,6 @@ const pack = (destination, version) => {
       'dist/index.js',
       'dist/index.d.ts',
     ]
-    if (workspace.name === '@ketvietlab/design-system') {
-      requiredPaths.push('dist/styles.css', 'dist/foundations/tokens.css')
-    }
     for (const required of requiredPaths)
       if (!paths.has(required)) {
         fail(`${workspace.name} tarball omitted ${required}`)
@@ -309,7 +290,7 @@ const smoke = (tarballs, version, parent) => {
     [
       '--input-type=module',
       '--eval',
-      `await Promise.all([import('@ketvietlab/ketjs-view'), import('@ketvietlab/design-system'), import('@ketvietlab/design-system/contract'), import('@ketvietlab/design-system/catalogue'), import('@ketvietlab/ketspec'), import('@ketvietlab/ketjs'), import('@ketvietlab/ketjs/theme'), import('@ketvietlab/ketjs/testing'), import('@ketvietlab/ketsuite'), import('@ketvietlab/ketsuite/deployment'), import('@ketvietlab/ketsuite/ui'), import('@ketvietlab/ketsuite/record-modal-client'), import('@ketvietlab/ketsuite/backend'), import('@ketvietlab/flow-ui'), import('@ketvietlab/flow-ui/workspace'), import('@ketvietlab/flow-ui/documents'), import('@ketvietlab/flow-client'), import('@ketvietlab/flow-client/server'), import('@ketvietlab/website-client'), import('@ketvietlab/website-client/server')])`,
+      `await Promise.all([import('@ketvietlab/ketjs-view'), import('faifo-design'), import('faifo-design/contract'), import('faifo-design/catalogue'), import('@ketvietlab/ketspec'), import('@ketvietlab/ketjs'), import('@ketvietlab/ketjs/theme'), import('@ketvietlab/ketjs/testing'), import('@ketvietlab/ketsuite'), import('@ketvietlab/ketsuite/deployment'), import('@ketvietlab/ketsuite/ui'), import('@ketvietlab/ketsuite/record-client'), import('@ketvietlab/ketsuite/backend'), import('@ketvietlab/flow-ui'), import('@ketvietlab/flow-ui/workspace'), import('@ketvietlab/flow-ui/documents'), import('@ketvietlab/flow-client'), import('@ketvietlab/flow-client/server'), import('@ketvietlab/website-client'), import('@ketvietlab/website-client/server')])`,
     ],
     { cwd: consumer },
   )

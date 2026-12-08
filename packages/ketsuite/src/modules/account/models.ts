@@ -1,6 +1,8 @@
+import { serviceCostingModels } from './service-costing-models.ts'
 import type { ModelDef } from '@ketvietlab/ketjs'
 
 export const models: Record<string, ModelDef> = {
+  ...serviceCostingModels,
   Setup: {
     scope: 'company',
     fields: {
@@ -28,6 +30,7 @@ export const models: Record<string, ModelDef> = {
     scope: 'company',
     fields: {
       id: 'id',
+      taxPriceMode: 'text?',
       incomeAccountId: 'ref:account.Account?',
       expenseAccountId: 'ref:account.Account?',
       goodsPurchaseAccountId: 'ref:account.Account?',
@@ -144,12 +147,25 @@ export const models: Record<string, ModelDef> = {
       id: 'id',
       templateId: 'ref:product.Template',
       taxId: 'ref:account.Tax',
+      // The tax an organisation is charged instead, for goods taxed by who buys.
+      organisationTaxId: 'ref:account.Tax?',
     },
     indexes: { company_template: { fields: ['companyId', 'templateId'], unique: true } },
   },
   PaymentTerm: {
     scope: 'company',
     fields: { id: 'id', name: 'text', note: 'text?', active: 'bool' },
+  },
+  /**
+   * A row per company that exists only to be contended on. A term made from a picker
+   * updates it before looking for a term with the same name, so a second person creating
+   * the same name at the same moment waits here, and on going on its next read sees the
+   * first one's term — the device `flow.ProjectGuard` and `user.SecurityGuard` use.
+   */
+  PaymentTermGuard: {
+    scope: 'company',
+    fields: { id: 'id', updatedAt: 'datetime' },
+    indexes: { company: { fields: ['companyId'], unique: true } },
   },
   PaymentTermLine: {
     scope: 'company',
@@ -184,6 +200,10 @@ export const models: Record<string, ModelDef> = {
       paymentTermId: 'ref:account.PaymentTerm?',
       paymentState: 'text',
       currency: 'text',
+      /** Server-owned policy at creation; null preserves legacy tax interpretation. */
+      taxPriceMode: 'text?',
+      /** Server-owned tax rates and exact amounts at the last manual invoice save. */
+      taxBreakdown: 'json?',
       amountUntaxed: 'decimal',
       amountTax: 'decimal',
       amountTotal: 'decimal',
@@ -223,6 +243,8 @@ export const models: Record<string, ModelDef> = {
       priceUnit: 'decimal',
       discount: 'decimal',
       taxId: 'ref:account.Tax?',
+      /** Complete per-line tax selection; null on legacy documents. */
+      taxIds: 'json?',
       debit: 'decimal',
       credit: 'decimal',
       balance: 'decimal',
@@ -248,7 +270,10 @@ export const models: Record<string, ModelDef> = {
       reversedBy: 'text?',
       reversalReason: 'text?',
     },
-    indexes: { pair: { fields: ['companyId', 'debitMoveId', 'creditMoveId'] } },
+    indexes: {
+      pair: { fields: ['companyId', 'debitMoveId', 'creditMoveId'] },
+      credit: { fields: ['companyId', 'creditMoveId'] },
+    },
   },
   Payment: {
     scope: 'company',
@@ -617,6 +642,16 @@ export const models: Record<string, ModelDef> = {
         fields: ['companyId', 'assetId', 'scheduleVersion', 'sequence'],
         unique: true,
       },
+    },
+  },
+  /** One effective depreciation/allocation entry per company/month, including corrections. */
+  AssetDepreciationPeriod: {
+    scope: 'company',
+    fields: {
+      id: 'id',
+      moveId: 'ref:account.Move?',
+      generation: 'int',
+      revision: 'int',
     },
   },
   /** Resumable, idempotent depreciation/allocation job envelope. */

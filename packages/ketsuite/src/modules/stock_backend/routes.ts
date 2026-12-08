@@ -1,3 +1,4 @@
+import { handoverRoute } from './delivery/handover.tsx'
 import { replenishmentDataRoute } from './screens/replenishment-data.tsx'
 import { forecastDataRoute } from './screens/forecast-data.tsx'
 import { forecastDetailRoute } from './screens/forecast-detail.tsx'
@@ -15,6 +16,7 @@ import { landedCostContext } from './modal/landed-cost-context.ts'
 import { deliveryDataRoute } from './delivery/data.ts'
 import { deliveryListRoute, deliveryOverviewRoute, deliveryRecordRoute } from './delivery/pages.tsx'
 import { shipmentContext } from './modal/shipment-context.ts'
+import { claimEvidenceFileRoute, claimEvidenceRoute } from './delivery/claim-routes.tsx'
 import { deliveryStatementContext } from './modal/delivery-statement-context.ts'
 import { countsDataRoute } from './screens/counts-data.tsx'
 import { CountPrint } from './screens/count-print.tsx'
@@ -30,7 +32,7 @@ import { stockOverviewScreen } from './screens/overview.tsx'
 import { transferContext } from './modal/transfer-context.ts'
 import { inventoryCountContext } from './modal/inventory-context.ts'
 import { stockConfigurationContext } from './modal/configuration-context.ts'
-import { recordModalCreateHref, recordModalHref } from '../../ui/record-modal.tsx'
+import { recordModalCreateHref, recordModalHref } from '../../ui/record-islands.tsx'
 import { optionalRead } from '../backend/optional-read.ts'
 import { rowListSearch } from '../backend/row-list.ts'
 import {
@@ -105,6 +107,7 @@ import { overviewFigures } from './overview-data.ts'
 import { selectionLabel as resolveSelection } from '../backend/screen.ts'
 import type { AnyRow, Req } from '../backend/screen.ts'
 import { searchRoutes } from './search/routes.ts'
+import { formatNumber } from '../../ui/number-format.ts'
 
 /**
  * A group heading in the reader's language: a selection code reads as its
@@ -1199,9 +1202,7 @@ export const routes: Record<string, RouteEntry> = {
         if (warehouse && Number(quant.quantity) > 0)
           warehousesByLot.set(lotId, (warehousesByLot.get(lotId) ?? new Set()).add(warehouse))
       }
-      const number = new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US', {
-        maximumFractionDigits: 6,
-      })
+      const number = (value: number | string) => formatNumber(lang, value, 6)
       const now = Date.now()
       // A lot expires on a day where the company keeps its books, not where the server runs.
       const timeZone = await timezoneOf(ctx, url, req)
@@ -1217,7 +1218,7 @@ export const routes: Record<string, RouteEntry> = {
               name: String(row.name),
               product: productById.get(String(row.productId)) ?? String(row.productId),
               reference: String(row.ref ?? ''),
-              onHand: number.format(onHandByLot.get(String(row.id)) ?? 0),
+              onHand: number(onHandByLot.get(String(row.id)) ?? 0),
               onHandValue: onHandByLot.get(String(row.id)) ?? 0,
               active: row.active !== false,
               condition: lotCondition(row, onHandByLot.get(String(row.id)) ?? 0, now),
@@ -1594,10 +1595,14 @@ export const routes: Record<string, RouteEntry> = {
   '/admin/stock/delivery': deliveryOverviewRoute,
   '/admin/stock/delivery/dispatch': deliveryListRoute('dispatch'),
   '/admin/stock/delivery/dispatch/data': deliveryDataRoute('dispatch'),
+  '/admin/stock/shipments/handover': handoverRoute,
   '/admin/stock/shipments': deliveryListRoute('shipments'),
   '/admin/stock/shipments/data': deliveryDataRoute('shipments'),
   '/admin/stock/shipments/{id}': deliveryRecordRoute('shipment'),
   '/admin/stock/shipment/{id}/context': shipmentContext,
+  // #2338: a lost or damaged parcel's claim evidence, uploaded and served behind the claim's own reads.
+  '/admin/stock/shipments/{id}/claim-evidence': claimEvidenceRoute,
+  '/admin/stock/shipment-claims/{claimId}/evidence/{attachmentId}': claimEvidenceFileRoute,
   '/admin/stock/delivery-statements': deliveryListRoute('statements'),
   '/admin/stock/delivery-statements/data': deliveryDataRoute('statements'),
   '/admin/stock/delivery-statements/{id}': deliveryRecordRoute('statement'),

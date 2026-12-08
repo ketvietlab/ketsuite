@@ -1,4 +1,3 @@
-import * as compatibility from '../packages/ketsuite/src/modules/sale/functions.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { baseline } from './fixtures/sale/function-contracts.ts'
@@ -6,7 +5,6 @@ import { functions, assembleSaleFunctions } from '../packages/ketsuite/src/modul
 import { permissions } from '../packages/ketsuite/src/permission-catalogue/sale.ts'
 
 test('sale capability refactor preserves every descriptor and permission assignment', () => {
-  assert.equal(compatibility.functions, functions)
   const contract = Object.fromEntries(
     Object.entries(functions).map(([key, { handler, ...spec }]) => {
       assert.equal(handler.name, `${key}Handler`)
@@ -20,11 +18,22 @@ test('sale capability refactor preserves every descriptor and permission assignm
   delete contract.listLineUnits
   // Update prices runs the line grid's writer, so it carries the grid's effects (D14).
   delete contract.updatePrices
-  const { getLineCosts, listLineUnits, applyLineGrid, updatePrices, ...existingPermissions } =
+  // Changing a quotation's buyer retaxes its lines through the same grid writer (TT99 C22/C23).
+  delete contract.setOrderBuyer
+  const { getLineCosts, listLineUnits, applyLineGrid, updatePrices, setOrderBuyer, ...existingPermissions } =
     permissions.functions
   assert.deepEqual(updatePrices, ['operate', 'quote-operate'])
-  for (const effect of functions.applyLineGrid!.effects!)
+  assert.deepEqual(setOrderBuyer, ['operate', 'quote-operate'])
+  for (const effect of functions.applyLineGrid!.effects!) {
     assert.ok(functions.updatePrices!.effects!.includes(effect), effect)
+    assert.ok(functions.setOrderBuyer!.effects!.includes(effect), effect)
+  }
+  assert.deepEqual(functions.setOrderBuyer!.input, {
+    id: 'id',
+    expectedRevision: 'int',
+    partnerId: 'id?',
+    invoiceToOrganisation: 'bool?',
+  })
   assert.deepEqual(getLineCosts, ['sensitive', 'cost', 'sale.sensitive-data'])
   assert.deepEqual(listLineUnits, ['read', 'quote-operate'])
   assert.deepEqual(applyLineGrid, ['operate', 'quote-operate'])

@@ -6,7 +6,6 @@ import {
   compose,
   defineDeployment,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { Adapter } from '@ketvietlab/ketjs'
@@ -49,7 +48,6 @@ const boot = async (): Promise<Adapter> => {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   return db
 }
 
@@ -60,7 +58,6 @@ test('preview: a link renders the draft, and says it is not for the index', asyn
   const booted = await bootDeployment(app, { env: memory, port: 0 })
   try {
     const db = booted.adapter!
-    registerFunctions(modules)
     const at = async (name: string, input: Record<string, unknown>) =>
       (await callFn(name, input, { adapter: db, manifest: booted.manifest, scope: SCOPE })).value
 
@@ -104,7 +101,6 @@ test('preview: an ordinary page carries none of those headers', async () => {
   const booted = await bootDeployment(app, { env: memory, port: 0 })
   try {
     const db = booted.adapter!
-    registerFunctions(modules)
     const at = async (name: string, input: Record<string, unknown>) =>
       (await callFn(name, input, { adapter: db, manifest: booted.manifest, scope: SCOPE })).value
     await at('website.saveSite', {
@@ -143,7 +139,6 @@ test('preview: a revoked link opens nothing, and does not fall through to a page
   const booted = await bootDeployment(app, { env: memory, port: 0 })
   try {
     const db = booted.adapter!
-    registerFunctions(modules)
     const at = async (name: string, input: Record<string, unknown>) =>
       (await callFn(name, input, { adapter: db, manifest: booted.manifest, scope: SCOPE })).value
     await at('website.saveSite', {
@@ -180,7 +175,6 @@ test('preview: a one-time link is spent by the first reader', async () => {
   const booted = await bootDeployment(app, { env: memory, port: 0 })
   try {
     const db = booted.adapter!
-    registerFunctions(modules)
     const at = async (name: string, input: Record<string, unknown>) =>
       (await callFn(name, input, { adapter: db, manifest: booted.manifest, scope: SCOPE })).value
     await at('website.saveSite', {

@@ -9,22 +9,22 @@ import {
   Notice,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
   RECORD_COMMAND_FIELD,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordActionForm,
   RecordCloseTrigger,
   RecordDialogTrigger,
-  RecordModalForm,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+  RecordFieldForm,
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 
 type Row = Record<string, unknown>
@@ -43,7 +43,7 @@ type Data = {
   carriers: { id: string; name: string }[]
   journals: { id: string; name: string }[]
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 
 const FORM = 'stock-delivery-statement-form'
 const language = () =>
@@ -209,10 +209,10 @@ const saveInput = (form: FormData, c: Context) => ({
   note: String(form.get('note') ?? ''),
 })
 
-export const deliveryStatementDefinition: RecordModalDefinition<Data> = {
+export const deliveryStatementDefinition: RecordDefinition<Data> = {
   kind: 'stock.deliveryStatement',
   size: 'large',
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -235,7 +235,7 @@ export const deliveryStatementDefinition: RecordModalDefinition<Data> = {
             body={
               <Stack
                 items={[
-                  <RecordModalForm id={FORM} kind={c.kind} command={null} fields={draftFields(c)} />,
+                  <RecordFieldForm id={FORM} kind={c.kind} command={null} fields={draftFields(c)} />,
                   <Notice tone="info" title={t(c, 'statement.takes')} message="" />,
                 ]}
               />
@@ -321,7 +321,7 @@ export const deliveryStatementDefinition: RecordModalDefinition<Data> = {
     cancel: {
       title: (c) => t(c, 'statement.cancelTitle'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="cancel"
           fields={[
@@ -342,7 +342,7 @@ export const deliveryStatementDefinition: RecordModalDefinition<Data> = {
     settle: {
       title: (c) => t(c, 'statement.settleTitle'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="settle"
           fields={[

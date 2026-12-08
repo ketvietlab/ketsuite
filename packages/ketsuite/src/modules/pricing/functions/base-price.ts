@@ -1,6 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { VARIANT_PRICE_EFFECTS } from '../../product/variant-price.ts'
+import { VARIANT_PRICE_EFFECTS } from '../../product/variant/price.ts'
 import { convertQty, type Unit } from '../../uom/convert.ts'
 import { priceFor } from '../base-price.ts'
 import { invalid } from '../validation.ts'

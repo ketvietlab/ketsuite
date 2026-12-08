@@ -1,4 +1,4 @@
-import { Dialog, LinkButton, RecordForm as AdjustmentForm } from '@ketvietlab/design-system'
+import { Dialog, LinkButton, RecordForm as AdjustmentForm } from 'faifo-design'
 import { dateKeyIn } from '../calendar.ts'
 import { FormScreenFrame } from './page-frame.tsx'
 import {

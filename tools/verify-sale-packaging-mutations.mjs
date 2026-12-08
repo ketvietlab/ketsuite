@@ -47,7 +47,7 @@ const cases = [
   ],
   [
     'modal parent draft',
-    'sale_backend/modal/order-modal-view.js',
+    'sale_backend/screens/order/commands.js',
     "listInput: { productId: c.draft('productId', '') }",
     "listInput: { productId: '' }",
     'sale-packaging-modal',
@@ -55,7 +55,7 @@ const cases = [
   ],
   [
     'modal reset',
-    'sale_backend/modal/order-modal-view.js',
+    'sale_backend/screens/order/commands.js',
     "resetRelationsOnChange: { productId: ['productUomId'] }",
     'resetRelationsOnChange: {}',
     'sale-packaging-modal',
@@ -63,7 +63,7 @@ const cases = [
   ],
   [
     'modal guide',
-    'sale_backend/modal/order-modal-view.js',
+    'sale_backend/screens/order/commands.js',
     'id: "sale-order-add-line-help"',
     'id: "wrong-guide"',
     'sale-packaging-modal',

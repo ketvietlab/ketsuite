@@ -6,41 +6,19 @@ import { fileURLToPath } from 'node:url'
 // The commit-time checks for this tree, and the one place that says when each runs.
 //
 // Two hooks commit this source: the public repository's own `.githooks/pre-commit`
-// and the Két Việt root hook, which owns `ketsuite/` while it is developed there.
+// and the Két Việt root hook, which owns `faifosuite/` while it is developed there.
 // They used to be two scripts, and the Két Việt one ran a subset, so a tree it
 // accepted could fail the public hook after export. Both now call this file, so
 // whatever one accepts the other accepts too.
 //
 // A check runs when a changed path is one of its inputs. The design-system
-// inventory takes most of the time and reads only the paths below, so a commit
-// elsewhere does not pay for it. Biome reads the working tree, not the index:
+// inventory and governance moved with the design system to the faifo-design
+// repository. Biome reads the working tree, not the index:
 // stage whole files. Anything that needs a build, a database or the test suite
 // stays with CI and the release gates.
 
 /** @typedef {'biome' | 'node'} Program */
 /** @typedef {{ name: string, program: Program, args: string[] }} Check */
-
-const SOURCE = /\.(?:[cm]?[jt]sx?)$/u
-
-/** Every path `tools/design-system-inventory.mjs` reads. */
-export const INVENTORY_INPUTS = [
-  'packages/design-system/',
-  'packages/ketsuite/src/ui/',
-  'packages/ketsuite/src/modules/',
-  'test/',
-  'tools/design-system-inventory.mjs',
-]
-
-/**
- * Governance reads the design-system source and every source file outside it,
- * because a deep `@ketvietlab/design-system/...` import can appear anywhere.
- *
- * @param {string} path
- */
-const governanceInput = (path) =>
-  path.startsWith('packages/design-system/') ||
-  SOURCE.test(path) ||
-  path === 'tools/design-system-governance.mjs'
 
 /**
  * The checks a set of changes needs, in the order they run.
@@ -61,18 +39,6 @@ export function planChecks(changes, { all = false, exists = existsSync } = {}) {
   }
   if (all || changes.length)
     checks.push({ name: 'terminology', program: 'node', args: ['tools/terminology-audit.mjs'] })
-  if (all || changes.some((path) => INVENTORY_INPUTS.some((input) => path.startsWith(input))))
-    checks.push({
-      name: 'design-system inventory',
-      program: 'node',
-      args: ['tools/design-system-inventory.mjs', '--check'],
-    })
-  if (all || changes.some(governanceInput))
-    checks.push({
-      name: 'design-system governance',
-      program: 'node',
-      args: ['tools/design-system-governance.mjs'],
-    })
   return checks
 }
 
@@ -101,7 +67,7 @@ export function stagedChanges() {
   const listed = spawnSync(
     'git',
     ['diff', '--cached', '--name-only', '--relative', '--no-renames', '--diff-filter=ACMRD', '-z'],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', env: process.env },
   )
   if (listed.error) throw listed.error
   if (listed.status !== 0) throw new Error(listed.stderr)
@@ -124,7 +90,7 @@ export function runChecks(checks) {
   for (const check of checks) {
     console.log(`pre-commit: ${check.name}`)
     const program = check.program === 'biome' ? biome : process.execPath
-    const result = spawnSync(program, check.args, { stdio: 'inherit' })
+    const result = spawnSync(program, check.args, { stdio: 'inherit', env: process.env })
     if (result.error) throw result.error
     if (result.status !== 0) passed = false
   }
@@ -143,8 +109,8 @@ if (process.argv[1]?.endsWith('precommit.mjs')) {
     )
     process.exit(2)
   }
-  // Every path above is relative to this tree, wherever the calling hook runs from;
-  // the checks below inherit this environment.
+  // Every path above is relative to this tree, wherever the calling hook runs from.
+  // Pass the sanitized environment explicitly when spawning subprocesses.
   process.env = hookEnvironment(process.env, process.cwd())
   process.chdir(fileURLToPath(new URL('..', import.meta.url)))
   const changes = mode === '--staged' ? stagedChanges() : files

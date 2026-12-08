@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import {
-  templateModalDefinition,
-  type TemplateModalData,
-} from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { productTemplateDefinition as templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/template/page.tsx'
+import type { TemplateModalData } from '../packages/ketsuite/src/modules/product_backend/screens/template/types.ts'
 import { productBackendWith } from '../packages/ketsuite/src/modules/product_backend/with-options.ts'
 import productBackend from '../packages/ketsuite/src/modules/product_backend/index.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 
-function context(data: TemplateModalData): RecordModalContext<TemplateModalData> {
+function context(data: TemplateModalData): RecordContext<TemplateModalData> {
   return {
     kind: 'product.template',
     id: data.record.id,

@@ -1,6 +1,6 @@
-import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import type { RelationSelectConfig, RelationSelectLabels } from '@ketvietlab/design-system'
+import type { RelationSelectConfig, RelationSelectLabels } from 'faifo-design'
 
 export type {
   RelationEditorField,
@@ -8,7 +8,7 @@ export type {
   RelationOption,
   RelationSelectConfig,
   RelationSelectLabels,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 type Req = Parameters<Route>[1]
 
@@ -20,7 +20,11 @@ export const relationControl = (
   config: RelationSelectConfig,
 ): Promise<JSXChild> => ctx.joint(url, req, 'backend:relation.select', { id, config })
 
-export const relationLabels = (_: Translator, dialogTitle: string): RelationSelectLabels => ({
+/**
+ * The picker's own words, `backend.relation.*`, in the reader's language. Any translating
+ * function will do: a server `Translator`, or a client record's `c.t`.
+ */
+export const relationLabels = (_: (key: string) => string, dialogTitle: string): RelationSelectLabels => ({
   choose: _('backend.relation.choose'),
   search: _('backend.relation.search'),
   more: _('backend.relation.more'),

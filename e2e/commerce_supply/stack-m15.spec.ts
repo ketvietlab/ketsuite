@@ -102,7 +102,11 @@ test('K46 a delivery makes its parcel; it is booked at the carrier’s fees, fai
 }) => {
   await signIn(page, 'admin', '/admin/stock/transfers/ship-a%3Adelivery')
   await settled(page)
+  // The delivery's page makes the parcel in its dialog, as a draft here.
   await record(page).getByRole('button', { name: 'Tạo vận đơn', exact: true }).click()
+  const create = page.getByRole('dialog')
+  await create.getByRole('button', { name: 'Lưu vận đơn nháp', exact: true }).click()
+  await expect(create).toHaveCount(0)
   await settled(page)
   await record(page)
     .getByRole('link', { name: /\/VD\/\d{4}$/ })
@@ -182,7 +186,7 @@ test('K46 a parcel is cancelled only with a reason, and its delivery goes back t
 test('K47 a carrier statement is cancelled only with a reason', async ({ page }) => {
   await signIn(page, 'ketoan', '/admin/stock/delivery-statements/new')
   await settled(page)
-  await record(page).getByRole('button', { name: 'Đơn vị vận chuyển', exact: true }).click()
+  await record(page).getByRole('combobox', { name: 'Đơn vị vận chuyển', exact: true }).click()
   await page.getByRole('option', { name: 'Viettel Post', exact: true }).click()
   await record(page).getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: /^VTP\/DS\/\d{4}$/ })).toBeVisible()

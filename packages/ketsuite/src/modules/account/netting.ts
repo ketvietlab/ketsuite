@@ -1,3 +1,5 @@
+import { assetDepreciationEffects } from './asset-depreciation-ledger.ts'
+import { serviceCostReversalEffects } from './service-costing-source.ts'
 // Netting sets what a partner owes the company against what the company owes that partner,
 // without money changing hands. One posted entry carries a line per open document it settles,
 // on that document's own receivable or payable account, and each line is reconciled against its
@@ -386,6 +388,8 @@ export const nettingFunctions: Record<string, FnSpec> = {
     input: { id: 'id', reversalId: 'id', accountingDate: 'date?', reason: 'text?' },
     output: { ok: 'bool', id: 'id?', reversalId: 'id?', errors: 'json?' },
     effects: [
+      ...assetDepreciationEffects,
+      ...serviceCostReversalEffects,
       'read:account.Journal',
       'read:account.Account',
       'read:account.Move',

@@ -16,7 +16,7 @@ const create = async (page: Page, reference?: string) => {
   // Left blank, it is numbered.
   await expect(field).toHaveAccessibleDescription(/Để trống thì phiếu lấy số kế tiếp của kho theo loại/)
   if (reference) await field.fill(reference)
-  await record(page).getByRole('button', { name: 'Loại hoạt động', exact: true }).click()
+  await record(page).getByRole('combobox', { name: 'Loại hoạt động', exact: true }).click()
   // Each operation type names its warehouse under it.
   await page.getByRole('option', { name: /^Điều chuyển nội bộ\s*Kho Hồ Chí Minh/ }).click()
   await record(page).getByRole('button', { name: 'Lưu', exact: true }).click()

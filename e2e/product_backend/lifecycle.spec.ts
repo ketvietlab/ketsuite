@@ -44,7 +44,7 @@ test('a duplicate carries the shelf life and the own income account, and writes 
   await expect(page.getByRole('combobox', { name: 'Truy xuất', exact: true })).toHaveValue('lot')
   await expect(page.getByRole('textbox', { name: 'Hạn dùng (tháng)' })).toHaveValue('24')
   await expect(page.getByRole('textbox', { name: 'Cảnh báo trước hạn (ngày)' })).toHaveValue('30')
-  await expect(page.getByRole('button', { name: 'Tài khoản doanh thu' })).toHaveText(
+  await expect(page.getByRole('combobox', { name: 'Tài khoản doanh thu' })).toHaveText(
     /5111 · Doanh thu bán hàng hoá/,
   )
 
@@ -67,7 +67,7 @@ test('a duplicate carries the shelf life and the own income account, and writes 
   await page.reload()
   await recordReady(page, 'Kem nhân bản theo lô')
   await expect(page.getByRole('textbox', { name: 'Hạn dùng (tháng)' })).toHaveValue('24')
-  await expect(page.getByRole('button', { name: 'Tài khoản doanh thu' })).toHaveText(
+  await expect(page.getByRole('combobox', { name: 'Tài khoản doanh thu' })).toHaveText(
     /5111 · Doanh thu bán hàng hoá/,
   )
 })

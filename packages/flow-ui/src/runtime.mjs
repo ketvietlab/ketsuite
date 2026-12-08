@@ -1,5 +1,5 @@
-import { attachDatePickers } from '@ketvietlab/design-system/date-picker/runtime'
-import { attachHelpDrawers } from '@ketvietlab/design-system/help/runtime'
+import { attachDatePickers } from 'faifo-design/date-picker/runtime'
+import { attachHelpDrawers } from 'faifo-design/help/runtime'
 import { createRoot, domHost } from '@ketvietlab/ketjs-view'
 import { tr } from './i18n.mjs'
 import { attachTimelineDrag } from './timeline-drag.mjs'

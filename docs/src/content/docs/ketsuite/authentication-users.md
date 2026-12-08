@@ -20,6 +20,18 @@ Source chính:
 - `packages/ketjs/src/server/boot.ts` — live identity/permission resolution;
 - `packages/ketsuite/src/ui/auth.tsx` — màn hình nhận invitation/reset trung lập.
 
+## Temporary scoped roles
+
+Use `user.grantTemporaryRole`, `user.extendTemporaryRole` and `user.revokeTemporaryRole` for ordinary shift cover. These exact security capabilities create independent `TemporaryAssignment` leases; they do not alter permanent assignments, add memberships, or grant superuser access. The user page exposes the same commands in **Temporary access**, with VI/EN labels, device-local time entry, a required reason, terminal history and a warning within 30 minutes of expiry as of page load.
+
+The resolver unions only active, well-formed leases for which `validFrom <= server time < validUntil`, after the usual active-user, membership, scope and managed-role provenance checks. It evaluates the deadline on every request, including an existing session. A delayed worker cannot prolong authority. A role may remain effective through another permanent or policy assignment; ending its lease removes only that lease.
+
+Commands carry a stable operation key, authorization revision and (for extend/revoke) lease version. Actor and command are part of the replay digest. Repeating the same committed request returns its receipt; changing its inputs conflicts. Extension must occur before the old deadline and move it later. Terminal leases retain their identities and cannot be revived. A new grant after a missed expiry first terminalizes the old lease and creates a new identity atomically. No actor can change their own authority; only a superuser can grant a security-tier managed role.
+
+`user.expireTemporaryRoles` scans at most 100 due active leases each minute. CAS, revision advance and an append-only `user.SecurityAudit` entry commit together. Repeated or concurrent expiry does not create another audit. Expiry uses the explicit actor `system:temporary-role-expiry`; human changes record their actor, target, scope, reason, operation key, version and deadline. Invalid windows fail closed even before reconciliation.
+
+On a version conflict, keep the refusal and draft, reload the user, then review and resubmit a new command. Do not silently replace a stale concurrency stamp or reuse an old grant identity. The page shows up to 200 recent grants and reports truncation; use the authorization audit for older history. Production retention and property-access policy remain separate owner decisions.
+
 ## Administrative change reasons
 
 User, role, workplace and emergency-access mutations accept an omitted `reason`.

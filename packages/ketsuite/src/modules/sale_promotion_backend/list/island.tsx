@@ -3,14 +3,14 @@ import type { IslandController } from '@ketvietlab/ketjs-view'
 import {
   Badge,
   Button,
-  KetTable,
+  FaifoTable,
   LinkButton,
   ListChrome,
   Notice,
   Stack,
   Text,
   createSearchFilterView,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { queryFromUrl } from './shared.ts'
@@ -204,7 +204,7 @@ function createBundle(props: Props) {
                 />
               ) : null,
               failed && !answer ? null : (
-                <KetTable
+                <FaifoTable
                   columns={(props.mode === 'cards'
                     ? ['code', 'partnerName', 'balance', 'expiresOn', 'state']
                     : ['name', 'programType', 'code', 'reward', 'appliesUntil', 'usage', 'state']

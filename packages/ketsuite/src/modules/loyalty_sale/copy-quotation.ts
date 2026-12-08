@@ -1,6 +1,6 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { copyOrderInTransaction } from '../sale/copy-order.ts'
-import { ours } from '../sale/scope.ts'
+import { copyOrderInTransaction } from '../sale/order/copy-order.ts'
+import { ours } from '../sale/shared/scope.ts'
 import { SaleRefused } from '../sale/functions/shared.ts'
 import { applyLoyaltyCode } from '../loyalty/order-functions.ts'
 import { saleSnapshot } from './functions/shared.ts'

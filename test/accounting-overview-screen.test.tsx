@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { periodOf, yearsOf } from '../packages/ketsuite/src/modules/account_backend/overview.ts'
+import { periodOf, yearsOf, monthsOf } from '../packages/ketsuite/src/modules/account_backend/overview.ts'
 import { accountingOverviewScreen } from '../packages/ketsuite/src/modules/account_backend/screens/overview.tsx'
 
 const messages: Record<string, string> = {
@@ -142,7 +142,7 @@ test('accounting overview stays specialized: preserves period, ledger KPIs, dril
     /data-ui="list-page"|data-ui="form-page"|data-ui="record-workspace"|data-ui="record-thumbnail"|data-ui="record-kicker"/,
   )
   assert.match(html, /Tổng quan kế toán[\s\S]*?Custom/)
-  assert.match(html, /href="\/admin\/accounting\?period=2026&amp;lang=vi"[^>]*aria-current="page"/)
+  assert.match(html, /aria-current="true"[^>]*href="\/admin\/accounting\?period=2026&amp;lang=vi"/)
   assert.match(html, /data-ui="date-picker" method="get" action="\/admin\/accounting"/)
   assert.match(html, /name="lang" value="vi"/)
   assert.match(html, /name="dateFrom"[^>]*value="2026-01-01"/)
@@ -190,4 +190,45 @@ test('accounting overview preserves analytical empty states and hides custom dat
   assert.match(html, /Không còn khoản phải thu nào đang mở/)
   assert.match(html, /Không còn khoản phải trả nào đang mở/)
   assert.doesNotMatch(html, /mail\.chatter/)
+})
+
+test('named months cover civil month boundaries and compare the same number of days', () => {
+  const now = new Date('2026-10-08T12:00:00Z')
+  for (const [month, end, previousFrom, previousTo] of [
+    ['2024-02', '2024-02-29', '2024-01-03', '2024-01-31'],
+    ['2025-02', '2025-02-28', '2025-01-04', '2025-01-31'],
+    ['2026-01', '2026-01-31', '2025-12-01', '2025-12-31'],
+    ['2026-10', '2026-10-31', '2026-08-31', '2026-09-30'],
+  ]) {
+    const period = periodOf(new URL(`http://ket.local/?period=${month}`), now)
+    assert.deepEqual(
+      [period.preset, period.fromDay, period.toDay, period.previousFrom, period.previousTo],
+      [month, `${month}-01`, end, previousFrom, previousTo],
+    )
+  }
+  assert.equal(periodOf(new URL('http://ket.local/?period=month'), now).toDay, '2026-10-08')
+  assert.equal(periodOf(new URL('http://ket.local/?period=2026-13'), now).preset, 'month')
+  assert.equal(
+    periodOf(new URL('http://ket.local/?period=2024-02&dateFrom=2024-02-10&dateTo=2024-02-12'), now).preset,
+    'custom',
+  )
+  assert.deepEqual(monthsOf([]), [])
+  assert.deepEqual(monthsOf(['2024-02-29', '2025-01-01', '2024-02-01', 'invalid', '2025-02-29']), [
+    '2025-01',
+    '2024-02',
+  ])
+})
+
+test('overview month filter uses native links and selects the named month', () => {
+  const html = renderToString(
+    accountingOverviewScreen(translate, {
+      ...options,
+      months: ['2024-02'],
+      preset: '2024-02',
+    }),
+  )
+  assert.match(html, /data-ui="timeframe-menu"/)
+  assert.match(html, /aria-current="true"[^>]*href="\/admin\/accounting\?period=2024-02&amp;lang=vi"/)
+  assert.match(html, /02\/2024/)
+  assert.doesNotMatch(html, /data-ui="date-picker"/)
 })

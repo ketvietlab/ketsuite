@@ -1,0 +1,150 @@
+import { AppSwitcherHelp, Button, DescriptionList, Field, Notice, RecordActions, Stack } from 'faifo-design'
+import { createRecordModal } from '../../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition, RecordDialog } from '../../../../ui/client/record-runtime.tsx'
+import {
+  RecordCloseTrigger,
+  RecordDialogTrigger,
+  RecordFieldForm,
+} from '../../../../ui/client/record-form.tsx'
+import { TAG_KIND, TAG_PATH } from './paths.ts'
+import { TAG_NAME_MAX, tagForm } from './form.ts'
+import { tagRecordLabels } from './words.ts'
+import type { TagModalData } from './types.ts'
+import { SaleTagHelp } from './help.tsx'
+import { USER_RECORD_LABELS } from '../../../user/modal-labels.ts'
+import { HELP } from '../../../product_backend/screens/help-words.ts'
+type Context = RecordContext<TagModalData>
+const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
+const t = (c: Context, key: string) => c.t(`sale_backend.tag.${key}`)
+const formId = 'sale-tag-form'
+const confirmation = (name: 'archive' | 'restore'): RecordDialog<TagModalData> => ({
+  title: (c) => t(c, name),
+  view: (c) => <RecordFieldForm id={`sale-tag-${name}`} kind={c.kind} command={name} fields={[]} />,
+  confirmation: {
+    message: (c) => t(c, `${name}Body`),
+    label: (c) => t(c, name),
+    cancelLabel: (c) => t(c, 'cancel'),
+    form: () => `sale-tag-${name}`,
+    command: name,
+    variant: name === 'archive' ? 'destructive' : 'primary',
+    disabled: (c) => c.busy || !c.data.permissions.lifecycle,
+  },
+})
+export const saleTagModalDefinition: RecordDefinition<TagModalData> = {
+  kind: TAG_KIND,
+  size: 'small',
+  labels: () => ({ ...USER_RECORD_LABELS[lang()], ...tagRecordLabels[lang()] }),
+  context: {
+    route: (id, creating) =>
+      `${TAG_PATH}/${creating ? 'new' : encodeURIComponent(id)}/context?lang=${lang()}`,
+    query: ['company', 'branch'],
+  },
+  title: (c) => t(c, c.creating ? 'createTitle' : c.data.permissions.edit ? 'editTitle' : 'viewTitle'),
+  body: (c) => (
+    <>
+      <Stack
+        items={[
+          c.data.permissions.edit ? (
+            <RecordFieldForm
+              kind={c.kind}
+              id={formId}
+              command="save"
+              fields={[]}
+              body={
+                <Field
+                  layout="inline"
+                  id={`${formId}-name`}
+                  name="name"
+                  label={t(c, 'name')}
+                  value={c.draft('name', c.data.record.name)}
+                  required
+                  maxLength={TAG_NAME_MAX}
+                  help={t(c, 'nameHelp')}
+                  error={c.fieldError('name')}
+                  disabled={c.busy}
+                />
+              }
+            />
+          ) : (
+            <DescriptionList items={[{ id: 'name', label: t(c, 'name'), value: c.data.record.name }]} />
+          ),
+          c.fieldError('expectedRevisionId') ? (
+            <Notice tone="warning" title={c.fieldError('expectedRevisionId')!} message="" />
+          ) : null,
+          !c.creating ? (
+            <DescriptionList
+              items={[
+                {
+                  id: 'status',
+                  label: t(c, 'status'),
+                  value: t(c, c.data.record.active ? 'active' : 'archived'),
+                },
+                { id: 'orders', label: t(c, 'orderCount'), value: String(c.data.usage.orders) },
+              ]}
+            />
+          ) : null,
+        ]}
+      />
+      <SaleTagHelp lang={c.data.lang} id="sale-tag-record-help" />
+    </>
+  ),
+  actions: (c) => (
+    <RecordActions
+      actions={[
+        <AppSwitcherHelp label={HELP[c.data.lang].trigger} />,
+        ...(!c.creating && c.data.permissions.lifecycle
+          ? [
+              <RecordDialogTrigger dialog={c.data.record.active ? 'archive' : 'restore'}>
+                <Button
+                  label={t(c, c.data.record.active ? 'archive' : 'restore')}
+                  variant="secondary"
+                  disabled={c.busy}
+                />
+              </RecordDialogTrigger>,
+            ]
+          : []),
+        <RecordCloseTrigger>
+          <Button
+            label={c.data.permissions.edit ? t(c, 'cancel') : c.t('recordModal.close')}
+            variant="secondary"
+          />
+        </RecordCloseTrigger>,
+        ...(c.data.permissions.edit
+          ? [
+              <Button
+                type="submit"
+                form={formId}
+                label={t(c, c.creating ? 'create' : 'save')}
+                variant="primary"
+                loading={c.busy}
+              />,
+            ]
+          : []),
+      ]}
+    />
+  ),
+  dialogs: { archive: confirmation('archive'), restore: confirmation('restore') },
+  commands: {
+    save: {
+      fn: 'sale.saveTag',
+      form: tagForm,
+      input: (form, c) => ({
+        id: c.data.record.id,
+        ...(c.creating ? {} : { expectedRevisionId: c.data.record.revisionId }),
+        name: String(form.get('name') ?? ''),
+      }),
+      after: 'close',
+    },
+    archive: {
+      fn: 'sale.setTagActive',
+      input: (_form, c) => ({ id: c.id, active: false, expectedRevisionId: c.data.record.revisionId }),
+      after: 'reload',
+    },
+    restore: {
+      fn: 'sale.setTagActive',
+      input: (_form, c) => ({ id: c.id, active: true, expectedRevisionId: c.data.record.revisionId }),
+      after: 'reload',
+    },
+  },
+}
+export const saleTagModal = createRecordModal(saleTagModalDefinition)

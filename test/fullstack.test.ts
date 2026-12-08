@@ -10,7 +10,6 @@ import {
   memoryStreamStore,
   defineModule,
   planMigration,
-  registerFunctions,
   renderSql,
   schemaFromManifest,
   sqliteAdapter,
@@ -29,7 +28,6 @@ async function boot(): Promise<{ adapter: Adapter; manifest: Manifest }> {
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(manifest)), adapter))
     await adapter.exec(sql)
-  registerFunctions(mods)
   return { adapter, manifest }
 }
 
@@ -69,7 +67,6 @@ test('fullstack: a server function cannot touch a model it did not declare', asy
     functions: { peek: { effects: [], handler: (ctx) => ctx.db.select('catalog.Product') } },
   })
   const m2 = compose([...mods, rogue], { companies: true })
-  registerFunctions([...mods, rogue])
   await assert.rejects(
     () => callFn('rogue.peek', {}, { adapter, manifest: m2 }),
     (e: unknown) => {
@@ -435,7 +432,6 @@ test('streams: a dry run says what would happen, and tells nobody it happened', 
     },
   })
   const manifest = compose([announcing], { companies: true })
-  registerFunctions([announcing])
   const preview = await callFn('announcing.touch', {}, { adapter, manifest, dryRun: true })
   assert.deepEqual(preview.value, { ok: true }, 'the rehearsal still answers')
   assert.equal('ket_stream' in (await adapter.introspect()), false, 'and left no trace for anyone to hear')

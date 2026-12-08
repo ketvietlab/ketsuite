@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { prepareCollectionTable } from '../../../ui/index.ts'
 import { ListScreenFrame } from './page-frame.tsx'
 import {
@@ -23,6 +24,7 @@ export const policiesScreen = (
   state?: string | null,
   modal?: {
     open: boolean
+    canCreate?: boolean
     createHref: string
     closeHref: string
     action: string
@@ -43,11 +45,15 @@ export const policiesScreen = (
       translator={_}
       title={_('hospitality_core.screen.policies.title')}
       frame={collection.frame}
-      headerActions={linkButton({
-        label: _('hospitality_core.screen.policies.create'),
-        href: modal?.createHref ?? '/admin/hospitality/policies?create=1',
-        variant: 'primary',
-      })}
+      headerActions={
+        modal?.canCreate !== false
+          ? linkButton({
+              label: _('hospitality_core.screen.policies.create'),
+              href: modal?.createHref ?? '/admin/hospitality/policies?create=1',
+              variant: 'primary',
+            })
+          : undefined
+      }
       body={stack([
         feedback(_, state),
         collection.table.rows.length || table?.groups?.length
@@ -59,7 +65,7 @@ export const policiesScreen = (
       ])}
     />
   )
-  if (!modal?.open) return list
+  if (modal?.canCreate === false || !modal?.open) return list
   return modalWorkspace(
     list,
     modalForm({
@@ -68,6 +74,7 @@ export const policiesScreen = (
       description: _('hospitality_core.screen.policies.createHint'),
       closeHref: modal.closeHref,
       closeLabel: _('hospitality_core.action.cancel'),
+      unsavedPrompt: _('hospitality_core.form.discardDraft'),
       presentation: 'dialog',
       form: {
         id: 'hospitality-policy-create-form',
@@ -78,7 +85,12 @@ export const policiesScreen = (
         errors: modal.errors,
         cancelHref: modal.closeHref,
         cancelLabel: _('hospitality_core.action.cancel'),
-        hidden: { operation: 'save-policy' },
+        hidden: {
+          operation: 'save-policy',
+          id: modal.values?.id || randomUUID(),
+          expectedVersion: modal.values?.expectedVersion || '0',
+          requestKey: modal.values?.requestKey || randomUUID(),
+        },
         fields: [
           { name: 'code', label: _('hospitality_core.col.code'), value: modal.values?.code, required: true },
           { name: 'name', label: _('hospitality_core.col.name'), value: modal.values?.name, required: true },

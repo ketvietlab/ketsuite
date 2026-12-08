@@ -1,13 +1,13 @@
 # KetSuite
 
-Public business modules, the Két design system, and product tools built on
+Public business modules, Faifo Design, and product tools built on
 [KetJS](https://github.com/ketvietlab/ketjs). KetJS is installed from npm;
 framework source and framework releases remain in that repository.
 
 | Package | Purpose |
 | --- | --- |
 | `@ketvietlab/ketsuite` | Composable business modules and application scaffold |
-| `@ketvietlab/design-system` | Shared components, tokens, catalogue and runtime |
+| `faifo-design` | Shared components, tokens, catalogue and runtime |
 | `@ketvietlab/ketspec` | **Spec**: OpenAPI reference and request console |
 | `@ketvietlab/website-client` | Public website client |
 | `@ketvietlab/flow-ui` | Flow presentation components |

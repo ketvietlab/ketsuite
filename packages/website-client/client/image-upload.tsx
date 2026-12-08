@@ -1,4 +1,4 @@
-import { DropZone, Button, Stack, TextField } from '@ketvietlab/design-system'
+import { DropZone, Button, Stack, TextField } from 'faifo-design'
 import { safeImage } from './renderer.tsx'
 import type { ImageOwner, ImageUploadOptions, StudioContext } from './types.ts'
 

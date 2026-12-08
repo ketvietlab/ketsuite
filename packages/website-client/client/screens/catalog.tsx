@@ -22,7 +22,7 @@ import {
   Text,
   TextArea,
   TextField,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { createCatalogProductPicker } from './catalog-product-picker.tsx'
 import { CommandButton, commandValue, icon } from '../ui.tsx'
 import { bindCatalogTemplate } from '../catalog-binding.ts'

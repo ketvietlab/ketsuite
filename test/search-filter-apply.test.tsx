@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { countingHost, mount } from '@ketvietlab/ketjs-view'
 import type { HostNode, IslandElement } from '@ketvietlab/ketjs-view'
-import { createSearchFilterView } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import type { SearchFilterConfig } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import type { SearchFilterIntegration } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import type { SearchFilterNavigateDetail } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import { searchFilterDemoConfig } from '../packages/design-system/src/interactions/search-filter/demo.ts'
+import { createSearchFilterView } from '#faifo-design/interactions/search-filter/index.js'
+import type { SearchFilterConfig } from '#faifo-design/interactions/search-filter/index.js'
+import type { SearchFilterIntegration } from '#faifo-design/interactions/search-filter/index.js'
+import type { SearchFilterNavigateDetail } from '#faifo-design/interactions/search-filter/index.js'
+import { searchFilterDemoConfig } from '#faifo-design/interactions/search-filter/demo.js'
 
 // The bar reads its input through `instanceof HTMLInputElement`, which Node lacks.
 class FakeInput {
@@ -456,7 +456,7 @@ test('search filter: a failed fragment rolls back to the last displayed list and
         addEventListener() {},
         getElementById: () => null,
         dispatchEvent: (event: CustomEvent<SearchFilterNavigateDetail>) => {
-          assert.equal(event.type, 'ket:search-filter-navigate')
+          assert.equal(event.type, 'faifo:search-filter-navigate')
           navigations.push(event.detail)
           event.detail.respondWith(
             failure === null

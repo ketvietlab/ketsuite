@@ -7,7 +7,7 @@ import { landedCostIslands } from './landed-costs/islands.ts'
 import { deliveryIslands } from './delivery/islands.ts'
 import { countIslands } from './counts/islands.ts'
 import { stockSearchIslands } from './search/islands.ts'
-import { defineRecordModalIsland, defineRecordPageIsland } from '../../ui/record-modal.tsx'
+import { defineRecordModalIsland, defineRecordPageIsland } from '../../ui/record-islands.tsx'
 import { defineIsland, html, signal } from '@ketvietlab/ketjs-view'
 import { createStockEditorStatusView } from './client/editor-view.mjs'
 

@@ -140,6 +140,34 @@ export const models: Record<string, ModelDef> = {
     indexes: { user_role_scope: { fields: ['userId', 'roleId', 'scopeKey'], unique: true } },
   },
 
+  /** A lease is independent of permanent access and is never revived after it ends. */
+  TemporaryAssignment: {
+    scope: 'shared',
+    fields: {
+      id: 'id',
+      userId: 'ref:user.User',
+      roleId: 'ref:user.Role',
+      scopeKind: 'text',
+      companyId: 'ref:company.Company?',
+      branchId: 'ref:company.Branch?',
+      scopeKey: 'text',
+      validFrom: 'datetime',
+      validUntil: 'datetime',
+      state: 'text',
+      version: 'int',
+      /** Null for terminal leases; enforces one live lease per user/role/scope. */
+      activeKey: 'text?',
+      createdBy: 'text',
+      createdAt: 'datetime',
+      endedAt: 'datetime?',
+    },
+    indexes: {
+      active_lease: { fields: ['activeKey'], unique: true },
+      user: { fields: ['userId'] },
+      expiry: { fields: ['state', 'validUntil'] },
+    },
+  },
+
   /** Bounded, server-observed support telemetry: only the most recent refusal per user. */
   AccessDenial: {
     scope: 'shared',

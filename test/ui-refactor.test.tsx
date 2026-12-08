@@ -1,16 +1,9 @@
-import { exampleApplications } from '../packages/design-system/src/catalogue/application-switcher.ts'
+import { exampleApplications } from '#faifo-design/catalogue/application-switcher.js'
 import { withoutGlobalSearchDialog } from './helpers/shell.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import {
-  AppShell,
-  AppTopbar,
-  MediaLabel,
-  NavigationToggle,
-  Text,
-  searchFilterRuleLabel,
-} from '@ketvietlab/design-system'
+import { AppShell, AppTopbar, MediaLabel, NavigationToggle, Text, searchFilterRuleLabel } from 'faifo-design'
 
 test('topbar exposes a compact dialog launcher and a native GET fallback', () => {
   const output = renderToString(

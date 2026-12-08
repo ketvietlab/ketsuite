@@ -58,7 +58,7 @@ export async function resizeMoveDemand(ctx: Ctx, id: unknown, demand: number) {
   await ctx.db.update(
     'stock.Move',
     { id },
-    { productUomQty: String(demand), state: demand === 0 ? 'cancel' : 'confirmed' },
+    { productUomQty: quantityText(demand), state: demand === 0 ? 'cancel' : 'confirmed' },
   )
   if (demand === 0 && move.pickingId) {
     const siblings = await ctx.db.select('stock.Move', { pickingId: move.pickingId })

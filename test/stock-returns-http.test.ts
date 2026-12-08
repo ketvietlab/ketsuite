@@ -96,6 +96,38 @@ test('K19 a completed delivery returns as a confirmed receipt back to its source
   assert.equal(r.key(await r.createReturn('opening:picking')), 'stock.error.returnIdTaken')
 })
 
+test('K19 a partial return defaults to a backorder that remains a return to the original source', async (t) => {
+  const r = await seed(t)
+  assert.equal((await r.deliver()).ok, true)
+  assert.equal((await r.createReturn('partial-return')).ok, true)
+  const original = await r.call('stock.getPicking', { id: 'partial-return' })
+  // The incoming return is stored as confirmed, but the ready list/filter must include it.
+  assert.equal(original.state, 'confirmed')
+  const ready = await r.app.client.request('/admin/stock/transfers?lang=vi&preset=ready')
+  assert.equal(ready.status, 200)
+  const readyHtml = await ready.text()
+  assert.ok(readyHtml.includes(String(original.name)))
+  assert.match(readyHtml, /Sẵn sàng/)
+  assert.doesNotMatch(readyHtml, /Đã xác nhận/)
+  const move = (original.moves as Row[])[0]!
+  await r.save('stock.saveMoveLine', { id: 'received-one', moveId: move.id, quantity: '1' })
+  const result = await r.call('stock.completePicking', { id: 'partial-return' })
+  assert.equal(result.ok, true)
+  assert.ok(result.backorderId)
+  const rest = await r.call('stock.getPicking', { id: result.backorderId })
+  const restMove = (rest.moves as Row[])[0]!
+  assert.equal(rest.pickingTypeId, original.pickingTypeId)
+  assert.equal(rest.pickingTypeCode, 'incoming')
+  assert.equal(rest.locationId, original.locationId)
+  assert.equal(rest.locationDestId, original.locationDestId)
+  assert.equal(restMove.originReturnedMoveId, move.originReturnedMoveId)
+  assert.equal(Number(restMove.productUomQty), 2)
+  assert.equal((rest.related as Row).returnOf && ((rest.related as Row).returnOf as Row).id, r.delivery)
+  assert.equal(r.key(await r.createReturn('duplicate')), 'stock.error.returnNothingLeft')
+  const retry = await r.call('stock.completePicking', { id: 'partial-return' })
+  assert.equal(retry.backorderId, result.backorderId)
+})
+
 test('K19 returned goods come back at the delivered value and the sales line delivers less', async (t) => {
   const r = await seed(t)
   for (const [id, accountType, reconcile] of [
@@ -221,6 +253,47 @@ test('K25 a sales line costs what its goods took out and the rest at the average
   })
   assert.equal(grid.ok, true)
   assert.equal(await cost(), 1344)
+})
+
+// C26 G4: changing a confirmed line outside the grid (here from the catalogue) costs it in the same
+// write, at what its goods took out and the rest at today's average, not at the cost of the last sync.
+test('C26 G4 a confirmed line resized from the catalogue is costed in that write', async (t) => {
+  const r = await seed(t)
+  const cost = async () => {
+    const [row] = (await r.call('sale.getLineCosts', { id: 'order' })) as unknown as Row[]
+    return Number(row!.unitCost)
+  }
+  const picking = await r.call('stock.getPicking', { id: r.delivery })
+  const moveLine = ((picking.moves as Row[])[0]!.lines as Row[])[0]!
+  await r.save('stock.saveMoveLine', { id: moveLine.id, moveId: r.deliveryMove.id, quantity: '1' })
+  assert.equal((await r.call('stock.completePicking', { id: r.delivery, createBackorder: true })).ok, true)
+  assert.equal(await cost(), 1000)
+  // A dearer receipt moves the average to 19,000 ÷ 14; nothing syncs the order.
+  await r.save('stock.createPicking', { id: 'dear', name: 'dear', pickingTypeId: 'wh:incoming' })
+  await r.save('stock.addMove', {
+    id: 'dear-move',
+    pickingId: 'dear',
+    name: 'Goods',
+    productId: r.productId,
+    productUomId: 'each',
+    productUomQty: '5',
+  })
+  await r.save('stock.confirmPicking', { id: 'dear' })
+  await r.save('stock.saveMoveLine', { id: 'dear-line', moveId: 'dear-move', quantity: '5' })
+  await r.save('stock.setReceiptUnitCost', { id: 'dear-line', unitCost: '2000' })
+  assert.equal((await r.call('stock.completePicking', { id: 'dear', createBackorder: false })).ok, true)
+  const order = await r.call('sale.getOrder', { id: 'order' })
+  const resized = await r.call('sale.setCatalogueQuantity', {
+    id: 'order',
+    productId: r.productId,
+    quantity: '4',
+    expectedRevision: order.revision,
+  })
+  assert.equal(resized.ok, true)
+  // (1,000 + 3 × 1,357) ÷ 4
+  assert.equal(await cost(), 1268)
+  await r.save('sale.syncDeliveries', { id: 'order' })
+  assert.equal(await cost(), 1268, 'a later sync finds nothing to change')
 })
 
 test('a transfer validated with nothing ticked goes as held; one holding nothing has nothing to complete', async (t) => {

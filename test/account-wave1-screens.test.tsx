@@ -116,8 +116,8 @@ test('opening balances keep creation in the header while period close forms stay
     }),
   )
   for (const html of [opening, closes]) {
-    assert.match(html, /data-ui="ket-table"/)
-    assert.ok(html.indexOf('data-ui="chrome-search"') < html.indexOf('data-ui="ket-table"'))
+    assert.match(html, /data-ui="faifo-table"/)
+    assert.ok(html.indexOf('data-ui="chrome-search"') < html.indexOf('data-ui="faifo-table"'))
   }
   assert.ok(
     opening.indexOf('href="/admin/accounting/opening-balances/new?lang=vi"') <
@@ -130,7 +130,7 @@ test('opening balances keep creation in the header while period close forms stay
   assert.doesNotMatch(header, /close-create-form|data-ui="record-form"|data-ui="disclosure"/)
   assert.ok(closes.indexOf('data-ui="chrome-search"') < closes.indexOf('data-ui="list-page-body"'))
   assert.ok(closes.indexOf('data-ui="list-page-body"') < closes.indexOf('id="close-create-form"'))
-  assert.ok(closes.indexOf('id="close-create-form"') < closes.indexOf('data-ui="ket-table"'))
+  assert.ok(closes.indexOf('id="close-create-form"') < closes.indexOf('data-ui="faifo-table"'))
   assert.match(closes, /action="\/admin\/accounting\/period-closes\?lang=vi"/)
 })
 

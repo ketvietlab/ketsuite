@@ -3,17 +3,17 @@ import {
   lineInvoicePolicy,
   lockSalesConfiguration,
   soldInvoicePolicy,
-} from '../configuration.ts'
-import { expectedDeliveryDate, deliverySchedule } from '../delivery-promise.ts'
+} from '../configuration/configuration.ts'
+import { expectedDeliveryDate, deliverySchedule } from '../delivery/delivery-promise.ts'
 import { from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { quoteSaleLine as quoteTaxLine } from '../tax-quote.ts'
+import { quoteSaleLine as quoteTaxLine } from '../pricing/tax-quote.ts'
 import { compareDecimals, minorText, scaleOf, sumMoneyMinor } from '../../account/money.ts'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { insertMoveHandler } from '../../stock/functions/moves.ts'
 import { PICKING_NAME_EFFECTS } from '../../stock/picking-names.ts'
-import { company, companyKey, ours } from '../scope.ts'
-import { ORDER_EVENT_EFFECTS, recordOrderEvent } from '../order-history.ts'
+import { company, companyKey, ours } from '../shared/scope.ts'
+import { ORDER_EVENT_EFFECTS, recordOrderEvent } from '../order/order-history.ts'
 
 export const SALE_STATES = ['draft', 'sent', 'sale', 'cancel'] as const
 export const SALE_INVOICE_STATUSES = ['upselling', 'invoiced', 'to invoice', 'no'] as const
@@ -123,13 +123,17 @@ export async function recompute(ctx: Ctx, orderId: unknown) {
       // Rows written before Wave 1B have no stored inclusive total. Re-quote them through the same
       // account boundary; explicit [] preserves a historically tax-free line instead of applying a
       // product default that may have been configured later.
-      const quote = await quoteTaxLine(ctx, {
-        productId: line.productId,
-        taxIds: line.taxIds ?? (line.taxId ? [line.taxId] : []),
-        quantity: line.productUomQty,
-        priceUnit: line.priceUnit,
-        discount: line.discount,
-      })
+      const quote = await quoteTaxLine(
+        ctx,
+        {
+          productId: line.productId,
+          taxIds: line.taxIds ?? (line.taxId ? [line.taxId] : []),
+          quantity: line.productUomQty,
+          priceUnit: line.priceUnit,
+          discount: line.discount,
+        },
+        { document: order },
+      )
       if (quote.ok !== true) return { untaxed: line.priceSubtotal, total: line.priceSubtotal }
       return { untaxed: quote.amountUntaxed, total: quote.amountTotal }
     }),
@@ -320,7 +324,7 @@ export async function confirm(
       if (
         !lines.some((line) => !line.displayType && line.lineKind !== 'discount' && line.lineKind !== 'reward')
       )
-        throw new SaleRefused(invalid('lines', 'a quotation needs at least one product line'))
+        throw new SaleRefused({ ok: false, errors: [{ field: 'lines', code: 'sale.error.quotationEmpty' }] })
       const confirmedAt = now()
       const expectedDate = await expectedDeliveryDate(tx, { ...current, confirmedAt }, lines)
       const goods: Row[] = []

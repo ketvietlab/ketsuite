@@ -1,4 +1,5 @@
-import { comboRefusal } from '../../product/combo-policy.ts'
+import { quantityText } from '../quantity-text.ts'
+import { comboRefusal } from '../../product/combo/policy.ts'
 import { lotAvailable, LotRefused } from '../lot-policy.ts'
 import { invalid, InventoryRefused } from '../inventory-validation.ts'
 import {
@@ -58,7 +59,7 @@ export async function insertMoveHandler(ctx: Ctx, args: Row) {
     pickingId: args.pickingId ?? null,
     productId: args.productId,
     productUomId: based.uomId,
-    productUomQty: String(based.quantity),
+    productUomQty: quantityText(based.quantity),
     quantity: '0',
     locationId,
     locationDestId,

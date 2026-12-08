@@ -1,7 +1,7 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { KetGridIslandConfig } from '@ketvietlab/design-system'
+import type { FaifoGridIslandConfig } from 'faifo-design'
 import { islands as backendIslands } from '../../backend/islands.ts'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import { emptyState, Notice, RecordForm, Section, shell, stack, WorkspacePage } from '../../../ui/index.ts'
@@ -23,7 +23,7 @@ export type OperatorSkillsData = {
 
 export const SKILLS_FORM = 'manufacturing-operator-skills'
 
-const skillsGrid = (_: Translator, data: OperatorSkillsData): KetGridIslandConfig => {
+const skillsGrid = (_: Translator, data: OperatorSkillsData): FaifoGridIslandConfig => {
   // A saved row's person may have left the company; their name still reads.
   const known = new Map(data.people.map((person) => [person.id, person.name]))
   const people = [

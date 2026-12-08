@@ -4,18 +4,16 @@
 // module composes these; it does not write the markup, which is what stops the
 // stylesheet's contract drifting one screen at a time.
 
+import { Code, CountBadge, Icon, Inline } from 'faifo-design'
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 /** The data-ui names this file emits. See ui/hooks.ts. */
 export const HOOKS = [
-  'inline',
-  'code',
   'badge',
   'deadline',
   'tag',
   'tag-remove',
-  'count-badge',
   'person',
   'person-name',
   'avatar',
@@ -24,21 +22,20 @@ export const HOOKS = [
 ] as const
 
 /**
+ * The public layouts wrap a text item in a span so it can take the gap. An empty string rendered
+ * nothing in the kit's own markup; wrapped, it is an empty item that still takes a gap and makes an
+ * otherwise empty wrapper look occupied, so it is left out.
+ */
+export const rendersSomething = (item: JSXChild): boolean => item !== ''
+
+/**
  * Small values on one line, allowed to wrap without a caller writing a container.
  *
  * This is deliberately a `div`, not a `span`: callers may supply native forms or
  * other flow content, and the browser must never repair an invalid phrasing tree.
  */
 export const inline = (items: readonly JSXChild[]): TemplateResult => (
-  <div data-ui="inline">
-    {each(
-      items,
-      (_, i) => i,
-      (item) => (
-        <>{item}</>
-      ),
-    )}
-  </div>
+  <Inline items={items.filter(rendersSomething)} gap="tight" />
 )
 
 /**
@@ -49,9 +46,7 @@ export const inline = (items: readonly JSXChild[]): TemplateResult => (
  * contract test still catches a name nobody registered.
  */
 export const code = (value: string | null, context?: string): TemplateResult => (
-  <code data-ui="code" data-context={context ?? null}>
-    {value}
-  </code>
+  <Code value={value ?? ''} context={context ?? null} />
 )
 
 /**
@@ -95,7 +90,7 @@ export const tag = (o: {
     {o.label}
     {!!o.removeHref && (
       <a data-ui="tag-remove" href={o.removeHref} aria-label={o.removeLabel ?? `Bỏ ${o.label}`}>
-        ×
+        <Icon name="x" size="small" />
       </a>
     )}
   </span>
@@ -103,9 +98,7 @@ export const tag = (o: {
 
 /** A short quantity. The caller supplies the accessible context, not only a number. */
 export const countBadge = (count: number, label: string): TemplateResult => (
-  <span data-ui="count-badge" role="status" aria-label={label}>
-    {String(count)}
-  </span>
+  <CountBadge count={count} label={label} announce />
 )
 
 /**

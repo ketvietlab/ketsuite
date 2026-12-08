@@ -3,13 +3,13 @@ import {
   createSearchFilterView,
   Badge,
   Button,
-  KetTable,
+  FaifoTable,
   ListChrome,
   Menu,
   Notice,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { COUNTS_PATH, countHref, countQuery } from './shared.ts'
@@ -193,7 +193,7 @@ function createBundle(props: CountProps) {
                 />
               ) : null,
               failed() && !answer ? null : (
-                <KetTable<CountRow>
+                <FaifoTable<CountRow>
                   columns={COLUMNS.map(([key, sort]) => ({
                     key,
                     label: labels[key]!,
@@ -260,7 +260,7 @@ function createBundle(props: CountProps) {
       window.addEventListener('online', () => store.retry(), { signal: ctx.lifetime })
       window.addEventListener('offline', () => store.retry(), { signal: ctx.lifetime })
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           const detail = (event as CustomEvent).detail
           if (!detail?.kind || String(detail.kind).startsWith('stock.')) {

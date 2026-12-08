@@ -22,8 +22,10 @@ export default defineModule({
 export {
   discoverOidc,
   exchangeOidcCode,
+  fetchOidcUserinfo,
   oidcAuthorizationUrl,
   OauthProtocolError,
   pkceChallenge,
+  verifyOidcAccessToken,
   verifyOidcIdToken,
 } from './protocol.ts'

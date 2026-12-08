@@ -7,7 +7,7 @@ Commerce composes `productBackendWith({ combinedInventoryTracking: true,
 variantPackagings: true })`. Other deployments retain the default packaging presentation.
 The native grid is part of the Product record form and uses the same Save changes command,
 revision, refusal handling and dirty guard. It has no second save button or nested form.
-The canonical empty KetGrid change-set is registered as its initial draft; merely mounting
+The canonical empty FaifoGrid change-set is registered as its initial draft; merely mounting
 it does not change the record. Transport option labels and the barcode-cell lock flag are
 removed before submission; the server independently validates the requested scope.
 
@@ -24,7 +24,7 @@ checks its own record revision; the service checks the packaging grant even for 
 call. A malformed, forbidden or conflicting grid rolls back other fields saved with it.
 Omitting `packagings` leaves packaging records untouched.
 
-Changes use the native KetGrid `added`, `updated`, `removed` and `order` shape. Each row has
+Changes use the native FaifoGrid `added`, `updated`, `removed` and `order` shape. Each row has
 `uomId`, `productId` (`*` means all variants) and `barcode`. There may be at most 20 rows after
 an edit. New rows use an active unit from the product's conversion tree, excluding its base
 unit, and an active variant belonging to that product. Existing inactive references remain

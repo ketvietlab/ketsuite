@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 export type DeliveryScreen =
   | 'overview'
@@ -15,33 +15,33 @@ const journey = {
 flowchart TD
   A["Nháp"] -->|Đặt vận chuyển| B["Chờ bàn giao"]
   B -->|Bàn giao, phiếu xuất hoàn tất| C["Đang giao"]
-  C -->|Giao thành công| D["Đã giao"]:::kv-positive
-  C -->|Giao không thành công| E["Giao không thành công"]:::kv-warning
+  C -->|Giao thành công| D["Đã giao"]:::faifo-positive
+  C -->|Giao không thành công| E["Giao không thành công"]:::faifo-warning
   E -->|Giao lại| C
-  E -->|Hoàn hàng| F["Đã hoàn hàng"]:::kv-danger
+  E -->|Hoàn hàng| F["Đã hoàn hàng"]:::faifo-danger
 \`\`\``,
   en: `\`\`\`mermaid
 flowchart TD
   A["Draft"] -->|Book| B["Booked"]
   B -->|Hand over, delivery completed| C["In transit"]
-  C -->|Delivered| D["Delivered"]:::kv-positive
-  C -->|Delivery failed| E["Delivery failed"]:::kv-warning
+  C -->|Delivered| D["Delivered"]:::faifo-positive
+  C -->|Delivery failed| E["Delivery failed"]:::faifo-warning
   E -->|Deliver again| C
-  E -->|Return to warehouse| F["Returned"]:::kv-danger
+  E -->|Return to warehouse| F["Returned"]:::faifo-danger
 \`\`\``,
 }
 const settlement = {
   vi: `\`\`\`mermaid
 flowchart TD
   A["Nháp<br>vận đơn đã giao hoặc hoàn<br>tới ngày đối soát"] -->|Ghi sổ| B["Chờ tất toán<br>Nợ 641 / Có 331"]
-  B -->|Tất toán| C["Đã tất toán<br>331 và 1388 về 0"]:::kv-positive
-  A -->|Hủy| D["Đã hủy<br>vận đơn vào bảng khác"]:::kv-danger
+  B -->|Tất toán| C["Đã tất toán<br>331 và 1388 về 0"]:::faifo-positive
+  A -->|Hủy| D["Đã hủy<br>vận đơn vào bảng khác"]:::faifo-danger
 \`\`\``,
   en: `\`\`\`mermaid
 flowchart TD
   A["Draft<br>shipments delivered or<br>returned up to its date"] -->|Post| B["To settle<br>debit 641, credit 331"]
-  B -->|Settle| C["Settled<br>331 and 1388 cleared"]:::kv-positive
-  A -->|Cancel| D["Cancelled<br>shipments free for another"]:::kv-danger
+  B -->|Settle| C["Settled<br>331 and 1388 cleared"]:::faifo-positive
+  A -->|Cancel| D["Cancelled<br>shipments free for another"]:::faifo-danger
 \`\`\``,
 }
 
@@ -76,7 +76,7 @@ Danh sách các phiếu giao tới khách đã xác nhận mà chưa bàn giao c
 
 | Tình trạng | Nghĩa là |
 |---|---|
-| **Chờ bàn giao** | Vận đơn đã đặt, kho giữ đủ hàng: bàn giao được. |
+| **Chờ bàn giao** | Vận đơn đã đặt, kho giữ đủ hàng (hoặc đơn được giao âm kho): bàn giao được. |
 | **Chờ đặt vận chuyển** | Có vận đơn nháp: mở để đặt. |
 | **Chưa có vận đơn** | Phiếu xuất chưa có vận đơn. |
 | **Chờ đủ hàng** | Vận đơn đã đặt nhưng kho chưa giữ đủ cả phiếu. |
@@ -90,7 +90,7 @@ The confirmed deliveries to customers not yet handed to a carrier. Each row is i
 
 | Status | Means |
 |---|---|
-| **To hand over** | Booked, all goods held: it can be handed over. |
+| **To hand over** | Booked, all goods held (or an order allowed below zero): it can be handed over. |
 | **To book** | A draft shipment: open it to book it. |
 | **No shipment** | The delivery has no shipment yet. |
 | **Waiting for goods** | Booked, but the warehouse does not hold the whole delivery yet. |
@@ -105,19 +105,34 @@ Tick deliveries and select **Create shipments** (up to 100 rows at a time). Each
 Mọi vận đơn của công ty: **Giao không thành công** lên đầu, rồi chờ bàn giao, nháp, đang giao, đã giao, đã hoàn, đã hủy. Lọc theo kho, hãng và tình trạng; tìm theo số vận đơn, mã vận đơn, khách hoặc phiếu xuất.
 
 ## Bàn giao nhiều vận đơn
-Tick các vận đơn rồi bấm **Bàn giao các vận đơn đã chọn**. Vận đơn đã đặt và giữ đủ hàng được bàn giao: phiếu xuất hoàn tất trọn phiếu và đơn bán cập nhật số đã giao. Vận đơn chưa đặt hoặc chưa đủ hàng được báo lại kèm lý do.
+Tick các vận đơn (tối đa 100, cùng một hãng và cùng một quỹ) rồi bấm **Bàn giao các vận đơn đã chọn**. Màn xác nhận mở ra trước khi ghi gì:
+
+- Nhập **người giao tiền / bàn giao**; người nhận là bạn, lấy từ phiên đăng nhập.
+- Với kiện chi nhánh ứng tiền thu hộ, nhập **tiền thực nhận** và phân bổ cho từng kiện. Kiện hãng thu hộ không đổi tiền, để 0.
+- Tiền thực nhận khác số dự kiến thì phải ghi **lý do thiếu / thừa**.
+
+Bấm **Xác nhận nhận tiền và bàn giao** thì cả nhóm ghi cùng nhau: phiếu xuất hoàn tất trọn phiếu, đơn bán cập nhật số đã giao và tiền ứng vào quỹ. Chỉ cần một kiện chưa đặt, chưa giữ đủ hàng hoặc vừa bị đổi là cả nhóm không được ghi; màn báo lỗi để bạn bỏ kiện đó ra rồi xác nhận lại. Bấm lại cùng biên bản khi mạng chập chờn không thu tiền hai lần.
 
 ${journey.vi}`,
     en: `## Shipments
 Every shipment of the company: **Delivery failed** first, then booked, draft, in transit, delivered, returned and cancelled. Filter by warehouse, carrier and status; search by number, tracking code, customer or delivery.
 
 ## Hand many over
-Tick shipments and select **Hand over selected**. Booked shipments whose goods are all held are handed over: the delivery completes whole and the sales order counts it delivered. Those not booked or not fully held are listed with why.
+Tick shipments (up to 100, one carrier and one fund) and select **Hand over selected**. A confirmation screen opens before anything is written:
+
+- Enter the **cash sender / handing person**; you are the receiver, taken from your session.
+- For parcels whose cash the branch advanced, enter the **cash received** and split it across them. Parcels the carrier collects for move no cash and stay at 0.
+- When the cash received differs from what was planned, give a **shortage / excess reason**.
+
+**Confirm receipt and handover** writes the whole batch together: each delivery completes whole, the sales order counts it delivered and the advance reaches the fund. If a single parcel is not booked, not fully held or has just changed, nothing in the batch is written; the screen says which, so you can leave it out and confirm again. Sending the same receipt again on a flaky connection never collects twice.
 
 ${journey.en}`,
   },
   shipment: {
-    vi: `## Vận đơn
+    vi: `## Người nhận
+Tên, số điện thoại và địa chỉ được sao chép khi tạo vận đơn. Chọn Tỉnh/Thành phố rồi Phường/Xã và nhập số nhà/đường. Chỉ người có quyền vận đơn sửa được khi nháp. Thay đổi không sửa khách hàng hay đơn bán. Đặt vận chuyển chốt người nhận; muốn đổi hãy hủy rồi tạo vận đơn mới.
+
+## Vận đơn
 Một vận đơn chở một phiếu xuất tới khách. Vận đơn nháp chọn **đơn vị vận chuyển**, **khối lượng** (lớn hơn 0, tối đa 50 kg) và **thu hộ (COD)**, không quá phần còn lại của đơn bán sau các vận đơn khác. Phí hiện theo biểu phí của hãng.
 
 ## Các bước
@@ -128,8 +143,33 @@ Một vận đơn chở một phiếu xuất tới khách. Vận đơn nháp ch�
 
 **Hủy vận đơn** được khi chưa bàn giao: không tính phí, phiếu xuất quay lại hàng chờ giao. Kỳ kế toán đã khoá thì không ghi nhận giao thành công được.
 
+## Giao âm kho
+Đơn bán tạo từ hội thoại chat không bao giờ phải chờ kho: **Bàn giao** vận đơn của đơn này vẫn hoàn tất trọn phiếu dù kho thiếu hàng. Phần thiếu ghi trên một dòng riêng của phiếu (mã dòng kết thúc bằng \`:below-zero\`), tồn kho xuống dưới 0 và giá vốn ghi theo giá vốn hiện tại. Lần nhập hàng sau đó bù lại cả số lượng lẫn giá trị.
+- Chỉ máy chủ quyết đơn nào được giao âm kho, theo nguồn của đơn; không có nút hay tuỳ chọn nào trên màn hình bật được.
+- Sản phẩm theo lô vẫn phải giữ đủ hàng mới bàn giao được.
+- Đơn bán tạo cách khác (nhân viên nhập, kênh bán khác) vẫn chờ đủ hàng như trước.
+- Bàn giao nhiều vận đơn và nhận tiền ứng vẫn ghi cả nhóm cùng nhau: một kiện bị từ chối thì không kiện nào xuống âm.
+
+## Mất hoặc hư hàng
+Khi vận đơn **đang giao** hoặc **giao không thành công** mà hãng làm mất hay làm hư hàng, chọn **Báo mất/hư hàng**: ghi sự cố, mô tả, bên chịu trách nhiệm, số tiền đòi và **người xử lý** (bỏ trống thì là người báo). Thủ kho và quản lý kho báo, sửa, gửi hãng và ghi kết quả hãng trả lời. Kế toán và nhân viên bán hàng chỉ xem khiếu nại và bằng chứng.
+
+- Từ lúc báo, vận đơn **khoá** giao thành công, giao lại, hoàn hàng, giao một phần và đổi cách thu. Hệ thống **không** tự ghi đã giao và **không** tự hoàn tiền.
+- Nếu tài xế đã **ứng COD** cho công ty, khiếu nại ghi lại số đã ứng và bút toán ứng. Tiền ứng **vẫn treo** ở tài khoản ứng của hãng (3388) cho tới khi hãng trả lời, và phải thu khách (131) vẫn mở.
+- **Đính kèm bằng chứng**: ảnh PNG, JPEG, WebP hoặc PDF, tối đa 5 MB mỗi tệp, 10 tệp. Tệp chỉ mở được qua khiếu nại.
+- **Gửi hãng** ghi mã khiếu nại hãng cấp. **Ghi kết quả của hãng**: chấp nhận (số đồng ý không quá số đòi, trách nhiệm thuộc hãng) hoặc từ chối, kèm ghi chú.
+- **Rút khiếu nại** khi tìm thấy hàng hoặc báo nhầm: vận đơn mở lại các bước như trước, giao thành công sau đó mới tất toán 3388.
+- Hãng **từ chối** nghĩa là hãng không chịu trách nhiệm: vận đơn cũng mở lại như khi rút, để nhận hàng hoàn hoặc giao tiếp theo đường thường; 3388 tất toán đúng một lần ở bước đó.
+
+Báo, gửi hãng, từ chối hay rút khiếu nại **không tạo bút toán**. Khi hãng **chấp nhận** bồi thường X, vận đơn giữ khoá và Kho ghi sổ ngay, đúng một lần, vào sổ nhật ký kho:
+- **Bút toán bồi thường**: giá vốn hàng mất/hư chuyển sang **Hàng mất/hư chờ xử lý** (1381), lấy từ tài khoản đang giữ giá vốn (632 khi phiếu xuất đã ghi sổ, 156 khi chưa); hãng nợ X ở **Phải thu bồi thường** (1388, theo hãng); giá vốn lớn hơn X thì phần lỗ vào 811, X lớn hơn giá vốn thì phần dư vào 711.
+- **Bút toán bù trừ**: tiền tài xế đã ứng (3388) bù trừ với phải thu bồi thường theo số nhỏ hơn; phần chênh còn lại đối soát với hãng.
+- Phải thu khách (131) không đổi vì đơn không giao được. Thiếu tài khoản ở **Kế toán kho** thì Kho từ chối ghi kết quả chấp nhận và không ghi gì.
+
 ${journey.vi}`,
-    en: `## Shipment
+    en: `## Recipient
+Name, phone and delivery address are copied when the shipment is created. Choose the province/city, its ward/commune and enter the street address. Only shipment operators may edit a draft. Changes never update the customer or sales order. Booking freezes the recipient; cancel and create a new shipment to change it.
+
+## Shipment
 A shipment carries one delivery to a customer. A draft chooses the **carrier**, the **weight** (above 0, at most 50 kg) and the **cash on delivery**, no more than what is left of the sales order after its other shipments. Fees follow the carrier's tariff.
 
 ## Steps
@@ -139,6 +179,28 @@ A shipment carries one delivery to a customer. A draft chooses the **carrier**, 
 4. **Delivery failed** asks why; then **Deliver again** or **Return to warehouse** (opens the return of the delivery and drops the COD fee).
 
 **Cancel shipment** works until it is handed over: nothing is charged and the delivery is back in the queue. A locked accounting period refuses recording a delivery.
+
+## Below zero
+A sales order taken from a chat conversation never waits on the warehouse: **Hand over** of its shipment still completes the whole delivery when stock is short. What is missing goes on a line of its own (its id ends in \`:below-zero\`), stock goes below zero and its cost is posted at the current cost. A later receipt levels both quantity and value.
+- Only the server decides which orders may go below zero, from where the order came; no button or option on the screen turns it on.
+- A product tracked by lot must still be fully held to be handed over.
+- Orders taken any other way (entered by staff, another sales channel) still wait for their goods as before.
+- Handing over many shipments with a driver's advance still writes the batch together: if one parcel is refused, none goes below zero.
+
+## Lost or damaged parcels
+When a shipment **in transit** or **delivery failed** is lost or damaged by the carrier, select **Report lost or damaged**: record what happened, a description, who is responsible, the amount claimed and the **handler** (left empty, the reporter). Storekeepers and warehouse managers report, edit, send the claim and record the carrier's answer. Accounting and Sales only read the claim and its evidence.
+
+- From the report on, the shipment **locks** delivering, delivering again, returning, partial delivery and changing how it collects. Nothing marks the parcel delivered and nothing refunds on its own.
+- When the driver **advanced the COD** to the company, the claim records the advance and its entry. The advance **stays** on the carrier's advance account (3388) until the carrier answers, and the customer receivable (131) stays open.
+- **Attach evidence**: PNG, JPEG, WebP or PDF, up to 5 MB each and 10 files. A file only opens through its claim.
+- **Send to carrier** notes the carrier's claim number. **Record the carrier's answer**: accepted (the agreed amount at most the claimed one, the carrier responsible) or rejected, with a note.
+- **Withdraw claim** when the parcel turns up or was reported by mistake: the shipment's steps open again, and delivering it then clears 3388.
+- A **rejected** claim means the carrier answers for nothing: the shipment opens again as after a withdrawal, so the return is received or delivery goes on the usual way, and that step clears 3388 exactly once.
+
+Reporting, sending, rejecting or withdrawing a claim **posts nothing**. When the carrier **accepts** compensation X, the shipment stays locked and stock posts at once, exactly once, in the stock journal:
+- **Compensation entry**: the cost of the lost or damaged goods moves to **Lost or damaged goods pending** (1381) out of the account holding it (632 when the delivery posted, 156 when it did not); the carrier owes X on **Compensation receivable** (1388, by carrier); cost above X is a loss on 811, X above cost is income on 711.
+- **Offset entry**: the driver's advance (3388) offsets the compensation receivable by the smaller amount; what is left settles with the carrier.
+- The customer receivable (131) does not change, as the order was not delivered. With an account missing in **Stock accounting**, stock refuses the acceptance and writes nothing.
 
 ${journey.en}`,
   },

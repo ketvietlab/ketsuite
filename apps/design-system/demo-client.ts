@@ -5,7 +5,7 @@ import { attachDesignSystemInteractions, configureMermaidLoader } from '/design-
 // @ts-expect-error Host-owned lazy browser bundle; the DS does not import a Mermaid package.
 configureMermaidLoader(async () => (await import('/design-system/vendor/mermaid.mjs')).default)
 let disposeInteractions = attachDesignSystemInteractions(document)
-document.documentElement.dataset.kvInteractions = 'attached'
+document.documentElement.dataset.faifoInteractions = 'attached'
 
 let disposePage = () => {}
 const bindPage = () => {

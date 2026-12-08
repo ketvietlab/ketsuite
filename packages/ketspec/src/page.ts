@@ -12,7 +12,7 @@ import { routeFrom, routeSearch, SpecApp, type SpecRoute, type SpecState, type T
 export type SpecAssets = {
   /** The browser runtime, `dist/browser/ketspec.mjs` of this package. */
   script: string
-  /** `@ketvietlab/design-system/styles.css`. */
+  /** `faifo-design/styles.css`. */
   designSystemStyles: string
   /** `@ketvietlab/ketspec/styles.css`: the document around the application. */
   styles: string
@@ -101,7 +101,7 @@ export const renderSpecPage = (options: SpecPageOptions): string => {
 <link rel="stylesheet" href="${escapeHtml(options.assets.styles)}">
 </head>
 <body>
-<div id="spec" data-kv-design-system data-presentation="grouped" data-density="compact" data-ketspec${attribute('data-theme', options.theme)}${attribute('data-spec-url', options.document === undefined ? options.specUrl : undefined)}${attribute('data-brand-image', options.assets.logo)}${attribute('data-brand-dark-image', options.assets.logoDark)}${attribute('data-spec-timeout', options.timeoutSeconds === undefined ? undefined : String(timeoutSeconds))}>
+<div id="spec" data-faifo-design data-presentation="grouped" data-density="compact" data-ketspec${attribute('data-theme', options.theme)}${attribute('data-spec-url', options.document === undefined ? options.specUrl : undefined)}${attribute('data-brand-image', options.assets.logo)}${attribute('data-brand-dark-image', options.assets.logoDark)}${attribute('data-spec-timeout', options.timeoutSeconds === undefined ? undefined : String(timeoutSeconds))}>
 ${app}
 </div>
 ${options.document === undefined ? '' : `<script type="application/json" id="spec-document">${scriptJson(options.document)}</script>\n`}<script type="module" src="${escapeHtml(options.assets.script)}"></script>

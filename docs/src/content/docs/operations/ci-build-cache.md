@@ -98,3 +98,15 @@ Focused verification:
 # Run from: ketjs
 node --test tools/ci-build-cache-key.test.mjs tools/ci-task-cache.test.mjs
 ```
+
+## Test group shards
+
+The group runner accepts `--shard=INDEX/TOTAL` after the group name. It delegates
+file partitioning to Node's native test runner while retaining the existing
+concurrency, timeout and process-exit guards. The index is one-based; malformed
+flags, an index above the total, or more shards than selected files fail early.
+Without the option the command still runs the whole selected group.
+
+Use a shard only within the verification scope already selected for the task.
+Every shard must pass before treating the group as complete. Shards execute tests;
+they do not reuse test-result receipts or broaden local verification scope.

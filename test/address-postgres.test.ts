@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { address, partner } from '@ketvietlab/ketsuite'
@@ -24,7 +24,6 @@ test('address PostgreSQL: concurrent VN installation and default selection conve
     await admin.exec(`CREATE DATABASE "${database}"`)
     await Promise.all([first.open(), second.open()])
     await migrateOne(first, manifest)
-    registerFunctions(modules)
 
     const installs = await Promise.all([
       call(first, 'address.installCatalog', { countryCode: 'VN' }),

@@ -1,3 +1,4 @@
+import { followUpListSearch } from './follow-up-search.ts'
 // What the search-filter bar offers on the accounting lists.
 //
 // Every list here reads a bounded, already-authorised collection and narrows it
@@ -121,7 +122,6 @@ export const taxListSearch = defineRowList({
       type: 'selection',
       choices: TAX_AMOUNT_TYPES,
     },
-    { key: 'priceInclude', label: 'account_backend.field.priceInclude', type: 'boolean' },
     { key: 'active', label: 'account_backend.field.active', type: 'boolean' },
   ],
   groupable: [
@@ -135,12 +135,6 @@ export const taxListSearch = defineRowList({
   presets: [
     ...statePresets('typeTaxUse', 'use', 'taxUse', TAX_USES),
     ...statePresets('amountType', 'computation', 'taxAmountType', TAX_AMOUNT_TYPES),
-    {
-      key: 'included',
-      label: 'account_backend.field.priceInclude',
-      group: 'included',
-      match: (row: AnyRow) => row.priceInclude === true,
-    },
   ],
 })
 
@@ -372,6 +366,7 @@ export const auditEventListSearch = defineRowList({
 
 /** Every accounting list, for the seam that validates what a reader sends back. */
 export const accountListSpecs = [
+  { spec: followUpListSearch, path: '/admin/accounting/follow-ups' },
   { spec: accountListSearch, path: '/admin/accounting/accounts' },
   { spec: journalListSearch, path: '/admin/accounting/journals' },
   { spec: taxListSearch, path: '/admin/accounting/taxes' },

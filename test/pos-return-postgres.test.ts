@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { account, company, partner, pos, pricing, product, stock, uom, user } from '@ketvietlab/ketsuite'
@@ -128,7 +128,6 @@ test('pos PostgreSQL: concurrent returns cannot reserve the same final quantity'
     await admin.exec(`CREATE DATABASE "${database}"`)
     await Promise.all([first.open(), second.open()])
     await migrateOne(first, manifest)
-    registerFunctions(modules)
     await seed(first)
     const eligibility = (await call(first, 'pos.getReturnEligibility', { id: 'sale' })).value as Row
     const command = (id: string) => ({

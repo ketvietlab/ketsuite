@@ -1,4 +1,6 @@
 import { userModalMessages } from './modal-messages.ts'
+import { randomUUID } from 'node:crypto'
+import { temporaryRoleState } from './temporary-role-window.ts'
 // The record-modal context for a user (KetSuite record-modal contract).
 //
 // The users collection opens a person — and its create action — in a client-side
@@ -44,7 +46,7 @@ const byName = (a: Row, b: Row) =>
  * moved on — is refused. Offering a wider list would put choices on screen that
  * only fail on submit.
  */
-const assignableRoles = async (ctx: Ctx): Promise<Row[]> =>
+const assignableRoles = async (ctx: Ctx, lang: Lang): Promise<Row[]> =>
   (await ctx.db.select('user.Role'))
     .filter((role) => {
       if (String(role.mode ?? '') !== 'managed') return false
@@ -58,7 +60,11 @@ const assignableRoles = async (ctx: Ctx): Promise<Row[]> =>
     .map(
       (role): Row => ({
         id: String(role.id),
-        name: String(role.name ?? role.id),
+        name: String(
+          ctx.manifest.permissions.roleTemplates[String(role.templateKey)]?.labels[lang] ??
+            role.name ??
+            role.id,
+        ),
         tier: templateTier(ctx, String(role.templateKey)),
       }),
     )
@@ -392,6 +398,9 @@ export const userModalContextFunctions: Record<string, FnSpec> = {
           Boolean(ctx.manifest.functions['user.sendCredentialLink']) && can('user.sendCredentialLink'),
         previewWorkplaces:
           Boolean(ctx.manifest.functions['user.previewWorkplaces']) && can('user.previewWorkplaces'),
+        temporaryGrant: can('user.grantTemporaryRole'),
+        temporaryExtend: can('user.extendTemporaryRole'),
+        temporaryRevoke: can('user.revokeTemporaryRole'),
       }
       const creating = !args.id
       // The modal is a read of a person, so it answers only a viewer allowed that read:
@@ -404,6 +413,13 @@ export const userModalContextFunctions: Record<string, FnSpec> = {
       if (!record) return null
       const { companies, branches } = await workplaces(ctx)
       const assignments = creating ? [] : await assignmentsOf(ctx, String(args.id))
+      const T = ctx.table('user.TemporaryAssignment')
+      const temporaryRows = creating
+        ? []
+        : await ctx.db.all(
+            from(T).where(eq(T.userId, args.id)).orderBy(desc(T.createdAt), desc(T.id)).limit(201),
+          )
+      const temporaryAt = new Date().toISOString()
       const lang: Lang = args.locale === 'en' ? 'en' : 'vi'
       const denial =
         !creating && permissions.audit ? (await ctx.db.select('user.AccessDenial', { id: args.id }))[0] : null
@@ -463,11 +479,26 @@ export const userModalContextFunctions: Record<string, FnSpec> = {
           companies,
           branches,
           assignments,
+          temporaryAssignments: temporaryRows.slice(0, 200).map((row) => ({
+            id: row.id,
+            roleId: row.roleId,
+            scopeKind: row.scopeKind,
+            companyId: row.companyId,
+            branchId: row.branchId,
+            scopeKey: row.scopeKey,
+            validFrom: row.validFrom,
+            validUntil: row.validUntil,
+            version: row.version,
+            state: temporaryRoleState(row, Date.parse(temporaryAt)),
+          })),
+          temporaryTruncated: temporaryRows.length > 200,
+          temporaryAt,
+          temporaryCommandKey: randomUUID(),
           // What each held role covers, so the role a reader opens says what it is
           // for instead of only where it applies.
           roleCoverage: await roleCoverage(ctx, [...new Set(assignments.map((row) => String(row.roleId)))]),
           audit: creating || !permissions.audit ? [] : await authorizationAuditOf(ctx, String(args.id)),
-          roles: await assignableRoles(ctx),
+          roles: await assignableRoles(ctx, lang),
           scopeKinds: ['company', 'branch', 'tenant'],
           // The revision a write must carry. It has to be read the way the writers
           // read it: a different row id here is a revision that never moves, which
