@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { sqliteStore } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
+import { renderToString } from '@ketvietlab/ketjs-view'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { analysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/body.tsx'
+import { productAnalysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/product-body.tsx'
+import type {
+  AnalysisAnswer,
+  ProductAnalysisAnswer,
+} from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/types.ts'
+import { messageTranslator } from '../packages/ketsuite/src/ui/client/message-translator.ts'
 import { createCommerceDeployment } from '../packages/ketsuite/src/deployment.ts'
 import { createCommerceTestDeployment } from './commerce-test-deployment.ts'
 
@@ -119,22 +127,44 @@ test('Commerce opens the analysis from the Sold card and each variant’s orders
     ['vi', 'Phân tích bán hàng', 'Áo thun · 30 ngày gần đây', 'Doanh thu chưa thuế'],
     ['en', 'Sales analysis', 'Áo thun · last 30 days', 'Untaxed revenue'],
   ] as const) {
+    // The document is the frame, the title, the way back and the guide; the island draws the rest.
     const page = await app.client.get(`/admin/sales/analysis?templateId=tee&lang=${lang}`)
     assert.equal(page.status, 200)
-    const html = await page.text()
-    assert.ok(html.includes(title) && html.includes(head), `${lang}: the product and period head the page`)
+    const shell = await page.text()
+    assert.ok(shell.includes(title), `${lang}: the page is titled`)
+    assert.ok(shell.includes(`href="/admin/product/templates/tee?lang=${lang}"`), `${lang}: the way back`)
+    assert.equal((shell.match(/id="sale-analysis-help"/gu) ?? []).length, 1, `${lang}: one guide`)
+    // What the island reads for that address, drawn as it draws it.
+    const href = `/admin/sales/analysis?templateId=tee&lang=${lang}`
+    const response = await app.client.request(`/admin/sales/analysis/read?lang=${lang}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ href }),
+    })
+    assert.equal(response.status, 200)
+    const answer = ((await response.json()) as { value: ProductAnalysisAnswer }).value
+    const html = renderToString(productAnalysisBody(messageTranslator(answer.messages, answer.lang), answer))
+    assert.ok(html.includes(head), `${lang}: the product and period head the page`)
     assert.ok(html.includes(revenue), `${lang}: a money reader sees revenue`)
     assert.ok(html.includes('Áo thun Nhỏ') && html.includes('Áo thun Lớn'), `${lang}: a row per variant`)
     assert.ok(
       html.includes(`href="/admin/sales/orders?productId=${encodeURIComponent(small)}&amp;lang=${lang}"`),
       `${lang}: a variant opens its orders`,
     )
-    assert.ok(html.includes(`href="/admin/product/templates/tee?lang=${lang}"`), `${lang}: the way back`)
-    assert.equal((html.match(/id="sale-analysis-help"/gu) ?? []).length, 1, `${lang}: one guide`)
   }
 
   // Without a product it is the analysis of the company's sales (D19).
-  const company = await (await app.client.get('/admin/sales/analysis?lang=vi')).text()
+  const companyHref = '/admin/sales/analysis?lang=vi'
+  const shell = await (await app.client.get(companyHref)).text()
+  assert.ok(!shell.includes('Chọn một sản phẩm'), 'the document does not ask for a product')
+  const read = await app.client.request('/admin/sales/analysis/read?lang=vi', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: companyHref }),
+  })
+  assert.equal(read.status, 200)
+  const answer = ((await read.json()) as { value: AnalysisAnswer }).value
+  const company = renderToString(analysisBody(messageTranslator(answer.messages, answer.lang), answer))
   assert.ok(
     company.includes('Nhóm theo') && !company.includes('Chọn một sản phẩm'),
     'without a product, all sales',

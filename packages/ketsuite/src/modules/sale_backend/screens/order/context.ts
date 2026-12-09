@@ -302,8 +302,8 @@ export const saleOrderContext =
           })),
           invoices: ((record.invoices as Row[]) ?? []).map((row) => ({
             ...row,
-            href: permissions.viewInvoice
-              ? `/admin/accounting/customer-invoices/${encodeURIComponent(String(row.id))}?${reportQuery}`
+            href: permissions.getCustomerInvoice
+              ? `/admin/sales/invoices/${encodeURIComponent(String(row.id))}?${reportQuery}`
               : null,
             amountTotalLabel: formatMoney(translator, row.amountTotal, row.currency ?? record.currency),
           })),

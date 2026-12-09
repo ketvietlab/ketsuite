@@ -105,12 +105,22 @@ test('a command that changes the order sends its id and the revision it was read
 })
 
 test('the money steps send the order, a fresh draft id and only the values the form holds', () => {
-  const bill = sent('bill', posted({ journalId: 'sales', revenueAccountId: 'rev', taxAccountId: '' }))
+  // Accounting resolves the journal and accounts of an invoice, so the page sends none of them (even
+  // when the form holds them); it sends the quantity edits of the invoice grid and the revision.
+  const quantities = JSON.stringify({ updated: [{ id: 'line-1', values: { quantity: 2 } }] })
+  const bill = sent('bill', posted({ journalId: 'sales', revenueAccountId: 'rev', quantities }))
   assert.deepEqual(bill, {
     id: 'draft-uuid',
     orderId: 'order-1',
-    journalId: 'sales',
-    revenueAccountId: 'rev',
+    expectedRevision: 7,
+    quantities: [{ id: 'line-1', quantity: '2' }],
+  })
+  assert.deepEqual(sent('bill', posted({ invoiceDate: '2026-12-09' })), {
+    id: 'draft-uuid',
+    orderId: 'order-1',
+    expectedRevision: 7,
+    quantities: [],
+    invoiceDate: '2026-12-09',
   })
   const percent = sent('deposit', posted({ mode: 'percent', value: '30', method: 'transfer' }))
   assert.deepEqual(percent, { id: 'draft-uuid', orderId: 'order-1', percent: '30', method: 'transfer' })

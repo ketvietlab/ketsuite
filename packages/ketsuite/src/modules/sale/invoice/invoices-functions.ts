@@ -1,3 +1,5 @@
+import { customerInvoiceRead } from './invoice-read.ts'
+import { sendCustomerInvoice } from './invoice-send.ts'
 import { lineInvoicePolicy } from '../configuration/configuration.ts'
 import { invoiceQuantities } from './invoice-quantities.ts'
 import { defineFn } from '@ketvietlab/ketjs'
@@ -38,7 +40,7 @@ function invoiceQuantityChanges(raw: unknown): Map<string, string> | null {
   return quantities
 }
 
-export async function createInvoiceHandler(ctx: Ctx, args: Row, configured = false) {
+async function invoiceOrder(ctx: Ctx, args: Row, configured = false) {
   const order = (await ours(ctx, 'sale.Order', { id: args.orderId }))[0]
   if (order?.state !== 'sale') return invalid('orderId', 'only a confirmed sales order can be invoiced')
   if (order.invoiceAuthority != null && order.invoiceAuthority !== 'local')
@@ -305,6 +307,14 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row, configured = fal
   return { ok: true, id: args.id, amountTotal: minorText(total, scale) }
 }
 
+// The sale contract test names every handler `<function>Handler`.
+async function createInvoiceHandler(ctx: Ctx, args: Row) {
+  return invoiceOrder(ctx, args)
+}
+async function createOrderInvoiceHandler(ctx: Ctx, args: Row) {
+  return invoiceOrder(ctx, args, true)
+}
+
 const invoiceFunction = defineFn({
   input: {
     id: 'id',
@@ -341,10 +351,12 @@ const invoiceFunction = defineFn({
   ],
   idempotent: true,
   agent: true,
-  handler: (ctx, args) => createInvoiceHandler(ctx, args),
+  handler: createInvoiceHandler,
 })
 
 export const invoicesFunctions: Record<string, FnSpec> = {
+  getCustomerInvoice: customerInvoiceRead,
+  sendCustomerInvoice,
   createInvoice: invoiceFunction,
   createOrderInvoice: defineFn({
     ...invoiceFunction,
@@ -356,6 +368,6 @@ export const invoicesFunctions: Record<string, FnSpec> = {
       invoiceDate: 'datetime?',
     },
     effects: [...new Set([...(invoiceFunction.effects ?? []), ...ACCOUNT_RESOLUTION_EFFECTS])],
-    handler: (ctx, args) => createInvoiceHandler(ctx, args, true),
+    handler: createOrderInvoiceHandler,
   }),
 }

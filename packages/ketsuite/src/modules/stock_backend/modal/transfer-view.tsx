@@ -363,7 +363,10 @@ const informationBody = (c: Context) => {
         partner.length ? <DescriptionList columns={2} items={partner} /> : null,
         <FourAcross>
           <Stack
-            items={[<DescriptionList items={where} />, rest.length ? <DescriptionList items={rest} /> : null]}
+            items={[
+              <DescriptionList columns="auto" items={where} />,
+              rest.length ? <DescriptionList columns="auto" items={rest} /> : null,
+            ]}
           />
         </FourAcross>,
       ]}

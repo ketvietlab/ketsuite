@@ -174,11 +174,10 @@ test('D9 a deposit is set off against a posted invoice of the order, as far as b
     r.call('sale.applyDeposit', { orderId: 'order', paymentId, invoiceId })
   assert.equal(refusal(await apply('dep-1')), 'sale.error.deposit.invoicePosted')
   assert.equal((await r.call('account.postMove', { id: 'inv' })).ok, true)
-  assert.equal(await r.owed('inv'), '1000')
-  assert.deepEqual(await apply('dep-1'), { ok: true, id: 'dep-1:apply:inv', amount: '300' })
+  // Posting the invoice sets the order's deposits off against it, so it owes only what is left.
   assert.equal(await r.owed('inv'), '700')
-  // Applying again changes nothing.
-  assert.equal((await apply('dep-1')).ok, true)
+  // Applying the deposit by hand afterwards finds it already set off and changes nothing.
+  assert.deepEqual(await apply('dep-1'), { ok: true, id: 'dep-1:apply:inv' })
   assert.equal(await r.owed('inv'), '700')
   assert.deepEqual(
     (await r.deposits()).map((row) => [row.id, row.unapplied]),
@@ -218,9 +217,9 @@ test('D9 a deposit is set off against a posted invoice of the order, as far as b
 
 test('D9 a deposit larger than what is left owed stops at the invoice', async (t) => {
   const r = await booked(t)
-  await r.collect({ id: 'dep-1', percent: '100' })
+  // The invoice is posted before any deposit exists, so posting sets nothing off.
   await r.invoice('inv')
-  // The customer also paid 400 of the invoice directly.
+  // The customer paid 400 of the invoice directly, then left a deposit for the whole order.
   const paid = await r.call('account.registerPayment', {
     id: 'cash',
     name: 'cash',
@@ -233,6 +232,7 @@ test('D9 a deposit larger than what is left owed stops at the invoice', async (t
     amount: '400',
   })
   assert.equal(paid.ok, true, JSON.stringify(paid))
+  await r.collect({ id: 'dep-1', percent: '100' })
   assert.equal(await r.owed('inv'), '600')
   assert.equal(
     (await r.call('sale.applyDeposit', { orderId: 'order', paymentId: 'dep-1', invoiceId: 'inv' })).amount,

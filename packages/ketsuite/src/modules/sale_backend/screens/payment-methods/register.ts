@@ -13,7 +13,7 @@ export const paymentMethodsGroup: SaleGroup = {
       path: '/admin/sales/payment-methods',
       needs: 'sale.listPaymentMethods',
       for: ['sale.savePaymentMethod'],
-      sequence: 2005,
+      sequence: 2006,
     },
   },
   routes: paymentMethodRoutes,

@@ -1,4 +1,10 @@
 import { defineFn } from '@ketvietlab/ketjs'
+import {
+  customerInvoiceReportData,
+  reportFunctions as accountReportFunctions,
+  reports as accountReports,
+} from '../../account/reports.ts'
+import { findSalesInvoice } from '../invoice/invoice-read.ts'
 import type { FnSpec, ReportDef, Row } from '@ketvietlab/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../../account/money.ts'
 import { ours } from '../shared/scope.ts'
@@ -212,6 +218,16 @@ const output = {
   taxes: 'json',
 }
 export const reportFunctions: Record<string, FnSpec> = {
+  getCustomerInvoiceReport: defineFn({
+    ...accountReportFunctions.getCustomerInvoiceReport!,
+    effects: [
+      ...accountReportFunctions.getCustomerInvoiceReport!.effects!,
+      'read:sale.OrderLine',
+      'read:sale.Order',
+    ],
+    handler: async (ctx, args) =>
+      (await findSalesInvoice(ctx, args.id)) ? customerInvoiceReportData(ctx, args.id) : null,
+  }),
   // A cancelled order prints as a quotation: it is listed with the quotations
   // and `resetOrder` returns it to draft, so that is the document it is. It used
   // to print nothing at all, which left no record of what was cancelled.
@@ -238,6 +254,7 @@ export const reportFunctions: Record<string, FnSpec> = {
 }
 
 export const reports: Record<string, ReportDef> = {
+  customerInvoice: { ...accountReports.customerInvoice!, source: 'sale.getCustomerInvoiceReport' },
   quotation: {
     title: 'sale.report.quotation',
     target: 'sale.Order',

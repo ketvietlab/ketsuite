@@ -43,6 +43,8 @@ const context = <T,>(
     locations: [],
     lots: [],
     permissions: {},
+    // A delivery handed over acts on its booked parcel, which the page reads beside the record.
+    shipment: { step: 'handOver', parcel: { id: 'parcel-1', revision: 1 } },
     save: false,
     rule: false,
     run: false,
@@ -84,7 +86,7 @@ test('every Commerce modal command satisfies its real public function input sche
           field,
           type.startsWith('int') || type.startsWith('decimal')
             ? '2'
-            : type.startsWith('datetime')
+            : type.startsWith('date')
               ? '2026-09-29'
               : 'value',
         )

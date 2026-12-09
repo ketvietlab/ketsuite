@@ -228,7 +228,9 @@ test('P50 supplier receipt uses translated empty states without purchase price c
   }
   const html = render(transferModalDefinition.body!(c))
   assert.match(html, /stock_backend.modal.noProducts/)
-  assert.match(html, /stock_backend.modal.noPicked/)
+  // The products and picked grids are one (ccef48ca5): each row takes what was picked of it, so the empty
+  // receipt has the one translated empty state and no separate picked table.
+  assert.doesNotMatch(html, /stock_backend.modal.noPicked/)
   assert.match(html, /Vendor/)
   assert.doesNotMatch(html, /No records|There is nothing|purchasePrice/)
 })

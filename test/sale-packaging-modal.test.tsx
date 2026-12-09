@@ -362,9 +362,17 @@ test('the quotation page puts every form in a titled card, and its state command
     creating,
     /^[\s\S]*?data-ui="surface"[\s\S]*sale_backend\.order\.information\.title[\s\S]*<form/,
   )
-  // A saved quotation: its terms and its lines are cards; no tabs to hunt through.
+  // A saved quotation: its terms and its lines are cards. The only tabs are Details and Payments, and
+  // both stay hidden until the order's payments are read, so a plain quotation has nothing to hunt through.
   const saved = renderToString(template`${saleOrderModalDefinition.body!(contextOf(''))}`)
-  assert.equal(saleOrderModalDefinition.tabs, undefined)
+  assert.deepEqual(
+    saleOrderModalDefinition.tabs?.map((tab) => tab.id),
+    ['details', 'payments'],
+  )
+  assert.deepEqual(
+    saleOrderModalDefinition.tabs?.map((tab) => tab.visible?.(contextOf('')) ?? true),
+    [false, false],
+  )
   assert.equal((saved.match(/data-ui="surface"/g) ?? []).length, 2)
   assert.doesNotMatch(saved, /data-ui="section"/)
   // A cancelled quotation is set back to draft from the header.

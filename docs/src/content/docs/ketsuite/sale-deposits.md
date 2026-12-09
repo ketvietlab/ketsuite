@@ -3,7 +3,7 @@ title: Sales deposits
 description: Collecting a deposit on a quotation or order as a customer receipt, and setting it off against the order's invoice.
 ---
 
-A deposit secures a sale before the goods are delivered. For goods the invoice is made when ownership passes, paid or not (Vietnam, Decree 123/2020, article 9), so a deposit is **not invoiced**: it is a posted customer receipt in Accounting against the customer's receivable account, linked to the order (`sale.OrderDeposit`, one row per `account.Payment`). Once the order's invoice is posted, the receipt is set off against it, and the invoice then owes only what is left.
+A deposit secures a sale before the goods are delivered. For goods the invoice is made when ownership passes, paid or not (Vietnam, Decree 123/2020, article 9), so a deposit is **not invoiced**: it is a posted customer receipt in Accounting against the customer's receivable account, linked to the order (`sale.OrderDeposit`, one row per `account.Payment`). Once the order's invoice is posted, the receipt is set off against it, and the invoice then owes only what is left. Posting the invoice does this itself for every unapplied receipt of the order on the same receivable account; `sale.applyDeposit` stays for a receipt collected after the invoice was posted.
 
 ## Functions
 

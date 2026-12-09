@@ -83,6 +83,8 @@ async function data(ctx: Parameters<FnSpec['handler']>[0], id: unknown, moveType
     ),
   }
 }
+export const customerInvoiceReportData = (ctx: Parameters<FnSpec['handler']>[0], id: unknown) =>
+  data(ctx, id, 'out_invoice')
 const effects = [
   'read:account.Move',
   'read:account.MoveLine',
@@ -108,7 +110,7 @@ export const reportFunctions: Record<string, FnSpec> = {
     input: { id: 'id' },
     output,
     effects,
-    handler: (ctx, args) => data(ctx, args.id, 'out_invoice'),
+    handler: (ctx, args) => customerInvoiceReportData(ctx, args.id),
   }),
   getVendorBillReport: defineFn({
     input: { id: 'id' },

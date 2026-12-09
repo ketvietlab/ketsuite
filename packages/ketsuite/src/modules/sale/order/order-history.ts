@@ -53,9 +53,10 @@ export async function recordOrderEvent(ctx: Ctx, orderId: unknown, event: OrderE
 
 type Rule = {
   action: string | ((args: Row) => string)
-  /** The order is `args.id` unless named here: `orderId`, the line's order, or the order a create returns. */
-  order?: 'orderId' | 'line' | 'created'
+  /** The order is `args.id` unless named here: `orderId`, the line's order, the order of the payment (`sale.OrderPayment`) it names, or the order a create returns. */
+  order?: 'orderId' | 'line' | 'payment' | 'created'
   related?: (args: Row, result: Row) => unknown
+  reason?: (args: Row) => unknown
   details?: (ctx: Ctx, args: Row) => Promise<Row | undefined>
   /** Its write is outside the order (a deposit set off against an invoice); a success is the change. */
   byResult?: (args: Row) => string
@@ -111,6 +112,38 @@ export const ORDER_COMMANDS: Record<string, Rule> = {
     related: (args) => args.paymentId,
     byResult: (args) => `apply:${String(args.paymentId)}:${String(args.invoiceId)}`,
   },
+  // Order payments (receipts, refunds) write beside the order, so a success is the change.
+  recordOrderPayment: {
+    action: 'recordPayment',
+    order: 'orderId',
+    related: (args) => args.id,
+    byResult: (args) => `recordPayment:${String(args.id)}`,
+  },
+  requestOrderRefund: {
+    action: 'requestRefund',
+    order: 'orderId',
+    related: (args) => args.id,
+    byResult: (args) => `requestRefund:${String(args.id)}`,
+  },
+  approveOrderRefund: {
+    action: 'approveRefund',
+    order: 'payment',
+    related: (args) => args.id,
+    byResult: (args) => `approveRefund:${String(args.id)}`,
+  },
+  cancelOrderPayment: {
+    action: 'cancelPayment',
+    order: 'payment',
+    related: (args) => args.id,
+    byResult: (args) => `cancelPayment:${String(args.id)}`,
+  },
+  rejectOrderPayment: {
+    action: 'rejectPayment',
+    order: 'payment',
+    related: (args) => args.id,
+    reason: (args) => args.reason,
+    byResult: (args) => `rejectPayment:${String(args.id)}`,
+  },
   applyCode: { action: 'applyCode', order: 'orderId' },
   applyReward: { action: 'applyReward', order: 'orderId' },
   removeReward: { action: 'removeReward', order: 'orderId' },
@@ -138,6 +171,7 @@ async function fingerprint(ctx: Ctx, orderId: unknown): Promise<string | null> {
 
 async function orderOf(ctx: Ctx, rule: Rule, args: Row): Promise<unknown> {
   if (rule.order === 'orderId') return args.orderId
+  if (rule.order === 'payment') return (await ours(ctx, 'sale.OrderPayment', { id: args.id }))[0]?.orderId
   if (rule.order === 'line') return (await ours(ctx, 'sale.OrderLine', { id: args.id }))[0]?.orderId
   return args.id
 }
@@ -170,6 +204,7 @@ function logged(name: string, spec: FnSpec, rule: Rule): FnSpec {
         await recordOrderEvent(ctx, orderId, {
           action,
           relatedId: rule.related?.(args, result ?? {}),
+          reason: rule.reason?.(args),
           details: await rule.details?.(ctx, args),
           ...(rule.byResult ? { key: `${String(orderId)}:${rule.byResult(args)}` } : {}),
         })

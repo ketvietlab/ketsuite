@@ -42,6 +42,7 @@ const SALE_FUNCTIONS = [
   'lockOrder',
   'cancelOrder',
   'createOrderInvoice',
+  'getCustomerInvoice',
   'collectDeposit',
   'getOrderPayments',
   'recordOrderPayment',

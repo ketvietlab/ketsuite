@@ -525,44 +525,61 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
   const attributesHtml = await attributesPage.text()
   assert.match(attributesHtml, /data-ui="faifo-table"/)
   assert.match(attributesHtml, /data-island="product\.attribute-modal"/)
-  assert.match(attributesHtml, /data-island="backend\.search-filter"/)
-  assert.match(attributesHtml, /data-ui="search-filter"[^>]*data-size="compact"/)
+  // The attributes screen owns its controls island (screens/attributes/list.tsx) and draws
+  // the shared list chrome inside it (search form plus compact filter menus), rather than
+  // mounting backend.search-filter.
+  assert.match(attributesHtml, /data-island="product\.attribute-controls"/)
+  assert.match(attributesHtml, /data-ui="list-search"[^>]*role="search"/)
+  assert.match(attributesHtml, /data-ui="menu"[^>]*data-size="compact"/)
   assert.doesNotMatch(attributesHtml, /data-ui="chrome-search"/)
   assert.match(attributesHtml, /record=product.attribute%3Anew/)
-  assert.match(attributesHtml, /record=product.attribute%3Acolor/)
+  // The page only holds the loading table; the rows, with the links that open each record,
+  // come from the paged read the results island calls (screens/attributes/read.ts).
+  assert.match(attributesHtml, /data-island="product\.attribute-results"[^>]*>[\s\S]*?data-loading="true"/)
+  const attributeRows = await call<{ rows: Row[] }>('product_backend.searchAttributes', {
+    href: '/admin/product/attributes?lang=vi',
+  })
+  assert.match(JSON.stringify(attributeRows.value.rows), /record=product.attribute%3Acolor/)
   assert.doesNotMatch(attributesHtml, /id="product-attribute-create"|data-ui="card-grid"/)
   assert.doesNotMatch(attributesHtml, /data-island="mail\.chatter"/)
 
-  const invalidAttribute = await e2e.client.post(
-    '/admin/product/attributes?lang=vi',
-    new URLSearchParams({ name: '   ', sequence: '20' }),
-    { headers: { accept: 'text/html' } },
-  )
-  assert.match(await invalidAttribute.text(), /Dữ liệu chưa hợp lệ/)
+  // Attributes are created through the record modal's draft command; the page no longer takes a form post.
+  const invalidAttribute = (
+    await call<{ ok: boolean }>('product.saveAttributeDraft', {
+      id: 'blank',
+      name: '   ',
+      sequence: 20,
+      displayType: 'pills',
+      createVariant: 'always',
+      values: [],
+    })
+  ).value
+  assert.equal(invalidAttribute.ok, false)
   assert.equal((await call<Row[]>('product.listAttributes')).value.length, 1)
 
   const invalidAttributeValue = await e2e.client.post(
     '/admin/product/attributes/color/values?lang=vi',
     new URLSearchParams({ name: '   ', sequence: '20' }),
-    { headers: { accept: 'text/html' } },
+    { headers: { accept: 'text/html' }, redirect: 'manual' },
   )
-  assert.match(await invalidAttributeValue.text(), /Dữ liệu chưa hợp lệ/)
+  // The list screen shows no inline error any more; the value route still refuses with the redirect.
+  assert.equal(invalidAttributeValue.status, 303)
+  assert.equal(invalidAttributeValue.headers.get('location'), '/admin/product/attributes?invalid=1&lang=vi')
   const attributesAfterInvalidValue = (await call<Array<Row & { values: Row[] }>>('product.listAttributes'))
     .value
   assert.equal(attributesAfterInvalidValue.find((row) => row.id === 'color')?.values.length, 2)
 
-  const createdAttribute = await e2e.client.post(
-    '/admin/product/attributes?lang=vi',
-    new URLSearchParams({
+  const createdAttribute = (
+    await call<{ ok: boolean }>('product.saveAttributeDraft', {
+      id: 'finish',
       name: 'Hoàn thiện',
-      sequence: '20',
+      sequence: 20,
       displayType: 'pills',
       createVariant: 'no_variant',
-    }),
-    { headers: { accept: 'text/html' } },
-  )
-  assert.equal(createdAttribute.status, 200)
-  assert.match(await createdAttribute.text(), /Hoàn thiện/)
+      values: [],
+    })
+  ).value
+  assert.equal(createdAttribute.ok, true)
   assert.equal((await call<Row[]>('product.listAttributes')).value.length, 2)
 
   const pricingPage = await e2e.client.get('/admin/pricing/pricelists/retail?lang=vi', {
@@ -836,7 +853,9 @@ test('product-stock-e2e: inventory, reservation, partial completion and backorde
   })
   const localizedDoneHtml = await localizedDonePage.text()
   assert.match(localizedDoneHtml, /<html lang="vi">/)
-  assert.doesNotMatch(localizedDoneHtml, /stock_backend\./)
+  // A raw message key would show as text; the module's stylesheet asset path
+  // (`/_ket/asset/stock_backend.style-0/...`) is a URL, not a key.
+  assert.doesNotMatch(localizedDoneHtml.replace(/\b(href|src)="[^"]*"/g, ''), /stock_backend\./)
 
   await call('stock.saveWarehouse', {
     id: 'wh-config',

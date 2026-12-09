@@ -38,6 +38,7 @@ export const ChoiceChips = (props: {
           value={chip.value}
           checked={chip.checked}
           disabled={props.disabled ?? false}
+          autocomplete="off"
         />
         {chip.monogram ? <Monogram text={chip.monogram} /> : null}
         <span data-ui="choice-chip-label">{chip.label}</span>
@@ -81,6 +82,7 @@ export const ChoiceCards = (props: {
             checked={card.checked}
             required={props.required ?? false}
             disabled={props.disabled ?? false}
+            autocomplete="off"
           />
           {card.party ? (
             <span data-ui="choice-card-party">
@@ -103,9 +105,9 @@ export const ChoicePicker = ({ children }: { children: JSXChild }) => (
 )
 
 /**
- * Four peer fields to a row once their group is wide enough (`client/four-across.css`): the design system's
- * form grids and description lists inside take four equal tracks, so each fact lines up under a field above it.
- * Narrower, their own layouts apply.
+ * The group of a delivery's where/when facts or a dialog's parcel fields that runs four to a row (`client/four-across.css`).
+ * Its form grids take `columns={4}` and its description lists `columns="auto"`, so each fact lines up under a field
+ * above it where the width allows; narrower, the design system's own layouts apply.
  */
 export const FourAcross = ({ children }: { children: JSXChild }) => (
   <div data-ui="four-across">{children}</div>

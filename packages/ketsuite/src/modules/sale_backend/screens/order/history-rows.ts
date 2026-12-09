@@ -14,8 +14,8 @@ export const orderHistory = async (read: OrderRead): Promise<OrderHistoryRow[] |
   for (const row of (record.invoices as Row[]) ?? [])
     documents.set(String(row.id), {
       name: String(row.name ?? row.id),
-      href: permissions.viewInvoice
-        ? `/admin/accounting/customer-invoices/${encodeURIComponent(String(row.id))}?${reportQuery}`
+      href: permissions.getCustomerInvoice
+        ? `/admin/sales/invoices/${encodeURIComponent(String(row.id))}?${reportQuery}`
         : null,
     })
   for (const row of (record.deposits as Row[]) ?? [])

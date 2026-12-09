@@ -206,7 +206,8 @@ test('relation picker: changing a parent cancels reads, clears the child and sen
     previousElement = globals.HTMLElement,
     previousCancel = globals.cancelAnimationFrame,
     previousSelect = globals.HTMLSelectElement
-  globals.document = new EventTarget()
+  // The picker returns focus to its input after a choice, so the document stub answers the lookup by id.
+  globals.document = Object.assign(new EventTarget(), { getElementById: () => null })
   globals.window = new EventTarget()
   globals.HTMLElement = class {}
   globals.cancelAnimationFrame = () => undefined
