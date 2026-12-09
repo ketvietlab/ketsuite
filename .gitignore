@@ -201,6 +201,8 @@ packages/ketsuite/src/modules/sale_backend/client/sale-catalogue.mjs*
 
 packages/ketsuite/src/modules/sale_backend/client/sale-variant-matrix.mjs*
 
+packages/ketsuite/src/modules/sale_backend/client/sale-payment-method-modal.mjs*
+
 # Sales template islands emitted by build-backend-client.mjs
 packages/ketsuite/src/modules/sale_template_backend/client/template-page.mjs*
 packages/ketsuite/src/modules/sale_template_backend/client/template-list.mjs*

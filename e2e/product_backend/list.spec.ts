@@ -180,6 +180,85 @@ test('a new query clears the ticked rows from the screen as well as from the bul
   await expect(page.locator('[data-product-list="true"] tbody input[type="checkbox"]:checked')).toHaveCount(0)
 })
 
+test('the row boxes and the select-all box follow the bulk bar through a filter and Back/Forward', async ({
+  page,
+}) => {
+  // The boxes are driven by Faifo Design from the selection, not patched by the list: whatever
+  // the bulk bar counts is exactly what is ticked on screen, and nothing is ticked without it.
+  const list = page.locator('[data-product-list="true"]')
+  const ticked = list.locator('tbody input[type="checkbox"]:checked')
+  const all = page.getByRole('checkbox', { name: 'Chọn tất cả dòng' })
+  const summary = page.locator('[data-ui="bulk-summary"]')
+  const matchesBar = async (count: number) => {
+    await expect(ticked).toHaveCount(count)
+    if (count === 0) {
+      await expect(summary).toHaveCount(0)
+      await expect(all).not.toBeChecked()
+      await expect(all).toHaveJSProperty('indeterminate', false)
+    } else {
+      await expect(summary).toContainText(`Đã chọn ${count} sản phẩm trên trang này`)
+    }
+  }
+  const cottonName = 'Bông tẩy trang 120 miếng'
+  const cotton = () => productRow(page, cottonName).getByRole('checkbox')
+  const other = (await rowNames(page)).find((name) => name !== cottonName)
+  expect(other).toBeDefined()
+
+  await cotton().check()
+  await productRow(page, other as string)
+    .getByRole('checkbox')
+    .check()
+  await matchesBar(2)
+  await expect(all).toHaveJSProperty('indeterminate', true)
+
+  // While rows are ticked the bulk bar stands where the filters are, so the new query that keeps
+  // the ticked rows on screen is a sort: it clears the selection and every box with it.
+  await page.getByRole('link', { name: 'Giá bán, sắp xếp tăng dần' }).click()
+  await expect(page).toHaveURL(/sort=listPrice/)
+  await listReady(page)
+  await expect(productRow(page, cottonName)).toHaveCount(1)
+  await matchesBar(0)
+  const sorted = page.url()
+
+  // A filter that keeps the cotton row, then a row ticked in the filtered list.
+  await pickFromMenu(page, /^Trạng thái:/, 'Hết hàng')
+  await expect(page).toHaveURL(/preset=/)
+  await listReady(page)
+  await expect(productRow(page, cottonName)).toHaveCount(1)
+  await matchesBar(0)
+  const filtered = page.url()
+
+  await cotton().check()
+  await matchesBar(1)
+
+  // Back to the unfiltered list: the step clears the selection, the row stays, its box clears.
+  await page.goBack()
+  await expect(page).toHaveURL(sorted)
+  await listReady(page)
+  await expect(productRow(page, cottonName)).toHaveCount(1)
+  await matchesBar(0)
+  await expect(cotton()).not.toBeChecked()
+
+  await cotton().check()
+  await matchesBar(1)
+
+  // Forward to the filter again: the same rule holds.
+  await page.goForward()
+  await expect(page).toHaveURL(filtered)
+  await listReady(page)
+  await matchesBar(0)
+
+  // Select-all ticks every row and the bar counts them all; Back clears every box.
+  await all.check()
+  const rows = await list.locator('tbody input[type="checkbox"]').count()
+  expect(rows).toBeGreaterThan(0)
+  await matchesBar(rows)
+  await expect(all).toBeChecked()
+  await page.goBack()
+  await listReady(page)
+  await matchesBar(0)
+})
+
 test('archives the selected products after a confirmation', async ({ page }, info) => {
   await page.getByRole('searchbox', { name: 'Tìm và lọc sản phẩm' }).fill('Lotion')
   // The search applies after a short typing pause. Until the address carries it, the list on
