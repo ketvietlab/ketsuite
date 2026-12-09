@@ -173,7 +173,7 @@ export const models: Record<string, ModelDef> = {
       stageEnteredAt: 'datetime?',
       /** The open stage a won or lost record closed from, so reopening returns it there. */
       closedFromStageId: 'ref:crm.Stage?',
-      /** The contact agreed to be contacted; email from the record needs it. Null is not given. */
+      /** @deprecated Retained for existing database schemas. */
       contactConsent: 'bool?',
     },
     indexes: {

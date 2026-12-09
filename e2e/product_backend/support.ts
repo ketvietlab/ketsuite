@@ -150,6 +150,12 @@ export const settled = async (page: Page) => {
   await page.waitForLoadState('networkidle')
 }
 
+/** Captures the current document and returns a check that a command kept it. */
+export const expectSameDocument = async (page: Page) => {
+  await page.evaluate(() => Reflect.set(window, '__sameDocument', true))
+  return async () => expect(await page.evaluate(() => Reflect.get(window, '__sameDocument'))).toBe(true)
+}
+
 /** The browser refuses to submit a required field left empty, before anything reaches the server. */
 export const refusedAsEmpty = async (field: Locator) => {
   await expect

@@ -5,6 +5,7 @@
 
 import { ActionGroup, Button, LinkButton, Menu } from 'faifo-design'
 import { RecordCloseTrigger } from '../../../../ui/client/record-form.tsx'
+import { paymentActions } from '../order-payments/tab.tsx'
 import { copyAction } from './copy-dialog.tsx'
 import { action, locallyOwned, t } from './shared.tsx'
 import type { Context } from './shared.tsx'
@@ -58,7 +59,7 @@ export const pageActions = (c: Context) => (
             }),
           ]
         : []),
-      ...(!c.creating && locallyOwned(c) ? workflowActions(c) : []),
+      ...(!c.creating && locallyOwned(c) ? [...paymentActions(c), ...workflowActions(c)] : []),
     ]}
   />
 )

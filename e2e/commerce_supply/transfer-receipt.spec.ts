@@ -1,5 +1,13 @@
 import type { Page } from '@playwright/test'
-import { DESKTOP, expect, recordReady, settled, signIn, test } from '../product_backend/support.js'
+import {
+  DESKTOP,
+  expect,
+  expectSameDocument,
+  recordReady,
+  settled,
+  signIn,
+  test,
+} from '../product_backend/support.js'
 
 // C24 (K24, K30), on the Commerce deployment: a receipt opens on its page; its Sản phẩm grid takes the lot
 // and expiry of goods tracked by lot, and the unit cost from the owner or a stock manager only.
@@ -34,6 +42,7 @@ test('a receipt takes the lot and expiry in its products grid, the unit cost onl
   await recordReady(page, 'HCM/IN/0024')
   await settled(page)
   await expect(header(page, 'Đơn giá nhập')).toBeVisible()
+  const unchanged = await expectSameDocument(page)
   // The receipt expects 4 serums and holds nothing yet: what came in, the lot number, expiry and unit cost
   // are typed on the product's row, after its product, unit and demand.
   await expect(header(page, 'Thực nhập')).toBeVisible()
@@ -59,6 +68,7 @@ test('a receipt takes the lot and expiry in its products grid, the unit cost onl
     .getByRole('button', { name: 'Hoàn tất', exact: true })
     .click()
   await expect(transfer(page).locator('[data-ui="record-page-status"]')).toContainText('Hoàn tất')
+  await unchanged()
   // M11 (#1370): the done receipt prints as 01-VT, with values for who reads stock value.
   const prints = transfer(page).getByRole('group', { name: 'Bản in' })
   await expect(prints.getByRole('link', { name: 'In kèm giá trị' })).toBeVisible()

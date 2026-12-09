@@ -39,10 +39,7 @@ export function ImportFrame(vm: ImportVm, _: Translator, frame: Frame) {
         '4. Kiểm tra từng dòng rồi Bắt đầu nhập. Dòng lỗi được bỏ qua và có thể tải về để sửa.',
         '4. Review each row and Start import. Invalid rows are skipped and can be downloaded for correction.',
       ],
-      [
-        'Không có hồ sơ mới trước bước cuối. Nhập file không tự cấp quyền tiếp thị hay đồng ý liên hệ.',
-        'No records are created before the final step. Importing does not grant marketing or contact consent.',
-      ],
+      ['Không có hồ sơ mới trước bước cuối.', 'No records are created before the final step.'],
     ],
     batch: [
       [

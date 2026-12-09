@@ -23329,7 +23329,9 @@
                                 ]
                               },
                               "contactConsent": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "deprecated": true,
+                                "description": "Always true."
                               }
                             },
                             "required": [
@@ -23435,7 +23437,9 @@
                           ]
                         },
                         "contactConsent": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "deprecated": true,
+                          "description": "Always true."
                         },
                         "readOnly": {
                           "type": "boolean",
@@ -23540,13 +23544,14 @@
                     "maxLength": 40
                   },
                   "contactConsent": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "deprecated": true,
+                    "description": "Accepted for compatibility and ignored."
                   }
                 },
                 "required": [
                   "name",
-                  "kind",
-                  "contactConsent"
+                  "kind"
                 ]
               }
             }
@@ -23601,7 +23606,9 @@
                               ]
                             },
                             "contactConsent": {
-                              "type": "boolean"
+                              "type": "boolean",
+                              "deprecated": true,
+                              "description": "Always true."
                             },
                             "readOnly": {
                               "type": "boolean",
@@ -23722,13 +23729,14 @@
                     "maxLength": 40
                   },
                   "contactConsent": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "deprecated": true,
+                    "description": "Accepted for compatibility and ignored."
                   }
                 },
                 "required": [
                   "name",
-                  "kind",
-                  "contactConsent"
+                  "kind"
                 ]
               }
             }
@@ -23783,7 +23791,9 @@
                               ]
                             },
                             "contactConsent": {
-                              "type": "boolean"
+                              "type": "boolean",
+                              "deprecated": true,
+                              "description": "Always true."
                             },
                             "readOnly": {
                               "type": "boolean",

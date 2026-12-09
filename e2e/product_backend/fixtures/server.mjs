@@ -16,6 +16,7 @@ import {
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import { ketsuite } from '../../../.build/apps/ketsuite/deployment.js'
+import { commerce } from '../../../packages/ketsuite/dist/deployment.js'
 import { PASSWORD, PORT } from './users.mjs'
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
@@ -23,17 +24,22 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const runtime = mkdtempSync(join(tmpdir(), 'ketsuite-product-e2e-'))
 const database = join(runtime, 'product.sqlite')
 const storage = join(runtime, 'storage')
-const modules = [...ketsuite.modules, ...(ketsuite.theme ? [ketsuite.theme] : []), ...(ketsuite.themes ?? [])]
+const deployment = process.env.E2E_PRODUCT_DEPLOYMENT === 'commerce' ? commerce : ketsuite
+const modules = [
+  ...deployment.modules,
+  ...(deployment.theme ? [deployment.theme] : []),
+  ...(deployment.themes ?? []),
+]
 // Composed as the served workspace composes it, permission bundles included, so the seed
 // grants exactly what the server will read.
 const manifest = compose(modules, {
-  headless: ketsuite.headless ?? false,
-  modulePermissionDeclarations: ketsuite.permissions?.modules,
-  roleTemplates: ketsuite.permissions?.roleTemplates,
+  headless: deployment.headless ?? false,
+  modulePermissionDeclarations: deployment.permissions?.modules,
+  roleTemplates: deployment.permissions?.roleTemplates,
   companies: true,
 })
 const adapter = sqliteAdapter(database)
-const objects = namespacedStorage(localStorage({ dir: storage }), ketsuite.name)
+const objects = namespacedStorage(localStorage({ dir: storage }), deployment.name)
 const scope = {
   company: 'default',
   companies: ['default'],
@@ -1044,30 +1050,24 @@ const seed = async () => {
 }
 
 await seed()
-const child = spawn(
-  process.execPath,
-  [
-    'node_modules/@ketvietlab/ketjs/dist/cli.js',
-    'serve',
-    '--workspace',
-    '.build/ket.workspace.js',
-    '--port',
-    String(PORT),
-  ],
-  {
-    cwd: root,
-    stdio: 'inherit',
-    env: {
-      ...process.env,
-      KET_SQLITE: database,
-      KET_STORAGE_DIR: storage,
-      KET_SECRET: 'product-e2e-secret-0123456789abcdef',
-      KET_LOCALE: 'vi',
-      KET_FALLBACK_LOCALE: 'vi',
-      KET_LOG_LEVEL: process.env.KET_LOG_LEVEL ?? 'warn',
-    },
+const serveArgs =
+  deployment === commerce
+    ? ['packages/ketsuite/dist/cli.js', 'serve', '--deployment', 'commerce']
+    : ['node_modules/@ketvietlab/ketjs/dist/cli.js', 'serve', '--workspace', '.build/ket.workspace.js']
+const child = spawn(process.execPath, [...serveArgs, '--port', String(PORT)], {
+  cwd: root,
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    KET_SQLITE: database,
+    KET_STORAGE_DIR: storage,
+    PORT: String(PORT),
+    KET_SECRET: 'product-e2e-secret-0123456789abcdef',
+    KET_LOCALE: 'vi',
+    KET_FALLBACK_LOCALE: 'vi',
+    KET_LOG_LEVEL: process.env.KET_LOG_LEVEL ?? 'warn',
   },
-)
+})
 
 let stopping = false
 const stop = (signal) => {

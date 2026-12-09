@@ -12,6 +12,7 @@ import {
 } from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
+import { softNavigate } from '../../../ui/client/soft-navigate.ts'
 import { deliveryHref, deliveryQuery } from './shared.ts'
 import type { DeliveryAnswer, DeliveryProps, DeliveryQuery, DeliveryRow } from './shared.ts'
 
@@ -60,7 +61,7 @@ function createBundle(props: DeliveryProps) {
     if (props.bulk.confirmHref) {
       const target = new URL(props.bulk.confirmHref, location.href)
       for (const id of ids) target.searchParams.append('id', id)
-      location.assign(target.href)
+      softNavigate(target)
       return
     }
     running.set(true)

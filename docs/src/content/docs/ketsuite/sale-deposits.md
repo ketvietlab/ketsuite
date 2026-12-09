@@ -21,6 +21,14 @@ The order page has a **Deposits** card beside **Invoices** once the order has a 
 
 The four methods are fixed: cash, bank transfer, COD, card. Accounting binds each to one cash or bank journal under **Sales → Configuration → Payment methods** (`/admin/sales/payment-methods`); the money's account is that journal's default account, and the other side is the company's default receivable account. `sale.listPaymentMethods` tells any collector which methods are ready; `sale.listPaymentMethodSetup` (journal and account) and `sale.savePaymentMethod({ method, journalId, expectedRevisionId? })` need the `sale.payment-methods` bundle, held by accountants, so sellers never see which journal or account a method uses. Only an active cash or bank journal with a default account can be bound. Invoice and tax work reads the same `sale.PaymentMethod` rows.
 
+## Commerce order payments
+
+On the order’s **Payments** tab, **Collect payment** records a deposit or applies a receipt to posted invoices for that order. The seller enters the amount or percentage, payment method, date and reference. The payment method supplies the configured journal and payment account.
+
+New receipts appear as **Recorded**. Accounting compares the receipt to the bank statement or cash book in **Accounting → Payment reconciliation**, then marks it **Reconciled** or rejects it with a reason. An authorised seller can cancel their own recorded receipt with a reason before reconciliation. Cancelling a posted receipt records its accounting reversal.
+
+**Refund** links a new request to an original receipt. Open requests reserve the refundable balance. A different authorised person approves the request before Accounting posts the outbound payment. A deposit refund is applied against the remaining unapplied credit on the original order’s receivable account. The approved refund then enters the reconciliation queue.
+
 ## Branch collections
 
 Once branch funds are configured, use [Collections and branch funds](./collections/) for cash, employee custody and pending bank declarations. Its receipts apply automatically to posted order invoices.

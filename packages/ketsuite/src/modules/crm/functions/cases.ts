@@ -210,7 +210,6 @@ export const caseFunctions: Record<string, FnSpec> = {
       expectedClosing: 'date?',
       forecastCategory: 'text?',
       tagIds: 'json?',
-      contactConsent: 'bool?',
       expectedVersion: 'int?',
       idempotencyKey: 'text',
     },
@@ -226,7 +225,6 @@ export const caseFunctions: Record<string, FnSpec> = {
         name: String(args.name),
         idempotencyKey: String(args.idempotencyKey),
         tagIds: Array.isArray(args.tagIds) ? args.tagIds.map(String) : undefined,
-        contactConsent: typeof args.contactConsent === 'boolean' ? args.contactConsent : undefined,
       }),
   }),
 

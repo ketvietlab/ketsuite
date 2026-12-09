@@ -117,16 +117,7 @@ const words = {
   quoteEmailed: ['Đã gửi báo giá qua email', 'Quote emailed'],
   quoteHanded: ['Đã ghi nhận trao báo giá tận tay', 'Recorded the quote as handed over'],
   quoteAttached: ['Đã gắn báo giá vào cơ hội', 'Quote attached to the opportunity'],
-  quoteNoConsent: [
-    'Khách chưa đồng ý liên hệ; chỉ ghi nhận trao tận tay được.',
-    'The customer has not agreed to be contacted; only a handover can be recorded.',
-  ],
   emailRetried: ['Đã gửi lại email', 'Email queued again'],
-  noConsent: [
-    'Khách chưa đồng ý liên hệ; không gửi email.',
-    'The customer has not agreed to be contacted; no email sent.',
-  ],
-  recordConsent: ['Ghi nhận đồng ý trước.', 'Record consent first.'],
   noEmail: ['Khách chưa có email.', 'The customer has no email.'],
   addEmail: ['Bổ sung email liên hệ.', 'Add a contact email.'],
   previewed: ['Đã xem trước; chưa nhập dữ liệu', 'Previewed; nothing imported yet'],
@@ -176,8 +167,6 @@ const STATE_ERRORS = new Set([
   'crm_sale.error.attachOff',
   'crm_sale.error.attachTaken',
 ])
-/** Refusals because the customer has not agreed to be contacted. */
-const CONSENT_ERRORS = new Set(['sale.error.consentRequired', 'crm_backend.error.consentRequired'])
 /** Commands a closed record still takes. */
 const ON_CLOSED = new Set(['reopen', 'note', 'activity-complete', 'activity-cancel', 'reschedule'])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -291,8 +280,6 @@ export async function runSalesCommand(
           error.code === 'crm_sale.error.policyChanged' ||
           error.field === 'expectedRevision',
       )
-      // The customer not agreeing to be contacted is its own refusal, whichever module found it.
-      const consent = errors.some((error) => CONSENT_ERRORS.has(String(error.code)))
       const said = (error: Row) => (error.code ? _(String(error.code)) : say(words.invalid))
       const fields = Object.fromEntries(
         errors.map((error) => [FIELDS[String(error.field)] ?? String(error.field), said(error)]),
@@ -300,7 +287,7 @@ export async function runSalesCommand(
       // What the record or the stage holds now, not what the form says, is what stands in the way.
       const closed = errors.some((error) => STATE_ERRORS.has(String(error.code)))
       throw new Refused(
-        conflict ? 'E_CONFLICT' : consent ? 'E_CONSENT' : closed ? 'E_STATE' : 'E_VALIDATION',
+        conflict ? 'E_CONFLICT' : closed ? 'E_STATE' : 'E_VALIDATION',
         conflict
           ? say(words.conflict)
           : errors.length === 1 && errors[0]
@@ -355,7 +342,6 @@ export async function runSalesCommand(
       name: text(input, 'contactName') || name,
       phone: text(input, 'phone'),
       email: text(input, 'email'),
-      consent: checked(input.consent),
     })
   }
   /** The customer, among those the user may read, whose phone (its last nine digits) or email matches. */
@@ -378,7 +364,7 @@ export async function runSalesCommand(
   /** A new customer, when the user may add one. */
   const newPartner = async (
     id: string,
-    person: { name: string; phone: string; email: string; consent: boolean },
+    person: { name: string; phone: string; email: string },
   ): Promise<{ partnerId?: string }> => {
     const created = (await ctx
       .call(
@@ -389,7 +375,6 @@ export async function runSalesCommand(
           name: person.name,
           phone: person.phone || null,
           email: person.email || null,
-          contactConsent: person.consent,
         },
         url,
         req,
@@ -478,7 +463,6 @@ export async function runSalesCommand(
         probability: opportunity ? text(input, 'probability') || '0' : '0',
         ...(opportunity ? optional('expectedClosing', text(input, 'expectedClosing')) : {}),
         tagIds: listed(input.tagIds),
-        contactConsent: checked(input.consent),
         idempotencyKey: key,
       })
     } catch (error) {
@@ -602,7 +586,6 @@ export async function runSalesCommand(
         description: text(input, 'description') || null,
         priority: priority(input.priority, '0'),
         tagIds: listed(input.tagIds),
-        contactConsent: checked(input.consent),
         expectedVersion: version(input),
         idempotencyKey: key,
       })
@@ -1011,8 +994,6 @@ export async function runSalesCommand(
         (channel === 'email' && !(await ctx.allows('crm.case.addMessage', url, req)))
       )
         throw new Refused('E_FORBIDDEN', say(words.forbidden))
-      if (channel && row.contactConsent !== true)
-        throw new Refused('E_CONSENT', say(words.quoteNoConsent), { consent: say(words.recordConsent) })
       try {
         await call(
           'crm_backend.sales.sendQuotation',
@@ -1103,8 +1084,6 @@ export async function runSalesCommand(
       // An email is a message on the record, under the right that adds one.
       if (!(await ctx.allows('crm.case.addMessage', url, req)))
         throw new Refused('E_FORBIDDEN', say(words.forbidden))
-      if (row.contactConsent !== true)
-        throw new Refused('E_CONSENT', say(words.noConsent), { consent: say(words.recordConsent) })
       if (!String(row.email ?? '').includes('@'))
         throw new Refused('E_VALIDATION', say(words.noEmail), { email: say(words.addEmail) })
       await call(
@@ -1145,8 +1124,8 @@ export async function runSalesCommand(
       const id = idOf(`import\n${key}`)
       // What the user pasted and mapped comes back into the form beside its preview.
       const kept = Object.fromEntries(
-        ['data', 'format', 'importConsent', ...IMPORT_FIELDS.map((field) => `map-${field}`)].flatMap(
-          (name) => (input[name] == null ? [] : [[name, input[name]]]),
+        ['data', 'format', ...IMPORT_FIELDS.map((field) => `map-${field}`)].flatMap((name) =>
+          input[name] == null ? [] : [[name, input[name]]],
         ),
       )
       await call(
@@ -1204,7 +1183,6 @@ export async function runSalesCommand(
               name: row.contactName || row.name,
               phone: row.phone,
               email: row.email,
-              consent: row.consent,
             })
         try {
           await call('crm.case.save', {
@@ -1220,7 +1198,6 @@ export async function runSalesCommand(
             expectedRevenue: '0',
             probability: '0',
             tagIds: [],
-            contactConsent: row.consent,
             idempotencyKey: `${key}:${index}`,
           })
         } catch (error) {

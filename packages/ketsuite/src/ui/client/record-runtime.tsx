@@ -10,6 +10,7 @@
 // Views are render-pure: they read the context and return design-system markup.
 // They never fetch, never touch history and never query the document.
 
+import { softNavigate } from './soft-navigate.ts'
 import { guardedRecordNavigation } from './record-guarded-navigation.ts'
 import { each } from '@ketvietlab/ketjs-view'
 import { batch, signal, validateForm } from '@ketvietlab/ketjs-view'
@@ -2094,7 +2095,7 @@ const recordController =
           if (destination.origin !== location.origin)
             throw new Error('Record navigation must stay same-origin')
           if (!page) hide('none')
-          location.assign(destination.href)
+          softNavigate(destination)
           return
         }
         // A route-context page never closes or switches tab: what would close the modal closes the

@@ -150,7 +150,7 @@ export const functions: Record<string, FnSpec> = {
       }),
   }),
   // An email to the record's contact, behind the command route that checks `crm.case.addMessage` first; the
-  // function checks the record is the user's to change and that the customer agreed to be contacted.
+  // function checks that the user may change the record.
   'sales.sendEmail': defineFn({
     input: { id: 'id', caseId: 'id', subject: 'text?', body: 'text', idempotencyKey: 'text' },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
@@ -167,7 +167,7 @@ export const functions: Record<string, FnSpec> = {
   }),
   // A record's quotation sent to its customer, behind the command route that checks `sale.sendQuotation` first (and
   // `crm.case.addMessage` for an email); the function checks the record is the user's to change, the quotation is
-  // the record's and, on a channel, that the contact agreed to be contacted. The sale's own rule decides the rest.
+  // the record's. The sale's own rule decides the rest.
   'sales.sendQuotation': defineFn({
     input: {
       caseId: 'id',

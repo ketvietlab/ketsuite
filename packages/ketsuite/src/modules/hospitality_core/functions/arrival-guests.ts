@@ -75,7 +75,6 @@ export async function declareArrivalGuestsInTransaction(ctx: Ctx, stay: Row, inp
         id: partnerId,
         name: person.fullName,
         kind: 'person',
-        contactConsent: false,
       })
       if (!saved.ok) problem(index, 'fullName', 'required')
     } else {

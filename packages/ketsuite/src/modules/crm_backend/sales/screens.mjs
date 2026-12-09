@@ -1412,7 +1412,6 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                         checked: r.tags.includes(tag.id),
                       })),
                     }),
-                    k.check('consent', t('Khách đồng ý được liên hệ', 'Contact consent given'), r.consent),
                     k.field('description', t('Nhu cầu', 'Need'), r.description, {
                       type: 'textarea',
                       span: 'full',
@@ -1437,11 +1436,6 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                       value:
                         r.tags.map((id) => model.tags.find((tag) => tag.id === id)?.name ?? id).join(', ') ||
                         '—',
-                    },
-                    {
-                      id: 'consent',
-                      label: t('Đồng ý liên hệ', 'Contact consent'),
-                      value: r.consent ? t('Có', 'Yes') : t('Chưa có', 'Not given'),
                     },
                     { id: 'need', label: t('Nhu cầu', 'Need'), value: r.description || '—' },
                   ],
@@ -1830,11 +1824,6 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                     value: phoneLink(r.phone || partner?.phone),
                   },
                   { id: 'email', label: 'Email', value: r.email || partner?.email || '—' },
-                  {
-                    id: 'consent',
-                    label: t('Đồng ý liên hệ', 'Contact consent'),
-                    value: r.consent ? t('Có', 'Yes') : t('Chưa có', 'Not given'),
-                  },
                 ],
               }),
               detail.related.length
@@ -2308,7 +2297,6 @@ export const createSalesScreens = ({ view, ds, routes }) => {
             help: t('Mã đã xử lý sẽ không tạo hồ sơ trùng.', 'A processed ID never creates a second record.'),
           })
         : null,
-      consent: k.check('consent', t('Khách đồng ý được liên hệ', 'Contact consent given'), false),
       utm: {
         name: 'utm',
         label: t('Chiến dịch (UTM)', 'Campaign (UTM)'),
@@ -2348,8 +2336,8 @@ export const createSalesScreens = ({ view, ds, routes }) => {
       },
       {
         id: 'source',
-        title: t('Nguồn và đồng ý', 'Source and consent'),
-        fields: [f.source, f.externalId, f.consent, f.utm].filter(Boolean),
+        title: t('Nguồn', 'Source'),
+        fields: [f.source, f.externalId, f.utm].filter(Boolean),
       },
       {
         id: 'assignment',

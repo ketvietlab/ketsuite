@@ -6,7 +6,9 @@ import type { AppSwitcherProps } from 'faifo-design'
 import { each, html } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import {
+  NAVIGATION_HEADER,
   NAVIGATION_TYPE,
+  NAVIGATION_VERSION,
   cspNonce,
   fragment,
   isNavigationRequest,
@@ -43,6 +45,7 @@ export const HOOKS = [
 ] as const
 
 export type Extras = {
+  'screen.form-notice'?: JSXChild
   /** One screen-owned guide inside the replaced content slot and design-system scope. */
   'screen.help'?: JSXChild
   runtime?: JSXChild
@@ -167,6 +170,7 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
   const { viewer = null, extras = {}, menu = [], indicators = [], app = 'sales' } = frame
   const screenBody = (
     <>
+      {extras['screen.form-notice'] ?? ''}
       {body}
       {extras['screen.help'] ?? ''}
     </>
@@ -207,7 +211,13 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
   // body. The four slots keep the names fragment navigation reconciles; the island
   // runtime belongs to the document, so `backendPage` places it.
   return (
-    <div data-faifo-design data-presentation="grouped" data-density="compact">
+    <div
+      data-faifo-design
+      data-presentation="grouped"
+      data-density="compact"
+      data-ket-navigation-header={NAVIGATION_HEADER}
+      data-ket-navigation-version={NAVIGATION_VERSION}
+    >
       {AppShell({
         applications,
         mode: 'viewport',

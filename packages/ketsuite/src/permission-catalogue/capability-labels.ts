@@ -56,6 +56,13 @@ export const capabilityLabels: Record<string, { en: string; vi: string }> = {
   'revenue-operate': { en: 'Manage hospitality revenue', vi: 'Quản lý doanh thu lưu trú' },
   deposit: { en: 'Collect deposits on orders', vi: 'Thu đặt cọc trên đơn' },
   'payment-methods': { en: 'Set up payment methods', vi: 'Cấu hình phương thức thanh toán' },
+  'payment-record': {
+    en: 'Record order payments and request refunds',
+    vi: 'Ghi nhận thanh toán và yêu cầu hoàn tiền',
+  },
+  'payment-reconcile': { en: 'Reconcile order payments', vi: 'Đối soát thanh toán trên đơn' },
+  'payment-cancel': { en: 'Cancel order payments', vi: 'Huỷ khoản thanh toán trên đơn' },
+  'payment-refund-approve': { en: 'Approve order refunds', vi: 'Duyệt hoàn tiền trên đơn' },
   collection: { en: 'Collect customer payments', vi: 'Thu tiền khách hàng' },
   'collection-reconcile': { en: 'Reconcile collections and hand-ins', vi: 'Đối soát thu tiền và phiếu nộp' },
   'collection-configure': { en: 'Configure branch cash funds', vi: 'Cấu hình quỹ chi nhánh' },

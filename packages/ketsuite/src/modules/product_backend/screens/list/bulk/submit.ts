@@ -1,4 +1,5 @@
 import { recordModalHref } from '../../../../../ui/record-islands.tsx'
+import { softNavigate } from '../../../../../ui/client/soft-navigate.ts'
 import { BULK_FORM } from '../paths.ts'
 import type { BulkProps, ListPhase } from '../types.ts'
 import { BULK_EDIT_LIMIT } from './bar.tsx'
@@ -33,7 +34,7 @@ export const onBulkSubmit = (
     const target = new URL(state.href, location.href)
     target.searchParams.delete('bulkProduct')
     for (const id of state.ids) target.searchParams.append('bulkProduct', id)
-    location.assign(recordModalHref(target, { kind: 'product.bulkEdit', id: 'new' }))
+    softNavigate(recordModalHref(target, { kind: 'product.bulkEdit', id: 'new' }))
     return
   }
   const action: BulkAction | null =

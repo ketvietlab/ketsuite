@@ -10,6 +10,8 @@ import { overviewGroup } from './screens/overview/register.ts'
 import { periodGroup } from './screens/period/register.ts'
 import { policiesGroup } from './screens/policies/register.ts'
 import { paymentMethodsGroup } from './screens/payment-methods/register.ts'
+import { orderPaymentsMessages } from './screens/order-payments/words.ts'
+import { paymentReconciliationRoutes } from './screens/payment-reconciliation/routes.ts'
 import { tagsGroup } from './screens/tags/register.ts'
 import { teamsGroup } from './screens/teams/register.ts'
 import { ordersListGroup } from './screens/orders/register.ts'
@@ -35,6 +37,7 @@ const sale = composeGroups([
   warningsGroup,
   tagsGroup,
   paymentMethodsGroup,
+  { messages: orderPaymentsMessages, routes: paymentReconciliationRoutes },
   teamsGroup,
 ])
 

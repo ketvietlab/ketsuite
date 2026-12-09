@@ -1412,7 +1412,7 @@ test('backend shell: the document uses the design-system application shell', () 
   ).replace(/<!--k\[?\]?-->/g, '')
   assert.match(
     html,
-    /^<div data-faifo-design(?:="true")? data-presentation="grouped" data-density="compact"><div data-ui="app-shell"/,
+    /^<div data-faifo-design(?:="true")? data-presentation="grouped" data-density="compact" data-ket-navigation-header="x-ket-navigation" data-ket-navigation-version="fragment-v1"><div data-ui="app-shell"/,
     'the grouped presentation gives every screen the mocks page gutter',
   )
   assert.match(html, /<aside data-ui="app-sidebar">[\s\S]*?data-ui="app-navigation"/)

@@ -166,7 +166,7 @@ test('staff sales channel lists only customers with bounded cursor pagination', 
       kind: 'company',
       emailHint: null,
       phoneHint: null,
-      contactConsent: false,
+      contactConsent: true,
     },
   ])
   assert.ok(first.nextCursor)
@@ -183,7 +183,7 @@ test('staff sales channel lists only customers with bounded cursor pagination', 
       kind: 'company',
       emailHint: null,
       phoneHint: null,
-      contactConsent: false,
+      contactConsent: true,
     },
   ])
   assert.equal(second.nextCursor, null)
@@ -200,7 +200,7 @@ test('staff sales channel returns an editable redacted customer and hides non-cu
     kind: 'company',
     emailHint: null,
     phoneHint: null,
-    contactConsent: false,
+    contactConsent: true,
     readOnly: false,
   })
 
@@ -209,31 +209,17 @@ test('staff sales channel returns an editable redacted customer and hides non-cu
   assert.equal(((await supplier.json()) as Envelope<null>).error?.code, 'sale_staff_channel.customerNotFound')
 })
 
-test('staff sales customer create and update normalize PII, require consent, and redact responses', async (t) => {
+test('staff sales customer create and update accept legacy requests and safely return contact hints', async (t) => {
   const e2e = await boot(t)
   await e2e.client.login({ login: 'salesperson', password: 'correct horse battery' })
   const bootstrap = await e2e.client.json<Envelope<{ csrfToken: string }>>('/api/staff/v1/bootstrap')
   const headers = mutationHeaders(bootstrap.data.csrfToken, 'staff-customer-create-1')
-
-  const refused = await e2e.client.request('/api/staff/v1/sales/customers/create', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      name: 'Khách Không Đồng Ý',
-      kind: 'person',
-      email: 'private@example.test',
-      contactConsent: false,
-    }),
-  })
-  assert.equal(refused.status, 422)
-  assert.equal(JSON.stringify(await refused.json()).includes('private@example.test'), false)
 
   const createBody = {
     name: 'Nguyễn Minh Anh',
     kind: 'person',
     email: '  MINH.ANH@EXAMPLE.TEST ',
     phone: '00 84 901-234-567',
-    contactConsent: true,
   }
   const createdResponse = await e2e.client.request('/api/staff/v1/sales/customers/create', {
     method: 'POST',
@@ -255,7 +241,6 @@ test('staff sales customer create and update normalize PII, require consent, and
   ).value
   assert.equal(stored.email, 'minh.anh@example.test')
   assert.equal(stored.phone, '+84901234567')
-  assert.equal(stored.contactConsent, true)
 
   const updateResponse = await e2e.client.request(`/api/staff/v1/sales/customers/${id}/update`, {
     method: 'PUT',
@@ -264,6 +249,7 @@ test('staff sales customer create and update normalize PII, require consent, and
   })
   assert.equal(updateResponse.status, 200)
   const updated = (await updateResponse.json()) as Envelope<Row>
+  assert.equal((updated.data.customer as Row).contactConsent, true)
   assert.equal((updated.data.customer as Row).emailHint, null)
   assert.equal((updated.data.customer as Row).phoneHint, null)
   const cleared = (
@@ -271,7 +257,6 @@ test('staff sales customer create and update normalize PII, require consent, and
   ).value
   assert.equal(cleared.email, null)
   assert.equal(cleared.phone, null)
-  assert.equal(cleared.contactConsent, false)
 })
 
 test('staff sales channel pages and searches bounded order summaries', async (t) => {

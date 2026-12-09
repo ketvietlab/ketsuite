@@ -2,7 +2,9 @@ import { installNativeFormGuard } from './native-form-guard.ts'
 import { confirmNativeDraft } from './native-draft-confirm.tsx'
 import { installNativeImageFields } from './native-image-field.ts'
 import { installBulkSelection } from './bulk-selection.ts'
+import { installFormInPlace } from './form-in-place.ts'
 import { installUserWorkflow } from './user-workflow.ts'
+import { NAVIGATE_EVENT, type NavigateDetail } from './soft-navigate.ts'
 import type { BrowserBehavior, BrowserNavigation } from '@ketvietlab/ketjs'
 import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design'
 import type { SearchFilterNavigateDetail } from 'faifo-design'
@@ -627,7 +629,20 @@ export const backendShell: BrowserBehavior = ({ navigation, lifetime }) => {
     },
     { signal: lifetime },
   )
+  document.addEventListener(
+    NAVIGATE_EVENT,
+    (event) => {
+      if (event.defaultPrevented) return
+      const { href } = (event as CustomEvent<NavigateDetail>).detail
+      event.preventDefault()
+      // One fallback: the shell reports a failed navigation as an error and the browser then
+      // loads the address itself.
+      void navigation.navigate(href, { fallback: 'error' }).catch(() => location.assign(href))
+    },
+    { signal: lifetime },
+  )
   installRecordRefresh(lifetime, navigation)
+  installFormInPlace(lifetime, navigation)
   // Screen help draws its ```mermaid fences with the copy bundled beside this client
   // (tools/build-backend-mermaid.mjs); the address is a variable so the bundler leaves it alone.
   const mermaid = new URL('./mermaid/mermaid.mjs', import.meta.url).href

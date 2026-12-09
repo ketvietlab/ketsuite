@@ -201,6 +201,8 @@ export const commerceRoleTemplates = {
       'sale_template.view',
       'sale_template.operate',
       ...salesRepresentativeBundles,
+      'sale.payment-record',
+      'sale.payment-cancel',
       'pricing_backend.view',
       'product.cost',
       'sale.cost',
@@ -215,7 +217,8 @@ export const commerceRoleTemplates = {
     // 13: keep customers' contact, salesperson and pricelist (D11).
     // 14: branch expenses (#1966).
     // 15: choose a quotation's payment term, without creating one.
-    15,
+    // 16: record and cancel order payments within their assigned scope.
+    16,
   ),
   'commerce.sales-manager': role(
     'Sales Manager',
@@ -240,6 +243,9 @@ export const commerceRoleTemplates = {
       'sale_template.operate',
       'sale_template.configure',
       ...salesRepresentativeBundles,
+      'sale.payment-record',
+      'sale.payment-cancel',
+      'sale.payment-refund-approve',
       'account.category-accounting',
       'pricing.configure',
       'pricing_backend.view',
@@ -269,7 +275,8 @@ export const commerceRoleTemplates = {
     // 18: set products' invoicing policies (D21).
     // 19: branch expenses (#1966).
     // 20: create a payment term from a quotation's picker.
-    20,
+    // 21: work with order payments and approve staff refund requests.
+    21,
   ),
   'commerce.purchasing-operator': role(
     'Purchasing Operator',
@@ -421,6 +428,10 @@ export const commerceRoleTemplates = {
       'sale.invoice',
       'sale.deposit',
       'sale.payment-methods',
+      'sale.payment-record',
+      'sale.payment-cancel',
+      'sale.payment-refund-approve',
+      'sale.payment-reconcile',
       'sale.invoice-policies',
       'sale.view',
       'stock.accounting',
@@ -440,7 +451,8 @@ export const commerceRoleTemplates = {
     // 12: draft and post landed costs (K64).
     // 13: read units of measure, which every accounting document screen loads.
     // 14: branch expenses (#1966).
-    14,
+    // 15: reconcile order payments and approve refunds.
+    15,
   ),
   'commerce.tenant-security-administrator': role(
     'Tenant Security Administrator',

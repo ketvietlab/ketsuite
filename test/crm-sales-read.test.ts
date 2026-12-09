@@ -310,14 +310,13 @@ test('crm sales record: the page reads its history, notes, interactions and quot
 
 test('crm sales lead form: a customer link starts the form, read under the reader’s partner permission', async (t) => {
   const { app, call } = await boot(t)
-  // A person with no record yet, who agreed to be contacted.
+  // A person with no CRM record yet.
   await call('partner.savePartner', {
     id: 'lan-party',
     kind: 'person',
     name: 'Nguyễn Thị Lan',
     phone: '0912 000 111',
     email: 'lan@example.com',
-    contactConsent: true,
   })
   // The customer's phone as the partner module keeps it.
   const saved = (await call('partner.getPartner', { id: 'lan-party' })) as Row
@@ -351,13 +350,12 @@ test('crm sales lead form: a customer link starts the form, read under the reade
   assert.ok(!(agent.contacts as Row[]).some((contact) => contact.id === 'lan-party'))
 })
 
-test('crm sales record: the customer’s consent and contact come from the customer and the latest record', async (t) => {
+test('crm sales record: the contact name comes from the latest customer record', async (t) => {
   const { app, call } = await boot(t)
   await call('partner.savePartner', {
     id: 'spa-party',
     kind: 'company',
     name: 'Spa Hoa Mai',
-    contactConsent: true,
   })
   await call('crm.case.save', {
     id: 'deal-mine-2',
@@ -371,7 +369,6 @@ test('crm sales record: the customer’s consent and contact come from the custo
   await login(app, 'admin')
   const detail = (await read(app, 'screen=lead-detail&id=deal-mine')).body.value.detail as Row
   const partner = detail.partner as Row
-  assert.equal(partner.consent, true)
   assert.equal(partner.contactName, 'Chị Mai')
 })
 
@@ -516,13 +513,12 @@ test('crm sales configuration: a team switched off stays listed, marked off, to 
 
 test('crm sales record: a phone is a call link, from the record or else its customer', async (t) => {
   const { app, call } = await boot(t)
-  // The partner module keeps a phone only with the customer's consent to be contacted.
+  // The customer phone is the fallback when the record has no phone.
   await call('partner.savePartner', {
     id: 'spa-party',
     kind: 'company',
     name: 'Spa Hoa Mai',
     phone: '0912 345 678',
-    contactConsent: true,
   })
   await login(app, 'admin')
   const screens = createSalesScreens({ view, ds, routes: adminSalesRoutes })

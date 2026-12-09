@@ -88,7 +88,7 @@ const editable = async (ctx: Ctx, caseId: string): Promise<Row | null> => {
   return held && (await canEditCase(ctx, held)) ? held : null
 }
 
-/** Writes an email to the record's contact, who agreed to be contacted, and queues it. Sent once per id. */
+/** Writes an email to the record's contact and queues it once per id. */
 export async function sendCaseEmail(
   ctx: Ctx,
   input: { id: string; caseId: string; subject: string; body: string },
@@ -103,7 +103,6 @@ export async function sendCaseEmail(
     const held = await editable(tx, input.caseId)
     if (!held) return invalid(issue('caseId', 'crm.error.notFound'))
     if ((await tx.db.select('crm.Message', { id: input.id }))[0]) return { ok: true, id: input.id }
-    if (held.contactConsent !== true) return invalid(issue('consent', 'crm_backend.error.consentRequired'))
     const address = String(held.email ?? '').trim()
     if (!address.includes('@')) return invalid(issue('email', 'crm_backend.error.emailRequired'))
     const template = await senderTemplate(tx)
@@ -148,8 +147,7 @@ const writeEmail = async (
 /**
  * Sends a record's quotation under the sale's rule, in one transaction with what goes with it: by email, the
  * record's own email and its delivery; on any channel, the record's history line naming the sending. Without a
- * channel the quotation is marked as handed over. The record must be the user's to change; on a channel its
- * contact must have agreed to be contacted, as for any email from it.
+ * channel the quotation is marked as handed over. The user must have permission to change the record.
  */
 export async function sendCaseQuotation(
   ctx: Ctx,
@@ -183,8 +181,6 @@ export async function sendCaseQuotation(
       })
     )[0]
     if (!link) return invalid(issue('quoteId', 'crm.error.notFound'))
-    if (channel && held.contactConsent !== true)
-      return invalid(issue('consent', 'crm_backend.error.consentRequired'))
     const template = channel === 'email' ? await senderTemplate(tx) : null
     if (channel === 'email' && !template) return invalid(issue('from', 'crm_backend.error.noSender'))
     const sent = await sendQuotationTo(tx, {

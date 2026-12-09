@@ -218,10 +218,32 @@ export type RecordFormOptions = {
   unsavedPrompt?: string
   initialDraft?: boolean
   errors?: readonly string[]
+  /** Headline above the errors of a refused submit, e.g. "Chưa lưu được". */
+  errorTitle?: string
+  /**
+   * Send the POST by `fetch` and swap the answer in (see `ui/client/form-in-place.ts`): a redirect
+   * moves softly and a refusal redraws the form with what was typed. Supply a message for a
+   * failure where the runtime cannot confirm the result. Forms still post natively without script.
+   */
+  inPlace?: { unknownResult: string }
   hidden?: Record<string, string | string[]>
 } & (
   | { cancelHref: string; cancelLabel: string }
   | { cancelHref?: null | undefined; cancelLabel?: null | undefined }
+)
+
+/** A notice for an unconfirmed POST result. A screen can opt in its native forms through the content slot. */
+export const inPlaceFormNotice = (message: string, scope?: 'screen'): TemplateResult => (
+  <div
+    data-ui="form-errors-group"
+    data-in-place-error
+    data-in-place-scope={scope}
+    role="alert"
+    tabindex="-1"
+    hidden
+  >
+    <p data-ui="form-errors-title">{message}</p>
+  </div>
 )
 
 export const recordForm = (o: RecordFormOptions): TemplateResult => (
@@ -244,6 +266,7 @@ export const recordForm = (o: RecordFormOptions): TemplateResult => (
     data-save-before-navigation={o.saveBeforeNavigation ?? null}
     data-unsaved-prompt={o.unsavedPrompt ?? null}
     data-initial-draft={o.initialDraft ? 'true' : undefined}
+    data-in-place={o.inPlace ? 'true' : undefined}
     method={o.method ?? 'post'}
     enctype={o.enctype}
     action={o.action}
@@ -253,17 +276,34 @@ export const recordForm = (o: RecordFormOptions): TemplateResult => (
         <input type="hidden" name={name} value={item} autocomplete="off" />
       )),
     )}
-    {!!o.errors?.length && (
-      <ul data-ui="form-errors" role="alert">
-        {each(
-          o.errors,
-          (error, index) => `${index}:${error}`,
-          (error) => (
-            <li>{error}</li>
-          ),
-        )}
-      </ul>
-    )}
+    {o.inPlace && inPlaceFormNotice(o.inPlace.unknownResult)}
+    {!!o.errors?.length &&
+      (o.errorTitle ? (
+        <div data-ui="form-errors-group" role="alert">
+          <p data-ui="form-errors-title">
+            <strong>{o.errorTitle}</strong>
+          </p>
+          <ul data-ui="form-errors">
+            {each(
+              o.errors,
+              (error, index) => `${index}:${error}`,
+              (error) => (
+                <li>{error}</li>
+              ),
+            )}
+          </ul>
+        </div>
+      ) : (
+        <ul data-ui="form-errors" role="alert">
+          {each(
+            o.errors,
+            (error, index) => `${index}:${error}`,
+            (error) => (
+              <li>{error}</li>
+            ),
+          )}
+        </ul>
+      ))}
     {recordFormFields(o.fields, [o.action, o.hidden?.id, o.hidden?.action].filter(Boolean).join('-'))}
     {o.submitPlacement !== 'external' && (
       <div data-ui="form-actions">

@@ -5,7 +5,7 @@
 // history-rows.ts.
 
 import { randomUUID } from 'node:crypto'
-import { json, text } from '@ketvietlab/ketjs'
+import { dateBucket, json, text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { mayFor, recordIslandsFor } from '../../../../ui/fill-needs.ts'
 import { formatMoney } from '../../../../ui/format.ts'
@@ -18,6 +18,7 @@ import { defaultPricelistId } from '../../../pricing/defaults.ts'
 import { defaultWarehouseId } from '../../../stock/default-warehouse.ts'
 import { USER_RECORD_LABELS } from '../../../user/modal-labels.ts'
 import { creditSummary } from '../customers/credit-summary.ts'
+import type { OrderPayments } from '../order-payments/types.ts'
 import { orderDates, orderDisplay } from './display.ts'
 import { orderHistory } from './history-rows.ts'
 import { paymentTermAccess } from './payment-term-picker.ts'
@@ -118,6 +119,22 @@ export const saleOrderContext =
     }
     const { permissions, translator } = read
     Object.assign(permissions, await orderPermissions(read, manifest))
+    let orderPayments: OrderPayments | null = null
+    let orderPaymentsError = false
+    if (!creating && ctx.deploymentName === 'commerce' && permissions.getOrderPayments) {
+      try {
+        orderPayments = await optionalRead<OrderPayments | null>(
+          ctx,
+          'sale.getOrderPayments',
+          { orderId: params.id },
+          url,
+          req,
+          null,
+        )
+      } catch {
+        orderPaymentsError = true
+      }
+    }
     const benefits = await quotationBenefits(read)
     const paymentTerms = await paymentTermAccess(manifest, (fn) => ctx.allows(fn, url, req))
     const [listed, companies, variants, warehouses, pricelists, terms, taxes, lineCosts, paymentMethods] =
@@ -131,7 +148,8 @@ export const saleOrderContext =
         lookup(read, 'account.listPaymentTerms'),
         permissions.addLine ? lookup(read, 'account.listTaxes', { typeTaxUse: 'sale' }) : [],
         !creating && permissions.getLineCosts ? lookup(read, 'sale.getLineCosts', { id: params.id }) : [],
-        permissions.collectDeposit && permissions.listPaymentMethods
+        (permissions.collectDeposit || (orderPayments && permissions.recordOrderPayment)) &&
+        permissions.listPaymentMethods
           ? lookup(read, 'sale.listPaymentMethods')
           : [],
       ])
@@ -224,6 +242,9 @@ export const saleOrderContext =
           (await optionalRead<Row | null>(ctx, 'sale.getWarningSettings', {}, url, req, null))?.enabled ===
           true,
         draftId: randomUUID(),
+        orderPayments,
+        orderPaymentsError,
+        paymentDate: dateBucket(new Date().toISOString(), 'day', read.timezone) ?? undefined,
         benefits: benefits && {
           ...benefits,
           // One line per reward in the words of the program list, for the dialogs and the applied table.
