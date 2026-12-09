@@ -1,6 +1,6 @@
 {
   "name": "@ketvietlab/ketsuite",
-  "version": "0.1.45",
+  "version": "0.1.46",
   "description": "KetSuite \u2014 business modules built on Ket, using only the contract a third-party module has.",
   "type": "module",
   "license": "MIT",
@@ -99,12 +99,12 @@
     }
   },
   "dependencies": {
-    "@ketvietlab/flow-client": "0.1.45",
-    "@ketvietlab/flow-ui": "0.1.45",
-    "faifo-design": "0.5.4",
+    "@ketvietlab/flow-client": "0.1.46",
+    "@ketvietlab/flow-ui": "0.1.46",
+    "faifo-design": "0.5.5",
     "@ketvietlab/ketjs": "1.0.0-rc.2",
     "@ketvietlab/ketjs-view": "1.0.0-rc.2",
-    "@ketvietlab/website-client": "0.1.45",
+    "@ketvietlab/website-client": "0.1.46",
     "chart.js": "4.5.1",
     "ioredis": "^6.0.0",
     "marked": "18.1.0",
