@@ -112,8 +112,8 @@ test('the money steps send the order, a fresh draft id and only the values the f
     journalId: 'sales',
     revenueAccountId: 'rev',
   })
-  const percent = sent('deposit', posted({ mode: 'percent', value: '30', journalId: 'bank' }))
-  assert.deepEqual(percent, { id: 'draft-uuid', orderId: 'order-1', percent: '30', journalId: 'bank' })
+  const percent = sent('deposit', posted({ mode: 'percent', value: '30', method: 'transfer' }))
+  assert.deepEqual(percent, { id: 'draft-uuid', orderId: 'order-1', percent: '30', method: 'transfer' })
   assert.equal(sent('depositAmount', posted({ mode: 'amount', value: '1000' })).amount, '1000')
   assert.deepEqual(sent('applyDeposit', posted({ paymentId: 'p1', invoiceId: 'i1' })), {
     orderId: 'order-1',
@@ -138,20 +138,16 @@ test('a sales change names the team only when it changed', () => {
 test('collecting a deposit refuses every wrong control at once, including the ones left empty', () => {
   assert.equal(command('deposit').form, depositPercentForm)
   assert.equal(command('depositAmount').form, depositAmountForm)
-  // 1000% with no receivable account chosen: the owner saw nothing happen until the account was picked.
+  // 1000% with no method chosen: both are named at once, and there is no journal or account to pick.
   const refused = validateForm(
     depositPercentForm,
-    sent('deposit', posted({ mode: 'percent', value: '1000', journalId: 'bank' })),
+    sent('deposit', posted({ mode: 'percent', value: '1000' })),
   )
   assert.equal(refused.valid, false)
-  assert.deepEqual(refused.issues.map((issue) => issue.field).sort(), ['percent', 'receivableAccountId'])
-  // Nothing typed at all: the value and both choices are each named.
+  assert.deepEqual(refused.issues.map((issue) => issue.field).sort(), ['method', 'percent'])
+  // Nothing typed at all: the value and the method are each named.
   const empty = validateForm(depositPercentForm, sent('deposit', posted({ mode: 'percent', value: '' })))
-  assert.deepEqual(empty.issues.map((issue) => issue.field).sort(), [
-    'journalId',
-    'percent',
-    'receivableAccountId',
-  ])
+  assert.deepEqual(empty.issues.map((issue) => issue.field).sort(), ['method', 'percent'])
   const amount = validateForm(depositAmountForm, sent('depositAmount', posted({ mode: 'amount', value: '' })))
   assert.ok(amount.issues.some((issue) => issue.field === 'amount'))
   // A refusal on the typed number lands on the one control that holds it, whichever mode named it.
@@ -159,7 +155,7 @@ test('collecting a deposit refuses every wrong control at once, including the on
   assert.equal(command('depositAmount').issueField!('amount', posted({}), context()), 'value')
   const good = validateForm(
     depositPercentForm,
-    sent('deposit', posted({ mode: 'percent', value: '30', journalId: 'bank', receivableAccountId: 'ar' })),
+    sent('deposit', posted({ mode: 'percent', value: '30', method: 'transfer' })),
   )
   assert.equal(good.valid, true)
 })

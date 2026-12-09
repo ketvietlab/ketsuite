@@ -20,6 +20,10 @@ export const invoiceMessages: Record<'vi' | 'en', Record<string, Message>> = {
     'error.invoicePolicy.service': 'Dịch vụ luôn xuất hoá đơn theo số lượng đặt.',
     'error.invoicePolicy.changed': 'Sản phẩm vừa được người khác sửa. Mở lại để xem bản mới.',
     'error.invoiceNegative': 'Không thể tạo hóa đơn có tổng âm.',
+    'error.invoiceJournal': 'Kế toán cần cấu hình sổ bán hàng. Nếu có nhiều sổ, đặt mã SAL cho sổ mặc định.',
+    'error.invoiceAccounts': 'Kế toán cần cấu hình tài khoản doanh thu và phải thu đang hoạt động.',
+    'error.invoiceQuantities': 'Kiểm tra số lượng lập hoá đơn. Mỗi dòng phải từ 0 đến số lượng còn lại.',
+    'error.invoiceEmpty': 'Nhập số lượng cần lập hoá đơn cho ít nhất một dòng hàng.',
   },
   en: {
     'error.deposit.missing': 'The order or deposit was not found.',
@@ -40,5 +44,11 @@ export const invoiceMessages: Record<'vi' | 'en', Record<string, Message>> = {
     'error.invoicePolicy.changed':
       'Someone else just changed this product. Open it again to see the new version.',
     'error.invoiceNegative': 'An invoice cannot have a negative total.',
+    'error.invoiceJournal':
+      'Accounting must set up a sales journal. If there are several, use SAL for the default.',
+    'error.invoiceAccounts': 'Accounting must set up active revenue and receivable accounts.',
+    'error.invoiceQuantities':
+      'Check the invoice quantities. Each line must be between zero and its remaining quantity.',
+    'error.invoiceEmpty': 'Enter a quantity to invoice on at least one item line.',
   },
 }

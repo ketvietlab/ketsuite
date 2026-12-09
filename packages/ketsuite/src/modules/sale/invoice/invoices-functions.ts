@@ -3,6 +3,7 @@ import { invoiceQuantities } from './invoice-quantities.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { insertDraftMove, quoteTaxLineForPosting, type TaxShare } from '../../account/functions.ts'
+import { ACCOUNT_RESOLUTION_EFFECTS, defaultsOf, resolveAccounts } from '../../account/account-resolution.ts'
 import {
   addDecimals,
   compareDecimals,
@@ -15,23 +16,41 @@ import { ours } from '../shared/scope.ts'
 import { ORDER_EVENT_EFFECTS, recordOrderEvent } from '../order/order-history.ts'
 import { invalid, now, paymentTermDue, contextOf, refreshStatus, claimRevision } from '../functions/shared.ts'
 
-export async function createInvoiceHandler(ctx: Ctx, args: Row) {
+async function configuredJournal(ctx: Ctx) {
+  const journals = await ours(ctx, 'account.Journal', { type: 'sale', active: true })
+  // The chart installs SAL. A company with only one active sales journal already has an unambiguous choice.
+  return journals.find((journal) => journal.code === 'SAL') ?? (journals.length === 1 ? journals[0] : null)
+}
+
+function invoiceQuantityChanges(raw: unknown): Map<string, string> | null {
+  const quantities = new Map<string, string>()
+  if (raw == null) return quantities
+  if (!Array.isArray(raw)) return null
+  for (const row of raw) {
+    if (typeof row?.id !== 'string' || typeof row.quantity !== 'string' || quantities.has(row.id)) return null
+    try {
+      if (compareDecimals(row.quantity, '0') < 0) return null
+    } catch {
+      return null
+    }
+    quantities.set(row.id, row.quantity)
+  }
+  return quantities
+}
+
+export async function createInvoiceHandler(ctx: Ctx, args: Row, configured = false) {
   const order = (await ours(ctx, 'sale.Order', { id: args.orderId }))[0]
   if (order?.state !== 'sale') return invalid('orderId', 'only a confirmed sales order can be invoiced')
   if (order.invoiceAuthority != null && order.invoiceAuthority !== 'local')
     return invalid('invoiceAuthority', 'invoicing is disabled for this order')
   const existing = (await ctx.db.select('account.Move', { id: args.id }))[0]
   if (existing) return { ok: true, id: args.id, amountTotal: existing.amountTotal }
-  const journal = (await ctx.db.select('account.Journal', { id: args.journalId }))[0],
-    revenue = (await ctx.db.select('account.Account', { id: args.revenueAccountId }))[0],
-    receivable = (await ctx.db.select('account.Account', { id: args.receivableAccountId }))[0]
-  if (journal?.type !== 'sale') return invalid('journalId', 'customer invoices require a sales journal')
-  if (!revenue || !String(revenue.accountType).startsWith('income'))
-    return invalid('revenueAccountId', 'an income account is required')
-  if (receivable?.accountType !== 'asset_receivable')
-    return invalid('receivableAccountId', 'a receivable account is required')
+  const quantities = invoiceQuantityChanges(configured ? args.quantities : undefined)
+  if (!quantities) return invalid('quantities', 'sale.error.invoiceQuantities')
+  const taxAccountId = configured ? undefined : args.taxAccountId
   const billable: Array<{
     line: Row
+    revenueAccountId: unknown
     quantity: string
     subtotal: string
     taxAmount: string
@@ -53,8 +72,21 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
       if (line.displayType || line.comboBasePrice != null) continue
       const context = await contextOf(tx, line.productId),
         policy = lineInvoicePolicy(line, context?.template)
-      const quantity = invoiceQuantities(line, policy).qtyToInvoice
+      const available = invoiceQuantities(line, policy).qtyToInvoice
+      const id = String(line.id)
+      const quantity = quantities.get(id) ?? available
+      quantities.delete(id)
+      if (compareDecimals(quantity, available) > 0)
+        throw new Refused(invalid('quantities', 'sale.error.invoiceQuantities'))
       if (compareDecimals(quantity, '0') <= 0) continue
+      const revenueAccountId = configured
+        ? (await resolveAccounts(tx, { moveType: 'out_invoice', productId: line.productId })).lineAccountId
+        : args.revenueAccountId
+      if (configured) {
+        const [revenue] = revenueAccountId ? await ours(tx, 'account.Account', { id: revenueAccountId }) : []
+        if (!revenue || revenue.active === false || !String(revenue.accountType).startsWith('income'))
+          throw new Refused(invalid('accounting', 'sale.error.invoiceAccounts'))
+      }
       const quote = await quoteTaxLineForPosting(
         tx,
         {
@@ -73,20 +105,26 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         // A share that posts nothing needs no account, as the write below skips it: a not-declared or
         // exempt sale keeps no tax account (TT99 Appendix 2), as purchase bills already allow.
         if (moneyMinor(share.amount, scaleOf(order.currency)) === 0n) continue
-        const accountId = (quote.shares.length === 1 ? args.taxAccountId : null) ?? share.accountId
+        const accountId = (quote.shares.length === 1 ? taxAccountId : null) ?? share.accountId
         if (!accountId || !(await tx.db.select('account.Account', { id: accountId }))[0])
           throw new Refused(invalid('taxAccountId', 'a valid tax account is required'))
       }
       billable.push({
         line,
+        revenueAccountId,
         quantity,
         subtotal: quote.amountUntaxed,
         taxAmount: quote.amountTax,
         shares: quote.shares,
       })
     }
+    if (quantities.size) throw new Refused(invalid('quantities', 'sale.error.invoiceQuantities'))
     if (!billable.some((item) => item.line.lineKind !== 'discount' && item.line.lineKind !== 'reward'))
-      throw new Refused(invalid('lines', 'there is no ordered or delivered quantity left to invoice'))
+      throw new Refused(
+        configured
+          ? invalid('quantities', 'sale.error.invoiceEmpty')
+          : invalid('lines', 'there is no ordered or delivered quantity left to invoice'),
+      )
   }
   const invoiceDate = String(args.invoiceDate ?? now())
   // The payment term decides when this is due; `account` computes it the same
@@ -101,8 +139,34 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
   try {
     await ctx.tx(async (tx) => {
       const current = (await ours(tx, 'sale.Order', { id: args.orderId }))[0]
-      if (current?.state !== 'sale' || !(await claimRevision(tx, current)))
+      if (current?.state !== 'sale' || !(await claimRevision(tx, current, args.expectedRevision)))
         throw new Refused(invalid('orderId', 'sales order changed'))
+      const journal = configured
+        ? await configuredJournal(tx)
+        : (await tx.db.select('account.Journal', { id: args.journalId }))[0]
+      if (journal?.type !== 'sale')
+        throw new Refused(
+          configured
+            ? invalid('accounting', 'sale.error.invoiceJournal')
+            : invalid('journalId', 'customer invoices require a sales journal'),
+        )
+      const receivableAccountId = configured
+        ? (await defaultsOf(tx)).receivableAccountId
+        : args.receivableAccountId
+      const [receivable] = receivableAccountId
+        ? await ours(tx, 'account.Account', { id: receivableAccountId })
+        : []
+      if (receivable?.accountType !== 'asset_receivable' || (configured && receivable.active === false))
+        throw new Refused(
+          configured
+            ? invalid('accounting', 'sale.error.invoiceAccounts')
+            : invalid('receivableAccountId', 'a receivable account is required'),
+        )
+      if (!configured) {
+        const [revenue] = await tx.db.select('account.Account', { id: args.revenueAccountId })
+        if (!revenue || !String(revenue.accountType).startsWith('income'))
+          throw new Refused(invalid('revenueAccountId', 'an income account is required'))
+      }
       await build(tx)
       untaxed = sumMoneyMinor(
         billable.map((item) => item.subtotal),
@@ -123,7 +187,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         date: invoiceDate,
         moveType: 'out_invoice',
         state: 'draft',
-        journalId: args.journalId,
+        journalId: journal.id,
         partnerId: order.partnerId,
         invoiceDate,
         invoiceDateDue: due,
@@ -147,7 +211,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
           moveId: args.id,
           name: item.line.name,
           lineKind: item.line.lineKind ?? null,
-          accountId: args.revenueAccountId,
+          accountId: item.revenueAccountId,
           partnerId: order.partnerId,
           productId: item.line.productId,
           productUomId: item.line.productUomId,
@@ -171,7 +235,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
           const amount = minorText(amountMinor, scale)
           if (amountMinor === 0n) continue
           const balance = -amountMinor
-          const accountId = (item.shares.length === 1 ? args.taxAccountId : null) ?? share.accountId
+          const accountId = (item.shares.length === 1 ? taxAccountId : null) ?? share.accountId
           moveLines.push({
             id: `${baseId}:tax:${String(share.taxId)}`,
             moveId: args.id,
@@ -201,7 +265,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         id: `${String(args.id)}:counterpart`,
         moveId: args.id,
         name: order.name,
-        accountId: args.receivableAccountId,
+        accountId: receivableAccountId,
         partnerId: order.partnerId,
         productId: null,
         productUomId: null,
@@ -241,43 +305,57 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
   return { ok: true, id: args.id, amountTotal: minorText(total, scale) }
 }
 
+const invoiceFunction = defineFn({
+  input: {
+    id: 'id',
+    orderId: 'id',
+    journalId: 'id',
+    revenueAccountId: 'id',
+    receivableAccountId: 'id',
+    taxAccountId: 'id?',
+    invoiceDate: 'datetime?',
+  },
+  output: { ok: 'bool', id: 'id?', amountTotal: 'decimal?', errors: 'json?' },
+  effects: [
+    'read:sale.Order',
+    'read:sale.OrderLine',
+    'write:sale.Order',
+    'write:sale.OrderLine',
+    'read:product.Product',
+    'read:product.Template',
+    'read:account.Journal',
+    'read:account.Account',
+    'read:account.Defaults',
+    'read:account.Tax',
+    'read:account.ProductTax',
+    'read:partner.CompanyTerms',
+    // TT99 C22: whether the buyer is an organisation reads its tax code.
+    'read:partner.Partner',
+    // paymentTermDue walks the term's lines to work out when this falls due.
+    'read:account.PaymentTermLine',
+    'read:account.Move',
+    'read:company.Company',
+    'write:account.Move',
+    'write:account.MoveLine',
+    ...ORDER_EVENT_EFFECTS,
+  ],
+  idempotent: true,
+  agent: true,
+  handler: (ctx, args) => createInvoiceHandler(ctx, args),
+})
+
 export const invoicesFunctions: Record<string, FnSpec> = {
-  createInvoice: defineFn({
+  createInvoice: invoiceFunction,
+  createOrderInvoice: defineFn({
+    ...invoiceFunction,
     input: {
       id: 'id',
       orderId: 'id',
-      journalId: 'id',
-      revenueAccountId: 'id',
-      receivableAccountId: 'id',
-      taxAccountId: 'id?',
+      expectedRevision: 'int?',
+      quantities: 'json?',
       invoiceDate: 'datetime?',
     },
-    output: { ok: 'bool', id: 'id?', amountTotal: 'decimal?', errors: 'json?' },
-    effects: [
-      'read:sale.Order',
-      'read:sale.OrderLine',
-      'write:sale.Order',
-      'write:sale.OrderLine',
-      'read:product.Product',
-      'read:product.Template',
-      'read:account.Journal',
-      'read:account.Account',
-      'read:account.Defaults',
-      'read:account.Tax',
-      'read:account.ProductTax',
-      'read:partner.CompanyTerms',
-      // TT99 C22: whether the buyer is an organisation reads its tax code.
-      'read:partner.Partner',
-      // paymentTermDue walks the term's lines to work out when this falls due.
-      'read:account.PaymentTermLine',
-      'read:account.Move',
-      'read:company.Company',
-      'write:account.Move',
-      'write:account.MoveLine',
-      ...ORDER_EVENT_EFFECTS,
-    ],
-    idempotent: true,
-    agent: true,
-    handler: createInvoiceHandler,
+    effects: [...new Set([...(invoiceFunction.effects ?? []), ...ACCOUNT_RESOLUTION_EFFECTS])],
+    handler: (ctx, args) => createInvoiceHandler(ctx, args, true),
   }),
 }

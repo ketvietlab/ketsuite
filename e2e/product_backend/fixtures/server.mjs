@@ -204,6 +204,8 @@ const seed = async () => {
     'purchasing-manager',
     'purchasing-operator',
     'warehouse-operator',
+    // T-43: sets up the payment methods.
+    'accountant',
     // M2: holds no catalogue screen; `/admin` must not send it to one (access.spec.ts).
     'tenant-security-administrator',
   ]) {
@@ -225,7 +227,34 @@ const seed = async () => {
     ['acc-131', '131', 'Phải thu của khách hàng', 'asset_receivable'],
     ['acc-331', '331', 'Phải trả cho người bán', 'liability_payable'],
   ])
+    await call('account.saveAccount', {
+      id,
+      code,
+      name,
+      accountType,
+      reconcile: accountType === 'asset_receivable',
+    })
+  // T-43: cash and bank journals for the payment methods. Cash and transfer are set up, the card is not.
+  for (const [id, code, name, accountType] of [
+    ['acc-1111', '1111', 'Tiền mặt tại quỹ', 'asset_cash'],
+    ['acc-1121', '1121', 'Tiền gửi ngân hàng VCB', 'asset_cash'],
+  ])
     await call('account.saveAccount', { id, code, name, accountType })
+  await call('account.saveJournal', {
+    id: 'jr-cash',
+    name: 'Sổ quỹ tiền mặt',
+    code: 'CASH',
+    type: 'cash',
+    defaultAccountId: 'acc-1111',
+  })
+  await call('account.saveJournal', {
+    id: 'jr-vcb',
+    name: 'Ngân hàng Vietcombank',
+    code: 'VCB',
+    type: 'bank',
+    defaultAccountId: 'acc-1121',
+  })
+  await call('account.saveJournal', { id: 'jr-sales', name: 'Sổ bán hàng', code: 'SAL', type: 'sale' })
   await call('account.saveDefaults', {
     incomeAccountId: 'acc-511',
     expenseAccountId: 'acc-642',
@@ -234,6 +263,8 @@ const seed = async () => {
     receivableAccountId: 'acc-131',
     payableAccountId: 'acc-331',
   })
+  await call('sale.savePaymentMethod', { method: 'cash', journalId: 'jr-cash' })
+  await call('sale.savePaymentMethod', { method: 'transfer', journalId: 'jr-vcb' })
 
   // Units: two families with a packaging unit, a weight family and an archived unit.
   await call('uom.saveUnit', { id: 'unit', name: 'Cái', relativeFactor: '1' })

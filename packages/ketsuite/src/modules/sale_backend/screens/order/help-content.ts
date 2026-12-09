@@ -87,9 +87,9 @@ Chiết khấu thủ công được tính trước, rồi các chương trình d
 Hộp Tạo hoá đơn hiển thị số lượng còn lập được. Hàng theo số giao gồm cả phần giao vượt số đặt, được ghi riêng dưới số lượng. Hàng theo số đặt đã lập hết hoá đơn nhưng giao vượt có trạng thái Cơ hội bán thêm. Số đặt không tự tăng; tăng số đặt chỉ tạo thêm nhu cầu chưa giao, không giao trùng.
 
 ## Tiền đặt cọc
-Trên báo giá đã gửi hoặc đơn đã xác nhận, kế toán bấm **Thu đặt cọc** ở thẻ **Tiền đặt cọc**: chọn phần trăm tổng đơn hoặc số tiền, sổ thu tiền (ngân hàng hoặc tiền mặt) và tài khoản phải thu của khách. Tiền cọc ghi thành phiếu thu của khách, đã ghi sổ, không phải hoá đơn: hàng hoá lập hoá đơn khi chuyển giao quyền sở hữu, dù đã thu tiền hay chưa (Nghị định 123/2020, điều 9). Tổng các khoản cọc không vượt tổng đơn.
+Trên báo giá đã gửi hoặc đơn đã xác nhận, người bán bấm **Thu đặt cọc** ở thẻ **Tiền đặt cọc**: chọn phần trăm tổng đơn hoặc số tiền và phương thức (tiền mặt, chuyển khoản, COD hoặc thẻ). Không có ô chọn sổ hay tài khoản: kế toán cấu hình một lần cho từng phương thức ở **Cấu hình → Phương thức thanh toán**; phương thức chưa cấu hình thì chưa thu được. Tiền cọc ghi thành phiếu thu của khách, đã ghi sổ, không phải hoá đơn: hàng hoá lập hoá đơn khi chuyển giao quyền sở hữu, dù đã thu tiền hay chưa (Nghị định 123/2020, điều 9). Tổng các khoản cọc không vượt tổng đơn.
 
-Khi hoá đơn của đơn đã ghi sổ, bấm **Trừ vào hoá đơn**, chọn khoản cọc và hoá đơn. Phần trừ là số nhỏ hơn giữa phần hoá đơn còn phải thu và phần cọc chưa trừ; cột **Chưa trừ** cho biết còn lại bao nhiêu. Khoản cọc và hoá đơn phải cùng tài khoản phải thu. Người bán thấy các khoản cọc trên đơn nhưng không thu hay trừ.
+Khi hoá đơn của đơn đã ghi sổ, bấm **Trừ vào hoá đơn**, chọn khoản cọc và hoá đơn. Phần trừ là số nhỏ hơn giữa phần hoá đơn còn phải thu và phần cọc chưa trừ; cột **Chưa trừ** cho biết còn lại bao nhiêu. Khoản cọc và hoá đơn phải cùng tài khoản phải thu. Người bán thu cọc nhưng không trừ vào hoá đơn; việc trừ là của kế toán.
 
 ## Nhân bản báo giá
 
@@ -269,9 +269,9 @@ TT spending is fully reserved before confirmation; earning uses the final discou
 Create invoice previews the remaining invoiceable quantities. Delivery-based lines include excess delivery, listed below the quantity. Order-based lines become an Upselling Opportunity after all billable quantities are invoiced. Ordered quantities do not increase automatically; increasing them creates only undelivered demand.
 
 ## Deposits
-On a sent quotation or a confirmed order, the accountant clicks **Collect deposit** on the **Deposits** card: a percent of the order's total or an amount, the journal it is received into (bank or cash) and the customer's receivable account. A deposit is a posted customer receipt, not an invoice: goods are invoiced when ownership passes, paid or not (Decree 123/2020, article 9). Deposits never add up to more than the order.
+On a sent quotation or a confirmed order, a seller clicks **Collect deposit** on the **Deposits** card: a percent of the order's total or an amount, and the payment method (cash, bank transfer, COD or card). There is no journal or account to pick: accounting sets those once per method under **Configuration → Payment methods**, and a method it has not set up cannot be collected. A deposit is a posted customer receipt, not an invoice: goods are invoiced when ownership passes, paid or not (Decree 123/2020, article 9). Deposits never add up to more than the order.
 
-Once the order's invoice is posted, click **Set off against invoice** and choose the deposit and the invoice. It sets off the smaller of what the invoice still owes and what the deposit has not yet set off; the **Not set off** column shows what is left. The deposit and the invoice must use the same receivable account. Sellers see the deposits on the order but neither collect nor set them off.
+Once the order's invoice is posted, click **Set off against invoice** and choose the deposit and the invoice. It sets off the smaller of what the invoice still owes and what the deposit has not yet set off; the **Not set off** column shows what is left. The deposit and the invoice must use the same receivable account. Sellers collect deposits but do not set them off; that is accounting's.
 
 ## Duplicate a quotation
 

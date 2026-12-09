@@ -2,11 +2,11 @@
 // the money steps (deposit, applying it, invoicing). The copy, discount, benefit and template
 // dialogs live in their own files and join here through the page definition.
 
-import { Button, Field, Notice, Stack, Text } from 'faifo-design'
+import { Button, Field, LinkButton, Notice, Stack, Text } from 'faifo-design'
 import type { RecordDefinition } from '../../../../ui/client/record-runtime.tsx'
 import { RecordFieldForm, recordStateSelectControl } from '../../../../ui/client/record-form.tsx'
 import { customerField, invoiceToField, relationField, salesFields } from './fields.tsx'
-import { invoicePreview } from './invoice-preview.tsx'
+import { invoiceDialog } from './invoice-preview.tsx'
 import { openDeposits, postedInvoices } from './records.tsx'
 import { field, options, t } from './shared.tsx'
 import type { Context } from './shared.tsx'
@@ -17,16 +17,6 @@ type Dialogs = NonNullable<RecordDefinition<SaleOrderModalData>['dialogs']>
 const submit = (c: Context, label: string, disabled = c.busy) => [
   <Button type="submit" variant="primary" label={label} disabled={disabled} />,
 ]
-
-const accounts = (c: Context, keep: (row: Record<string, unknown>) => boolean) =>
-  (c.data.choices.accounts ?? [])
-    .filter(keep)
-    .map((row) => ({ value: String(row.id), label: String(row.name) }))
-
-const journals = (c: Context, type: (row: Record<string, unknown>) => boolean) =>
-  (c.data.choices.journals ?? [])
-    .filter(type)
-    .map((row) => ({ value: String(row.id), label: String(row.name) }))
 
 export const orderDialogs: Dialogs = {
   tags: {
@@ -150,9 +140,15 @@ export const orderDialogs: Dialogs = {
       // The reader's choice picks the command, so the schema requires the one number they name.
       const mode = c.state('mode', 'percent') === 'amount' ? 'amount' : 'percent'
       const modeField = field(c, 'mode', 'deposit', { type: 'select', value: mode })
-      const refused = ['value', 'percent', 'amount', 'journalId', 'receivableAccountId', 'date'].some(
-        (name) => c.fieldError(name),
-      )
+      const methods = (c.data.choices.paymentMethods ?? []) as Array<{ id: string; configured: boolean }>
+      const method = c.state('method', 'transfer')
+      const methodField = field(c, 'method', 'depositMethod', { type: 'select', value: method })
+      const unconfigured = methods.find((row) => row.id === method)?.configured !== true
+      const mayConfigure = c.data.permissions.savePaymentMethod === true
+      const methodError = unconfigured
+        ? t(c, mayConfigure ? 'deposit.unconfiguredAccounting' : 'deposit.unconfiguredSale')
+        : c.fieldError('method')
+      const refused = ['value', 'percent', 'amount', 'method', 'date'].some((name) => c.fieldError(name))
       return (
         <Stack
           items={[
@@ -166,6 +162,22 @@ export const orderDialogs: Dialogs = {
                 tone="danger"
                 title={c.t('recordModal.errorTitle')}
                 message={t(c, 'deposit.checkFields')}
+              />
+            ) : null,
+            unconfigured ? (
+              <Notice
+                tone="danger"
+                title={t(c, 'deposit.unconfigured', { method: t(c, `deposit.method.${method}`) })}
+                message=""
+                actions={
+                  mayConfigure ? (
+                    <LinkButton
+                      href="/admin/sales/payment-methods"
+                      label={t(c, 'deposit.openMethods')}
+                      variant="secondary"
+                    />
+                  ) : undefined
+                }
               />
             ) : null,
             <RecordFieldForm
@@ -193,18 +205,28 @@ export const orderDialogs: Dialogs = {
                   label: t(c, 'deposit.value'),
                   error: c.fieldError('value') ?? c.fieldError('percent') ?? c.fieldError('amount'),
                 },
-                relationField(c, 'journalId', 'depositJournal', {
-                  options: journals(c, (row) => row.type === 'bank' || row.type === 'cash'),
-                  required: true,
-                }),
-                relationField(c, 'receivableAccountId', 'receivableAccount', {
-                  options: accounts(c, (row) => row.accountType === 'asset_receivable'),
-                  required: true,
-                }),
+                {
+                  ...methodField,
+                  label: t(c, 'field.depositMethod'),
+                  error: methodError,
+                  control: recordStateSelectControl({
+                    id: methodField.id ?? 'sale-deposit-method',
+                    name: 'method',
+                    state: 'method',
+                    value: method,
+                    options: ['cash', 'transfer', 'cod', 'card'].map((value) => ({
+                      value,
+                      label: t(c, `deposit.method.${value}`),
+                    })),
+                    disabled: c.busy,
+                    invalid: Boolean(methodError),
+                    describedBy: methodError ? `${methodField.id}-error` : null,
+                  }),
+                },
                 field(c, 'date', 'depositDate', { type: 'date' }),
                 field(c, 'memo', 'memo'),
               ]}
-              actions={submit(c, t(c, 'action.collectDeposit'))}
+              actions={submit(c, t(c, 'action.collectDeposit'), c.busy || unconfigured)}
             />,
           ]}
         />
@@ -234,39 +256,5 @@ export const orderDialogs: Dialogs = {
       />
     ),
   },
-  bill: {
-    title: (c) => t(c, 'action.createInvoice'),
-    view: (c) => (
-      <Stack
-        items={[
-          invoicePreview(c),
-          <RecordFieldForm
-            kind={c.kind}
-            command="bill"
-            fields={[
-              relationField(c, 'journalId', 'journal', {
-                options: journals(c, (row) => row.type === 'sale'),
-                required: true,
-              }),
-              ...(['revenueAccountId', 'receivableAccountId', 'taxAccountId'] as const).map((name) =>
-                relationField(c, name, name.replace('Id', ''), {
-                  options: accounts(
-                    c,
-                    (row) =>
-                      name === 'taxAccountId' ||
-                      (name === 'revenueAccountId'
-                        ? String(row.accountType).startsWith('income')
-                        : row.accountType === 'asset_receivable'),
-                  ),
-                  required: name !== 'taxAccountId',
-                }),
-              ),
-              field(c, 'invoiceDate', 'invoiceDate', { type: 'date' }),
-            ]}
-            actions={submit(c, t(c, 'action.createInvoice'))}
-          />,
-        ]}
-      />
-    ),
-  },
+  bill: invoiceDialog,
 }

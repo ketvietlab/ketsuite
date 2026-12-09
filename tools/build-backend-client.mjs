@@ -178,6 +178,10 @@ const entries = [
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-tag-modal.mjs'),
   },
   {
+    source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/payment-methods/modal.tsx'),
+    output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-payment-method-modal.mjs'),
+  },
+  {
     source: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/screens/teams/list.tsx'),
     output: join(ROOT, 'packages/ketsuite/src/modules/sale_backend/client/sale-team-list.mjs'),
   },

@@ -112,7 +112,7 @@ export const createKetsuiteDeployment = (openStore: OpenStore = sqliteStore) =>
       suite.qualityStaffChannel,
       suite.manufacturing,
       suite.manufacturingStaffChannel,
-      suite.account,
+      suite.moduleWithSaleInvoices(suite.account, ['postMove']),
       suite.accountStaffChannel,
       suite.report,
       suite.purchase,

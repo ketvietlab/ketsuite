@@ -78,7 +78,7 @@ export const deliveriesCard = (c: Context) => (
 )
 
 export const canInvoice = (c: Context) =>
-  locallyOwned(c) && c.data.record.state === 'sale' && c.data.permissions.createInvoice === true
+  locallyOwned(c) && c.data.record.state === 'sale' && c.data.permissions.createOrderInvoice === true
 
 export const invoicesCard = (c: Context) => (
   <Surface

@@ -11,6 +11,7 @@ import { settleOrderCollections } from '../collection/invoices.ts'
 import { collectionCommand } from '../collection/ledger.ts'
 import { company, ours, oursIn } from '../shared/scope.ts'
 import { COLLECTION_EFFECTS } from '../collection/collections-functions.ts'
+import { applyDepositsOnPosting, depositsFunctions } from './deposits-functions.ts'
 
 /**
  * What a line has invoiced on invoices still in force (D10): a cancelled invoice and a reversed one no longer
@@ -151,7 +152,14 @@ async function independentCorrection(ctx: Ctx, args: Row, operation: string): Pr
 export function withSaleInvoices(spec: FnSpec, operation = ''): FnSpec {
   return {
     ...spec,
-    effects: [...new Set([...(spec.effects ?? []), ...SYNC_EFFECTS, ...COLLECTION_EFFECTS])],
+    effects: [
+      ...new Set([
+        ...(spec.effects ?? []),
+        ...SYNC_EFFECTS,
+        ...COLLECTION_EFFECTS,
+        ...(operation === 'postMove' ? (depositsFunctions.applyDeposit?.effects ?? []) : []),
+      ]),
+    ],
     handler: async (ctx, args) => {
       try {
         const ownershipKnown = await independentCorrection(ctx, args as Row, operation)
@@ -181,7 +189,8 @@ export function withSaleInvoices(spec: FnSpec, operation = ''): FnSpec {
               const settle = orderIds.length > 0 && (await hasBranchFund(joined))
               if (settle && !locked) throw new CollectionScopeChanged()
               await syncInvoicedQuantities(joined, orderIds)
-              // Without branch funds, legacy deposits remain explicitly applied.
+              if (operation === 'postMove')
+                for (const id of orderIds) await applyDepositsOnPosting(joined, id, (args as Row).id)
               if (settle) for (const id of orderIds) await settleOrderCollections(joined, id)
               return result
             })

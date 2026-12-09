@@ -14,8 +14,11 @@ Mỗi dòng là một **biến thể**: đúng mặt hàng mà dòng đơn bán,
 
 \`\`\`mermaid
 flowchart TB
-  T[Sản phẩm<br>Áo thun] --> S[Biến thể<br>Áo thun · Nhỏ]
-  T --> L[Biến thể<br>Áo thun · Lớn]
+  T["Sản phẩm
+Áo thun"] --> S["Biến thể
+Áo thun · Nhỏ"]
+  T --> L["Biến thể
+Áo thun · Lớn"]
 \`\`\`
 
 ## Tìm và lọc

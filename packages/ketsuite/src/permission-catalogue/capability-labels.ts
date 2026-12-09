@@ -54,6 +54,8 @@ export const capabilityLabels: Record<string, { en: string; vi: string }> = {
   'desk-booking': { en: 'Confirm desk bookings', vi: 'Xác nhận đặt phòng tại quầy' },
   'reservation-input': { en: 'Enter reservations', vi: 'Nhập đặt phòng' },
   'revenue-operate': { en: 'Manage hospitality revenue', vi: 'Quản lý doanh thu lưu trú' },
+  deposit: { en: 'Collect deposits on orders', vi: 'Thu đặt cọc trên đơn' },
+  'payment-methods': { en: 'Set up payment methods', vi: 'Cấu hình phương thức thanh toán' },
   collection: { en: 'Collect customer payments', vi: 'Thu tiền khách hàng' },
   'collection-reconcile': { en: 'Reconcile collections and hand-ins', vi: 'Đối soát thu tiền và phiếu nộp' },
   'collection-configure': { en: 'Configure branch cash funds', vi: 'Cấu hình quỹ chi nhánh' },

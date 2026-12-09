@@ -120,7 +120,7 @@ export const saleOrderContext =
     Object.assign(permissions, await orderPermissions(read, manifest))
     const benefits = await quotationBenefits(read)
     const paymentTerms = await paymentTermAccess(manifest, (fn) => ctx.allows(fn, url, req))
-    const [listed, companies, variants, warehouses, pricelists, terms, journals, accounts, taxes, lineCosts] =
+    const [listed, companies, variants, warehouses, pricelists, terms, taxes, lineCosts, paymentMethods] =
       await Promise.all([
         lookup(read, 'partner.listPartners', { limit: 200, customers: true }),
         creating ? lookup(read, 'company.listCompanies') : [],
@@ -129,11 +129,11 @@ export const saleOrderContext =
         lookup(read, 'stock.listWarehouses'),
         lookup(read, 'pricing.listPricelists'),
         lookup(read, 'account.listPaymentTerms'),
-        // Sale journals invoice; bank and cash journals receive deposits (D9).
-        permissions.createInvoice || permissions.collectDeposit ? lookup(read, 'account.listJournals') : [],
-        permissions.createInvoice || permissions.collectDeposit ? lookup(read, 'account.listAccounts') : [],
         permissions.addLine ? lookup(read, 'account.listTaxes', { typeTaxUse: 'sale' }) : [],
         !creating && permissions.getLineCosts ? lookup(read, 'sale.getLineCosts', { id: params.id }) : [],
+        permissions.collectDeposit && permissions.listPaymentMethods
+          ? lookup(read, 'sale.listPaymentMethods')
+          : [],
       ])
     // The company's own partners are not its customers.
     const own = new Set(companies.map((row) => String(row.partnerId)))
@@ -335,8 +335,7 @@ export const saleOrderContext =
           warehouses,
           pricelists,
           terms,
-          journals,
-          accounts,
+          paymentMethods,
           taxes: taxes.map((tax: Row) => ({
             ...tax,
             priceInclude: creating

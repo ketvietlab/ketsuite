@@ -269,8 +269,7 @@ test('collections: branch scope and legacy receipt entry cannot bypass custody c
       await r.call('sale.collectDeposit', {
         id: 'legacy',
         orderId: 'order',
-        journalId: 'cash',
-        receivableAccountId: 'receivable',
+        method: 'cash',
         amount: '100',
       })
     ).ok,
