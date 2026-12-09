@@ -61,6 +61,17 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - run: npm ci
+
+      # format and lint run before the build: the build writes untracked
+      # generated files (for example sale_backend/client/*.mjs) that biome
+      # would otherwise reject.
+      - uses: ./.github/actions/task-cache
+        with:
+          task: format
+      - uses: ./.github/actions/task-cache
+        with:
+          task: lint
+
       - uses: ./.github/actions/build
 
       - name: release tag matches package version
@@ -73,12 +84,6 @@ jobs:
           if (process.env.RELEASE_TAG !== 'v' + version)
           throw new Error('release tag ' + process.env.RELEASE_TAG + ' does not match v' + version)"
 
-      - uses: ./.github/actions/task-cache
-        with:
-          task: format
-      - uses: ./.github/actions/task-cache
-        with:
-          task: lint
       - uses: ./.github/actions/task-cache
         with:
           task: types
