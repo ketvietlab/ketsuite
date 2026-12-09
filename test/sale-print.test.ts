@@ -148,6 +148,20 @@ test('an order-level discount prints after the section subtotal and reconciles w
   assert.match(page, /Chiết khấu · /)
 })
 
+test('the proforma estimate names itself and says it cannot issue an invoice, the other documents do not', async (t) => {
+  const r = await taxed(t)
+  await r.save('sale.sendQuotation', { id: 'order' })
+  const proforma = await r.call('sale.getProformaReport', { id: 'order' })
+  const quotation = await r.call('sale.getQuotationReport', { id: 'order' })
+  const vi = html('proforma', proforma, 'vi')
+  assert.match(vi, /PHIẾU TẠM TÍNH/)
+  assert.match(vi, /Phiếu tạm tính, không có giá trị xuất hoá đơn/)
+  const en = html('proforma', proforma, 'en')
+  assert.match(en, /PROFORMA ESTIMATE/)
+  assert.match(en, /not valid for issuing an invoice/)
+  assert.doesNotMatch(html('quotation', quotation, 'vi'), /không có giá trị xuất hoá đơn/)
+})
+
 test('a cancelled order prints as a quotation and never as a sales order', async (t) => {
   const r = await taxed(t)
   await r.save('sale.cancelOrder', { id: 'order' })

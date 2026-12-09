@@ -267,10 +267,28 @@ test('a quotation is a page: its header carries Back, Print, Loyalty and the sta
   assert.match(plain, /name="__command" value="confirm"/)
   assert.doesNotMatch(plain, /\/reports\/|\/admin\/loyalty\//)
   const composed = page({
-    reports: [{ label: 'BÁO GIÁ', href: '/reports/sale.quotation/order?lang=en' }],
+    reports: [
+      { label: 'Báo giá', href: '/reports/sale.quotation/order?lang=en' },
+      { label: 'Phiếu tạm tính', href: '/reports/sale.proforma/order?lang=en' },
+    ],
     loyalty: { label: 'Open order loyalty', href: '/admin/loyalty/orders/sale/order?lang=en' },
   })
-  assert.match(composed, /href="\/reports\/sale\.quotation\/order\?lang=en"[\s\S]*BÁO GIÁ/)
+  // One Print menu holds the documents; the header has no Help button and no label in capitals.
+  assert.match(composed, /href="\/reports\/sale\.quotation\/order\?lang=en"[\s\S]*Báo giá/)
+  assert.match(composed, /href="\/reports\/sale\.proforma\/order\?lang=en"[\s\S]*Phiếu tạm tính/)
+  assert.equal(composed.split('data-ui="menu"').length - 1, 1)
+  assert.doesNotMatch(composed, /app-switcher-help|data-ui="help/i)
+  assert.doesNotMatch(composed, />[A-ZÀ-Ỹ ]{6,}</)
+  // Cancel is the last action, outlined in the danger colour; the others keep their order.
+  const full = page(
+    { loyalty: { label: 'Open order loyalty', href: '/admin/loyalty/orders/sale/order?lang=en' } },
+    { confirmOrder: true, cancelOrder: true } as never,
+  )
+  const at = (needle: string) => full.indexOf(needle)
+  assert.ok(at('/admin/loyalty/') < at('value="confirm"'))
+  assert.ok(at('value="confirm"') < at('value="cancel"'))
+  assert.ok(at('value="cancel"') > at('value="copy"') || !full.includes('value="copy"'))
+  assert.match(full, /data-variant="destructive"[^>]*>[\s\S]*?sale_backend\.action\.cancel/)
   assert.match(composed, /href="\/admin\/loyalty\/orders\/sale\/order\?lang=en"/)
   // Confirm and cancel go through the route that picks loyalty_sale where it is composed.
   assert.equal(saleOrderModalDefinition.commands?.confirm?.route, '/admin/sales/order-command')

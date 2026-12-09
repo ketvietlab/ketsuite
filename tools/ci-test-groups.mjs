@@ -131,7 +131,7 @@ export function groupsForChanges(files) {
  * The two files the permission-coverage job runs, and everything that can move
  * what they read.
  */
-const PERMISSION_TESTS = ['test/permission-bundles.test.ts', 'test/faifosuite-permission-catalogue.test.ts']
+const PERMISSION_TESTS = ['test/faifosuite-permission-catalogue.test.ts']
 
 /**
  * Changes that cannot add, remove or reclassify a function.

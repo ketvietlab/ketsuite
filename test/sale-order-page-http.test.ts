@@ -29,7 +29,7 @@ test('Commerce direct quotation and order pages mount the native record with sco
   assert.equal((data.record as Row).warehouseName, 'Warehouse')
   assert.equal(((data.record as Row).lines as Row[])[0]!.productUomName, 'Box of 12')
   // Commerce composes `report` (#2322), so a quotation offers its print on the live render route.
-  assert.deepEqual(data.reports, [{ label: 'QUOTATION', href: '/reports/sale.quotation/order?lang=en' }])
+  assert.deepEqual(data.reports, [{ label: 'Quotation', href: '/reports/sale.quotation/order?lang=en' }])
 })
 
 test('Commerce native workflow refuses stale confirmations and cross-origin commands, then refreshes state and reports', async (t) => {
@@ -53,10 +53,10 @@ test('Commerce native workflow refuses stale confirmations and cross-origin comm
     data: Row
   }
   assert.equal((data.record as Row).state, 'sale')
-  // Once confirmed, the order prints as a sales order and a pro-forma invoice instead of a quotation.
+  // Once confirmed, the order prints as a sales order and a proforma estimate instead of a quotation.
   assert.deepEqual(data.reports, [
-    { label: 'SALES ORDER', href: '/reports/sale.salesOrder/order?lang=en' },
-    { label: 'PRO-FORMA INVOICE', href: '/reports/sale.proforma/order?lang=en' },
+    { label: 'Sales order', href: '/reports/sale.salesOrder/order?lang=en' },
+    { label: 'Proforma estimate', href: '/reports/sale.proforma/order?lang=en' },
   ])
   assert.equal((await app.client.get('/admin/sales/order-command')).status, 405)
 })

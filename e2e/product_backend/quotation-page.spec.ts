@@ -22,7 +22,9 @@ test('a quotation opens from its list as a page, and Back to list returns to it'
   // A page, not a modal: nothing else on the screen turns inert behind it.
   await expect(page.getByRole('dialog')).toHaveCount(0)
   // The header prints the documents of its state and opens the order's loyalty.
-  await expect(recordPage(page).getByRole('link', { name: 'BÁO GIÁ' })).toHaveAttribute(
+  await recordPage(page).getByRole('button', { name: 'In', exact: true }).click()
+  await expect(recordPage(page).locator('a[href^="/reports/sale.quotation/"]')).toHaveText('Báo giá')
+  await expect(recordPage(page).locator('a[href^="/reports/sale.quotation/"]')).toHaveAttribute(
     'href',
     /^\/reports\/sale\.quotation\/quote-page/,
   )
@@ -139,6 +141,8 @@ test('a draft quotation edits its lines in a grid and saves them together', asyn
   await recordPage(page).getByRole('button', { name: 'Xác nhận' }).click()
   await expect(page).toHaveURL(/\/admin\/sales\/orders\/quote-grid(\?|$)/)
   await recordReady(page, /^S\d+/)
-  await expect(recordPage(page).getByText('Đơn bán hàng', { exact: true }).first()).toBeVisible()
+  await expect(
+    recordPage(page).getByText('Đơn bán hàng', { exact: true }).filter({ visible: true }).first(),
+  ).toBeVisible()
   await expect(lines(page)).toContainText('Nước suối lốc')
 })

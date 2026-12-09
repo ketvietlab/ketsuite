@@ -12,8 +12,7 @@
 // An answer is stale as soon as it lands, so every read asks the server again while
 // unchanged parts of the answer keep their identity.
 
-import { createMirror, type Mirror } from '@ketvietlab/ketjs-view/mirror'
-import { defineStore } from '@ketvietlab/ketjs-view/store'
+import { createMirror, defineStore, type Mirror } from '@ketvietlab/ketjs-view'
 import {
   EMPTY_VIEW_STATE,
   readRecordContextRoute,

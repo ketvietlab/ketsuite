@@ -23,7 +23,7 @@ const workspaces = [
     // 0.1.40 packs 139,014 bytes: the server renderer, CLI, typings and the self-contained
     // browser bundle (design system and ketjs-view included), styles and three logo SVGs.
     // 0.1.42 packs 165,640 bytes / 51 files; only the browser bundle and its map grew.
-    // 0.1.45 packs 215,499 bytes: the bundled faifo-design moved from 0.2.0 to 0.5.3 since 0.1.44.
+    // 0.1.45 packs 215,499 bytes: the bundled faifo-design moved from 0.2.0 to 0.5.4 since 0.1.44.
     maxPackedBytes: 225_000,
     requiredPaths: [
       'LICENSE',

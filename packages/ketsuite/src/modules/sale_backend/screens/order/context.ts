@@ -81,7 +81,8 @@ const reportsOf = async (read: OrderRead) =>
     : (await read.ctx.reportsOf(read.url, read.req, 'sale.Order'))
         .filter((report) => (REPORTS[String(read.record.state)] ?? []).includes(report.id))
         .map((report) => ({
-          label: read.translator(report.title),
+          // The menu names the document in sentence case; the report's own title is the printed heading.
+          label: read.translator(`sale_backend.print.${report.id.replace(/^sale\./, '')}`),
           href: `/reports/${encodeURIComponent(report.id)}/${encodeURIComponent(String(read.record.id))}?${read.reportQuery}`,
         }))
 

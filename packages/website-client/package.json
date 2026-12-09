@@ -24,8 +24,8 @@
     "README.md"
   ],
   "dependencies": {
-    "@ketvietlab/ketjs-view": "1.0.0-rc.1",
-    "faifo-design": "0.5.3",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
+    "faifo-design": "0.5.4",
     "@ketvietlab/ketsuite": "0.1.45"
   },
   "main": "./dist/client/index.js",

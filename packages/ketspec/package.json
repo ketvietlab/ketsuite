@@ -42,8 +42,8 @@
     "./assets/mark.svg": "./dist/assets/mark.svg"
   },
   "dependencies": {
-    "faifo-design": "0.5.3",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.1"
+    "faifo-design": "0.5.4",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2"
   },
   "publishConfig": {
     "access": "public",
