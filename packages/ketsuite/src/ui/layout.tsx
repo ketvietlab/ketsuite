@@ -43,6 +43,7 @@ export const HOOKS = [
 ] as const
 
 export type Extras = {
+  'screen.form-notice'?: JSXChild
   /** One screen-owned guide inside the replaced content slot and design-system scope. */
   'screen.help'?: JSXChild
   runtime?: JSXChild
@@ -167,6 +168,7 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
   const { viewer = null, extras = {}, menu = [], indicators = [], app = 'sales' } = frame
   const screenBody = (
     <>
+      {extras['screen.form-notice'] ?? ''}
       {body}
       {extras['screen.help'] ?? ''}
     </>

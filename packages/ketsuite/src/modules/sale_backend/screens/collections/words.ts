@@ -115,6 +115,11 @@ const words = {
   empty: ['Chưa có chứng từ trong mục này.', 'No documents in this section.'],
   save: ['Xác nhận', 'Confirm'],
   back: ['Quay lại', 'Back'],
+  saveFailed: ['Chưa lưu được', 'Not saved'],
+  unknownResult: [
+    'Chưa xác nhận được kết quả. Kiểm tra giao dịch trước khi gửi lại.',
+    'The result could not be confirmed. Check the transaction before submitting again.',
+  ],
   all: ['Tất cả', 'All'],
   filter: ['Lọc', 'Filter'],
   previous: ['Trang trước', 'Previous'],

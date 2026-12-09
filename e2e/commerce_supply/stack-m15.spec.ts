@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
-import { DESKTOP, expect, settled, signIn, test } from '../product_backend/support.js'
+import { call } from '../product_backend/collections-support.js'
+import { DESKTOP, expect, expectSameDocument, settled, signIn, test } from '../product_backend/support.js'
 
 // M15 (#1431, K7 K45–K49), on the Commerce deployment: shipping with the company's own carriers. Fixture:
 // GHN (default; 20.000 ₫ the first kilogram, 5.000 ₫ each one begun after it, 1,5% of COD) and Viettel
@@ -39,7 +40,7 @@ test('K48 K51 the delivery overview counts what is under way, and each figure op
   await expect(row(page, /Khách giao [A-DF-H]/)).toHaveCount(0)
 })
 
-test('K48 ticked deliveries become draft parcels; ticked parcels are handed over, the others skipped with why', async ({
+test('K48 ticked deliveries become draft parcels and the booked parcels are handed over in place', async ({
   page,
 }) => {
   await signIn(page, 'admin', '/admin/stock/delivery/dispatch')
@@ -59,14 +60,27 @@ test('K48 ticked deliveries become draft parcels; ticked parcels are handed over
 
   await page.goto('/admin/stock/shipments')
   await settled(page)
+  const parcelLink = row(page, 'Khách giao B').locator('a[href^="/admin/stock/shipments/"]').first()
+  const parcelHref = await parcelLink.getAttribute('href')
+  const parcelId = decodeURIComponent(new URL(parcelHref!, page.url()).pathname.split('/').at(-1)!)
+  await call(page, 'stock.bookShipment', { id: parcelId })
+  await page.goto('/admin/stock/shipments')
+  await settled(page)
   for (const customer of ['Khách giao D', 'Khách giao B'])
     await row(page, customer).getByRole('checkbox').check()
+  const unchanged = await expectSameDocument(page)
   await main(page).getByRole('button', { name: 'Bàn giao các vận đơn đã chọn', exact: true }).click()
-  const told = main(page).locator('[data-ui="notice"]').filter({ hasText: 'Đã bàn giao 1 vận đơn' })
-  await expect(told).toBeVisible()
-  await expect(told).toContainText('chưa đặt vận chuyển hoặc đã bàn giao')
+  await expect(page).toHaveURL(/\/admin\/stock\/shipments\/handover\?/)
+  expect(new URL(page.url()).searchParams.getAll('id')).toEqual(
+    expect.arrayContaining(['parcel-d', parcelId]),
+  )
+  await page.getByRole('textbox', { name: 'Người giao tiền / bàn giao' }).fill('Người bàn giao')
+  await unchanged()
+  await page.getByRole('button', { name: 'Xác nhận nhận tiền và bàn giao' }).click()
+  await expect(page).toHaveURL(/\/admin\/stock\/shipments(?:\?|$)/)
   await expect(row(page, 'Khách giao D')).toContainText('Đang giao')
-  await expect(row(page, 'Khách giao B')).toContainText('Nháp')
+  await expect(row(page, 'Khách giao B')).toContainText('Đang giao')
+  await unchanged()
 })
 
 test('K47 the accountant draws up GHN’s statement, posts its fees and settles the rest through the bank', async ({

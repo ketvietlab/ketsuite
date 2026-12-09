@@ -2485,6 +2485,7 @@ export const messages: Record<string, Record<string, Message>> = {
     'feedback.saved': 'Đã lưu thay đổi',
     'feedback.savedHint': 'Lịch bán đã được cập nhật trong cùng cơ sở dữ liệu nghiệp vụ.',
     'feedback.invalid': 'Không thể lưu',
+    'feedback.unknownPostResult': 'Chưa xác nhận được kết quả. Kiểm tra trạng thái trước khi gửi lại.',
     'feedback.invalidHint': 'Kiểm tra lại dữ liệu và các giới hạn phòng đã bán.',
     'billing.upfront': 'Thanh toán một lần',
     'billing.recurring': 'Định kỳ',
@@ -5277,6 +5278,8 @@ export const messages: Record<string, Record<string, Message>> = {
     'feedback.saved': 'Changes saved',
     'feedback.savedHint': 'The sales calendar was updated.',
     'feedback.invalid': 'Changes were not saved',
+    'feedback.unknownPostResult':
+      'The result could not be confirmed. Check the status before submitting again.',
     'feedback.invalidHint': 'Review the values and the capacity already committed to bookings.',
     'billing.upfront': 'Upfront',
     'billing.recurring': 'Recurring',

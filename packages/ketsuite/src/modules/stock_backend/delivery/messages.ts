@@ -12,6 +12,7 @@ export const deliveryMessages = {
     'handover.confirm': 'Xác nhận nhận tiền và bàn giao',
     'handover.back': 'Quay lại',
     'handover.invalid': 'Kiểm tra các dòng phân bổ.',
+    'handover.unknownResult': 'Chưa xác nhận được kết quả. Kiểm tra trạng thái vận đơn trước khi gửi lại.',
     'handover.planned': 'Tiền ứng dự kiến',
     'handover.help':
       'Các kiện phải cùng quỹ và hãng. Tổng phân bổ bằng tiền thực nhận; thiếu/thừa cần lý do. Người nhận lấy từ phiên đăng nhập. Cả nhóm ghi cùng nhau hoặc không ghi.',
@@ -300,6 +301,8 @@ export const deliveryMessages = {
     'handover.confirm': 'Confirm receipt and handover',
     'handover.back': 'Back',
     'handover.invalid': 'Check allocation rows.',
+    'handover.unknownResult':
+      'The result could not be confirmed. Check the shipment status before submitting again.',
     'handover.planned': 'Planned advance',
     'handover.help':
       'Parcels must share one fund and carrier. Allocations equal cash received; differences need a reason. The session identifies the receiver. All parcels commit together or none do.',

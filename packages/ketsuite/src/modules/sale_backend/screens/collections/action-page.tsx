@@ -83,6 +83,8 @@ export function actionPage(input: ActionPageInput) {
             <Surface
               body={
                 <RecordForm
+                  inPlace={{ unknownResult: label('unknownResult') }}
+                  errorTitle={label('saveFailed')}
                   id="collection-action"
                   action={`${url.pathname}${url.search}`}
                   submit={label('save')}

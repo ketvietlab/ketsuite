@@ -163,6 +163,7 @@ export const handoverRoute =
                     <RecordForm
                       id="shipment-handover"
                       action={`${url.pathname}${url.search}`}
+                      inPlace={{ unknownResult: label('unknownResult') }}
                       fields={fields}
                       hidden={{ receiptId: values.receiptId }}
                       errors={errors}
