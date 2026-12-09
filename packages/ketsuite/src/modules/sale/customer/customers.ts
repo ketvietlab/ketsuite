@@ -405,7 +405,6 @@ export async function saveCustomer(ctx: Ctx, args: Row) {
       email: args.email || null,
       parentId: existing?.parentId ?? null,
       lang: existing?.lang ?? null,
-      ...(args.phone || args.email ? { contactConsent: true } : {}),
     })
     if (saved.ok !== true) return saved
     if (!(await tx.db.select('partner.Role', { partnerId: id, role: 'customer' }))[0])

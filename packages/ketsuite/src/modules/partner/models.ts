@@ -40,7 +40,7 @@ export const models: Record<string, ModelDef> = {
       ref: 'text?',
       email: 'text?',
       phone: 'text?',
-      /** Explicit permission to retain and use the optional contact PII. */
+      /** @deprecated Retained for existing database schemas. */
       contactConsent: 'bool?',
       /** UI language for anything sent to them. Content is not translated (D14). */
       lang: 'text?',

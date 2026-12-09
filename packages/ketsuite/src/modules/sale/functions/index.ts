@@ -2,6 +2,7 @@ import { warningFunctions } from '../warning/warnings-functions.ts'
 import { collectionFunctions } from '../collection/collections-functions.ts'
 import { customerFunctions } from '../customer/customers-functions.ts'
 import { paymentMethodFunctions } from '../payment-method/functions.ts'
+import { orderPaymentFunctions } from '../order-payment/order-payment-functions.ts'
 import { tagFunctions } from '../tag/tags-functions.ts'
 import { teamFunctions } from '../team/teams-functions.ts'
 import { filterFunctions } from '../order/filters-functions.ts'
@@ -47,6 +48,7 @@ export const functions = assembleSaleFunctions([
   customerFunctions,
   tagFunctions,
   paymentMethodFunctions,
+  orderPaymentFunctions,
   teamFunctions,
   filterFunctions,
   analysisFunctions,

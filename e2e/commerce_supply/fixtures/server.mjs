@@ -16,6 +16,7 @@ import {
 } from '../../../node_modules/@ketvietlab/ketjs/dist/index.js'
 import { faifosuiteDeployments } from '../../../packages/ketsuite/dist/deployment.js'
 import { PASSWORD, PORT } from '../../product_backend/fixtures/users.mjs'
+import { seedOrderPayments } from './sale-payments.mjs'
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 const runtimeDir = mkdtempSync(join(tmpdir(), 'ketsuite-commerce-supply-e2e-'))
@@ -1054,7 +1055,6 @@ const seed = async () => {
       kind: 'person',
       name: `Khách giao ${letter.toUpperCase()}`,
       phone: '0901234567',
-      contactConsent: true,
     })
     await call('partner.saveAddress', {
       id: `gh-${letter}:delivery`,
@@ -1282,6 +1282,7 @@ const seed = async () => {
     id: 'sale:basket-1',
     components: [{ productId: 'mo-apple:default', consumed: '2' }],
   })
+  await seedOrderPayments(call, tenant)
   await adapter.close()
 }
 

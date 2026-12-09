@@ -14,6 +14,9 @@ import { pageActions } from './actions.tsx'
 import { aside } from './aside.tsx'
 import { benefitDialogs } from './benefit-dialogs.tsx'
 import { body } from './body.tsx'
+import { paymentCommands } from '../order-payments/commands.ts'
+import { label, paymentDialogs } from '../order-payments/dialogs.tsx'
+import { paymentsTab } from '../order-payments/tab.tsx'
 import { commands } from './commands.ts'
 import { copyDialog } from './copy-dialog.tsx'
 import { orderDialogs } from './dialogs.tsx'
@@ -26,7 +29,7 @@ import { orderPageUrl } from './urls.ts'
 export type { SaleOrderModalData } from './types.ts'
 
 export const saleOrderModalDefinition: RecordDefinition<SaleOrderModalData> = {
-  observeDrafts: ['lines'],
+  observeDrafts: ['lines', 'basis', 'method', 'value', 'sourceId'],
   kind: 'sale.order',
   // Wide even while new: the quotation's terms take the form's two columns instead of one long column.
   size: 'large',
@@ -49,6 +52,20 @@ export const saleOrderModalDefinition: RecordDefinition<SaleOrderModalData> = {
       />
     ),
   body,
+  tabs: [
+    {
+      id: 'details',
+      label: (c) => label(c, 'details'),
+      visible: (c) => Boolean(c.data.orderPayments || c.data.orderPaymentsError),
+      view: body,
+    },
+    {
+      id: 'payments',
+      label: (c) => label(c, 'title'),
+      visible: (c) => Boolean(c.data.orderPayments || c.data.orderPaymentsError),
+      view: paymentsTab,
+    },
+  ],
   pageActions,
   // The rail holds the order's delivery plan (P51), then its conversation and activities.
   pageAside: aside,
@@ -62,8 +79,9 @@ export const saleOrderModalDefinition: RecordDefinition<SaleOrderModalData> = {
     ...templateDialogs,
     discount: discountDialog,
     ...orderDialogs,
+    ...paymentDialogs,
   },
-  commands,
+  commands: { ...commands, ...paymentCommands },
 }
 
 // The page's view state and context live in a Store and a Mirror of its own, so no module-level

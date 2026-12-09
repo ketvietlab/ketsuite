@@ -163,19 +163,17 @@ async function writeImportRow(ctx: Ctx, batch: Row, row: PlannedImportRow) {
   if (row.outcome !== 'merged') {
     if (!row.partnerId) {
       const partnerId = importId(batch.id, row.rowNumber, 'partner')
-      // No import checkbox may manufacture consent. The shared address book
-      // stores the identity only; contact data stays on the CRM record until its
-      // own permission/consent workflow authorises outreach.
+      // Each imported case carries its own contact details. The shared address
+      // book gets an identity so case imports leave existing customer details alone.
       await ctx.db.commit(
         ctx
           .change('partner.Partner', {
             id: partnerId,
             kind: 'person',
             name: row.normalized.name,
-            contactConsent: false,
             active: true,
           })
-          .cast(['id', 'kind', 'name', 'contactConsent', 'active']),
+          .cast(['id', 'kind', 'name', 'active']),
       )
       row.partnerId = partnerId
       receipt.createdPartner = true
@@ -205,7 +203,6 @@ async function writeImportRow(ctx: Ctx, batch: Row, row: PlannedImportRow) {
         utmCampaign: row.normalized.campaign,
         teamId: row.teamId,
         assigneeUserId: row.assigneeUserId || undefined,
-        contactConsent: false,
         idempotencyKey: importId(batch.id, row.rowNumber),
       },
       { inTransaction: true },

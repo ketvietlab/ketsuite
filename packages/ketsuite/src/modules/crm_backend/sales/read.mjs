@@ -415,7 +415,6 @@ export const createSalesRead = ({
       closedFrom: row.closedFrom ?? null,
       updatedAt: row.updatedAt,
       version: row.version,
-      consent: !!row.consent,
       utmMedium: row.utmMedium ?? '',
       utmCampaign: row.utmCampaign ?? '',
       weighted: insight.weighted,
@@ -786,7 +785,6 @@ export const createSalesRead = ({
             contactName: partner.contactName,
             phone: partner.phone,
             email: partner.email,
-            consent: !!partner.consent,
           }
         : null,
       path: path.map((s) => ({

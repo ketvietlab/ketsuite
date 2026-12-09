@@ -1,6 +1,6 @@
 // Sending a quotation to its customer. CRM and the sales screens both send through here, so one rule decides
-// whether a quotation may go out: what it holds, until when it stands, to whom and whether they agreed to be
-// contacted. The sending is recorded; delivering it (an email, a message the salesperson sends) is the caller's.
+// whether a quotation may go out: what it holds, until when it stands and to whom it goes.
+// This records the sending. Delivery is the caller's responsibility.
 import { createHash } from 'node:crypto'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { companyKey, ours } from '../shared/scope.ts'
@@ -17,7 +17,6 @@ export const quotationSendEffects = [
   'read:sale.OrderLine',
   'read:sale.QuotationSend',
   'write:sale.QuotationSend',
-  'read:partner.Partner',
 ] as const
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -50,9 +49,9 @@ export type QuotationSendInput = {
 }
 
 /**
- * Sends a quotation, or marks it sent, and records the sending. Sending on a channel contacts the customer, so it
- * needs a quotation with lines that still stands, an address that fits the channel and the customer's agreement;
- * marking it sent (no channel) keeps the old behaviour. The same idempotency key returns the first sending.
+ * Sending a quotation through a channel requires a valid quotation with lines and a recipient address
+ * for that channel. Without a channel, the command records the quotation as sent.
+ * Reusing an idempotency key returns the first sending.
  * The optional clock lets fixture hosts use their business day; application callers use the real clock.
  */
 export async function sendQuotationTo(
@@ -91,10 +90,6 @@ export async function sendQuotationTo(
     if (!recipient || recipient.length > 120 || !recipientFits(channel, recipient))
       return refused('recipient', 'recipientInvalid')
     if (message && message.length > MESSAGE_LIMIT) return refused('message', 'messageTooLong')
-    const customer = order.partnerId
-      ? (await ctx.db.select('partner.Partner', { id: order.partnerId }))[0]
-      : undefined
-    if (customer?.contactConsent !== true) return refused('consent', 'consentRequired')
   }
   const claimed = await ctx.db.compareAndSet(
     'sale.Order',

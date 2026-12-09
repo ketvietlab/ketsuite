@@ -31,7 +31,7 @@ export async function listPartnersHandler(ctx: Ctx, a: Row) {
             ? P.kind
             : P.name
   let q = from(P)
-    .select(P.id, P.kind, P.name, P.ref, P.email, P.phone, P.contactConsent, P.active)
+    .select(P.id, P.kind, P.name, P.ref, P.email, P.phone, P.active)
     .orderBy(a.sortDirection === 'desc' ? desc(sortColumn) : asc(sortColumn))
   const groupField = Array.isArray(a.groupBy) ? a.groupBy[0] : undefined
   const groupValue = Array.isArray(a.groupPath) ? a.groupPath[0] : undefined
@@ -156,25 +156,18 @@ export async function savePartnerRecord(ctx: Ctx, a: Row) {
   }
   if (errors.length) return invalid(errors)
   const existing = await ctx.db.one(from(P).where(eq(P.id, a.id)))
-  const contactConsent =
-    typeof a.contactConsent === 'boolean'
-      ? a.contactConsent
-      : typeof existing?.contactConsent === 'boolean'
-        ? existing.contactConsent
-        : Boolean(a.email || a.phone)
   let cs = ctx
     .change(
       'partner.Partner',
       {
         ...a,
         name: String(a.name).trim(),
-        email: contactConsent ? normalizedEmail(a.email) : null,
-        phone: contactConsent ? normalizedPhone(a.phone) : null,
-        contactConsent,
+        email: normalizedEmail(a.email),
+        phone: normalizedPhone(a.phone),
       },
       existing,
     )
-    .cast(['id', 'kind', 'name', 'parentId', 'vat', 'ref', 'email', 'phone', 'contactConsent', 'lang'])
+    .cast(['id', 'kind', 'name', 'parentId', 'vat', 'ref', 'email', 'phone', 'lang'])
   if (!existing) cs = cs.put('active', true)
   if (!cs.valid) return invalid(changeIssues(cs.errors))
   await ctx.db.commit(cs, existing ? { id: a.id } : undefined)
@@ -295,7 +288,6 @@ export const partnersFunctions: Record<string, FnSpec> = {
       ref: 'text?',
       email: 'text?',
       phone: 'text?',
-      contactConsent: 'bool?',
       active: 'bool',
     },
     effects: ['read:partner.Partner', 'read:partner.Role'],
@@ -319,7 +311,6 @@ export const partnersFunctions: Record<string, FnSpec> = {
       ref: 'text?',
       email: 'text?',
       phone: 'text?',
-      contactConsent: 'bool?',
       lang: 'text?',
       active: 'bool',
       addresses: 'json?',
@@ -347,7 +338,6 @@ export const partnersFunctions: Record<string, FnSpec> = {
       ref: 'text?',
       email: 'text?',
       phone: 'text?',
-      contactConsent: 'bool?',
       lang: 'text?',
     },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
@@ -366,7 +356,6 @@ export const partnersFunctions: Record<string, FnSpec> = {
       ref: 'text?',
       email: 'text?',
       phone: 'text?',
-      contactConsent: 'bool?',
       lang: 'text?',
       role: 'text',
     },

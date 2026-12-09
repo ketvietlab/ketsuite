@@ -32,7 +32,9 @@ const savedBody = (c: Context) => (
       ...(c.data.permissions.getLineCosts ? [costsCard(c)] : []),
       ...(c.data.record.moves?.length ? [deliveriesCard(c)] : []),
       ...(c.data.permissions.getCollectionWorkspace ? [collectionCard(c)] : []),
-      ...(c.data.record.deposits?.length || canDeposit(c) ? [depositsCard(c)] : []),
+      ...(!c.data.orderPayments && (c.data.record.deposits?.length || canDeposit(c))
+        ? [depositsCard(c)]
+        : []),
       ...(c.data.record.invoices.length || canInvoice(c) ? [invoicesCard(c)] : []),
       ...(c.data.history ? [historyCard(c)] : []),
     ]}

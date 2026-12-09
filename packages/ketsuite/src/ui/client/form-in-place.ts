@@ -98,10 +98,13 @@ export const installFormInPlace = (signal: AbortSignal, navigation: Navigation):
     screenNotice?: HTMLElement | null,
   ): Promise<void> => {
     const body = encode(enctype, new FormData(form, submitter))
-    const headers: Record<string, string> = {
-      accept: `${FRAGMENTS}, text/html;q=0.9`,
-      'x-ket-navigation': 'fragment-v1',
-    }
+    const headers: Record<string, string> = { accept: `${FRAGMENTS}, text/html;q=0.9` }
+    // The shell names the navigation header and its value on the application frame; a form
+    // never spells the protocol itself.
+    const shell = document.querySelector<HTMLElement>('[data-ket-navigation-header]')
+    const navigationHeader = shell?.dataset.ketNavigationHeader
+    const navigationVersion = shell?.dataset.ketNavigationVersion
+    if (navigationHeader && navigationVersion) headers[navigationHeader] = navigationVersion
     if (body instanceof URLSearchParams)
       headers['content-type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
     const id = form.getAttribute('id')

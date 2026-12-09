@@ -573,17 +573,8 @@ export const createSalesDialogs = ({ view, ds }) => {
             ],
           }),
         })
-      // Email and Zalo contact the customer, so they need both the record's and the customer's agreement; a quote
-      // handed over contacts nobody.
-      const consented = r.consent && detail.partner?.consent !== false
       const asked = k.query.get('channel')
-      const channel = !consented
-        ? 'hand'
-        : ['email', 'zalo', 'hand'].includes(asked)
-          ? asked
-          : r.email
-            ? 'email'
-            : 'zalo'
+      const channel = ['email', 'zalo', 'hand'].includes(asked) ? asked : r.email ? 'email' : 'zalo'
       const summary = [
         t(
           `Chào ${r.contact || 'bạn'}, chúng tôi gửi báo giá ${q.id}: tổng cộng ${fmt.money(q.total)}, hiệu lực đến ${fmt.fullDate(q.expires)}.`,
@@ -634,24 +625,15 @@ export const createSalesDialogs = ({ view, ds }) => {
         closeHref,
         body: Stack({
           items: [
-            consented
-              ? Tabs({
-                  id: 'sales-quote-channel',
-                  label: t('Kênh gửi', 'Channel'),
-                  items: [
-                    choice('email', 'Email'),
-                    choice('zalo', 'Zalo'),
-                    choice('hand', words.sendChannel.hand),
-                  ],
-                })
-              : Notice({
-                  tone: 'warning',
-                  title: t('Khách chưa đồng ý liên hệ', 'No consent to contact'),
-                  message: t(
-                    'Không gửi qua email hay Zalo. Chỉ ghi nhận báo giá đã trao tận tay.',
-                    'Nothing goes out by email or Zalo. Only a handover can be recorded.',
-                  ),
-                }),
+            Tabs({
+              id: 'sales-quote-channel',
+              label: t('Kênh gửi', 'Channel'),
+              items: [
+                choice('email', 'Email'),
+                choice('zalo', 'Zalo'),
+                choice('hand', words.sendChannel.hand),
+              ],
+            }),
             channel === 'hand'
               ? Text({
                   children: t(
@@ -928,11 +910,6 @@ export const createSalesDialogs = ({ view, ds }) => {
                   { id: 'csv', name: 'CSV' },
                   { id: 'json', name: 'JSON' },
                 ]),
-                k.check(
-                  'importConsent',
-                  t('Nguồn có bằng chứng đồng ý liên hệ', 'The source has contact-consent evidence'),
-                  k.checked(original.importConsent),
-                ),
                 {
                   name: 'mapping',
                   label: t('Ghép cột', 'Column mapping'),

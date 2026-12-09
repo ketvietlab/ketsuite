@@ -1,8 +1,10 @@
 import type { ModelDef } from '@ketvietlab/ketjs'
 import { collectionModels } from './collection/models.ts'
+import { orderPaymentModel } from './order-payment/model.ts'
 
 export const models: Record<string, ModelDef> = {
   ...collectionModels,
+  OrderPayment: orderPaymentModel,
   OrderCopy: {
     scope: 'company',
     fields: { id: 'ref:sale.Order', sourceId: 'ref:sale.Order', sourceRevision: 'int', copiedAt: 'datetime' },

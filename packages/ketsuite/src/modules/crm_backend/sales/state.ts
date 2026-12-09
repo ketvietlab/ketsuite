@@ -544,7 +544,6 @@ export const withLinkedPartner = (state: SalesState, partner: unknown): SalesSta
         contactName: '',
         phone: text(row.phone),
         email: text(row.email),
-        consent: row.contactConsent === true,
         linked: true,
       }
   return { ...state, partners: [...partners.filter((p) => p.id !== id), linked] }
@@ -694,7 +693,6 @@ export async function loadSalesState(
       closedFrom: row.closedFromStageId ? String(row.closedFromStageId) : null,
       updatedAt: local(row.updatedAt) ?? createdAt,
       version: num(row.version),
-      consent: row.contactConsent === true,
       utmMedium: text(row.utmMedium),
       utmCampaign: text(row.utmCampaign),
       archived: false,
@@ -729,7 +727,6 @@ export async function loadSalesState(
       contactName: partner.kind === 'company' ? (contactOf.get(String(partner.id)) ?? '') : '',
       phone: text(partner.phone),
       email: text(partner.email),
-      consent: partner.contactConsent === true,
     })),
     activities: activityRows
       .filter((row) => caseOf.has(String(row.id)))

@@ -1123,14 +1123,7 @@ test('sale: a quotation goes out on a channel only under the one sending rule, a
   assert.equal(code(await send({ ...email, recipient: 'buyer' })), 'sale.error.recipientInvalid')
   assert.equal(code(await send({ channel: 'zalo', recipient: '0123' })), 'sale.error.recipientInvalid')
   assert.equal(code(await send({ ...email, message: 'x'.repeat(2001) })), 'sale.error.messageTooLong')
-  // Nobody is contacted who did not agree to it.
-  assert.equal(code(await send(email)), 'sale.error.consentRequired')
   assert.equal((await adapter.all('SELECT * FROM sale_quotation_send')).length, 0)
-  await call(
-    'partner.savePartner',
-    { id: 'customer', kind: 'company', name: 'Customer', email: 'buyer@example.com', contactConsent: true },
-    adapter,
-  )
   const [held] = await adapter.all('SELECT revision FROM sale_order WHERE id = ?', ['q1'])
   const stale = (await send({ ...email, expectedRevision: Number(held?.revision ?? 0) + 5 })) as Row
   assert.equal((stale.errors as Row[])[0]?.field, 'expectedRevision')

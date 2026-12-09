@@ -3,6 +3,7 @@
 
 import type { RecordContext } from '../../../../ui/client/record-runtime.tsx'
 import type { PaymentTermAccess } from './payment-term-picker.ts'
+import type { OrderPayments } from '../order-payments/types.ts'
 
 export type Row = Record<string, unknown>
 
@@ -47,6 +48,9 @@ export type SaleOrderModalData = {
   choices: Record<string, Row[]>
   lang: 'vi' | 'en'
   draftId: string
+  orderPayments?: OrderPayments | null
+  orderPaymentsError?: boolean
+  paymentDate?: string
   benefits?: {
     applied: Row[]
     available: Row[]

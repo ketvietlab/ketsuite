@@ -165,7 +165,6 @@ test('CRM import previews without records, then commits one durable receipt per 
   assert.equal((await call('crm.import.rows', { id: batch.id })).total, 4)
   const rows = (await call('crm.import.rows', { id: batch.id })).rows as Row[]
   const detail = await call('crm.case.get', { id: rows[0].caseId })
-  assert.equal(detail.contactConsent, false)
   assert.ok((detail.tags as Row[]).some((tag) => tag.name === 'Trị mụn'))
   assert.equal((detail.activities as Row[]).length, 1)
   assert.equal(

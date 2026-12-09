@@ -22,7 +22,6 @@ export const orderMessages: Record<'vi' | 'en', Record<string, Message>> = {
     'error.quotationExpired': 'Báo giá đã hết hạn. Sửa hạn và gửi lại.',
     'error.recipientInvalid': 'Người nhận không đúng: cần email, hoặc số điện thoại 8–15 chữ số cho Zalo.',
     'error.messageTooLong': 'Lời nhắn tối đa 2.000 ký tự.',
-    'error.consentRequired': 'Khách chưa đồng ý nhận liên hệ; không gửi báo giá qua kênh này.',
   },
   en: {
     'error.copyConflict': 'This copy identifier belongs to another operation.',
@@ -45,7 +44,5 @@ export const orderMessages: Record<'vi' | 'en', Record<string, Message>> = {
     'error.quotationExpired': 'The quotation has expired. Change its validity and send it again.',
     'error.recipientInvalid': 'Enter an email address, or a phone number of 8 to 15 digits for Zalo.',
     'error.messageTooLong': 'The message can be up to 2,000 characters.',
-    'error.consentRequired':
-      'The customer has not agreed to be contacted; the quotation is not sent on this channel.',
   },
 }

@@ -222,7 +222,7 @@ test('CRM import scans hostile workbook XML in linear time', async () => {
     )
   assert.ok(performance.now() - started < 5000, 'unterminated tags must not rescan the rest of the part')
 })
-test('CRM import mapping normalizes contacts and tags while preserving consent absence', () => {
+test('CRM import mapping normalizes contacts and tags', () => {
   const rules = defaultImportRules(),
     mapping = guessImportMapping(['full_name', 'phone_number', 'email', 'Quan tâm'])
   const valid = mapImportRow(
@@ -235,7 +235,6 @@ test('CRM import mapping normalizes contacts and tags while preserving consent a
   assert.equal(valid.value.recordTags.length, 3)
   assert.deepEqual(valid.issues, [])
   assert.equal(importNameKey('  TRI   MỤN  '), importNameKey('Trị mụn'))
-  assert.equal('contactConsent' in valid.value, false)
   assert.deepEqual(mapImportRow(['', 'invalid', 'bad-email'], ['name', 'phone', 'email'], rules).issues, [
     'name',
     'phone',

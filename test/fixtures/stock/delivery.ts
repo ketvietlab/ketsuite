@@ -29,7 +29,6 @@ export async function seed(
     kind: 'company',
     name: 'Buyer',
     phone: '0901234567',
-    contactConsent: true,
   })
   await r.save('partner.saveAddress', {
     id: 'buyer-delivery',
