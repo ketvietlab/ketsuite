@@ -101,9 +101,9 @@
   "dependencies": {
     "@ketvietlab/flow-client": "0.1.45",
     "@ketvietlab/flow-ui": "0.1.45",
-    "faifo-design": "0.5.3",
-    "@ketvietlab/ketjs": "1.0.0-rc.1",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.1",
+    "faifo-design": "0.5.4",
+    "@ketvietlab/ketjs": "1.0.0-rc.2",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
     "@ketvietlab/website-client": "0.1.45",
     "chart.js": "4.5.1",
     "ioredis": "^6.0.0",

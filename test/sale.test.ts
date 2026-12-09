@@ -836,7 +836,7 @@ test('sale: a printed order carries the terms a customer reads', async () => {
     assert.equal(line.uomName, 'Unit')
     assert.equal(String(line.discount), '10')
 
-    // A pro-forma is only offered once the order is out of draft.
+    // A proforma estimate is only offered once the order is out of draft.
     assert.equal((await call('sale.getProformaReport', { id: 'so' }, adapter)).value, null)
     await call('sale.confirmOrder', { id: 'so' }, adapter)
     assert.equal(((await call('sale.getProformaReport', { id: 'so' }, adapter)).value as Row).id, 'so')

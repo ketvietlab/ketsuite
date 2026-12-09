@@ -34,7 +34,7 @@ This contract covers the seller's native record and backend. Customer selection 
 signing/payment and document-preview parity are separate unfinished acceptance work.
 No customer signing/payment capability is implied by the optional flag.
 
-Customer-facing quotation, sales-order and pro-forma templates sort by sequence/ID.
+Customer-facing quotation, sales-order and proforma templates sort by sequence/ID.
 They compose section/note text across the content width and group commercial rows
 into six-column tables. The Optional suffix is translated at render time and never
 changes the saved name. A single repeatable table header avoids accumulating one

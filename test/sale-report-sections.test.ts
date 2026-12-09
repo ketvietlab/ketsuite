@@ -101,7 +101,7 @@ test('D25 reports preserve sequence, optional tags and escaped structural text w
   }
 })
 
-test('D25 confirmed sales orders and pro-formas retain optional zero rows and the same section layout', async (t) => {
+test('D25 confirmed sales orders and proforma estimates retain optional zero rows and the same section layout', async (t) => {
   const r = await seeded(t)
   await r.save('sale.confirmOrder', { id: 'order' })
   for (const [fn, report] of [

@@ -38,17 +38,18 @@ test('the Print column of the quotation list opens the quotation PDF', async ({ 
   await opensPdf(page, 'quote-print', print)
 })
 
-test('the Print group of a quotation offers the quotation, and of a cancelled order the same', async ({
+test('the Print menu of a quotation offers the quotation, and of a cancelled order the same', async ({
   page,
 }) => {
   await signIn(page, 'admin', '/admin/sales/quotations/quote-print')
   for (const id of ['quote-print', 'quote-print-cancelled']) {
     await page.goto(`/admin/sales/quotations/${id}`)
     await settled(page)
-    const quotation = page.getByRole('group', { name: 'In', exact: true }).getByRole('link')
+    await page.getByRole('button', { name: 'In', exact: true }).click()
+    const quotation = page.locator('a[href^="/reports/sale."]')
     await expect(quotation).toHaveCount(1)
     await expect(quotation).toBeVisible()
-    await expect(quotation).toHaveText('BÁO GIÁ')
+    await expect(quotation).toHaveText('Báo giá')
     await opensPdf(page, id, quotation)
   }
 })
@@ -62,5 +63,4 @@ test('a sales representative without the print grant sees no Print command', asy
   await settled(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.locator('a[href*="/reports/sale."]')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'BÁO GIÁ', exact: true })).toHaveCount(0)
 })

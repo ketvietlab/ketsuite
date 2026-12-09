@@ -55,9 +55,9 @@
     }
   },
   "dependencies": {
-    "faifo-design": "0.5.3",
-    "@ketvietlab/ketjs": "1.0.0-rc.1",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.1"
+    "faifo-design": "0.5.4",
+    "@ketvietlab/ketjs": "1.0.0-rc.2",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

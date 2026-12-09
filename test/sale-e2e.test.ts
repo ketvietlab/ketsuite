@@ -452,7 +452,7 @@ test('sale-e2e: the print group is translated and reaches the lists', async (t) 
   // in four backends while the document names beside it were translated.
   const detail = await contextOf(e2e, 'so-print')
   // Named the way the document heads itself, translated, never a message key.
-  assert.deepEqual(detail.reports, [{ label: 'BÁO GIÁ', href: '/reports/sale.quotation/so-print?lang=vi' }])
+  assert.deepEqual(detail.reports, [{ label: 'Báo giá', href: '/reports/sale.quotation/so-print?lang=vi' }])
 
   // Printing meant opening each record first.
   assert.match(
@@ -460,7 +460,7 @@ test('sale-e2e: the print group is translated and reaches the lists', async (t) 
     /"printHref": "\/reports\/sale\.quotation\/so-print/,
   )
 
-  // A confirmed order offers the pro-forma beside its own document, and the
+  // A confirmed order offers the proforma estimate beside its own document, and the
   // orders list prints too.
   await call('sale.confirmOrder', { id: 'so-print' })
   const order = await contextOf(e2e, 'so-print', 'en')

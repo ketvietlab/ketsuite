@@ -46,12 +46,18 @@ export const field = (
   disabled: c.busy || props.disabled,
 })
 
-export const action = (c: Context, command: string, label: string, primary = false) => (
+export const action = (
+  c: Context,
+  command: string,
+  label: string,
+  primary = false,
+  variant: 'secondary' | 'destructive' = 'secondary',
+) => (
   <RecordActionForm kind={c.kind} command={command}>
     <Button
       type="submit"
       label={t(c, `action.${label}`)}
-      variant={primary ? 'primary' : 'secondary'}
+      variant={primary ? 'primary' : variant}
       disabled={c.busy}
     />
   </RecordActionForm>

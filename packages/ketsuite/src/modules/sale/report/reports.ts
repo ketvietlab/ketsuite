@@ -6,15 +6,15 @@ import { ours } from '../shared/scope.ts'
 /**
  * The printed face of an order.
  *
- * Quotation, sales order and pro-forma are one layout under three titles, so
+ * Quotation, sales order and proforma estimate are one layout under three titles, so
  * the three cannot drift apart in the details a customer reads first: how long
  * the price holds, what the reference is, which unit a quantity is counted in,
  * and how the customer is expected to pay.
  */
-const template = (title: string) => `<report paper="A4" margin="42">
+const template = (title: string, note?: string) => `<report paper="A4" margin="42">
   <header><row gap="6"><text size="10" weight="bold" tone="accent">{{ company.name }}</text><text size="8" weight="semibold" tone="muted" align="right">KETSUITE · SALES</text></row></header>
   <text size="9" weight="semibold" tone="accent" gap="12">{{ '${title}' | _ }}</text>
-  <text size="24" weight="bold" gap="14">{{ name }}</text>
+  ${note ? `<text size="8" tone="muted" gap="4">{{ '${note}' | _ }}</text>\n  ` : ''}<text size="24" weight="bold" gap="14">{{ name }}</text>
   <row gap="6"><text size="9" weight="semibold">{{ 'sale.report.number' | _ }} · {{ name }}</text><text size="9" tone="muted" align="right">{{ 'sale.report.date' | _ }} · {{ dateOrder | date }}</text></row>
   <row gap="12">{% if validityDate %}<text size="9" tone="muted">{{ 'sale.report.validity' | _ }} · {{ validityDate | date }}</text>{% endif %}{% if clientOrderRef %}<text size="9" tone="muted" align="right">{{ 'sale.report.reference' | _ }} · {{ clientOrderRef }}</text>{% endif %}</row>
   <text size="8" weight="semibold" tone="muted" gap="3">{{ 'sale.report.customer' | _ }}</text>
@@ -227,7 +227,7 @@ export const reportFunctions: Record<string, FnSpec> = {
     effects,
     handler: (ctx, args) => data(ctx, args.id, ['sale']),
   }),
-  // A pro-forma is how an order asks to be paid before there is an invoice to
+  // A proforma estimate is how an order asks to be paid before there is an invoice to
   // pay against. It is not an accounting document and never posts.
   getProformaReport: defineFn({
     input: { id: 'id' },
@@ -256,7 +256,7 @@ export const reports: Record<string, ReportDef> = {
     title: 'sale.report.proforma',
     target: 'sale.Order',
     source: 'sale.getProformaReport',
-    template: template('sale.report.proforma'),
+    template: template('sale.report.proforma', 'sale.report.proformaNote'),
     filename: 'proforma-invoice',
   },
 }
