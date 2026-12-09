@@ -59,9 +59,20 @@ test('a seller invoices part of an order and posting applies its deposit', async
   expect((order.lines as Row[])[0]).toMatchObject({ qtyInvoiced: '1', qtyToInvoice: '1' })
   expect(order.deposits).toMatchObject([{ id: depositId, unapplied: '300000' }])
 
+  const id = String(invoice!.id)
+  const invoicePath = `/admin/sales/invoices/${encodeURIComponent(id)}`
+  await page.goto(path)
+  const invoiceLinks = page.locator(`a[href^="${invoicePath}?"]`)
+  await expect(invoiceLinks).toHaveCount(2)
+  await invoiceLinks.first().click()
+  await expect(page).toHaveURL((url) => url.pathname === invoicePath)
+  await expect(page.getByRole('cell', { name: 'Dịch vụ theo đơn' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Mở bên Kế toán' })).toHaveCount(0)
+  await page.getByRole('link', { name: /^Thanh toán/ }).click()
+  await expect(page.getByText('Chưa có khoản thu áp vào hoá đơn này', { exact: true })).toBeVisible()
+
   await page.context().clearCookies()
   await signIn(page, 'role-accountant', path)
-  const id = invoice!.id
   const draft = await call(page, 'account.getMove', { id })
   expect(draft.journalId).toBe('jr-sales')
   expect(draft.lines).toEqual(
@@ -79,4 +90,8 @@ test('a seller invoices part of an order and posting applies its deposit', async
   expect((await call(page, 'sale.getOrder', { id: orderId })).deposits).toMatchObject([
     { id: depositId, unapplied: '0' },
   ])
+
+  await page.context().clearCookies()
+  await signIn(page, 'role-sales-representative', `${invoicePath}?section=payments`)
+  await expect(page.getByRole('cell', { name: /300[.\s]000/ })).toBeVisible()
 })

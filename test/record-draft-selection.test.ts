@@ -101,10 +101,26 @@ test('a record read again drops baselines no capture holds, so a saved field is 
 
 test('every read of a record settles its baselines in the same batch as the new data', () => {
   const runtime = readFileSync('packages/ketsuite/src/ui/client/record-runtime.tsx', 'utf8')
+  // `adopt` hands the read to `adoptRecordContext`, which owns the batch: the new envelope and the settled
+  // baselines land together.
   const adopt = runtime.slice(runtime.indexOf('const adopt = '), runtime.indexOf('const load = async'))
-  assert.match(adopt, /batch\(\(\) => \{\s*envelope\.set\(next\)/u)
-  assert.match(adopt, /recordDrafts\.set\(settleRecordDraftBaselines\(recordDrafts\(\)\)\)/u)
-  assert.match(adopt, /dialogDrafts\.set\(settleRecordDraftBaselines\(dialogDrafts\(\)\)\)/u)
+  assert.match(
+    adopt,
+    /adoptRecordContext\(\{ envelope, recordDrafts, dialogDrafts \}, next, consumeDrafts\)/u,
+  )
+  const adoption = runtime.slice(
+    runtime.indexOf('export const adoptRecordContext'),
+    runtime.indexOf('const UPLOAD_PARTS'),
+  )
+  assert.match(adoption, /batch\(\(\) => \{[\s\S]*state\.envelope\.set\(next\)/u)
+  assert.match(
+    adoption,
+    /state\.recordDrafts\.set\(settleRecordDraftBaselines\(state\.recordDrafts\.peek\(\)\)\)/u,
+  )
+  assert.match(
+    adoption,
+    /state\.dialogDrafts\.set\(settleRecordDraftBaselines\(state\.dialogDrafts\.peek\(\)\)\)/u,
+  )
   const load = runtime.slice(runtime.indexOf('const load = async'), runtime.indexOf('const layers = '))
   assert.doesNotMatch(load, /envelope\.set\(/u, 'load replaces the record only through adopt')
   assert.equal(load.match(/adopt\(/gu)?.length, 2, 'the cached and the fresh read both adopt')

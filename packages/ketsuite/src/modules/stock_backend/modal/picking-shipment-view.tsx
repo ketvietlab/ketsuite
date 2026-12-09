@@ -220,7 +220,7 @@ function shipmentForm(c: Context, draft: ShipmentDraft) {
                   <Stack
                     items={[
                       <FormGrid
-                        columns={3}
+                        columns={4}
                         items={[
                           <Field
                             {...field(c, 'weight', 'shipment.weight', {
@@ -255,6 +255,7 @@ function shipmentForm(c: Context, draft: ShipmentDraft) {
                         {t(c, `shipment.codModeHelp.${now.carrier.codMode}`)}
                       </Text>,
                       <DescriptionList
+                        columns="auto"
                         items={[
                           {
                             id: 'shipping',

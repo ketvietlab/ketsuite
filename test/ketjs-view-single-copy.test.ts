@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
 
-const read = (path: string) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
+// The suite runs from .build/test, where no package.json sits beside the compiled file; the
+// workspace root is the working directory of every run.
+const read = (path: string) => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'))
 
 // faifo-design pins its own ketjs-view. A second copy splits TemplateResult into two
 // unrelated types and the build fails, so the install must carry exactly one copy.

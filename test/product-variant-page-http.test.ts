@@ -75,6 +75,7 @@ test('the variant context offers pictures only to who may see them, and only the
     images: [{ mediaId: 'm:variant-front', attachmentId: 'variant-front', alt: 'Front', primary: true }],
     adds: false,
     removes: false,
+    reorders: false,
   })
 
   // Adding takes both storing the file and attaching it; removing is its own grant.
@@ -85,6 +86,7 @@ test('the variant context offers pictures only to who may see them, and only the
     'product_media.attachMedia',
   ])
   assert.deepEqual([(adder.media as Row).adds, (adder.media as Row).removes], [true, false])
+  assert.equal((adder.media as Row).reorders, false)
   // Either alone is not enough: the file has nowhere to go, or nothing to attach it.
   for (const [id, one] of [
     ['variant-store-only', 'storage.createAttachment'],

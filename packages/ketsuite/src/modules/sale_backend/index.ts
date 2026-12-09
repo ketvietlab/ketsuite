@@ -4,6 +4,7 @@ import { collectionsGroup } from './screens/collections/register.ts'
 import { configurationGroup } from './configuration/register.ts'
 import { customersGroup } from './screens/customers/register.ts'
 import { composeGroups } from './group.ts'
+import { invoiceGroup } from './screens/invoice/register.ts'
 import { orderGroup } from './screens/order/register.ts'
 import { analysisGroup } from './screens/analysis/register.ts'
 import { overviewGroup } from './screens/overview/register.ts'
@@ -28,6 +29,7 @@ const sale = composeGroups([
   quotationsGroup,
   ordersListGroup,
   orderGroup,
+  invoiceGroup,
   analysisGroup,
   periodGroup,
   customersGroup,

@@ -166,23 +166,21 @@ test('D7 the accountant who raises the invoice is the name the seller reads on t
   assert.deepEqual([locked!.actor, locked!.action, locked!.detail], ['Hệ thống', 'Khoá đơn', '—'])
   assert.deepEqual(
     [latest!.actor, latest!.action, latest!.detail, latest!.detailHref],
-    ['Nguyễn Hải Yến', 'Tạo hoá đơn', 'inv-1', null],
+    // The seller may read the invoice on its Sales screen, so the entry links there.
+    ['Nguyễn Hải Yến', 'Tạo hoá đơn', 'inv-1', '/admin/sales/invoices/inv-1?lang=vi'],
   )
   assert.match(String(latest!.when), /\d/)
   assert.deepEqual(
     ((await read('en')).history as Row[]).map((row) => row.action),
     ['Locked order', 'Created invoice', 'Confirmed order', 'Added line', 'Created quotation'],
   )
-  // The accountant opens the invoice from the history.
+  // The accountant opens the same Sales invoice screen from the history.
   const books = (
     (await (await accountant.get('/admin/sales/record/order/context?lang=vi')).json()) as {
       data: Row
     }
   ).data
-  assert.match(
-    String((books.history as Row[])[1]!.detailHref),
-    /^\/admin\/accounting\/customer-invoices\/inv-1\?/,
-  )
+  assert.match(String((books.history as Row[])[1]!.detailHref), /^\/admin\/sales\/invoices\/inv-1\?/)
 })
 
 test('D7 every Commerce function that writes an order records its history, but for the listed ones', async (t) => {

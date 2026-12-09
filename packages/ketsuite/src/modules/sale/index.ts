@@ -14,7 +14,7 @@ import { withOrderHistory } from './order/order-history.ts'
 export default defineModule({
   name: 'sale',
   version: '0.1.2',
-  optional: ['storage'],
+  optional: ['storage', 'mail_transport'],
   depends: ['company', 'partner', 'user', 'product', 'uom', 'pricing', 'stock', 'account'],
   title: 'Bán hàng',
   summary: 'Báo giá, đơn bán, giao hàng và hoá đơn khách hàng.',

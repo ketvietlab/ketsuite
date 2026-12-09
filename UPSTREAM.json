@@ -1,8 +1,8 @@
 {
   "sourceRepository": "https://github.com/ketvietlab/ketviet",
   "sourcePath": "faifosuite",
-  "sourceCommit": "0f8fbb7827357e3282a91b956b549734fd7a26df",
-  "sourceTree": "a1f3fe1291b5f75c275c8b11b6899d0c680620d9",
+  "sourceCommit": "c344566979c29c9b340f45cd4fb58332a218f160",
+  "sourceTree": "9cd2f440b62f62deb7a48b1e4a8666cbc13eaca6",
   "excludedPrefixes": [".claude/", ".codex/"],
   "version": "0.1.45"
 }
