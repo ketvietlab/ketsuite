@@ -24,8 +24,8 @@ install the design system or carry a custom bundler.
 
 ## Két implementation
 
-`@ketvietlab/design-system/atlas/profile.json` is one adapter. Its companion JSON Schema is exported as
-`@ketvietlab/design-system/atlas/adapter.schema.json`. The `ket-design-system-atlas` command:
+`faifo-design/atlas/profile.json` is one adapter. Its companion JSON Schema is exported as
+`faifo-design/atlas/adapter.schema.json`. The `faifo-design-atlas` command:
 
 1. recursively inlines the public CSS imports;
 2. server-renders canonical list, record, workspace, shell, surface, section and metric templates;

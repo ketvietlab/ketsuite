@@ -64,11 +64,11 @@ test('stock warehouses list: keeps columns and search in the ListPage hierarchy'
     ),
   )
 
-  assert.match(html, /data-ui="ket-table"/)
+  assert.match(html, /data-ui="faifo-table"/)
   assert.match(html, /data-col="locationCount"[\s\S]*?12/)
   assert.match(html, /data-col="transferCount"[\s\S]*?37/)
 
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
+  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="faifo-table"'))
   assert.equal(html.match(/data-ui="list-page-title"/g)?.length, 1)
   assert.doesNotMatch(html, /data-ui="topbar"/)
   assert.match(

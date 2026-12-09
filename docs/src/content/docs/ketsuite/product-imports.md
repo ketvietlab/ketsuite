@@ -26,6 +26,29 @@ configuration and its combinations. Descriptive attributes keep the same SKU. Va
 own sales price and cost apply to the exact combination. A product-only row does not need attributes.
 Blank cells retain existing values. Combos and inventory quantities are outside this command.
 
+## Tax for organisations
+
+The **Thuế khi bán cho tổ chức** / **Tax for organisations** column (aliases `thue to chuc`,
+`organisation tax`, `organization tax`) sets `account.ProductTax.organisationTaxId`: the sales tax a
+customer marked as an organisation (`partner.CompanyTerms.buyerTaxKind`) is charged instead of the
+product's VAT (see [Accounting](./accounting.md) and `account/buyer-tax.ts`). It resolves like VAT, by
+name, code or rate among active sales taxes of the active company, for new and existing products alike;
+the first nonblank cell of a product's rows wins. A blank cell keeps the held value; clearing belongs to
+the product page and to bulk edit.
+
+The column is accounting's field, as on the product page: changing it requires `account.setProductTax`
+besides `product.importProducts`, and a row that would change it without that grant is refused as
+`permission` on this column. `product.saveRecord` applies the rules of `account.setProductTax`: the tax
+for organisations must differ from the product's sales tax (the VAT column; `organisationTaxSame`) and a
+product without one cannot take a tax for organisations (`organisationTaxNeedsTax`). Either refusal names the row and this column in Vietnamese
+and English and rolls the whole import back. An unchanged value is not written and does not count the
+product as changed.
+
+Each `product.ImportItem` keeps `changes`: one `{ field: 'organisationTaxId', before, after }` entry,
+each side `{ id, name }` or null, when the import changed that product's tax for organisations. The
+`NHAP/…` receipt shows it as old → new under the product. The import-compatible download includes the
+column, filled with the held tax's name, so an unchanged download reimports without changes.
+
 Both `159.000` and `159,000` mean 159000. Money is parsed as decimal text, without floating-point
 rounding. Exported three-digit fractions include a trailing zero to prevent thousands interpretation.
 Spreadsheet formula prefixes are escaped reversibly; literal apostrophes and quoted multiline cells
@@ -39,7 +62,8 @@ managers may import. The command uses the same domain writers as `product.saveRe
 accept an explicit `inTransaction` option where necessary; the importing caller owns rollback. Changed
 stock and accounting fields retain their existing per-field grants and physical-stock guards.
 
-`product.saveRecord.taxId` assigns an existing sales tax under the general product-edit grant. It reuses
+`product.saveRecord.taxId` assigns an existing sales tax under the general product-edit grant
+(`organisationTaxId` needs `account.setProductTax`, above). It reuses
 the accounting tax-assignment validator and does not grant tax creation or accounting administration.
 Tax, barcode, cost and attribute changes invalidate an open product revision. Unchanged products/SKUs
 are not saved or counted; their revisions and timestamps remain unchanged. Even a no-op request creates

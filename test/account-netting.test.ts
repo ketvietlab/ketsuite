@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  defineFn,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { account, address, company, partner, product, uom } from '@ketvietlab/ketsuite'
 
@@ -33,7 +25,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   // Buys from the company and sells to it: the only partner a netting can name.
   await call('partner.savePartner', { id: 'both', kind: 'company', name: 'Both ways' }, adapter)

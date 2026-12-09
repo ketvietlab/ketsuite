@@ -1,5 +1,15 @@
 import type { Locator } from '@playwright/test'
-import { DESKTOP, expect, listReady, productRow, recordReady, settled, signIn, test } from './support.js'
+import {
+  DESKTOP,
+  expect,
+  listReady,
+  post,
+  productRow,
+  recordReady,
+  settled,
+  signIn,
+  test,
+} from './support.js'
 
 test.use({ viewport: DESKTOP, locale: 'vi-VN' })
 
@@ -62,9 +72,18 @@ test('who may see product images sees them, on the list and on the product', asy
     .toEqual([['/admin/product/images/serum-front-file', true]])
   await page.goto('/admin/product/templates/serum')
   await recordReady(page, 'Serum B5 phục hồi 30ml')
-  const gallery = page.getByRole('group', { name: 'Hình ảnh' })
-  await expect(gallery.getByRole('figure')).toHaveCount(2)
-  await expect.poll(async () => (await pictures(gallery)).every(([, loaded]) => loaded)).toBe(true)
+  // The pictures are a grid; each saved one is a tile that opens in the viewer.
+  const gallery = page.getByRole('group', { name: 'Ảnh sản phẩm' })
+  await expect(
+    gallery.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Xem / }) }),
+  ).toHaveCount(2)
+  // The grid keeps an empty picture for its viewer; the two saved pictures are the ones with an address.
+  await expect
+    .poll(async () => (await pictures(gallery)).filter(([src]) => src !== null))
+    .toEqual([
+      ['/admin/product/images/serum-front-file?size=thumb', true],
+      ['/admin/product/images/serum-box-file?size=thumb', true],
+    ])
 })
 
 test('who may not see product images is shown none, not a broken picture for each', async ({ page }) => {
@@ -77,6 +96,7 @@ test('who may not see product images is shown none, not a broken picture for eac
   await recordReady(page, 'Serum B5 phục hồi 30ml')
   await settled(page)
   await expect(page.getByRole('heading', { level: 2, name: 'Hình ảnh', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Ảnh sản phẩm' })).toHaveCount(0)
   await expect(page.locator('main img')).toHaveCount(0)
 })
 
@@ -92,12 +112,43 @@ test('the inbox and activity counts are for who may read them', async ({ page })
   await expect(page.locator('[data-ui="activity-indicator"]')).toHaveCount(0)
 })
 
-test('the server refuses a change from who may only view, whatever the screen shows', async ({ page }) => {
-  await signIn(page, 'viewer', '/admin/product/templates/serum')
-  const answer = await page.request.post('/_ket/fn/product.archiveTemplate', {
-    data: { id: 'serum', active: false, confirmed: true, expectedRevisionId: 'initial' },
-  })
-  expect(answer.status()).toBe(403)
+test('the server refuses a change from who may only view, whatever the screen shows', async ({
+  page,
+  ui,
+}) => {
+  ui.allow(/^403 POST \/_ket\/fn\/product\.archiveTemplate$/u, 'the viewer is refused on purpose')
+  const PRODUCT = '/admin/product/templates/toner-access'
+  const read = async () => {
+    const answer = await post(page, '/_ket/fn/product.getTemplate', { id: 'toner-access' })
+    expect(answer.status).toBe(200)
+    return (answer.body as { value?: { revisionId: string; active: boolean } }).value!
+  }
+  const archive = async (active: boolean) =>
+    post(page, '/_ket/fn/product.archiveTemplate', {
+      id: 'toner-access',
+      active,
+      confirmed: true,
+      expectedRevisionId: (await read()).revisionId,
+      ...(active ? {} : { reason: 'Kiểm tra quyền' }),
+    })
+  const done = (answer: { status: number; body: unknown }) => {
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200)
+    expect((answer.body as { value?: { ok?: boolean } }).value?.ok).not.toBe(false)
+  }
+  // Who may only view reads the product, but the same call that archives it is refused.
+  await signIn(page, 'viewer', PRODUCT)
+  expect((await archive(false)).status).toBe(403)
+  expect((await read()).active).toBe(true)
+  // The refusal is about the role, not the call: the administrator's same call archives it, then restores it.
+  await page.context().clearCookies()
+  await signIn(page, 'admin', PRODUCT)
+  try {
+    done(await archive(false))
+    expect((await read()).active).toBe(false)
+  } finally {
+    done(await archive(true))
+  }
+  expect((await read()).active).toBe(true)
 })
 
 test('who has no part in the catalogue is told so, not shown an empty list', async ({ page, ui }) => {

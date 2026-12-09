@@ -8,19 +8,20 @@ import {
   DescriptionList,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps, RelationSelectConfig } from '@ketvietlab/design-system'
-import { createRecordPage, recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
+} from 'faifo-design'
+import type { FieldProps, RelationSelectConfig } from 'faifo-design'
+import { createRecordPage, recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import {
   RecordCloseTrigger,
   RecordDialogTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordDialogHref,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
+import { formatMoney } from '../../../ui/money-format.ts'
 
 type Row = Record<string, unknown>
 export type PricelistData = {
@@ -36,7 +37,7 @@ export type PricelistData = {
   timezone: string
   choices: Record<string, Row[]>
 }
-type Context = RecordModalContext<PricelistData>
+type Context = RecordContext<PricelistData>
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, key: string) => c.t(`pricing_backend.${key}`)
 const selectedRule = (c: Context) => c.data.items.find((item) => item.id === c.dialog?.params.id) ?? {}
@@ -132,15 +133,11 @@ const amountFields = [
   'priceMinMargin',
   'priceMaxMargin',
 ]
-/** A rule's amount in the pricelist's currency; the decimal string stays exact (Intl takes it as is). */
+/** A rule's amount in the pricelist's currency; the decimal string stays exact (`formatMoney` takes it as is). */
 const money = (c: Context, value: unknown): string => {
   const amount = String(value ?? '')
   if (!/^-?\d+(\.\d+)?$/u.test(amount)) return amount || '—'
-  const format = new Intl.NumberFormat(c.data.lang === 'vi' ? 'vi-VN' : 'en-US', {
-    style: 'currency',
-    currency: String(c.data.record.currency || 'VND'),
-  }).format as unknown as (amount: string) => string
-  return format(amount)
+  return formatMoney({ locale: c.data.lang }, amount, c.data.record.currency)
 }
 const ruleForm = (c: Context) => {
   const item = selectedRule(c)
@@ -155,7 +152,7 @@ const ruleForm = (c: Context) => {
   const remote = (fn: string, labelField = 'name') =>
     c.data.can[fn] ? { listFunction: fn, searchInDropdown: true, labelField } : undefined
   return (
-    <RecordModalForm
+    <RecordFieldForm
       id="pricing-rule-form"
       kind={c.kind}
       command="saveItem"
@@ -241,7 +238,7 @@ const ruleForm = (c: Context) => {
 }
 const settings = (c: Context) =>
   c.data.save ? (
-    <RecordModalForm
+    <RecordFieldForm
       id="pricing-settings-form"
       kind={c.kind}
       command="save"
@@ -302,10 +299,10 @@ const targetName = (c: Context, row: Row) => {
   const found = c.data.choices[group!]?.find((entry) => entry.id === row[key!])
   return found ? String(found.displayName ?? found.name) : String(row[key!] ?? '—')
 }
-export const pricelistDefinition: RecordModalDefinition<PricelistData> = {
+export const pricelistDefinition: RecordDefinition<PricelistData> = {
   kind: 'pricing.pricelist',
   size: 'large',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   resetRelationsOnChange: {
     appliedOn: ['productId', 'templateId', 'categoryId', 'uomId'],
     productId: ['uomId'],

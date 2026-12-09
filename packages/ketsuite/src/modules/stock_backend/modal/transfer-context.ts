@@ -4,9 +4,8 @@ import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
 import { receiptLandedCosts } from './landed-cost-receipt.ts'
 import { pickingShipment } from './picking-shipment.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
-import { mayFor } from '../../../ui/fill-needs.ts'
-import { recordIslandsFor } from '../../product/product-record-tabs.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
+import { mayFor, recordIslandsFor } from '../../../ui/fill-needs.ts'
 import { localizeGeneratedRecords } from '../generated-names.ts'
 import { formatDateTime } from '../../../ui/format.ts'
 import { timezoneOf } from '../../backend/screen.ts'
@@ -44,6 +43,7 @@ export const transferContext =
           'revaluePicking',
           'createReturn',
           'saveScrap',
+          'allocateReceipt',
         ].map(async (name) => [name, await ctx.allows(`stock.${name}`, url, req)]),
       ),
     )
@@ -52,8 +52,8 @@ export const transferContext =
       lookup('stock.listPickingTypes'),
       lookup('stock.listLocations'),
       permissions.addMove ? lookup('stock.listStorableProducts') : [],
-      permissions.addMove ? lookup('uom.listUnits') : [],
-      permissions.saveMoveLine || permissions.savePickingLines ? lookup('stock.listLots') : [],
+      lookup('uom.listUnits'),
+      lookup('stock.listLots'),
       lookup('stock.listWarehouses'),
     ])
     // The warehouse's generated operation types and locations read in the page's language, as on the list.
@@ -92,6 +92,11 @@ export const transferContext =
             req,
             null,
           )
+        : null
+    // K61: a receipt lists the operations it may allocate to, or, done, what it held for them.
+    const allocation =
+      !creating && record.pickingTypeCode === 'incoming'
+        ? await optionalRead<Row | null>(ctx, 'stock.getReceiptAllocation', { id: params.id }, url, req, null)
         : null
     // K64: a completed receipt takes landed costs and lists those on it.
     const landedCosts =
@@ -143,6 +148,23 @@ export const transferContext =
             href: `/admin/stock/transfers/${encodeURIComponent(String(row.id))}?${new URLSearchParams([...url.searchParams].filter(([key]) => ['lang', 'company', 'branch'].includes(key)))}`,
           }
         : null
+    // The lot page itself requires listLots. optionalRead above returns only visible lots,
+    // including for a read-only transfer viewer; a draft name is not a lot identifier.
+    const visibleLotIds = new Set(lots.map((lot) => String(lot.id)))
+    const lotLinks = Object.fromEntries(
+      ((record.moves as Row[] | undefined) ?? []).flatMap((move) =>
+        ((move.lines as Row[] | undefined) ?? []).flatMap((line) =>
+          line.lotId && visibleLotIds.has(String(line.lotId))
+            ? [
+                [
+                  String(line.lotId),
+                  `/admin/stock/lots/${encodeURIComponent(String(line.lotId))}?${new URLSearchParams([...url.searchParams].filter(([key]) => ['lang', 'company', 'branch'].includes(key)))}`,
+                ],
+              ]
+            : [],
+        ),
+      ),
+    )
     const related = record.related as Row | undefined
     // The page's rail and print-outs: what the server page placed through joints and its header,
     // which a client-rendered record cannot render, so the context names them.
@@ -188,6 +210,7 @@ export const transferContext =
             ])}`
           : null,
         landedCosts,
+        allocation,
         shipment,
         related: related
           ? {
@@ -198,6 +221,7 @@ export const transferContext =
             }
           : null,
         permissions,
+        lotLinks,
         valuation: valuation
           ? {
               ...valuation,
@@ -231,7 +255,7 @@ export const transferContext =
               key.startsWith('backend.relation.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

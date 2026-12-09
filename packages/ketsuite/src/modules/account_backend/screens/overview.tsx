@@ -33,9 +33,9 @@ import {
   shell,
   stack,
   Surface,
-  Tabs,
+  TimeframeFilter,
 } from '../../../ui/index.ts'
-import type { ChartBar, ChartKey, DatePickerField, Frame, Tab } from '../../../ui/index.ts'
+import type { ChartBar, ChartKey, DatePickerField, Frame, TimeframeOption } from '../../../ui/index.ts'
 import { moneyMinor, roundedQuotient, scaleOf } from '../../account/money.ts'
 import { PERIOD_PRESETS } from '../overview.ts'
 
@@ -52,6 +52,7 @@ export type AccountingOverviewOptions = {
   preset: string
   /** The years the ledger covers, newest first. */
   years: readonly number[]
+  months?: readonly string[]
   /** Where a named window lives. The name travels, not the dates it resolves to. */
   presetHref: (name: string) => string
   /**
@@ -134,7 +135,7 @@ const ratioText = (_: Translator, value: unknown): string =>
  * a new tab, and works with nothing running in the browser — the same rule the
  * rest of this screen keeps by holding its whole state in the URL.
  */
-const presets = (_: Translator, o: AccountingOverviewOptions): Tab[] =>
+const presets = (_: Translator, o: AccountingOverviewOptions): TimeframeOption[] =>
   PERIOD_PRESETS.map((name) => ({
     id: name,
     label: _(`account_backend.overview.preset.${name}`),
@@ -145,7 +146,7 @@ const presets = (_: Translator, o: AccountingOverviewOptions): Tab[] =>
 /** A year, or the typed range that narrowing one produces. Nothing else takes dates. */
 const refinable = (preset: string): boolean => /^\d{4}$/.test(preset) || preset === 'custom'
 
-const years = (_: Translator, o: AccountingOverviewOptions): Tab[] =>
+const years = (_: Translator, o: AccountingOverviewOptions): TimeframeOption[] =>
   o.years.map((year) => ({
     id: String(year),
     label: String(year),
@@ -323,12 +324,36 @@ export const accountingOverviewScreen = (
               <Surface
                 padding="compact"
                 body={stack([
-                  <Tabs label={_('account_backend.overview.period')} items={presets(_, options)} wrap />,
-                  // A year is offered even when the ledger covers only one:
-                  // 2026 means the whole year, which asks something the
-                  // month in progress does not, and there is no other way
-                  // to ask it in one click.
-                  <Tabs label={_('account_backend.overview.byYear')} items={years(_, options)} wrap />,
+                  <TimeframeFilter
+                    id="accounting-period"
+                    label={_('account_backend.overview.period')}
+                    range={`${options.fields[0].value} → ${options.fields[1].value}`}
+                    options={[
+                      ...presets(_, options),
+                      ...(options.months ?? []).map((month) => ({
+                        id: month,
+                        label: `${month.slice(5)}/${month.slice(0, 4)}`,
+                        detail: _('account_backend.overview.byMonth'),
+                        href: options.presetHref(month),
+                        active: options.preset === month,
+                      })),
+                      ...years(_, options),
+                      ...(![
+                        ...PERIOD_PRESETS,
+                        ...(options.months ?? []),
+                        ...options.years.map(String),
+                      ].includes(options.preset)
+                        ? [
+                            {
+                              id: options.preset,
+                              label: `${options.fields[0].value} → ${options.fields[1].value}`,
+                              href: options.presetHref(options.preset),
+                              active: true,
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />,
                   // The date fields belong to a year and appear with one.
                   //
                   // A relative window is already exact — "the last 30 days"

@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 /** Screen-owned sample copy; the reusable rendering and diagram policy live in the DS. */
 export const demoHelp = (title: string, locale: string) => {
@@ -22,8 +22,8 @@ flowchart TD
   B -->|Yes| C[Prepare delivery]
   B -->|Check details| A
   C --> D[Complete]
-  class C kv-accent
-  class D kv-positive
+  class C faifo-accent
+  class D faifo-positive
 \`\`\`
 
 ## Useful controls
@@ -53,8 +53,8 @@ flowchart TD
   B -->|Có| C[Chuẩn bị giao]
   B -->|Kiểm tra lại| A
   C --> D[Hoàn tất]
-  class C kv-accent
-  class D kv-positive
+  class C faifo-accent
+  class D faifo-positive
 \`\`\`
 
 ## Thao tác thường dùng

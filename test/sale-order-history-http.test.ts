@@ -21,6 +21,8 @@ async function booked(t: TestContext) {
     type: 'bank',
     defaultAccountId: 'bank',
   })
+  await r.save('account.saveDefaults', { receivableAccountId: 'receivable' })
+  await r.save('sale.savePaymentMethod', { method: 'transfer', journalId: 'bank' })
   const events = async (id = 'order') =>
     ((await r.call('sale.listOrderEvents', { id })) as unknown as Row[]).map((row) => [
       row.action,
@@ -54,16 +56,14 @@ test('D7 every order command leaves one event naming who ran it, newest first', 
   await r.save('sale.collectDeposit', {
     id: 'dep-1',
     orderId: 'order',
-    journalId: 'bank',
-    receivableAccountId: 'receivable',
+    method: 'transfer',
     amount: '100',
   })
   // The same receipt again is one deposit and one event.
   await r.save('sale.collectDeposit', {
     id: 'dep-1',
     orderId: 'order',
-    journalId: 'bank',
-    receivableAccountId: 'receivable',
+    method: 'transfer',
     amount: '100',
   })
   // Setting the deposit off changes no order row; it is recorded once all the same.
@@ -166,23 +166,21 @@ test('D7 the accountant who raises the invoice is the name the seller reads on t
   assert.deepEqual([locked!.actor, locked!.action, locked!.detail], ['Hệ thống', 'Khoá đơn', '—'])
   assert.deepEqual(
     [latest!.actor, latest!.action, latest!.detail, latest!.detailHref],
-    ['Nguyễn Hải Yến', 'Tạo hoá đơn', 'inv-1', null],
+    // The seller may read the invoice on its Sales screen, so the entry links there.
+    ['Nguyễn Hải Yến', 'Tạo hoá đơn', 'inv-1', '/admin/sales/invoices/inv-1?lang=vi'],
   )
   assert.match(String(latest!.when), /\d/)
   assert.deepEqual(
     ((await read('en')).history as Row[]).map((row) => row.action),
     ['Locked order', 'Created invoice', 'Confirmed order', 'Added line', 'Created quotation'],
   )
-  // The accountant opens the invoice from the history.
+  // The accountant opens the same Sales invoice screen from the history.
   const books = (
     (await (await accountant.get('/admin/sales/record/order/context?lang=vi')).json()) as {
       data: Row
     }
   ).data
-  assert.match(
-    String((books.history as Row[])[1]!.detailHref),
-    /^\/admin\/accounting\/customer-invoices\/inv-1\?/,
-  )
+  assert.match(String((books.history as Row[])[1]!.detailHref), /^\/admin\/sales\/invoices\/inv-1\?/)
 })
 
 test('D7 every Commerce function that writes an order records its history, but for the listed ones', async (t) => {
@@ -197,8 +195,12 @@ test('D7 every Commerce function that writes an order records its history, but f
   )
   // These change an order as a consequence of a document elsewhere, not as a command on it.
   const consequences = new Set([
+    'account.postMove',
     'account.cancelMove',
     'account.reverseMove',
+    'account.undoBankReconciliation',
+    // A bank line matched to collections links each order it pays as the bank's consequence.
+    'sale.matchCollections',
     'stock.completePicking',
     'stock.validatePicking',
     // K48: handing a parcel over completes its delivery, as completing the delivery would.
@@ -234,7 +236,7 @@ test('D7 a command that runs another order command records once, as the outer on
       insertIfAbsent: async (model: string, row: Row) => void (tables[model] ??= []).push(row),
     },
   }
-  const { withOrderHistory } = await import('../packages/ketsuite/src/modules/sale/order-history.ts')
+  const { withOrderHistory } = await import('../packages/ketsuite/src/modules/sale/order/order-history.ts')
   const inner = withOrderHistory({
     addLine: {
       input: {},

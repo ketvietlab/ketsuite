@@ -389,8 +389,6 @@ export type SaveCaseInput = {
   expectedClosing?: string | null
   forecastCategory?: string | null
   tagIds?: string[]
-  /** Whether the customer agreed to be contacted; unchanged when absent. */
-  contactConsent?: boolean | null
   expectedVersion?: number
   idempotencyKey: string
 }
@@ -465,8 +463,6 @@ export async function saveCase(
       utmSource: input.utmSource?.trim() || null,
       utmMedium: input.utmMedium?.trim() || null,
       utmCampaign: input.utmCampaign?.trim() || null,
-      contactConsent:
-        typeof input.contactConsent === 'boolean' ? input.contactConsent : (existing?.contactConsent ?? null),
       terminalState: stage.terminalState,
       ...stageValues(existing, stage, now()),
       active: true,

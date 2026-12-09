@@ -2,7 +2,7 @@
 // ./list-help-content.ts.
 import { marked } from 'marked'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { LIST_HELP_WORDS } from './list-help-content.ts'
 
 export { accessPolicyListHelp, LIST_HELP_WORDS, roleListHelp, userListHelp } from './list-help-content.ts'

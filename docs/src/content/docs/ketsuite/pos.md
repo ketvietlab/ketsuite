@@ -113,3 +113,7 @@ reconstructing history from the current row state.
 
 The audit timeline is evidence, not the financial ledger. Posted accounting moves, stock movements,
 receipts, payment-provider attempts, and device grants remain authoritative in their owning models.
+
+## Branch collections
+
+[Branch funds](./collections/) can bind a closed register to the branch cash journal. Bound sessions use the shared ledger balance and post cash movements with a counterpart account.

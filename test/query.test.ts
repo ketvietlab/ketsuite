@@ -20,7 +20,6 @@ import {
   not,
   or,
   planMigration,
-  registerFunctions,
   renderSql,
   schemaFromManifest,
   sqliteAdapter,
@@ -39,7 +38,6 @@ async function boot(): Promise<{ adapter: Adapter; manifest: Manifest }> {
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(manifest)), adapter))
     await adapter.exec(sql)
-  registerFunctions(mods)
   return { adapter, manifest }
 }
 
@@ -147,7 +145,6 @@ test('query: db.group returns normalized keys, counts and aggregates', async () 
   const adapter = sqliteAdapter()
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(m)), adapter)) await adapter.exec(sql)
-  registerFunctions([grouped])
   for (const row of [
     { id: '1', kind: 'a', amount: 2 },
     { id: '2', kind: 'a', amount: 3 },
@@ -189,7 +186,6 @@ test('models: timestamps are optional for legacy rows and server-maintained on w
   const adapter = sqliteAdapter()
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(m)), adapter)) await adapter.exec(sql)
-  registerFunctions([timed])
   await callFn(
     'timed.save',
     { id: 'x', title: 'First', createdAt: '2000-01-01T00:00:00Z' },
@@ -291,7 +287,6 @@ test('query: a query the function did not declare is blocked before it runs', as
     },
   })
   const m2 = compose([...mods, rogue], { companies: true })
-  registerFunctions([...mods, rogue])
   await assert.rejects(
     () => callFn('rogue.snoop', {}, { adapter, manifest: m2 }),
     (e: unknown) => {

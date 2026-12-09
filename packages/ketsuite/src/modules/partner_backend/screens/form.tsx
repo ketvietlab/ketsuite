@@ -1,4 +1,4 @@
-import { AppSwitcherHelp, Surface } from '@ketvietlab/design-system'
+import { AppSwitcherHelp, Surface } from 'faifo-design'
 import { PartnerHelp } from './help.tsx'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'

@@ -1,12 +1,13 @@
 {
   "name": "@ketvietlab/ketsuite",
-  "version": "0.1.44",
-  "description": "KetSuite — business modules built on Ket, using only the contract a third-party module has.",
+  "version": "0.1.45",
+  "description": "KetSuite \u2014 business modules built on Ket, using only the contract a third-party module has.",
   "type": "module",
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
+    "faifosuite": "./dist/cli.js",
     "ketsuite": "./dist/cli.js"
   },
   "repository": {
@@ -33,8 +34,8 @@
   },
   "exports": {
     "./product/company-migration": {
-      "types": "./dist/modules/product/company-migration.d.ts",
-      "default": "./dist/modules/product/company-migration.js"
+      "types": "./dist/modules/product/company/migration.d.ts",
+      "default": "./dist/modules/product/company/migration.js"
     },
     "./company-migration": {
       "types": "./dist/company-migration.d.ts",
@@ -88,18 +89,22 @@
       "types": "./dist/ui/icons.d.ts",
       "default": "./dist/ui/icons.js"
     },
-    "./record-modal-client": {
-      "types": "./dist/ui/client/record-modal.d.ts",
-      "default": "./dist/ui/client/record-modal.js"
+    "./record-client": {
+      "types": "./dist/ui/client/record-runtime.d.ts",
+      "default": "./dist/ui/client/record-runtime.js"
+    },
+    "./record-page-runtime": {
+      "types": "./dist/ui/client/record-page-runtime.d.ts",
+      "default": "./dist/ui/client/record-page-runtime.js"
     }
   },
   "dependencies": {
-    "@ketvietlab/flow-client": "0.1.44",
-    "@ketvietlab/flow-ui": "0.1.44",
-    "@ketvietlab/design-system": "0.1.44",
-    "@ketvietlab/ketjs": "0.6.1",
-    "@ketvietlab/ketjs-view": "0.6.1",
-    "@ketvietlab/website-client": "0.1.44",
+    "@ketvietlab/flow-client": "0.1.45",
+    "@ketvietlab/flow-ui": "0.1.45",
+    "faifo-design": "0.5.4",
+    "@ketvietlab/ketjs": "1.0.0-rc.2",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
+    "@ketvietlab/website-client": "0.1.45",
     "chart.js": "4.5.1",
     "ioredis": "^6.0.0",
     "marked": "18.1.0",

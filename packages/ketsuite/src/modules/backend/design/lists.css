@@ -1,6 +1,6 @@
 /* Shared list, kanban, table, status and catalogue components. */
 
-@layer ket.app {
+@layer faifo.app {
   /* ── List chrome ───────────────────────────────────────────────────────────
      The row above a list: what you can add, where you are, what you filtered on,
      which slice you are looking at, and how you want to look at it. Every one of
@@ -478,6 +478,13 @@
     text-decoration: none;
   }
 
+  [data-ui="search-menu-item"] > span > [data-ui="icon"],
+  [data-ui="col-toggle-mark"] > [data-ui="icon"] {
+    display: block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+
   a[data-ui="search-menu-item"]:hover,
   a[data-ui="search-menu-item"][data-active="true"] {
     background: var(--admin-accent-soft);
@@ -572,7 +579,7 @@
     display: inline-flex;
     /* Existing chrome adapter: the shared control height includes its frame. */
     box-shadow: inset 0 0 0 1px var(--admin-line-strong);
-    border-radius: var(--kv-control-radius);
+    border-radius: var(--faifo-control-radius);
     overflow: hidden;
   }
 
@@ -854,6 +861,26 @@
     flex-direction: column;
     min-height: 0;
     padding: 0;
+  }
+
+  /* So is a full-screen page (an application's own screen, such as the KétChat inbox): Faifo Design
+     passes the height through the slot; the slot only drops its padding so the page reaches the edges. */
+  [data-ui="content"]:has(> [data-ui="full-screen-page"]) {
+    padding: 0;
+  }
+
+  /* On a phone this shell stacks as a block (responsive.css), which leaves the main column no height of
+     its own: holding a full-screen page, it stacks as a column instead and the main column takes the
+     rest of the viewport, as Faifo Design's grid gives it on wider screens. */
+  @media (max-width: 47.9375rem) {
+    [data-ui="app-shell"]:has(> [data-ui="app-main"] > [data-ui="content"] > [data-ui="full-screen-page"]) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    [data-ui="app-main"]:has(> [data-ui="content"] > [data-ui="full-screen-page"]) {
+      flex: 1 1 auto;
+    }
   }
 
   /* Screens that are reading rather than scanning keep their measure. */

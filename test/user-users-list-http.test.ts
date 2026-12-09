@@ -57,7 +57,7 @@ test('users HTTP list: the page is a frame, its people a read that searches befo
   const app = await boot(t)
   const first = await (await app.client.get('/admin/users?lang=en')).text()
   assert.match(first, /data-ui="list-page"/)
-  assert.match(first, /data-island="backend\.row-list"[\s\S]*?data-ui="kt-placeholder"/)
+  assert.match(first, /data-island="backend\.row-list"[\s\S]*?data-ui="ft-placeholder"/)
   assert.doesNotMatch(first, /login-01/, 'no person is rendered on the server')
 
   const page1 = await read(app, '/admin/users?lang=en')

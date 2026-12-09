@@ -87,13 +87,13 @@ test('a committed date schedules the delivery the confirmed order ships', async 
   // The delivery takes its warehouse's next delivery number (C28); it is scheduled on the committed date.
   await recordReady(page, /\/XK\/\d{4}$/)
   const [y, m, d] = committed.split('-')
-  // The transfer page (C24) names it among its facts, at midnight where the company is, in the short
-  // Vietnamese form: day and month without a leading zero.
+  // The transfer page (C24) names it among its facts after what the delivery plans (#1438), at
+  // midnight where the company is, in the short Vietnamese form: day and month without a leading zero.
   await expect(
     page
       .locator('[data-ui="record-page"]')
       .getByRole('term')
-      .filter({ hasText: /^Ngày dự kiến$/ })
+      .filter({ hasText: /^Ngày dự kiến xuất$/ })
       .locator('xpath=following-sibling::dd[1]'),
   ).toHaveText(`00:00 ${Number(d)}/${Number(m)}/${y!.slice(2)}`)
 })

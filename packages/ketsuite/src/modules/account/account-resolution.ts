@@ -2,7 +2,7 @@ import type { Ctx, Row } from '@ketvietlab/ketjs'
 
 /** Reads a company's fallback accounts, whether or not a row has been written yet. */
 export async function defaultsOf(ctx: Ctx): Promise<Row> {
-  return (await ctx.db.select('account.Defaults'))[0] ?? {}
+  return (await ctx.db.select('account.Defaults', { companyId: ctx.scope.company }))[0] ?? {}
 }
 
 /**

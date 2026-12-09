@@ -14,10 +14,18 @@ import {
   today,
 } from '../validation.ts'
 import { ledgerOf, accountsById } from '../ledger.ts'
+import {
+  claimServiceCostFence,
+  claimedServiceCostLines,
+  serviceCostReversalEffects,
+} from '../service-costing-source.ts'
 import { postMoveById } from '../posting.ts'
+import { ASSET_DEPRECIATION_SOURCE, assetDepreciationEffects } from '../asset-depreciation-ledger.ts'
 import { reconcileFunction } from './payments.ts'
 
 export async function postMoveHandler(ctx: Ctx, args: Row) {
+  const move = (await ctx.db.select('account.Move', { id: args.id }))[0]
+  if (move?.sourceModule === 'costing') return invalid('id', 'moveSourceOwned')
   return postMoveById(ctx, args.id, args.expectedRevision)
 }
 
@@ -25,9 +33,11 @@ export const postMoveFunction = defineFn({
   input: { id: 'id', expectedRevision: 'int?' },
   output: { ok: 'bool', id: 'id?', name: 'text?', errors: 'json?' },
   effects: [
+    ...assetDepreciationEffects,
     'read:account.Move',
     'read:account.MoveLine',
     'read:account.Journal',
+    'read:account.Defaults',
     'read:account.Tax',
     'read:account.Account',
     'read:account.PeriodPolicy',
@@ -76,7 +86,15 @@ export async function reverseMoveHandler(ctx: Ctx, args: Row) {
   const move = (await ctx.db.select('account.Move', { id: args.id }))[0]
   if (!move) return invalid('id', 'moveMissing')
   if (move.state !== 'posted') return invalid('state', 'movePostedOnly')
-  if (move.sourceModule) return invalid('id', 'moveSourceOwned')
+  if (move.sourceModule && move.sourceModule !== ASSET_DEPRECIATION_SOURCE)
+    return invalid('id', 'moveSourceOwned')
+  const sourceLines = await ctx.db.select('account.MoveLine', { moveId: args.id })
+  const claims = await claimedServiceCostLines(
+    ctx,
+    sourceLines.map((l) => String(l.id)),
+  )
+  if (claims.size)
+    return { ok: false, errors: [{ field: 'id', code: 'account.error.serviceCost.sourceClaimed' }] }
   const reversalId = String(args.reversalId)
   if (move.reversedById && String(move.reversedById) !== reversalId)
     return invalid('reversalId', 'moveAlreadyReversed')
@@ -125,7 +143,9 @@ export async function reverseMoveHandler(ctx: Ctx, args: Row) {
     amountTax: move.amountTax,
     amountTotal: move.amountTotal,
     moneyPolicyVersion: MONEY_POLICY_VERSION,
+    taxPriceMode: move.taxPriceMode ?? null,
     postedAt: null,
+    sourceModule: move.sourceModule === ASSET_DEPRECIATION_SOURCE ? 'account.asset-reversal' : null,
     reversalOfId: move.id,
     reversedById: null,
     reversalStatus: 'creating',
@@ -164,6 +184,12 @@ export async function reverseMoveHandler(ctx: Ctx, args: Row) {
 
   try {
     const settled = await ctx.tx(async (tx) => {
+      if (!(await claimServiceCostFence(tx))) throw new Refusal('moveConcurrent')
+      const heldClaims = await claimedServiceCostLines(
+        tx,
+        lines.map((l) => String(l.id)),
+      )
+      if (heldClaims.size) throw new Refusal('moveSourceOwned')
       const source = (await tx.db.select('account.Move', { id: args.id }))[0]
       if (!source) throw new Refusal('moveMissing')
       if (source.state !== 'posted') throw new Refusal('movePostedOnly')
@@ -193,6 +219,7 @@ export async function reverseMoveHandler(ctx: Ctx, args: Row) {
           'paymentTermId',
           'currency',
           'moneyPolicyVersion',
+          'taxPriceMode',
           'reversalOfId',
           ...(args.date == null ? [] : ['date']),
           ...(args.accountingDate == null ? [] : ['accountingDate']),
@@ -302,6 +329,8 @@ export const reverseMoveFunction = defineFn({
   },
   output: { ok: 'bool', id: 'id?', reversalId: 'id?', name: 'text?', errors: 'json?' },
   effects: [
+    ...assetDepreciationEffects,
+    ...serviceCostReversalEffects,
     'read:account.Move',
     'read:account.MoveLine',
     'read:account.Account',

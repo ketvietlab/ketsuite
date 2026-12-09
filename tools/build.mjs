@@ -6,6 +6,8 @@
 
 import {
   cpSync,
+  lstatSync,
+  symlinkSync,
   chmodSync,
   existsSync,
   mkdirSync,
@@ -20,10 +22,7 @@ import { dirname, extname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildArtifactsExist } from './build-artifacts.mjs'
 import { buildBackendClients } from './build-backend-client.mjs'
-import { buildDesignSystemStyles } from './build-design-system-styles.mjs'
-import { buildDesignSystemAtlasRuntime } from './build-design-system-atlas-runtime.mjs'
 import { buildDesignSystemMermaid } from './build-design-system-mermaid.mjs'
-import { writeDesignSystemInventory } from './design-system-inventory.mjs'
 import { BACKEND_MERMAID_DIR, buildBackendMermaid } from './build-backend-mermaid.mjs'
 import { buildChartClient } from './build-chart-client.mjs'
 import { buildKetspecClient } from './build-ketspec-client.mjs'
@@ -46,6 +45,24 @@ const packageNames = readdirSync(PACKAGES, { withFileTypes: true })
   .map((entry) => entry.name)
 
 const tsc = join(ROOT, 'node_modules', '.bin', 'tsc')
+
+// Tests exercise faifo-design modules its exports do not name (grid model,
+// picker placement, demo configs). package.json "imports" maps #faifo-design/* to
+// this link: Node refuses an imports target inside node_modules, and the link
+// keeps one module instance with the public entry points (Node follows it).
+const FAIFO_DESIGN_LINK = join(ROOT, '.faifo-design-dist')
+function linkFaifoDesignDist() {
+  const target = join('node_modules', 'faifo-design', 'dist')
+  if (!existsSync(join(ROOT, target, 'index.js')))
+    throw new Error('faifo-design is not installed; run npm ci')
+  try {
+    if (lstatSync(FAIFO_DESIGN_LINK).isSymbolicLink()) return
+    throw new Error(`${FAIFO_DESIGN_LINK} exists and is not the faifo-design link`)
+  } catch (error) {
+    if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error
+  }
+  symlinkSync(target, FAIFO_DESIGN_LINK, 'dir')
+}
 const codeExtension = new Set(['.ts', '.tsx', '.mts', '.cts'])
 const buildInputs = new Set([
   '.ts',
@@ -164,6 +181,7 @@ function copyAssets(source, destinations) {
 
 await acquireLock()
 try {
+  linkFaifoDesignDist()
   // Regenerated before the fingerprint hash runs, so the bundle it produces is
   // itself part of what the fingerprint covers — a fresh checkout and a
   // no-op rebuild both land on a self-consistent state.
@@ -172,10 +190,8 @@ try {
   await buildBackendMermaid()
   await buildFlowClient()
   await buildWebsiteClient()
-  await buildDesignSystemAtlasRuntime()
   await buildDesignSystemMermaid()
   await buildKetspecClient()
-  writeDesignSystemInventory()
   const fingerprint = sourceFingerprint()
   const current = existsSync(join(BUILD, FINGERPRINT)) ? readFileSync(join(BUILD, FINGERPRINT), 'utf8') : null
   if (current === fingerprint && buildArtifactsExist(ROOT, packageNames)) {
@@ -240,7 +256,6 @@ try {
             cpSync(BACKEND_MERMAID_DIR, join(destination, relativeDir), { recursive: true })
         }
       }
-      await buildDesignSystemStyles(join(stageDist, 'design-system', 'styles.css'))
       writeFileSync(join(stageBuild, FINGERPRINT), fingerprint)
 
       // Only a complete staged build may replace the current good artifacts.
@@ -257,10 +272,6 @@ try {
 
       for (const name of ['ketsuite']) {
         const cli = join(PACKAGES, name, 'dist', 'cli.js')
-        if (existsSync(cli)) chmodSync(cli, 0o755)
-      }
-      for (const name of ['atlas-cli.js', 'layout-audit-cli.js']) {
-        const cli = join(PACKAGES, 'design-system', 'dist', name)
         if (existsSync(cli)) chmodSync(cli, 0o755)
       }
       console.log(`built ${packageNames.length} packages and workspace runtime into .build`)

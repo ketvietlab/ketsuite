@@ -5,13 +5,13 @@ import { renderToString, html as template } from '@ketvietlab/ketjs-view'
 import {
   saleOrderModalDefinition,
   type SaleOrderModalData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import {
   SaleLineGrid,
   saleLineGridConfig,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/line-grid.tsx'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
 
 const contextOf = (productId: string, permissions: Record<string, boolean> = { addLine: true }) =>
   ({
@@ -29,7 +29,7 @@ const contextOf = (productId: string, permissions: Record<string, boolean> = { a
     draft: (name: string, fallback = '') => (name === 'productId' ? productId : fallback),
     fieldError: () => null,
     t: (key: string) => key,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 
 test('R10 native combo grid restricts item choices and retains locked cells, with no line dialog', async () => {
   const child = {
@@ -78,9 +78,9 @@ test('R10 native combo grid restricts item choices and retains locked cells, wit
     draft: (_name: string, fallback = '') => fallback,
     fieldError: () => null,
     t: (key: string) => key,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const config = saleLineGridConfig(c)
-  const native = ketGridOptions(config)
+  const native = faifoGridOptions(config)
   const row = config.rows[1]!
   const picker = native.columns[0]!
   const found = await picker.search!('', { row, signal: new AbortController().signal })
@@ -120,7 +120,7 @@ test('sale modal labels saved costs separately and hides them without cost permi
         ],
       },
       t: (key: string) => key,
-    } as unknown as RecordModalContext<SaleOrderModalData>
+    } as unknown as RecordContext<SaleOrderModalData>
     return renderToString(template`${saleOrderModalDefinition.body!(c)}`)
   }
   assert.match(render(true), /sale_backend.cost.saved/)
@@ -146,7 +146,7 @@ test('a quotation edits its lines only in a grid card, with history too; without
           permissions,
           record: { ...contextOf('').data.record, state, ...history },
         },
-      } as RecordModalContext<SaleOrderModalData>)}`,
+      } as RecordContext<SaleOrderModalData>)}`,
     )
   // The lines table alone: the deliveries table further down has a delivered column of its own.
   const linesTable = (html: string) =>
@@ -196,7 +196,7 @@ test('a quotation with history keeps its saved lines and their order, and adds p
           ...record,
         },
       },
-    }) as unknown as RecordModalContext<SaleOrderModalData>
+    }) as unknown as RecordContext<SaleOrderModalData>
   const fresh = saleLineGridConfig(contextWith({}))
   const history = saleLineGridConfig(contextWith({ moves: [{ id: 'move' }] }))
   const invoiced = saleLineGridConfig(contextWith({ invoices: [{ id: 'invoice' }] }))
@@ -258,7 +258,7 @@ test('a quotation is a page: its header carries Back, Print, Loyalty and the sta
       template`${saleOrderModalDefinition.pageActions!({
         ...contextOf('', permissions),
         data: { ...contextOf('', permissions).data, ...data },
-      } as RecordModalContext<SaleOrderModalData>)}`,
+      } as RecordContext<SaleOrderModalData>)}`,
     )
   // A page has no footer: the commands sit beside the title.
   assert.equal(saleOrderModalDefinition.actions, undefined)
@@ -267,10 +267,28 @@ test('a quotation is a page: its header carries Back, Print, Loyalty and the sta
   assert.match(plain, /name="__command" value="confirm"/)
   assert.doesNotMatch(plain, /\/reports\/|\/admin\/loyalty\//)
   const composed = page({
-    reports: [{ label: 'BÁO GIÁ', href: '/reports/sale.quotation/order?lang=en' }],
+    reports: [
+      { label: 'Báo giá', href: '/reports/sale.quotation/order?lang=en' },
+      { label: 'Phiếu tạm tính', href: '/reports/sale.proforma/order?lang=en' },
+    ],
     loyalty: { label: 'Open order loyalty', href: '/admin/loyalty/orders/sale/order?lang=en' },
   })
-  assert.match(composed, /href="\/reports\/sale\.quotation\/order\?lang=en"[\s\S]*BÁO GIÁ/)
+  // One Print menu holds the documents; the header has no Help button and no label in capitals.
+  assert.match(composed, /href="\/reports\/sale\.quotation\/order\?lang=en"[\s\S]*Báo giá/)
+  assert.match(composed, /href="\/reports\/sale\.proforma\/order\?lang=en"[\s\S]*Phiếu tạm tính/)
+  assert.equal(composed.split('data-ui="menu"').length - 1, 1)
+  assert.doesNotMatch(composed, /app-switcher-help|data-ui="help/i)
+  assert.doesNotMatch(composed, />[A-ZÀ-Ỹ ]{6,}</)
+  // Cancel is the last action, outlined in the danger colour; the others keep their order.
+  const full = page(
+    { loyalty: { label: 'Open order loyalty', href: '/admin/loyalty/orders/sale/order?lang=en' } },
+    { confirmOrder: true, cancelOrder: true } as never,
+  )
+  const at = (needle: string) => full.indexOf(needle)
+  assert.ok(at('/admin/loyalty/') < at('value="confirm"'))
+  assert.ok(at('value="confirm"') < at('value="cancel"'))
+  assert.ok(at('value="cancel"') > at('value="copy"') || !full.includes('value="copy"'))
+  assert.match(full, /data-variant="destructive"[^>]*>[\s\S]*?sale_backend\.action\.cancel/)
   assert.match(composed, /href="\/admin\/loyalty\/orders\/sale\/order\?lang=en"/)
   // Confirm and cancel go through the route that picks loyalty_sale where it is composed.
   assert.equal(saleOrderModalDefinition.commands?.confirm?.route, '/admin/sales/order-command')
@@ -282,7 +300,7 @@ test("a quotation page's aside holds the islands other modules place beside it",
     saleOrderModalDefinition.pageAside!({
       ...contextOf(''),
       data: { ...contextOf('').data, collaboration },
-    } as RecordModalContext<SaleOrderModalData>)
+    } as RecordContext<SaleOrderModalData>)
   // Without islands the rail still holds the delivery plan (P51), and nothing else.
   const plain = renderToString(template`${aside([])}`)
   assert.match(plain, /delivery\.dates|Ngày giao/)
@@ -311,7 +329,7 @@ test('a quotation is created with a customer picker that searches and creates pa
         warehouses: [],
       },
     },
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const html = renderToString(template`${saleOrderModalDefinition.body!(creating)}`)
   const props = [...html.matchAll(/data-props="([^"]*)"/g)].map((match) =>
     JSON.parse(match[1]!.replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&#39;', "'")),
@@ -320,7 +338,9 @@ test('a quotation is created with a customer picker that searches and creates pa
   assert.deepEqual(customer.options, [{ value: 'buyer', label: 'KH01 · Buyer' }])
   assert.equal(customer.manager.listFunction, 'partner.listPartners')
   assert.equal(customer.manager.searchInDropdown, true, 'a contact book outgrows the preload')
-  assert.equal(customer.manager.saveFunction, 'partner.savePartner')
+  // A customer created from this picker takes the Customer role (the server checks the grant).
+  assert.equal(customer.manager.saveFunction, 'partner.createPartnerInRole')
+  assert.deepEqual(customer.manager.saveDefaults, { kind: 'company', role: 'customer' })
   assert.deepEqual(customer.manager.excludeIds, ['acme-partner'])
   assert.equal(customer.labels.dialogTitle, 'sale_backend.relation.customers')
   // No warehouse yet: the picker is shut and says where to create one.
@@ -336,15 +356,23 @@ test('the quotation page puts every form in a titled card, and its state command
       ...contextOf(''),
       creating: true,
       data: { ...contextOf('').data, choices: { partners: [], warehouses: [] } },
-    } as unknown as RecordModalContext<SaleOrderModalData>)}`,
+    } as unknown as RecordContext<SaleOrderModalData>)}`,
   )
   assert.match(
     creating,
     /^[\s\S]*?data-ui="surface"[\s\S]*sale_backend\.order\.information\.title[\s\S]*<form/,
   )
-  // A saved quotation: its terms and its lines are cards; no tabs to hunt through.
+  // A saved quotation: its terms and its lines are cards. The only tabs are Details and Payments, and
+  // both stay hidden until the order's payments are read, so a plain quotation has nothing to hunt through.
   const saved = renderToString(template`${saleOrderModalDefinition.body!(contextOf(''))}`)
-  assert.equal(saleOrderModalDefinition.tabs, undefined)
+  assert.deepEqual(
+    saleOrderModalDefinition.tabs?.map((tab) => tab.id),
+    ['details', 'payments'],
+  )
+  assert.deepEqual(
+    saleOrderModalDefinition.tabs?.map((tab) => tab.visible?.(contextOf('')) ?? true),
+    [false, false],
+  )
   assert.equal((saved.match(/data-ui="surface"/g) ?? []).length, 2)
   assert.doesNotMatch(saved, /data-ui="section"/)
   // A cancelled quotation is set back to draft from the header.
@@ -355,7 +383,7 @@ test('the quotation page puts every form in a titled card, and its state command
         ...contextOf('', { resetOrder: true }).data,
         record: { id: 'order', name: 'S00001', state: 'cancel', lines: [], pickings: [], invoices: [] },
       },
-    } as RecordModalContext<SaleOrderModalData>)}`,
+    } as RecordContext<SaleOrderModalData>)}`,
   )
   assert.match(cancelled, /name="__command" value="reset"/)
 })
@@ -364,7 +392,7 @@ test('sale grid posts only business changes and makes hidden-field refusals visi
   const c = {
     id: 'order',
     data: { record: { revision: 7 } },
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const form = new FormData()
   const changes = {
     added: [],
@@ -432,7 +460,7 @@ test('Native sales records retain fulfillment, invoice amounts and linked docume
       lang: 'en',
     },
     t: (key: string) => key,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const body = renderToString(template`${saleOrderModalDefinition.body!(c)}`)
   assert.match(body, /sale_backend.field.invoiced/)
   assert.match(body, /3800 VND/)
@@ -470,7 +498,7 @@ test('D24 free grid rows keep descriptions and optional catalogue fields in the 
     },
     draft: (_name: string, fallback = '') => fallback,
     t: (key: string) => key,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const grid = saleLineGridConfig(c)
   assert.equal(grid.form, 'sale-line-grid-form')
   assert.ok(!grid.columns.find((column) => column.key === 'productId')!.required)
@@ -512,11 +540,12 @@ test('D24 Sales configuration uses revisioned native saves and hides writes from
   quotations.set('quotationValidityDays', '30')
   quotations.set('onlinePayment', '1')
   quotations.set('prepaymentPercent', ' 25 ')
+  // Online signature and payment wait for the customer portal (#1672): no field shows them, and the card
+  // leaves them out of its save so the stored values stay as they are.
+  for (const name of ['onlineSignature', 'onlinePayment', 'prepaymentPercent'])
+    assert.doesNotMatch(html, new RegExp(`name="${name}"`), name)
   assert.deepEqual(salesConfigurationDefinition.commands!.saveQuotations!.input(quotations, c, {}), {
     quotationValidityDays: 30,
-    onlineSignature: false,
-    onlinePayment: true,
-    prepaymentPercent: '25',
     expectedRevision: 4,
   })
   const orders = new FormData()

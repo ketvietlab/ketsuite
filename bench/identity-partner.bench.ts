@@ -3,14 +3,7 @@
 
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
-import {
-  callFn,
-  compose,
-  registerFunctions,
-  renderSql,
-  planMigration,
-  schemaFromManifest,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, renderSql, planMigration, schemaFromManifest } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { partner as shippedPartner } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -53,7 +46,6 @@ try {
   for (const tableName of Object.keys(schema.tables))
     await adapter.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
   for (const sql of renderSql(planMigration(null, schema), adapter)) await adapter.exec(sql)
-  registerFunctions(modules)
 
   for (let index = 0; index < 500; index++)
     await call('partner.savePartner', {

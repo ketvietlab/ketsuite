@@ -3,7 +3,7 @@ import { minorText, moneyMinor, scaleOf } from '../account/money.ts'
 import { quoteTaxLine } from '../account/tax-quote.ts'
 import { saleRewardBases } from '../loyalty/sale-policy.ts'
 import type { OrderSnapshot } from '../loyalty/types.ts'
-import { ours } from '../sale/scope.ts'
+import { ours } from '../sale/shared/scope.ts'
 import { invalid, issue } from '../loyalty/engine.ts'
 
 /** Materialize the same Sales basis the engine quoted, retaining each source tax group. */
@@ -32,13 +32,17 @@ export async function materializeSaleReward(
     if (!product?.active || !template?.active || template.type === 'combo' || !template.uomId)
       return invalid(issue('rewardId', 'loyalty.error.rewardProduct'))
     if (all.length >= 100) return invalid(issue('rewardId', 'sale.error.gridTooMany'))
-    const quote = await quoteTaxLine(ctx, {
-      productId: product.id,
-      quantity: String(payload.productQuantity),
-      priceUnit: String(template.listPrice ?? '0'),
-      discount: '100',
-      taxUse: 'sale',
-    })
+    const quote = await quoteTaxLine(
+      ctx,
+      {
+        productId: product.id,
+        quantity: String(payload.productQuantity),
+        priceUnit: String(template.listPrice ?? '0'),
+        discount: '100',
+        taxUse: 'sale',
+      },
+      { document: order },
+    )
     if (!quote.ok) return quote
     await ctx.db.insert('sale.OrderLine', {
       ...common,
@@ -87,14 +91,18 @@ export async function materializeSaleReward(
     const allocated = index === groups.size - 1 ? remaining : (amount * group.base) / totalBase
     remaining -= allocated
     if (!allocated) continue
-    const quote = await quoteTaxLine(ctx, {
-      taxIds: group.taxIds,
-      quantity: '1',
-      priceUnit: minorText(-allocated, scale),
-      discount: '0',
-      allowNegativePrice: true,
-      discountLine: true,
-    })
+    const quote = await quoteTaxLine(
+      ctx,
+      {
+        taxIds: group.taxIds,
+        quantity: '1',
+        priceUnit: minorText(-allocated, scale),
+        discount: '0',
+        allowNegativePrice: true,
+        discountLine: true,
+      },
+      { document: order },
+    )
     if (!quote.ok) return quote
     sequence += 100
     await ctx.db.insert('sale.OrderLine', {

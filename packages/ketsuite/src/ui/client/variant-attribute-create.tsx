@@ -1,7 +1,7 @@
 import { signal } from '@ketvietlab/ketjs-view'
-import { Button, Notice, Section } from '@ketvietlab/design-system'
-import { callRecordFunction } from './record-modal.tsx'
-import { RecordModalForm } from './record-modal-form.tsx'
+import { Button, Notice, Section } from 'faifo-design'
+import { callRecordFunction } from './record-runtime.tsx'
+import { RecordFieldForm } from './record-form.tsx'
 import type { VariantEditorAttribute } from './variant-editor-view.tsx'
 
 /** Creates a shared attribute without replacing the variant editor's unsaved setup. */
@@ -97,7 +97,7 @@ export const createVariantAttributeForm = (props: {
         values: input.values.map((value) => ({ valueId: value.id, name: value.name })),
       })
       document.dispatchEvent(
-        new CustomEvent('ket:records-changed', {
+        new CustomEvent('faifo:records-changed', {
           detail: { kind: 'product.attribute', ids: [input.id] },
         }),
       )
@@ -166,7 +166,7 @@ export const createVariantAttributeForm = (props: {
                       message={props.t('attributeRetryHint')}
                     />
                   ) : null}
-                  <RecordModalForm
+                  <RecordFieldForm
                     id={formId}
                     kind={props.kind}
                     dirty={!!name() || !!values()}

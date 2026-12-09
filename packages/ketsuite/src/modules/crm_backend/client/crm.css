@@ -4,22 +4,22 @@
  * the KanbanCards inside are the only objects. Only the board's own hooks are styled here; Section
  * and KanbanCard keep their public spacing and type.
  */
-@layer ket.app {
+@layer faifo.app {
   [data-crm-board] {
     display: flex;
-    gap: var(--kv-layout-gap);
+    gap: var(--faifo-layout-gap);
     align-items: start;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
-    padding-bottom: var(--kv-space-2, 0.5rem);
+    padding-bottom: var(--faifo-space-2, 0.5rem);
     scroll-snap-type: x proximity;
   }
 
   [data-crm-lane] {
     display: grid;
     flex: 0 0 17.5rem;
-    gap: var(--kv-space-2, 0.5rem);
+    gap: var(--faifo-space-2, 0.5rem);
     align-content: start;
     scroll-snap-align: start;
   }
@@ -31,8 +31,8 @@
 
   /* While a card is dragged, the lanes it may move to are marked and the others step back. */
   [data-crm-lane][data-drop-state="accept"] {
-    background: var(--kv-color-accent-soft, #eef4ff);
-    outline: 1px dashed var(--kv-color-accent, #2f5bd3);
+    background: var(--faifo-color-accent-soft, #eef4ff);
+    outline: 1px dashed var(--faifo-color-accent, #2f5bd3);
     outline-offset: -1px;
   }
 
@@ -44,10 +44,10 @@
   [data-crm-card-line] {
     display: flex;
     justify-content: space-between;
-    gap: var(--kv-space-2, 0.5rem);
+    gap: var(--faifo-space-2, 0.5rem);
     width: 100%;
-    color: var(--kv-text-secondary);
-    font-size: var(--kv-text-xs, 0.75rem);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs, 0.75rem);
   }
 
   [data-crm-card-line] span {

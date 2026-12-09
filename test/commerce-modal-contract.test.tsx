@@ -1,25 +1,22 @@
 import { vendorPricelistDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/pricelist-view.tsx'
-import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/policies/modal-view.tsx'
+import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/modal.tsx'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTestDeployment } from '@ketvietlab/ketjs/testing'
 import { html as template, renderToString } from '@ketvietlab/ketjs-view'
 import { validateInput } from './helpers/ketjs-internals.ts'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import type {
-  RecordModalContext,
-  RecordModalDefinition,
-} from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext, RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { purchaseOrderModalDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/order-modal-view.tsx'
-import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 import { stockConfigurationDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/configuration-view.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 import { inventoryCountDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/inventory-view.tsx'
 
 const context = <T,>(
-  definition: RecordModalDefinition<T>,
+  definition: RecordDefinition<T>,
   record: Record<string, unknown> = {},
-): RecordModalContext<T> => ({
+): RecordContext<T> => ({
   kind: definition.kind,
   id: 'record-1',
   creating: false,
@@ -46,6 +43,8 @@ const context = <T,>(
     locations: [],
     lots: [],
     permissions: {},
+    // A delivery handed over acts on its booked parcel, which the page reads beside the record.
+    shipment: { step: 'handOver', parcel: { id: 'parcel-1', revision: 1 } },
     save: false,
     rule: false,
     run: false,
@@ -71,7 +70,7 @@ const context = <T,>(
 test('every Commerce modal command satisfies its real public function input schema', async (t) => {
   const app = await createTestDeployment(ketsuite, { worker: false })
   t.after(() => app.close())
-  const check = <T,>(definition: RecordModalDefinition<T>) => {
+  const check = <T,>(definition: RecordDefinition<T>) => {
     for (const [name, command] of Object.entries(definition.commands ?? {})) {
       // A command posts to a domain function, or to a route that answers for several (the sales order's
       // lifecycle commands), which checks its own input.
@@ -87,7 +86,7 @@ test('every Commerce modal command satisfies its real public function input sche
           field,
           type.startsWith('int') || type.startsWith('decimal')
             ? '2'
-            : type.startsWith('datetime')
+            : type.startsWith('date')
               ? '2026-09-29'
               : 'value',
         )
@@ -117,7 +116,7 @@ test('every Commerce modal command satisfies its real public function input sche
 
 test('read-only purchase and sale modal hide mutations; sent and external orders keep domain boundaries', () => {
   for (const definition of [purchaseOrderModalDefinition, saleOrderModalDefinition]) {
-    const c = context(definition as RecordModalDefinition<unknown>)
+    const c = context(definition as RecordDefinition<unknown>)
     const html = renderToString(template`${definition.body!(c as never)}`)
     assert.doesNotMatch(html, /data-record-dialog=/)
     // A sales order opens on its own page, with no modal footer.
@@ -140,7 +139,7 @@ test('read-only purchase and sale modal hide mutations; sent and external orders
 test('Commerce modal views resolve Vietnamese and English labels from the real catalogue', async (t) => {
   const app = await createTestDeployment(ketsuite, { worker: false })
   t.after(() => app.close())
-  const definitions: RecordModalDefinition<unknown>[] = [
+  const definitions: RecordDefinition<unknown>[] = [
     purchaseOrderModalDefinition,
     saleOrderModalDefinition,
     transferModalDefinition,
@@ -150,7 +149,7 @@ test('Commerce modal views resolve Vietnamese and English labels from the real c
     ...['warehouse', 'location', 'picking-type', 'lot', 'route', 'replenishment'].map(
       stockConfigurationDefinition,
     ),
-  ] as RecordModalDefinition<unknown>[]
+  ] as RecordDefinition<unknown>[]
   for (const lang of ['vi', 'en']) {
     const messages = app.deployment.manifest.messages?.[lang] ?? {}
     const missing = new Set<string>()

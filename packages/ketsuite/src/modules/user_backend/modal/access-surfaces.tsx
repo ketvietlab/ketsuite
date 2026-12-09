@@ -9,7 +9,7 @@
 //
 // Render-pure: the rows are computed by the context read.
 
-import { Badge, DataTable, DescriptionList, Notice, Section, Stack } from '@ketvietlab/design-system'
+import { Badge, DataTable, DescriptionList, Notice, Section, Stack } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 
 export type SurfaceTier = 'lookup' | 'read' | 'write'

@@ -23,31 +23,31 @@ assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
   [
     'quantity loses inventory',
-    'product_backend/modal/inventory-tracking.js',
+    'product_backend/screens/template/inventory-tracking.js',
     "isStorable: mode !== 'none'",
     "isStorable: mode === 'lot'",
   ],
   [
     'overwrite serial setup',
-    'product_backend/modal/product-modal-view.js',
+    'product_backend/screens/template/commands.js',
     "(c.creating || c.data.record.tracking !== 'serial')",
     'true',
   ],
   [
     'clear omitted inventory field',
-    'product_backend/modal/product-modal-view.js',
+    'product_backend/screens/template/commands.js',
     "form.has('inventoryTracking') &&",
     'true &&',
   ],
   [
     'lose field refusal',
-    'product_backend/modal/product-modal-view.js',
+    'product_backend/screens/template/fields.js',
     "c.fieldError('tracking') ?? c.fieldError('isStorable')",
     'null',
   ],
   [
     'drop Commerce presentation option',
-    'product_backend/modal/product-workspace-context.js',
+    'product_backend/screens/template/context.js',
     'options.combinedInventoryTracking ?',
     'false ?',
   ],

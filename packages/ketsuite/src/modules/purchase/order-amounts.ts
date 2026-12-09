@@ -17,13 +17,17 @@ export async function totals(ctx: Ctx, orderId: unknown) {
   let untaxed = 0n
   let tax = 0n
   for (const line of await ctx.db.select('purchase.OrderLine', { orderId })) {
-    const quote = await quoteTaxLineForPosting(ctx, {
-      taxIds: line.taxId ? [line.taxId] : [],
-      quantity: line.productQty,
-      priceUnit: line.priceUnit,
-      discount: line.discount,
-      taxUse: 'purchase',
-    })
+    const quote = await quoteTaxLineForPosting(
+      ctx,
+      {
+        taxIds: line.taxId ? [line.taxId] : [],
+        quantity: line.productQty,
+        priceUnit: line.priceUnit,
+        discount: line.discount,
+        taxUse: 'purchase',
+      },
+      { document: order },
+    )
     if (quote.ok !== true) throw new Error(String(quote.errors[0]?.message ?? 'invalid purchase tax'))
     untaxed += moneyMinor(quote.amountUntaxed, scale)
     tax += moneyMinor(quote.amountTax, scale)

@@ -1,13 +1,13 @@
 import {
   Button,
-  KET_GRID_NO_CHANGES,
+  FAIFO_GRID_NO_CHANGES,
   Notice,
   Stack,
   Surface,
-  type KetGridIslandConfig,
-} from '@ketvietlab/design-system'
-import { recordIsland } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+  type FaifoGridIslandConfig,
+} from 'faifo-design'
+import { recordIsland } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import type { CountContext } from './count-view.tsx'
 
@@ -16,13 +16,13 @@ const tr = (c: CountContext, key: string) => c.t(`stock_backend.count.${key}`)
 const remaining = (c: CountContext) =>
   c.data.record.lines.filter((line) => !line.settlementId && Number(line.difference) !== 0)
 
-export function settlementGridConfig(c: CountContext): KetGridIslandConfig {
+export function settlementGridConfig(c: CountContext): FaifoGridIslandConfig {
   return {
     label: tr(c, 'settle'),
     ...ketGridLocale(c.data.lang),
     name: 'settlements',
     form: formId,
-    carry: c.draft('settlements', KET_GRID_NO_CHANGES),
+    carry: c.draft('settlements', FAIFO_GRID_NO_CHANGES),
     readOnly: c.busy,
     visibleRows: 8,
     columns: [
@@ -90,7 +90,7 @@ export function settlementForm(c: CountContext) {
     <Surface
       title={tr(c, 'settle')}
       body={
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           id={formId}
           command="settle"

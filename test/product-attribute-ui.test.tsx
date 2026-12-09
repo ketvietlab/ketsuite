@@ -3,18 +3,18 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { ReorderList, HOOKS } from '@ketvietlab/design-system'
+import { ReorderList, HOOKS } from 'faifo-design'
+import { validateForm } from '@ketvietlab/ketjs-view'
+import { attributeModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/modal.tsx'
 import {
-  attributesListPage,
-  type AttributeListRow,
-} from '../packages/ketsuite/src/modules/product_backend/screens/attributes.tsx'
-import {
-  attributeModalDefinition as definition,
-  type AttributeModalData,
-} from '../packages/ketsuite/src/modules/product_backend/modal/attribute-modal-view.tsx'
-import { ATTRIBUTE_RECORD_MODAL_LABELS } from '../packages/ketsuite/src/modules/product/attribute-modal-labels.ts'
-import { RECORD_MODAL_LABELS } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+  ATTRIBUTE_DISPLAY_TYPES,
+  ATTRIBUTE_VARIANT_POLICIES,
+  attributeForm,
+} from '../packages/ketsuite/src/modules/product_backend/screens/attributes/form.ts'
+import type { AttributeModalData } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/types.ts'
+import { ATTRIBUTE_RECORD_LABELS } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/labels.ts'
+import { RECORD_LABELS } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const translate = ((key: string) => key) as Translator
 translate.locale = 'en'
@@ -29,7 +29,13 @@ const data: AttributeModalData = {
     sequence: 8,
     values: [
       { id: 'linen', name: 'Linen', sequence: 1, htmlColor: '#abcdef' },
-      { id: 'cotton', name: 'Cotton', sequence: 2, htmlColor: '#123456', defaultPriceExtra: '15000' },
+      {
+        id: 'cotton',
+        name: 'Cotton',
+        sequence: 2,
+        htmlColor: '#123456',
+        defaultPriceExtra: '15000',
+      },
     ],
   },
   permissions: { save: true },
@@ -42,7 +48,7 @@ const context = (
     errors?: Record<string, string>
     save?: boolean
   } = {},
-): RecordModalContext<AttributeModalData> => ({
+): RecordContext<AttributeModalData> => ({
   id: 'material',
   kind: 'product.attribute',
   creating: false,
@@ -61,37 +67,38 @@ const context = (
 })
 const body = (c = context()) => renderToString(definition.body!(c) as TemplateResult)
 
-test('attribute list uses four real table columns, bounded previews, URL paging and permission-controlled create', () => {
-  const rows: AttributeListRow[] = Array.from({ length: 35 }, (_, index) => ({
-    id: `attr-${index}`,
-    name: `Attribute ${index}`,
-    displayType: 'color',
+test('the save command declares the form schema and keeps every key it sends', () => {
+  assert.equal(definition.commands!.save!.form, attributeForm)
+  const c = context()
+  const form = new FormData()
+  form.set('name', '  Material  ')
+  const input = definition.commands!.save!.input!(form, c, {}) as Record<string, unknown>
+  const checked = validateForm(attributeForm, input)
+  assert.equal(checked.valid, true)
+  assert.deepEqual(Object.keys(checked.values).sort(), Object.keys(input).sort())
+  assert.deepEqual(checked.values.values, input.values)
+  assert.equal(checked.values.name, 'Material')
+})
+
+test('the form schema refuses a blank name and values outside the lists, and accepts each listed one', () => {
+  const base = {
+    id: 'a',
+    name: 'Colour',
+    displayType: 'pills',
     createVariant: 'always',
-    values: Array.from({ length: 5 }, (_, value) => ({ id: `v${value}`, name: `Value ${value}` })),
-  }))
-  const frame = {
-    collectionUrl: '/admin/product/attributes?page=2&lang=en',
-    chrome: { create: { label: 'Create', path: '/admin/product/attributes?record=product.attribute%3Anew' } },
+    sequence: 10,
+    values: [],
   }
-  const html = renderToString(attributesListPage(translate, rows, frame))
-  assert.match(html, /data-ui="ket-table"/)
-  for (const key of ['name', 'values', 'displayType', 'createVariant'])
-    assert.match(html, new RegExp(`data-col="${key}"`))
-  assert.match(html, /\+2/)
-  assert.match(html, /record=product.attribute%3Aattr-30/)
-  assert.doesNotMatch(html, /record=product.attribute%3Aattr-0(?:&|"|%)/)
-  assert.match(html, /data-ui="list-page-header"[\s\S]*?record=product.attribute%3Anew[\s\S]*?<\/header>/)
-  assert.doesNotMatch(html, /data-ui="record-form"/)
-  const noCreate = renderToString(attributesListPage(translate, rows, { ...frame, chrome: { create: null } }))
-  assert.doesNotMatch(noCreate, /record=product.attribute%3Anew/)
-  const searched = renderToString(
-    attributesListPage(translate, rows, {
-      ...frame,
-      collectionUrl: '/admin/product/attributes?q=Attribute+34',
-    }),
-  )
-  assert.match(searched, /record=product.attribute%3Aattr-34/)
-  assert.doesNotMatch(searched, /record=product.attribute%3Aattr-0(?:&|"|%)/)
+  assert.equal(validateForm(attributeForm, base).valid, true)
+  for (const displayType of ATTRIBUTE_DISPLAY_TYPES)
+    assert.equal(validateForm(attributeForm, { ...base, displayType }).valid, true, displayType)
+  for (const createVariant of ATTRIBUTE_VARIANT_POLICIES)
+    assert.equal(validateForm(attributeForm, { ...base, createVariant }).valid, true, createVariant)
+  const blank = validateForm(attributeForm, { ...base, name: '   ' })
+  assert.equal(blank.valid, false)
+  assert.equal(blank.issues[0]?.field, 'name')
+  assert.equal(validateForm(attributeForm, { ...base, displayType: 'bogus' }).valid, false)
+  assert.equal(validateForm(attributeForm, { ...base, createVariant: 'bogus' }).valid, false)
 })
 
 test('attribute editor is one untabbed form with one atomic Save and no false dirty on untouched color values', () => {
@@ -136,8 +143,20 @@ test('stable value fields retain names and colors after reorder and refusal; com
   const payload = definition.commands!.save!.input(form, c, {})
   // A default extra the form did not post keeps the saved one (P11), never a reset to zero.
   assert.deepEqual(payload.values, [
-    { id: 'cotton', name: 'Cotton edited', htmlColor: '#123456', defaultPriceExtra: '15000', sequence: 0 },
-    { id: 'linen', name: 'Linen edited', htmlColor: '#abcdef', defaultPriceExtra: '0', sequence: 1 },
+    {
+      id: 'cotton',
+      name: 'Cotton edited',
+      htmlColor: '#123456',
+      defaultPriceExtra: '15000',
+      sequence: 0,
+    },
+    {
+      id: 'linen',
+      name: 'Linen edited',
+      htmlColor: '#abcdef',
+      defaultPriceExtra: '0',
+      sequence: 1,
+    },
   ])
   assert.equal(payload.name, 'Textile')
   form.set('attributeValuesOrder', JSON.stringify(['cotton', 'linen']))
@@ -153,7 +172,7 @@ test('stable value fields retain names and colors after reorder and refusal; com
 test('removing values and previously typed top fields remain dirty through view changes', () => {
   assert.match(body(context({ order: ['cotton'] })), /data-record-dirty="true"/)
   assert.match(body(context({ draft: { name: 'Changed' } })), /data-record-dirty="true"/)
-  const runtime = readFileSync('packages/ketsuite/src/ui/client/record-modal.tsx', 'utf8')
+  const runtime = readFileSync('packages/ketsuite/src/ui/client/record-runtime.tsx', 'utf8')
   assert.match(runtime, /layer.querySelector\('\[data-record-dirty="true"\]'\)/)
   assert.match(runtime, /\['relation-native', 'reorder-list-value'\]/)
   assert.match(runtime, /keepAllDrafts\(\)[\s\S]*?viewState.set/)
@@ -172,7 +191,14 @@ test('ReorderList exports its semantic and CSS contract, including native order 
       id="test"
       name="order"
       label="Values"
-      labels={{ add: 'Add', remove: 'Remove', up: 'Up', down: 'Down', drag: 'Drag', empty: 'Empty' }}
+      labels={{
+        add: 'Add',
+        remove: 'Remove',
+        up: 'Up',
+        down: 'Down',
+        drag: 'Drag',
+        empty: 'Empty',
+      }}
       items={[
         { id: 'a', content: 'Alpha' },
         { id: 'b', content: 'Beta' },
@@ -194,13 +220,13 @@ test('ReorderList exports its semantic and CSS contract, including native order 
   ]) {
     assert.ok(HOOKS.includes(hook))
     assert.ok(
-      readFileSync('packages/design-system/src/interactions/reorder-list/styles.css', 'utf8').includes(
+      readFileSync('node_modules/faifo-design/dist/interactions/reorder-list/styles.css', 'utf8').includes(
         `[data-ui="${hook}"]`,
       ),
     )
   }
   assert.match(
-    readFileSync('packages/design-system/src/interactions/reorder-list/index.tsx', 'utf8'),
+    readFileSync('node_modules/faifo-design/dist/interactions/reorder-list/index.js', 'utf8'),
     /each\([\s\S]*?item\) => item.id/,
   )
 })
@@ -209,14 +235,11 @@ test('attribute modal localizes runtime copy before loading and after context ar
   assert.equal(typeof definition.labels, 'function')
   const early = typeof definition.labels === 'function' ? definition.labels() : definition.labels!
   assert.equal(early['recordModal.loading'], 'Đang tải…')
-  assert.equal(early['recordModal.notFound'], ATTRIBUTE_RECORD_MODAL_LABELS.vi['recordModal.notFound'])
+  assert.equal(early['recordModal.notFound'], ATTRIBUTE_RECORD_LABELS.vi['recordModal.notFound'])
   for (const lang of ['vi', 'en'] as const) {
-    assert.deepEqual(
-      Object.keys(ATTRIBUTE_RECORD_MODAL_LABELS[lang]).sort(),
-      Object.keys(RECORD_MODAL_LABELS).sort(),
-    )
+    assert.deepEqual(Object.keys(ATTRIBUTE_RECORD_LABELS[lang]).sort(), Object.keys(RECORD_LABELS).sort())
     const c = context()
-    c.t = (key) => ATTRIBUTE_RECORD_MODAL_LABELS[lang][key] ?? key
+    c.t = (key) => ATTRIBUTE_RECORD_LABELS[lang][key] ?? key
     const html = renderToString(definition.actions!(c) as TemplateResult)
     assert.ok(html.includes(lang === 'vi' ? 'Đóng' : 'Close'))
     assert.doesNotMatch(html, /recordModal.close/)

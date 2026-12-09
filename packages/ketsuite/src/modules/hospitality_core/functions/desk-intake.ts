@@ -68,7 +68,6 @@ export async function createDeskBookingInTransaction(tx: Ctx, args: Record<strin
       name,
       phone,
       email: email || null,
-      contactConsent: !!phone || !!email,
     })
     if (!saved.ok) reject('guestName', 'desk_guest_name')
   }

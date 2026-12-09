@@ -149,6 +149,7 @@ export function guardedOperationalFunctions(functions: Record<string, FnSpec>): 
                 [
                   'createReservation',
                   'amendReservation',
+                  'adjustStayDeparture',
                   'cancelReservation',
                   'markNoShow',
                   'checkIn',
@@ -269,8 +270,13 @@ export function guardedOperationalFunctions(functions: Record<string, FnSpec>): 
                     },
                   )
               }
-              if (property) {
+              // Property fees already record their one catalogue action in the outer
+              // guardCatalogueParents transaction; retain this guard's row CAS and receipt.
+              if (property && name !== 'savePropertyCharge') {
                 await recordChange(tx, property.id, row?.id ?? value.id ?? args[target.key], name, {
+                  ...(['amendReservation', 'adjustStayDeparture'].includes(name) && args.reason
+                    ? { reason: String(args.reason).trim() }
+                    : {}),
                   state: value.state ?? row?.state ?? null,
                   assigneeId: args.assigneeId ?? row?.assigneeId ?? null,
                 })

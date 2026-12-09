@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  defineFn,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -178,7 +170,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
@@ -1485,6 +1476,8 @@ test('accounting: a tax that affects the base compounds into the next one', asyn
 test('accounting: the public quote separates a price-included percentage before submit', async () => {
   const adapter = await boot()
   try {
+    // Whether a price includes tax is the company's setting, not the tax's (#2061).
+    await call('account.saveDefaults', { taxPriceMode: 'included' }, adapter)
     await call(
       'account.saveTax',
       {
@@ -1493,7 +1486,6 @@ test('accounting: the public quote separates a price-included percentage before 
         typeTaxUse: 'sale',
         amountType: 'percent',
         amount: '10',
-        priceInclude: true,
       },
       adapter,
     )
@@ -2112,6 +2104,8 @@ test('accounting: a payment id cannot be quietly reused for a different amount',
 test('accounting: a price-included fixed tax larger than the line is refused', async () => {
   const adapter = await boot()
   try {
+    // Whether a price includes tax is the company's setting, not the tax's (#2061).
+    await call('account.saveDefaults', { taxPriceMode: 'included' }, adapter)
     await call(
       'account.saveTax',
       {
@@ -2120,7 +2114,6 @@ test('accounting: a price-included fixed tax larger than the line is refused', a
         typeTaxUse: 'sale',
         amountType: 'fixed',
         amount: '5000',
-        priceInclude: true,
         accountId: 'tax',
       },
       adapter,

@@ -1,14 +1,15 @@
-import { recordModalCreateHref, recordModalClosedHref } from '../../../ui/record-modal.tsx'
+import { recordModalCreateHref, recordModalClosedHref } from '../../../ui/record-islands.tsx'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { addCalendarDays } from '../calendar.ts'
 import { roomOperationsWorkbench, type RoomOperationsRecord } from './room-operations-workbench.tsx'
 import type { OperationResult } from './request-shared.tsx'
-import { ActionGroup, LinkButton, RecordForm } from '@ketvietlab/design-system'
+import { ActionGroup, LinkButton, RecordForm } from 'faifo-design'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import { adminPage, operationErrors, readForm, seeOther, text } from './request-shared.tsx'
 import type { Route, ServeContext } from './request-shared.tsx'
 import type { RouteEntry } from '@ketvietlab/ketjs'
 import { housekeepingRoomsScreen, type RoomBoardData } from './housekeeping-rooms.tsx'
+import { hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestHousekeepingRooms: RouteEntry =
   (ctx: ServeContext): Route =>
@@ -160,6 +161,48 @@ export const hospitalityRequestHousekeepingRooms: RouteEntry =
     const source = new URL(url)
     if (data.property) source.searchParams.set('property', data.property.id)
     let dialogs: TemplateResult | undefined, boardActions: TemplateResult | undefined
+    if (data.selected && (await ctx.allows('hospitality_core.getRoomGuestContext', url, req))) {
+      const guests = (await ctx.call(
+        'hospitality_core.getRoomGuestContext',
+        { id: data.selected.id },
+        url,
+        req,
+      )) as {
+        room: { id: string } | null
+        allocations: NonNullable<RoomBoardData['guestContext']>['allocations']
+        partial: boolean
+      }
+      if (guests.room?.id === data.selected.id) {
+        const [canReadBooking, canMove, canRelease] = await Promise.all(
+          ['getReservationWorkspace', 'moveRoom', 'releaseRoomHold'].map((fn) =>
+            ctx.allows(`hospitality_core.${fn}`, url, req),
+          ),
+        )
+        data.guestContext = {
+          partial: guests.partial,
+          allocations: guests.allocations.map((item) => {
+            const path =
+              item.reservationId && canReadBooking
+                ? `/admin/hospitality/reservations/${encodeURIComponent(item.reservationId)}`
+                : null
+            if (!path) return item
+            const target = new URL(path, source)
+            target.searchParams.set('returnTo', recordModalClosedHref(source))
+            const move = item.kind === 'occupied' && canMove && canReadBooking && item.reservationId
+            if (move) target.searchParams.set('dialog', 'move')
+            return {
+              ...item,
+              href: hospitalityScopedHref(source, target.pathname + target.search),
+              action: move
+                ? ('move' as const)
+                : item.kind === 'arrival' && canRelease
+                  ? ('review' as const)
+                  : ('view' as const),
+            }
+          }),
+        }
+      }
+    }
     if (data.selected && (await ctx.allows('hospitality_core.getRoomOperationsRecord', url, req))) {
       const operational = (await ctx.call(
         'hospitality_core.getRoomOperationsRecord',

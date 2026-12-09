@@ -1,0 +1,9 @@
+/*
+ * The row a stock operation's where/when facts and a delivery dialog's parcel fields share (ui/choice-cards.tsx,
+ * FourAcross). The design system lays the four tracks out itself: a form grid of `columns={4}` and a description
+ * list of `columns="auto"` (at most four, as many 12rem tracks as the width holds), so this sheet only lets the
+ * group shrink inside a flex or grid parent and restyles no design-system element.
+ */
+[data-ui="four-across"] {
+  min-width: 0;
+}

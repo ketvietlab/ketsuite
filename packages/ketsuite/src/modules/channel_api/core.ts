@@ -1,5 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
-import { json, withHeaders } from '@ketvietlab/ketjs'
+import { BlockList, isIP } from 'node:net'
+import { json, text, withHeaders } from '@ketvietlab/ketjs'
 import type {
   HttpRouteContract,
   JsonSchema,
@@ -143,6 +144,16 @@ export type ChannelOutcome = {
   error?: ChannelError
   headers?: Record<string, string>
   nextCursor?: string | null
+  /** More paging facts for `meta`, such as a list's `total`; the keys every answer carries win. */
+  meta?: Record<string, unknown>
+  /**
+   * A file answered as itself rather than inside the envelope, such as an image's
+   * bytes. Its contract declares a `format: 'binary'` response with the media type it
+   * serves. The facade still authenticated the caller and adds the request id, the
+   * private caching headers and CORS over the file's own: a staff answer is never
+   * cached by a shared cache, whatever the file would allow.
+   */
+  file?: RouteResult
 }
 
 export type ChannelRouteSpec<P extends ChannelProfile = 'customer'> = {
@@ -382,6 +393,119 @@ const realmResolvers = new Map<ChannelProfile, ChannelRealmResolver>()
 
 export const registerChannelRealm = (profile: ChannelProfile, resolve: ChannelRealmResolver): void => {
   realmResolvers.set(profile, resolve)
+}
+
+/**
+ * Whether a browser page on another origin may call this profile: the profile that knows its
+ * sites answers, so a storefront served from its own domain can call the API on the tenant's
+ * address. Nothing registered means no cross-origin caller at all.
+ */
+type ChannelOriginResolver = (ctx: ServeContext, url: URL, req: Req, origin: URL) => Promise<boolean>
+const originResolvers = new Map<ChannelProfile, ChannelOriginResolver>()
+
+export const registerChannelOrigin = (profile: ChannelProfile, resolve: ChannelOriginResolver): void => {
+  originResolvers.set(profile, resolve)
+}
+
+/** The request headers a cross-origin caller may send; the site and realm selectors among them. */
+export const CHANNEL_CORS_HEADERS = [
+  'authorization',
+  'content-type',
+  'idempotency-key',
+  'x-cart-token',
+  'x-order-receipt',
+  'x-channel-realm',
+  'x-channel-site',
+  'x-csrf-token',
+  'x-request-id',
+].join(', ')
+
+const corsHeadersFor = async (
+  profile: ChannelProfile,
+  ctx: ServeContext,
+  url: URL,
+  req: Req,
+): Promise<Record<string, string> | null> => {
+  const origin = String(req.headers.origin ?? '')
+  if (!origin || sameOrigin(req)) return null
+  const resolve = originResolvers.get(profile)
+  if (!resolve) return null
+  let parsed: URL
+  try {
+    parsed = new URL(origin)
+  } catch {
+    return null
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
+  // An origin nobody can vouch for is simply not granted, so the route's own guards answer the request:
+  // a deployment without websites, or a lookup that fails, must not turn a refusal into a lookup error.
+  const allowed = await resolve(ctx, url, req, parsed).catch(() => false)
+  if (!allowed) return null
+  return {
+    'access-control-allow-origin': parsed.origin,
+    'access-control-allow-credentials': 'true',
+    'access-control-expose-headers': 'x-request-id, retry-after',
+    vary: 'Origin, Accept-Language, Authorization, Cookie',
+  }
+}
+
+/**
+ * The address a request came from. A connection from a proxy named in
+ * `KET_CHANNEL_TRUSTED_PROXIES` (addresses or CIDR ranges, comma separated) is answered from its
+ * `X-Forwarded-For`, walking inward past every trusted hop; any other connection is its own
+ * socket address, whatever header it sends. Unset, no header is believed.
+ */
+let trustedProxyList: { raw: string; list: BlockList | null } = { raw: '', list: null }
+const trustedProxies = (): BlockList | null => {
+  const raw = String(process.env.KET_CHANNEL_TRUSTED_PROXIES ?? '').trim()
+  if (raw === trustedProxyList.raw) return trustedProxyList.list
+  let list: BlockList | null = null
+  for (const entry of raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)) {
+    const parts = entry.split('/')
+    const [address = '', prefix] = parts
+    const family = isIP(address)
+    // A malformed entry trusts nothing: `10.0.0.0/` must not read as a /0 that trusts every peer.
+    if (!family || parts.length > 2 || (prefix !== undefined && !/^\d{1,3}$/.test(prefix))) continue
+    const bits = prefix === undefined ? null : Number(prefix)
+    if (bits !== null && bits > (family === 6 ? 128 : 32)) continue
+    const type = family === 6 ? 'ipv6' : 'ipv4'
+    list ??= new BlockList()
+    if (bits === null) list.addAddress(address, type)
+    else list.addSubnet(address, bits, type)
+  }
+  trustedProxyList = { raw, list }
+  return list
+}
+const plainAddress = (value: string): string => {
+  let trimmed = value.trim()
+  // Some proxies append the client's port: `198.51.100.7:4711` or `[2001:db8::7]:4711`.
+  const bracketed = /^\[([^\]]+)\](?::\d{1,5})?$/.exec(trimmed)
+  if (bracketed) trimmed = bracketed[1]!
+  else {
+    const withPort = /^(\d{1,3}(?:\.\d{1,3}){3}):\d{1,5}$/.exec(trimmed)
+    if (withPort) trimmed = withPort[1]!
+  }
+  return trimmed.startsWith('::ffff:') && isIP(trimmed.slice(7)) === 4 ? trimmed.slice(7) : trimmed
+}
+export const clientAddressOf = (req: Req): string => {
+  const peer = plainAddress(String(req.socket.remoteAddress ?? 'unknown'))
+  const list = trustedProxies()
+  if (!list) return peer
+  const trusted = (address: string): boolean => {
+    const family = isIP(address)
+    return family !== 0 && list.check(address, family === 6 ? 'ipv6' : 'ipv4')
+  }
+  if (!trusted(peer)) return peer
+  const forwarded = req.headers['x-forwarded-for']
+  if (typeof forwarded !== 'string' || forwarded.length > 2048) return peer
+  const chain = forwarded.split(',').map(plainAddress)
+  if (!chain.length || chain.length > 32 || chain.some((address) => !isIP(address))) return peer
+  let current = peer
+  for (let index = chain.length - 1; index >= 0 && trusted(current); index--) current = chain[index]!
+  return current
 }
 
 const REQUEST_ID = /^[A-Za-z0-9._:-]{8,128}$/
@@ -814,6 +938,14 @@ export const defineChannelRoute = <P extends ChannelProfile>(
         (ctx: ServeContext): Route =>
         async (url, req, params) => {
           const requestId = requestIdOf(req)
+          const cors = await corsHeadersFor(spec.profile, ctx, url, req)
+          if (req.method === 'OPTIONS' && cors)
+            return withHeaders(text('', { status: 204 }), {
+              ...cors,
+              'access-control-allow-methods': spec.method,
+              'access-control-allow-headers': CHANNEL_CORS_HEADERS,
+              'access-control-max-age': '600',
+            })
           const envelope = (outcome: ChannelOutcome, extra: Record<string, string> = {}): RouteResult =>
             withHeaders(
               json(
@@ -821,6 +953,7 @@ export const defineChannelRoute = <P extends ChannelProfile>(
                   data: outcome.error ? null : (outcome.data ?? null),
                   error: outcome.error ?? null,
                   meta: {
+                    ...(outcome.error ? {} : (outcome.meta ?? {})),
                     requestId,
                     serverTime: new Date().toISOString(),
                     contractVersion: CHANNEL_API_VERSION,
@@ -829,7 +962,13 @@ export const defineChannelRoute = <P extends ChannelProfile>(
                 },
                 { status: outcome.status ?? (outcome.error ? 400 : 200) },
               ),
-              { ...privateHeaders, 'x-request-id': requestId, ...(outcome.headers ?? {}), ...extra },
+              {
+                ...privateHeaders,
+                'x-request-id': requestId,
+                ...(outcome.headers ?? {}),
+                ...extra,
+                ...(cors ?? {}),
+              },
             )
           const fail = (
             status: number,
@@ -892,7 +1031,7 @@ export const defineChannelRoute = <P extends ChannelProfile>(
               if (realm) {
                 const who =
                   (identity ? subjectOf(identity) : null) ??
-                  `net:${sha256(`${req.socket.remoteAddress ?? 'unknown'}\n${String(req.headers['user-agent'] ?? '')}`)}`
+                  `net:${sha256(`${clientAddressOf(req)}\n${String(req.headers['user-agent'] ?? '')}`)}`
                 const claimed = (await ctx.callUnchecked(
                   'website.claimChannelRateSlot',
                   {
@@ -929,7 +1068,29 @@ export const defineChannelRoute = <P extends ChannelProfile>(
                 )
             }
             let body: Record<string, unknown> = {}
-            if (spec.request?.body) {
+            if (spec.request?.body && spec.request.bodyMediaType === 'multipart/form-data') {
+              /**
+               * A multipart route streams its own body: the handler hands `req` to the
+               * storage receiver, which enforces the declared ceiling on the bytes
+               * actually read. The JSON reader and its 32 KiB limit never see it, and a
+               * declared length over the ceiling is refused before anything is read.
+               */
+              const type = String(req.headers['content-type'] ?? '').toLowerCase()
+              if (!type.startsWith('multipart/form-data'))
+                return fail(
+                  415,
+                  'channel_api.unsupportedMediaType',
+                  'channel_api.unsupportedMediaType.error',
+                  {},
+                )
+              const declared = Number(req.headers['content-length'] ?? Number.NaN)
+              if (
+                spec.request.maxBodyBytes &&
+                Number.isFinite(declared) &&
+                declared > spec.request.maxBodyBytes
+              )
+                return fail(413, 'channel_api.payloadTooLarge', 'channel_api.payloadTooLarge.error', {})
+            } else if (spec.request?.body) {
               body = await readJson(req)
               const issues = bodyIssues(spec.request.body, body)
               if (issues.length)
@@ -940,7 +1101,15 @@ export const defineChannelRoute = <P extends ChannelProfile>(
                   fieldErrorsOf(issues),
                 )
             }
-            return envelope(await spec.handler(ctx, url, req, params, { requestId, identity, body }))
+            const outcome = await spec.handler(ctx, url, req, params, { requestId, identity, body })
+            if (outcome.file && !outcome.error)
+              return withHeaders(outcome.file, {
+                ...privateHeaders,
+                'x-request-id': requestId,
+                ...(outcome.headers ?? {}),
+                ...(cors ?? {}),
+              })
+            return envelope(outcome)
           } catch (cause) {
             const failure = FAILURES[String((cause as { code?: string }).code ?? '')]
             /**

@@ -9,7 +9,7 @@
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
-import { CRM_RECORD_MODAL_LABELS } from '../record-modal-labels.ts'
+import { CRM_RECORD_LABELS } from '../record-labels.ts'
 import { n } from '../operations.ts'
 import { ASSIGNMENT_MODES, CASE_KINDS, SCORE_RULE_OPERATORS, TERMINAL_STATES } from '../types.ts'
 
@@ -27,7 +27,7 @@ const messagesFor = (ctx: Ctx, lang: Lang): Record<string, string> => {
     out[key] =
       typeof message === 'string' ? message : String(message.other ?? Object.values(message)[0] ?? key)
   }
-  return { ...out, ...CRM_RECORD_MODAL_LABELS[lang] }
+  return { ...out, ...CRM_RECORD_LABELS[lang] }
 }
 
 const readEffects = AUTHORIZATION_EFFECTS.filter((effect) => !effect.startsWith('write:'))

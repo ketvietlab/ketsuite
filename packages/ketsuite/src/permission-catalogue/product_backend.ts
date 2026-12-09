@@ -12,7 +12,7 @@ export const permissions = {
     searchImports: ['read', 'view'],
     importContext: ['read', 'view'],
     applySearchFilter: ['read', 'view'],
-    applyAttributeSearchFilter: ['read', 'view'],
+    searchAttributes: ['read', 'view'],
     searchUnits: ['read', 'view'],
     unitContext: ['read', 'view'],
     searchCombos: ['read', 'view'],

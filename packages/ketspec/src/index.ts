@@ -1,6 +1,6 @@
 /**
  * Spec: an API reference and try-it console for OpenAPI 3 documents, built on
- * the Két design system. The server side renders a complete page; the
+ * Faifo Design. The server side renders a complete page; the
  * browser bundle (`@ketvietlab/ketspec/browser`) mounts the application on it.
  */
 export * from './messages.ts'

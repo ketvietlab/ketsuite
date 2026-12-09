@@ -4,8 +4,8 @@ import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   saleOrderModalDefinition as definition,
   type SaleOrderModalData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const context = (warehouseId: string | undefined, draft: Record<string, string> = {}) =>
   ({
@@ -42,9 +42,9 @@ const context = (warehouseId: string | undefined, draft: Record<string, string> 
     dialog: null,
     href: () => '',
     state: (_key: string, fallback = '') => fallback,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 /** The warehouse picker's chosen value, as the island receives it. */
-const chosen = (c: RecordModalContext<SaleOrderModalData>) => {
+const chosen = (c: RecordContext<SaleOrderModalData>) => {
   const html = renderToString(definition.body!(c) as TemplateResult).replaceAll('&quot;', '"')
   const props = /"name":"warehouseId"[\s\S]*?"value":(null|"[^"]*")/.exec(html)
   assert.ok(props, 'warehouse picker')

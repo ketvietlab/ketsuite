@@ -1,6 +1,6 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { evaluate, invalid, issue, normalizeCode, snapshotOf } from '../loyalty/engine.ts'
-import { ours } from '../sale/scope.ts'
+import { ours } from '../sale/shared/scope.ts'
 
 const refused = (code: string, params: Row = {}) =>
   invalid(issue('code', 'loyalty_sale.error.' + code, params))

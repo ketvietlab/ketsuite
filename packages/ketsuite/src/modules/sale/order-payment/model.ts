@@ -1,0 +1,36 @@
+import type { ModelDef } from '@ketvietlab/ketjs'
+
+export const orderPaymentModel: ModelDef = {
+  scope: 'company',
+  fields: {
+    id: 'id',
+    orderId: 'ref:sale.Order',
+    kind: 'text',
+    state: 'text',
+    approval: 'text?',
+    sourceId: 'text?',
+    paymentId: 'ref:account.Payment?',
+    method: 'text',
+    amount: 'decimal',
+    currency: 'text',
+    date: 'date',
+    reference: 'text?',
+    note: 'text?',
+    actorId: 'ref:user.User?',
+    decidedBy: 'ref:user.User?',
+    decidedAt: 'datetime?',
+    reconciledBy: 'ref:user.User?',
+    reconciledAt: 'datetime?',
+    cancelledBy: 'ref:user.User?',
+    cancelledAt: 'datetime?',
+    cancelReason: 'text?',
+    requestHash: 'text',
+    createdAt: 'datetime',
+  },
+  indexes: {
+    order: { fields: ['companyId', 'orderId', 'date'] },
+    queue: { fields: ['companyId', 'state', 'date'] },
+    source: { fields: ['companyId', 'sourceId'] },
+    payment: { fields: ['companyId', 'paymentId'], unique: true },
+  },
+}

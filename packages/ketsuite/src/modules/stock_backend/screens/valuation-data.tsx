@@ -9,6 +9,7 @@ import { valuationListSearch } from '../search.ts'
 import { valuationSearch } from '../valuation/search.ts'
 import { VALUATION_PATH, valuationHref, valuationQuery } from '../valuation/shared.ts'
 import type { ValuationAnswer, ValuationRow } from '../valuation/shared.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 
 const SORTS = ['code', 'name', 'quantity', 'averageCost', 'value'] as const
 
@@ -40,9 +41,7 @@ export const valuationDataRoute =
       records.push(...((answer.rows as Row[]) ?? []))
       if (page >= Number(answer.pages ?? 1)) break
     }
-    const quantity = new Intl.NumberFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', {
-      maximumFractionDigits: 6,
-    })
+    const quantity = (value: number | string) => formatNumber(_.locale, value, 6)
     const rows: ValuationRow[] = records.map((row) => ({
       id: String(row.productId),
       code: String(row.code ?? ''),
@@ -52,7 +51,7 @@ export const valuationDataRoute =
       averageCost: Number(row.averageCost),
       value: Number(row.value),
       exactValue: String(row.value),
-      quantityText: quantity.format(Number(row.quantity)),
+      quantityText: quantity(Number(row.quantity)),
       uomName: String(row.uomName ?? ''),
       averageCostText: formatMoney(_, row.averageCost, currency),
       valueText: formatMoney(_, row.value, currency),

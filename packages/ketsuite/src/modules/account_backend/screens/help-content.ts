@@ -11,25 +11,33 @@ const documentFlowVi = `\`\`\`mermaid
 flowchart TB
   A["Tạo chứng từ nháp"] --> B["Kiểm tra dòng, thuế, tài khoản"]
   B --> Q{"Ghi sổ được?"}
-  Q -->|Được| P["Đã ghi sổ, có số chứng từ"]:::kv-positive
-  Q -->|Bị từ chối| R["Sửa theo thông báo rồi ghi sổ lại"]:::kv-warning
+  Q -->|Được| P["Đã ghi sổ, có số chứng từ"]:::faifo-positive
+  Q -->|Bị từ chối| R["Sửa theo thông báo rồi ghi sổ lại"]:::faifo-warning
   P --> T["Ghi nhận thanh toán"]
-  P --> V["Sai sót: đảo bút toán"]:::kv-danger
-  class Q kv-decision
+  P --> V["Sai sót: đảo bút toán"]:::faifo-danger
+  class Q faifo-decision
 \`\`\``
 
 const documentFlowEn = `\`\`\`mermaid
 flowchart TB
   A["Create a draft"] --> B["Check lines, taxes, accounts"]
   B --> Q{"Can it post?"}
-  Q -->|Yes| P["Posted, numbered"]:::kv-positive
-  Q -->|Refused| R["Fix what the message says, post again"]:::kv-warning
+  Q -->|Yes| P["Posted, numbered"]:::faifo-positive
+  Q -->|Refused| R["Fix what the message says, post again"]:::faifo-warning
   P --> T["Register a payment"]
-  P --> V["Mistake: reverse it"]:::kv-danger
-  class Q kv-decision
+  P --> V["Mistake: reverse it"]:::faifo-danger
+  class Q faifo-decision
 \`\`\``
 
-const documentStatesVi = `## Trạng thái
+const documentStatesVi = `## Bảng dòng và số đã lưu
+
+Với chứng từ lập tay, sửa dòng trong FaifoGrid rồi bấm **Lưu bảng dòng**. Hóa đơn nhập mặt hàng, ĐVT, số lượng, đơn giá, chiết khấu, thuế và tài khoản; bút toán nhập tài khoản, đối tác, Nợ/Có. Cuộn ngang trong bảng để xem các cột còn lại trên màn hẹp.
+
+**Thành tiền đã lưu**, tổng theo thuế và **Bút toán dự kiến** lấy từ máy chủ sau lần lưu gần nhất, chưa bao gồm thay đổi đang nhập. Lưu trước khi ghi sổ. Bản ghi đã có người khác sửa sẽ từ chối revision cũ; giữ phần đang nhập để đối chiếu rồi tải lại trang. Lỗi dòng được liệt kê theo số dòng dưới bảng.
+
+Rail hiển thị công nợ hiện tại và khoản đã quá hạn của đối tác khi có quyền đọc dữ liệu kế toán. Chứng từ từ đơn mua vẫn sửa qua editor đối chiếu mua hàng; chứng từ nguồn khác điều chỉnh từ nguồn. Sau ghi sổ, bảng dòng chỉ đọc và bút toán hiển thị là bút toán thật.
+
+## Trạng thái
 
 - **Nháp**: chưa vào sổ, chưa có số chứng từ; còn thêm dòng, ghi sổ hoặc huỷ được.
 - **Đã ghi sổ**: đã vào sổ cái, có số theo sổ nhật ký. Không sửa trực tiếp; muốn điều chỉnh thì **Đảo bút toán**.
@@ -42,7 +50,15 @@ const documentStatesVi = `## Trạng thái
 - **Thuế … không còn hoặc chưa có hiệu lực**: chọn mức thuế khác (xem hướng dẫn ở **Cấu hình → Kế toán → Thuế**).
 - Chứng từ do module khác tạo (ví dụ từ phiếu kho) không có nút đảo ở đây; điều chỉnh từ chứng từ gốc của module đó.`
 
-const documentStatesEn = `## States
+const documentStatesEn = `## Lines and saved figures
+
+For manual documents, edit the FaifoGrid and choose **Save lines**. Invoices accept products, units, quantities, prices, discounts, taxes and accounts; entries accept accounts, partners, debits and credits. Scroll within the grid for additional columns on narrow screens.
+
+**Saved line total**, tax totals and the **Expected entry** reflect the last server save, not unsaved input. Save before posting. A concurrent edit refuses the old revision and retains your input for comparison; reload before retrying. Row errors appear by row number below the grid.
+
+The rail shows current partner receivables/payables and overdue amounts when accounting read permission allows it. Purchase-linked bills retain their matching editor; other source documents are corrected at their source. Posted lines are read-only and the entry shown is the actual ledger entry.
+
+## States
 
 - **Draft**: not in the books yet and not numbered; you can still add lines, post or cancel it.
 - **Posted**: in the general ledger, numbered by its journal. It is not edited in place; to correct it, use **Reverse entry**.
@@ -84,7 +100,11 @@ ${documentStatesVi}
 
 ## Danh sách
 
-Dùng ô tìm kiếm và bộ lọc ở đầu danh sách để thu hẹp. Bấm một dòng để mở chứng từ, xem dòng bút toán, phần còn lại và trao đổi ở cột bên.`,
+Dùng ô tìm kiếm và bộ lọc ở đầu danh sách để thu hẹp. Bấm một dòng để mở chứng từ, xem dòng bút toán, phần còn lại và trao đổi ở cột bên.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: customer ? 'Customer invoices' : 'Vendor bills',
@@ -112,7 +132,11 @@ ${documentStatesEn}
 
 ## The list
 
-Use the search box and filters above the list to narrow it. Click a row to open the document, its journal items, what is still open and the conversation beside it.`,
+Use the search box and filters above the list to narrow it. Click a row to open the document, its journal items, what is still open and the conversation beside it.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   }
 }
@@ -128,6 +152,7 @@ Bức tranh tài chính của công ty, tính thẳng từ các bút toán **đ�
 ## Chọn kỳ báo cáo
 
 - Chọn một khoảng có sẵn (hôm nay, 7/14/30/90 ngày qua, tháng này, tháng trước), hoặc chọn năm rồi thu hẹp bằng ngày bắt đầu và kết thúc.
+- Bộ chọn cũng có các **tháng có chứng từ đã ghi sổ** trong công ty và phạm vi được phép xem. Chọn tháng cụ thể lấy trọn tháng, kể cả tháng hiện tại; **Tháng này** chỉ lấy đến hôm nay. Kỳ so sánh vẫn có cùng số ngày, không nhất thiết trùng tháng trước.
 - Số **kết quả** (doanh thu, lợi nhuận, chi phí, dòng tiền) tính trong kỳ. Số **dư** (tiền, tài sản, nợ phải trả, công nợ) tính đến ngày cuối kỳ.
 - Mỗi chỉ số so với **kỳ liền trước cùng độ dài**. Chưa có số liệu kỳ trước thì ghi *chưa có kỳ so sánh*.
 - Bấm vào một thẻ chỉ số để mở bảng cân đối tài khoản của cùng kỳ: các tài khoản cộng thành con số đó nằm ở đây.
@@ -142,7 +167,11 @@ Bức tranh tài chính của công ty, tính thẳng từ các bút toán **đ�
 ## Khi số liệu trông sai
 
 - Số bằng 0: kiểm tra chứng từ đã **Ghi sổ** chưa, và ngày chứng từ có nằm trong kỳ đang chọn không.
-- Doanh thu hoặc chi phí rơi sai nhóm: kiểm tra tài khoản trên dòng hoá đơn và **Tài khoản mặc định**.`,
+- Doanh thu hoặc chi phí rơi sai nhóm: kiểm tra tài khoản trên dòng hoá đơn và **Tài khoản mặc định**.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: 'Accounting overview',
@@ -154,6 +183,7 @@ The company's financial picture, computed straight from **posted** entries: reve
 
 - Choose a preset (today, last 7/14/30/90 days, this month, last month), or pick a year and narrow it with a start and end date.
 - **Result** figures (revenue, profit, expenses, cash flow) cover the period. **Balance** figures (cash, assets, liabilities, open items) are as of the period's last day.
+- The selector also lists **months with posted documents** in the authorized company scope. A named month covers the whole month, including the current one; **This month** ends today. Comparison still uses the same number of days, not necessarily the previous calendar month.
 - Each figure is compared with the **previous period of the same length**. Without earlier data it reads *no comparison yet*.
 - Click a headline card to open the trial balance for the same period: the accounts that add up to that figure are listed there.
 
@@ -167,7 +197,11 @@ The company's financial picture, computed straight from **posted** entries: reve
 ## When a figure looks wrong
 
 - A zero: check that the documents are **Posted** and dated inside the selected period.
-- Revenue or expenses in the wrong group: check the accounts on the invoice lines and the **Default accounts**.`,
+- Revenue or expenses in the wrong group: check the accounts on the invoice lines and the **Default accounts**.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   },
   'customer-invoices': invoiceGuide('customer'),
@@ -183,17 +217,25 @@ Ghi các nghiệp vụ không đi qua hoá đơn hay thanh toán: phân bổ, đ
 
 1. Bấm **Tạo mới**, chọn **Sổ nhật ký**, **Ngày** và **Tham chiếu**.
 2. Lưu để mở bút toán nháp.
-3. Thêm từng dòng: tài khoản, nội dung và đúng một bên **Nợ** hoặc **Có**.
+3. Nhập tài khoản, nội dung, đối tác và đúng một bên **Nợ** hoặc **Có** trong FaifoGrid; bấm **Lưu bảng dòng** khi tổng hai bên cân. Bút toán dự kiến là các dòng đã lưu, không phải phần đang nhập. Lỗi giữ phần nhập và chỉ ra dòng; revision cũ bị từ chối, cần đối chiếu rồi tải lại.
 4. Khi tổng Nợ bằng tổng Có, bấm **Ghi sổ**. Bút toán lệch bị từ chối.
 
 \`\`\`mermaid
 flowchart TB
   A["Bút toán nháp"] --> Q{"Tổng Nợ = tổng Có?"}
-  Q -->|Lệch| F["Thêm hoặc sửa dòng"]:::kv-warning
-  Q -->|Cân| P["Ghi sổ"]:::kv-positive
-  P --> R["Cần sửa: Đảo bút toán"]:::kv-danger
-  class Q kv-decision
+  Q -->|Lệch| F["Thêm hoặc sửa dòng"]:::faifo-warning
+  Q -->|Cân| P["Ghi sổ"]:::faifo-positive
+  P --> R["Cần sửa: Đảo bút toán"]:::faifo-danger
+  class Q faifo-decision
 \`\`\`
+
+## Khấu hao và phân bổ theo tháng
+
+Bút toán có tham chiếu **KH/YYYY-MM** gộp toàn bộ tài sản được tính trong tháng, ngày hạch toán là ngày cuối tháng. Dòng Nợ gộp theo tài khoản chi phí, dòng Có gộp theo tài khoản hao mòn hoặc phân bổ. Số chứng từ vẫn theo quy tắc đánh số của sổ nhật ký.
+
+- **Ghi sổ** cập nhật tất cả dòng lịch và giá trị còn lại của các tài sản trong bút toán cùng lúc; ghi theo thứ tự tháng.
+- Không thêm dòng hoặc huỷ riêng bút toán khấu hao nháp. Nếu lịch hay trạng thái tài sản đổi, cần lập lại lô khấu hao.
+- **Đảo bút toán** mở lại toàn bộ dòng lịch của kỳ và hoàn lại hao mòn luỹ kế. Đảo các tháng sau trước; sau đó lập lại lô và ghi sổ bút toán thay thế. Bút toán gốc và bút toán đảo vẫn giữ trong sổ.
 
 ## Sửa sai sau khi ghi sổ
 
@@ -202,7 +244,11 @@ Bút toán đã ghi sổ không sửa được. Bấm **Đảo bút toán** đ�
 ## Khi bị từ chối
 
 - **Sổ đã khoá**: ngày bút toán nằm trong kỳ đã đóng; chọn ngày trong kỳ đang mở.
-- Dòng có thuế ngoài hiệu lực: đổi sang thuế còn hiệu lực vào ngày bút toán.`,
+- Dòng có thuế ngoài hiệu lực: đổi sang thuế còn hiệu lực vào ngày bút toán.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: 'Journal entries',
@@ -214,17 +260,25 @@ Record operations that do not go through an invoice or a payment: allocations, a
 
 1. Click **Create**, pick the **Journal**, the **Date** and a **Reference**.
 2. Save to open the draft entry.
-3. Add lines: account, label and exactly one of **Debit** or **Credit**.
+3. Enter accounts, labels, partners and exactly one of **Debit** or **Credit** in FaifoGrid; choose **Save lines** when balanced. The expected entry reflects saved lines. Refusals retain input and identify the row; after a revision conflict, compare your draft and reload.
 4. When debits equal credits, click **Post**. An unbalanced entry is refused.
 
 \`\`\`mermaid
 flowchart TB
   A["Draft entry"] --> Q{"Debits = credits?"}
-  Q -->|No| F["Add or fix lines"]:::kv-warning
-  Q -->|Yes| P["Post"]:::kv-positive
-  P --> R["Needs a fix: Reverse entry"]:::kv-danger
-  class Q kv-decision
+  Q -->|No| F["Add or fix lines"]:::faifo-warning
+  Q -->|Yes| P["Post"]:::faifo-positive
+  P --> R["Needs a fix: Reverse entry"]:::faifo-danger
+  class Q faifo-decision
 \`\`\`
+
+## Monthly depreciation and allocation
+
+An entry referenced **KH/YYYY-MM** groups all eligible assets for that month and uses the last day of the month. Debits are grouped by expense account and credits by accumulated depreciation or allocation account. The journal still assigns the official entry number.
+
+- **Post** updates every linked schedule line and asset carrying value together; post months in chronological order.
+- Do not add lines to or cancel a depreciation draft individually. Prepare the batch again if a schedule or asset state changes.
+- **Reverse entry** reopens every linked schedule line and restores accumulated depreciation. Reverse later months first, then prepare and post a replacement batch. The original and reversal stay in the ledger.
 
 ## Correcting a posted entry
 
@@ -233,7 +287,11 @@ A posted entry cannot be edited. Click **Reverse entry** to create the opposite 
 ## When it is refused
 
 - **The books are locked**: the entry date falls in a closed period; use a date in an open period.
-- A line tax that is not in effect: switch to a tax valid on the entry date.`,
+- A line tax that is not in effect: switch to a tax valid on the entry date.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   },
   payments: {
@@ -255,16 +313,20 @@ Ghi nhận tiền thu từ khách hàng và tiền chi cho nhà cung cấp qua s
 \`\`\`mermaid
 flowchart TB
   A["Nhập khoản thu/chi"] --> Q{"Chọn khoản mở?"}
-  Q -->|Có| M["Trừ vào hoá đơn đó"]:::kv-positive
-  Q -->|Không| U["Ghi sổ, công nợ còn mở"]:::kv-warning
-  class Q kv-decision
+  Q -->|Có| M["Trừ vào hoá đơn đó"]:::faifo-positive
+  Q -->|Không| U["Ghi sổ, công nợ còn mở"]:::faifo-warning
+  class Q faifo-decision
 \`\`\`
 
 ## Quy tắc đối soát
 
 - Khoản mở phải nằm trên đúng **Tài khoản đối ứng** đã chọn và cùng chiều (thu tiền tất toán phải thu, chi tiền tất toán phải trả).
 - Số tiền không được lớn hơn phần còn lại của khoản mở. Thanh toán ít hơn thì hoá đơn chuyển *Thanh toán một phần*.
-- Ngày thanh toán nằm trong kỳ đã khoá thì bị từ chối.`,
+- Ngày thanh toán nằm trong kỳ đã khoá thì bị từ chối.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: 'Payments',
@@ -284,16 +346,20 @@ Record money received from customers and paid to vendors through a cash or bank 
 \`\`\`mermaid
 flowchart TB
   A["Enter the payment"] --> Q{"Open item picked?"}
-  Q -->|Yes| M["Settles that invoice"]:::kv-positive
-  Q -->|No| U["Posted, balance stays open"]:::kv-warning
-  class Q kv-decision
+  Q -->|Yes| M["Settles that invoice"]:::faifo-positive
+  Q -->|No| U["Posted, balance stays open"]:::faifo-warning
+  class Q faifo-decision
 \`\`\`
 
 ## Reconciliation rules
 
 - The open item must sit on the chosen **Counterpart account** and run the same way (receipts settle receivables, payments settle payables).
 - The amount cannot exceed what is still open on that item. A smaller amount leaves the invoice *Partially paid*.
-- A payment dated inside a locked period is refused.`,
+- A payment dated inside a locked period is refused.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   },
   nettings: {
@@ -307,10 +373,10 @@ Bù khoản đối tác còn nợ công ty với khoản công ty còn nợ chí
 flowchart TB
   A["Đối tác còn mở phải thu và phải trả"] --> B["Xem phân bổ: hạn trước bù trước"]
   B --> Q{"Số tiền đúng?"}
-  Q -->|Đúng| P["Ghi sổ: Nợ phải trả, Có phải thu"]:::kv-positive
+  Q -->|Đúng| P["Ghi sổ: Nợ phải trả, Có phải thu"]:::faifo-positive
   Q -->|Sai| B
-  P --> R["Đảo bút toán: chứng từ mở lại"]:::kv-warning
-  class Q kv-decision
+  P --> R["Đảo bút toán: chứng từ mở lại"]:::faifo-warning
+  class Q faifo-decision
 \`\`\`
 
 ## Bù trừ một đối tác
@@ -336,10 +402,10 @@ Set what a partner owes the company against what the company owes that same part
 flowchart TB
   A["Partner open on both sides"] --> B["Preview: due first is netted first"]
   B --> Q{"Amount right?"}
-  Q -->|Yes| P["Post: debit payables, credit receivables"]:::kv-positive
+  Q -->|Yes| P["Post: debit payables, credit receivables"]:::faifo-positive
   Q -->|No| B
-  P --> R["Reverse the entry: documents reopen"]:::kv-warning
-  class Q kv-decision
+  P --> R["Reverse the entry: documents reopen"]:::faifo-warning
+  class Q faifo-decision
 \`\`\`
 
 ## Net a partner
@@ -546,10 +612,10 @@ When the company's accounting standard numbers its books, the form number (for e
 \`\`\`mermaid
 flowchart TB
   A["Nhập đợt số dư"] --> Q{"Dòng khớp tổng kiểm soát?"}
-  Q -->|Không| F["Sửa dòng nguồn"]:::kv-warning
+  Q -->|Không| F["Sửa dòng nguồn"]:::faifo-warning
   Q -->|Khớp| V["Đã kiểm tra"]
-  V --> P["Ghi sổ số dư"]:::kv-positive
-  class Q kv-decision
+  V --> P["Ghi sổ số dư"]:::faifo-positive
+  class Q faifo-decision
 \`\`\`
 
 ## Ghi sổ
@@ -560,7 +626,11 @@ flowchart TB
 
 - Tổng Nợ, tổng Có của dòng phải bằng nhau và bằng đúng tổng kiểm soát.
 - Mã đợt đã dùng cho dữ liệu khác thì không nhập lại được; tạo đợt mới.
-- Ngày hạch toán nằm trong kỳ đã khoá thì không ghi sổ được.`,
+- Ngày hạch toán nằm trong kỳ đã khoá thì không ghi sổ được.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: 'Opening balances',
@@ -579,10 +649,10 @@ Bring balances from the previous system into the books when you start on KetSuit
 \`\`\`mermaid
 flowchart TB
   A["Import a batch"] --> Q{"Lines match the control totals?"}
-  Q -->|No| F["Fix the source lines"]:::kv-warning
+  Q -->|No| F["Fix the source lines"]:::faifo-warning
   Q -->|Yes| V["Validated"]
-  V --> P["Post the balances"]:::kv-positive
-  class Q kv-decision
+  V --> P["Post the balances"]:::faifo-positive
+  class Q faifo-decision
 \`\`\`
 
 ## Posting
@@ -593,7 +663,11 @@ Only a **Validated** batch can be posted. Click **Post opening balances** to cre
 
 - Line debits and credits must balance and equal the control totals exactly.
 - A batch id already used for different data cannot be imported again; start a new batch.
-- An accounting date inside a locked period cannot be posted.`,
+- An accounting date inside a locked period cannot be posted.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   },
   'period-closes': {
@@ -606,20 +680,20 @@ Khoá sổ theo kỳ sau khi đã kiểm tra đủ, để không ai ghi thêm ch
 ## Đóng một kỳ
 
 1. Bấm **Tạo kỳ đóng sổ**, nhập **Kỳ** và khoảng ngày.
-2. Mở kỳ để xem **Checklist đóng kỳ**: không còn bút toán nháp, tổng Nợ bằng tổng Có, bằng chứng chuẩn kế toán, đối chiếu ngân hàng, đóng kho, đối chiếu tài sản.
-   Cột **Bằng chứng** chỉ chỗ cần xử lý: mỗi danh sách còn chứng từ nháp trong kỳ (**Hoá đơn khách hàng**, **Hoá đơn nhà cung cấp**, **Bút toán**) có một dòng riêng, bấm vào là mở danh sách đó đã lọc sẵn các chứng từ nháp trong kỳ. Bước Nợ/Có có link mở **Bảng cân đối phát sinh** cùng kỳ.
+2. Mở kỳ để xem **Checklist đóng kỳ**: không còn bút toán nháp, tổng Nợ bằng tổng Có, bằng chứng chuẩn kế toán, sao kê ngân hàng đã khớp hết, chênh lệch kiểm quỹ đã ghi sổ, đóng kho, đối chiếu tài sản.
+   Cột **Bằng chứng** chỉ chỗ cần xử lý: mỗi danh sách còn chứng từ nháp trong kỳ (**Hoá đơn khách hàng**, **Hoá đơn nhà cung cấp**, **Bút toán**) có một dòng riêng, bấm vào là mở danh sách đó đã lọc sẵn các chứng từ nháp trong kỳ. Bước Nợ/Có có link mở **Bảng cân đối phát sinh** cùng kỳ. Giao dịch ngân hàng chưa khớp và lần kiểm quỹ còn chênh lệch chưa ghi sổ được tính đến hết ngày cuối kỳ, kể cả từ kỳ trước, và chặn đóng kỳ; nếu có màn đối soát hoặc kiểm quỹ thì dòng đó mở thẳng màn ấy.
 3. Xử lý các bước **Bắt buộc** đang bị chặn rồi bấm **Chạy lại kiểm tra**.
-   **Chạy lại kiểm tra** và **Khóa mềm** đều cập nhật lại bằng chứng của chuẩn kế toán đang dùng trước. Từng mục hiện ở **Bằng chứng theo chuẩn kế toán**: mục bắt buộc chưa đạt sẽ chặn kỳ, mục **Nên xử lý** thì không.
+   **Chạy lại kiểm tra** và **Khóa mềm** đều cập nhật lại bằng chứng của chuẩn kế toán đang dùng trước. Từng mục hiện ở **Bằng chứng theo chuẩn kế toán**: mục bắt buộc chưa đạt sẽ chặn kỳ, mục **Nên xử lý** thì không. Khi đã cấu hình HĐĐT, hóa đơn bán đã ghi sổ trong kỳ nhưng chưa phát hành sẽ chặn đóng kỳ; hóa đơn đã phát hành, điều chỉnh hoặc thay thế được coi đã xử lý. Đây không phải bằng chứng đã giao cho người mua. Hóa đơn đầu vào trong kỳ chưa xử lý chỉ là cảnh báo. Bằng chứng hiện số lượng và liên kết tới chứng từ bạn có quyền mở; xử lý xong hãy chạy lại kiểm tra.
 4. Khi không còn bước chặn, nhập **Lý do** và bấm **Khóa mềm**.
 
 \`\`\`mermaid
 flowchart TB
   A["Kỳ đang mở"] --> Q{"Còn bước bắt buộc bị chặn?"}
-  Q -->|Còn| F["Xử lý rồi chạy lại kiểm tra"]:::kv-warning
-  Q -->|Hết| S["Khóa mềm"]:::kv-positive
+  Q -->|Còn| F["Xử lý rồi chạy lại kiểm tra"]:::faifo-warning
+  Q -->|Hết| S["Khóa mềm"]:::faifo-positive
   S --> R["Mở lại kỳ, cần lý do"]
-  S --> H["Khóa cứng vĩnh viễn"]:::kv-danger
-  class Q kv-decision
+  S --> H["Khóa cứng vĩnh viễn"]:::faifo-danger
+  class Q faifo-decision
 \`\`\`
 
 ## Khoá mềm, khoá cứng, mở lại
@@ -635,7 +709,11 @@ Kế toán trưởng đặt hai thứ này ở mục **Khóa theo loại và ng�
 
 - **Khóa trước**: khi kỳ còn mở, chọn loại chứng từ (hóa đơn bán, hóa đơn mua, thu chi, bút toán) không được ghi sổ vào ngày của kỳ nữa, trong lúc các loại khác vẫn ghi bình thường. Bút toán kết chuyển kết quả vẫn ghi được.
 - **Còn được ghi sổ khi khóa mềm**: sau khi khóa mềm, chỉ những người được chọn còn ghi sổ được vào kỳ, thường để ghi bút toán điều chỉnh cuối kỳ.
-- Khóa cứng chặn cả những người này. Mỗi lần thay đổi được ghi vào **Nhật ký kiểm toán** kèm giá trị trước và sau.`,
+- Khóa cứng chặn cả những người này. Mỗi lần thay đổi được ghi vào **Nhật ký kiểm toán** kèm giá trị trước và sau.
+
+## Tiền tệ
+
+Chứng từ, thu chi, tài khoản ngân hàng, sao kê và số dư đầu kỳ dùng **tiền tệ của sổ công ty**. Chưa hỗ trợ ngoại tệ, tỷ giá theo ngày, đối soát ngoại tệ hoặc đánh giá lại cuối kỳ. Chứng từ và tài khoản ngân hàng khác tiền tệ sổ công ty bị từ chối; không đổi nhãn tiền tệ để nhập dữ liệu ngoại tệ.`,
     },
     en: {
       title: 'Period closing',
@@ -646,20 +724,20 @@ Lock the books for a period once it has been checked, so nobody posts into a per
 ## Close a period
 
 1. Click **Create close period**, enter the **Period** and its dates.
-2. Open it to see the **Close checklist**: no draft entries, debits equal credits, localization evidence, bank reconciliation, inventory closed, assets tied out.
-   The **Evidence** column points to what needs doing: each list still holding drafts dated in the period (**Customer invoices**, **Vendor bills**, **Journal entries**) gets its own line that opens the list filtered to those drafts. The debit/credit step links to the **Trial balance** of the same dates.
+2. Open it to see the **Close checklist**: no draft entries, debits equal credits, localization evidence, bank lines all matched, cash count differences booked, inventory closed, assets tied out.
+   The **Evidence** column points to what needs doing: each list still holding drafts dated in the period (**Customer invoices**, **Vendor bills**, **Journal entries**) gets its own line that opens the list filtered to those drafts. The debit/credit step links to the **Trial balance** of the same dates. Bank lines not yet matched and cash counts with a difference not yet booked count up to the period's last day, earlier periods included, and block the close; when the deployment has a reconciliation or cash count screen, that line opens it.
 3. Clear the blocked **Required** steps, then click **Refresh checks**.
-   **Refresh checks** and **Soft close** both update the evidence of the accounting standard in use first. Each item shows under **Accounting standard evidence**: a required item not met blocks the period, an **Advised** one does not.
+   **Refresh checks** and **Soft close** both update the evidence of the accounting standard in use first. Each item shows under **Accounting standard evidence**: a required item not met blocks the period, an **Advised** one does not. When e-invoicing is configured, posted sales invoices in the period that have not been issued block closing; issued, adjusted and replaced documents count as processed. This does not confirm delivery to the buyer. Unprocessed incoming invoices in the period are advisory. The evidence shows counts and links to documents you may open. Process them, then refresh the checks.
 4. When nothing blocks, enter a **Reason** and click **Soft close**.
 
 \`\`\`mermaid
 flowchart TB
   A["Open period"] --> Q{"Required step blocked?"}
-  Q -->|Yes| F["Fix it, refresh checks"]:::kv-warning
-  Q -->|No| S["Soft close"]:::kv-positive
+  Q -->|Yes| F["Fix it, refresh checks"]:::faifo-warning
+  Q -->|No| S["Soft close"]:::faifo-positive
   S --> R["Reopen, with a reason"]
-  S --> H["Permanent hard close"]:::kv-danger
-  class Q kv-decision
+  S --> H["Permanent hard close"]:::faifo-danger
+  class Q faifo-decision
 \`\`\`
 
 ## Soft close, hard close, reopen
@@ -675,7 +753,11 @@ The chief accountant sets these under **Locks by kind and who may still post**, 
 
 - **Locked ahead**: while the period is open, the kinds you pick (customer invoices, vendor bills, payments, entries) can no longer be posted on its dates; the others still post. The result transfer still posts.
 - **May still post once soft closed**: after the soft close, only the people you pick may still post into the period, usually for the period-end adjustments.
-- A hard close stops them too. Every change goes to the **Audit log** with what it was before and after.`,
+- A hard close stops them too. Every change goes to the **Audit log** with what it was before and after.
+
+## Currency
+
+Documents, payments, bank accounts, statements and opening balances use the **company ledger currency**. Foreign currencies, daily exchange rates, foreign-currency reconciliation and period-end revaluation are not supported. Documents and bank accounts in another currency are refused; do not relabel foreign-currency data to import it.`,
     },
   },
   accounts: {
@@ -800,7 +882,7 @@ Terms without milestones make the invoice due on its own date.`,
   },
   defaults: {
     vi: {
-      title: 'Tài khoản mặc định',
+      title: 'Cài đặt kế toán',
       source: `## Màn này dùng để làm gì
 
 Quyết định trước tài khoản hạch toán cho hoá đơn, để dòng hoá đơn khỏi phải chọn tài khoản mỗi lần.
@@ -810,15 +892,23 @@ Quyết định trước tài khoản hạch toán cho hoá đơn, để dòng h
 \`\`\`mermaid
 flowchart TB
   A["Dòng hoá đơn"] --> Q{"Dòng đã chọn tài khoản?"}
-  Q -->|Có| L["Dùng tài khoản của dòng"]:::kv-positive
+  Q -->|Có| L["Dùng tài khoản của dòng"]:::faifo-positive
   Q -->|Chưa| C{"Nhóm sản phẩm có tài khoản?"}
-  C -->|Có| G["Dùng tài khoản của nhóm"]:::kv-positive
+  C -->|Có| G["Dùng tài khoản của nhóm"]:::faifo-positive
   C -->|Không| D["Dùng mặc định của công ty"]
-  class Q,C kv-decision
+  class Q,C faifo-decision
 \`\`\`
 
 - **Doanh thu, chi phí**: theo dòng, rồi nhóm sản phẩm, rồi mặc định của công ty.
 - **Phải thu, phải trả**: theo hoá đơn, rồi đối tác, rồi mặc định của công ty.
+
+## Cách nhập giá
+
+Công ty dùng một cách nhập giá duy nhất: **Giá chưa gồm thuế** hoặc **Giá đã gồm thuế**. Không đặt riêng trên từng mã thuế, sản phẩm, bảng giá hay kênh bán. Với đơn giá 110.000 và thuế 10%, chưa gồm thuế cho tổng 121.000; đã gồm thuế cho tiền hàng 100.000 và thuế 10.000.
+
+Thay đổi chỉ áp dụng cho chứng từ tạo mới. Chứng từ đã lưu, kể cả nháp, giữ cách tính lúc tạo; hóa đơn sinh từ đơn hàng kế thừa căn cứ của đơn hàng. Nếu dữ liệu cũ dùng nhiều chế độ, phải chọn rõ cấu hình chung trước khi tạo chứng từ mới. Chỉ người có quyền sửa cấu hình kế toán được lưu lựa chọn.
+
+Ở chế độ **Giá đã gồm thuế**, mỗi dòng hiện chỉ hỗ trợ một loại thuế. Dòng cần đồng thời từ hai loại thuế trở lên sẽ bị từ chối; cần rà soát các dòng này trước khi đổi cấu hình.
 
 ## Cách dùng
 
@@ -827,7 +917,7 @@ flowchart TB
 3. Bấm một dòng trong **Nhóm sản phẩm đã cấu hình** để sửa. Nhóm không có ở đây dùng mặc định của công ty.`,
     },
     en: {
-      title: 'Default accounts',
+      title: 'Accounting settings',
       source: `## What this screen is for
 
 Decide the accounts invoices post to in advance, so invoice lines need not pick one each time.
@@ -837,15 +927,23 @@ Decide the accounts invoices post to in advance, so invoice lines need not pick 
 \`\`\`mermaid
 flowchart TB
   A["Invoice line"] --> Q{"Line has an account?"}
-  Q -->|Yes| L["Use the line's account"]:::kv-positive
+  Q -->|Yes| L["Use the line's account"]:::faifo-positive
   Q -->|No| C{"Category has accounts?"}
-  C -->|Yes| G["Use the category's"]:::kv-positive
+  C -->|Yes| G["Use the category's"]:::faifo-positive
   C -->|No| D["Use the company default"]
-  class Q,C kv-decision
+  class Q,C faifo-decision
 \`\`\`
 
 - **Income, expense**: the line, then the product category, then the company default.
 - **Receivable, payable**: the invoice, then the partner, then the company default.
+
+## Price entry
+
+The company uses one price entry mode: **Tax excluded** or **Tax included**, without tax, product, pricelist or channel overrides. A unit price of 110 and a 10% tax totals 121 when excluded; when included it splits into 100 untaxed and 10 tax.
+
+Changes apply to new documents. Saved documents, including drafts, retain their original mode; order-derived invoices inherit the source order basis. Mixed legacy tax modes require an explicit company choice before creating new documents. Saving requires accounting configuration permission.
+
+In **Tax included** mode, each line currently supports only one tax. Lines requiring two or more taxes are refused; review these lines before changing the setting.
 
 ## How to use it
 
@@ -864,11 +962,11 @@ Xem ai đã ghi sổ, đảo chứng từ hay sửa cấu hình kế toán nào,
 \`\`\`mermaid
 flowchart TB
   A["Ghi sổ chứng từ"] --> L["Nhật ký kiểm toán"]
-  B["Đảo bút toán"]:::kv-warning --> L
+  B["Đảo bút toán"]:::faifo-warning --> L
   L --> Q{"Cần xem kỹ?"}
   Q -->|Có| M["Mở sự kiện: người, lý do, chi tiết"]
-  M --> D["Mở chứng từ"]:::kv-positive
-  class Q kv-decision
+  M --> D["Mở chứng từ"]:::faifo-positive
+  class Q faifo-decision
 \`\`\`
 
 ## Những gì được ghi
@@ -899,11 +997,11 @@ See who posted or reversed which document, or edited which accounting setting, w
 \`\`\`mermaid
 flowchart TB
   A["Post a document"] --> L["Audit log"]
-  B["Reverse an entry"]:::kv-warning --> L
+  B["Reverse an entry"]:::faifo-warning --> L
   L --> Q{"Need a closer look?"}
   Q -->|Yes| M["Open the event: who, why, details"]
-  M --> D["Open the document"]:::kv-positive
-  class Q kv-decision
+  M --> D["Open the document"]:::faifo-positive
+  class Q faifo-decision
 \`\`\`
 
 ## What is recorded
@@ -933,5 +1031,30 @@ flowchart TB
 export const accountingGuideFor = (pathname: string): AccountingGuides | null => {
   const match = /^\/admin\/accounting(?:\/([^/]+))?\/?/u.exec(pathname)
   if (!match) return null
+  if (match[1] === 'follow-ups')
+    return {
+      vi: {
+        title: 'Nhắc công nợ theo khách hàng',
+        source: `## Một hồ sơ cho mỗi khách hàng
+Gom hóa đơn khách hàng đã ghi sổ, quá hạn và còn dư trong công ty đang chọn. Số tiền theo đồng tiền sổ cái; các kỳ trả góp chưa đến hạn không được cộng.
+
+## Ghi nhận kết quả
+Mở khách hàng để xem từng hóa đơn. Hẹn trả hoặc tranh chấp áp dụng cho toàn hồ sơ. Hẹn trả cần ngày và số tiền dương không vượt tổng quá hạn; tranh chấp cần lý do. Lưu ghi chú và ngày nhắc tiếp. Chỉ chọn đã hết nợ quá hạn khi danh sách hóa đơn quá hạn đã trống.
+
+## Xem trước
+Chọn điện thoại, email hoặc ghi chú nội bộ. Không gửi hay tạo hàng đợi gửi. Ghi chú nội bộ không đưa vào email/điện thoại. Số dư đọc lại mỗi lần mở. VietQR dùng tổng còn nợ quá hạn hiện tại khi đủ quyền và đã cấu hình tài khoản VND. Lưu kết quả không ghi nhận thanh toán hay thay đổi sổ cái.`,
+      },
+      en: {
+        title: 'Customer debt follow-ups',
+        source: `## One case per customer
+Groups posted unpaid overdue customer invoices in the active company. Amounts use ledger currency; instalments not yet due are excluded.
+
+## Record an outcome
+Open a customer to see each invoice. Promises and disputes apply to the whole case. A promise needs a date and a positive amount no greater than the overdue balance; a dispute needs a reason. Save internal notes and the next reminder date. Choose no overdue balance only when no unpaid overdue invoices remain.
+
+## Preview
+Select phone, email or internal note. Nothing is sent or queued. Internal notes never enter email or phone content. Balances refresh on each visit. VietQR uses the current total overdue balance when permission and a VND receiving account are available. Saving an outcome neither records payment nor changes the ledger.`,
+      },
+    }
   return guides[match[1] ?? ''] ?? null
 }

@@ -9,7 +9,7 @@ order, publish from `master`, then update the private Két Việt pin to the exa
 
 ## Design authority
 
-Component selection and migration guidance now live in the [Két Design System skill](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system).
+Component selection and migration guidance now live in the [Faifo Design skill](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design).
 This page retains the runtime-package release and rollback procedure. The independently
 versioned skill package has its own installation and release instructions.
 

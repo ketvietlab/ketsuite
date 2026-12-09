@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { connect } from 'node:net'
 import {
-  _resetIdempotency,
   bytes,
   compose,
   createAdapterPool,
@@ -11,7 +10,6 @@ import {
   KetError,
   migrateOne,
   planMigration,
-  registerFunctions,
   renderSql,
   schemaFromManifest,
   sqliteAdapter,
@@ -40,8 +38,6 @@ async function boot() {
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(manifest)), adapter))
     await adapter.exec(sql)
-  registerFunctions(mods)
-  _resetIdempotency()
   const rt = createTheme(manifest, mods)
   const app = await createKetServer({
     manifest,
@@ -78,16 +74,26 @@ test('e2e: one declaration serves an HTTP endpoint', async () => {
   await adapter.close()
 })
 
-test('e2e: the same declaration serves an agent descriptor', async () => {
+test('e2e: the same declaration serves an agent descriptor in development', async (t) => {
+  const previous = process.env.KET_DEV
+  process.env.KET_DEV = '1'
+  t.after(() => {
+    if (previous === undefined) delete process.env.KET_DEV
+    else process.env.KET_DEV = previous
+  })
   const { app, adapter, base } = await boot()
-  const d = (await fetch(`${base}/_ket/agent`).then((r) => r.json())) as {
+  t.after(async () => {
+    await app.close()
+    await adapter.close()
+  })
+  const response = await fetch(`${base}/_ket/agent`)
+  assert.equal(response.status, 200)
+  const d = (await response.json()) as {
     tools: Array<{ name: string; mutates: boolean; dryRunnable: boolean }>
   }
   const tool = d.tools.find((t) => t.name === 'checkout__placeOrder')!
   assert.equal(tool.mutates, true)
   assert.equal(tool.dryRunnable, true)
-  await app.close()
-  await adapter.close()
 })
 
 test('e2e: a bad call returns a structured error an agent can act on', async () => {
@@ -255,7 +261,7 @@ test('e2e: malformed HTTP inputs stay inside the client-error boundary', async (
     }
 
     assert.equal(datastoreResolutions, 0, 'malformed paths and bodies also stop before tenant resolution')
-    assert.equal((await fetch(`${base}/_ket/manifest`)).status, 200, 'the server remains available')
+    assert.equal((await fetch(`${base}/_ket/health/live`)).status, 200, 'the server remains available')
   } finally {
     await app.close()
     await pool.close()
@@ -318,7 +324,6 @@ test('e2e: the server resolves the company, so two of them see different rows on
   await db.open()
   await migrateOne(db, compose(mods, { companies: true }))
   const manifest2 = compose(mods, { companies: true })
-  registerFunctions(mods)
 
   const app = await createKetServer({
     manifest: manifest2,
@@ -359,7 +364,6 @@ test('e2e: a request that names no company is refused rather than answered', asy
   await db.open()
   const manifest2 = compose(mods, { companies: true })
   await migrateOne(db, manifest2)
-  registerFunctions(mods)
 
   const app = await createKetServer({
     manifest: manifest2,

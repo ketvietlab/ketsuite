@@ -1,3 +1,4 @@
+import { companyTaxPriceMode, taxesWithPriceMode } from '../tax-price-policy.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { accountingDateText } from '../date.ts'
@@ -31,7 +32,8 @@ import {
   taxInEffect,
 } from '../tax-quote.ts'
 
-export async function createInvoiceHandler(ctx: Ctx, args: Row) {
+/** Read-only compiler shared by creation and the revisioned manual document editor. */
+export async function buildInvoiceDraft(ctx: Ctx, args: Row) {
   if (
     !['out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt'].includes(
       String(args.moveType),
@@ -54,6 +56,9 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
   if (!many && (args.description === undefined || args.description === null))
     return invalid('description', 'invoiceLineRequired')
 
+  const existingInvoice = (await ctx.db.select('account.Move', { id: args.id }))[0]
+  const taxPriceMode = existingInvoice ? existingInvoice.taxPriceMode : await companyTaxPriceMode(ctx)
+  if (!existingInvoice && taxPriceMode === null) return invalid('taxIds', 'taxPriceModeRequired')
   const { currency, scale, timezone } = await ledgerOf(ctx)
   const invoiceDate = instantText(args.invoiceDate ?? today())
   const accountingDate = accountingDateText(args.accountingDate ?? invoiceDate, timezone)
@@ -66,8 +71,10 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
     accountId: unknown
     amounts: LineAmounts
     firstTaxId: unknown
+    taxIds: string[]
   }
   const priced: Priced[] = []
+  const taxTerms = new Map<string, Row>()
   // Tax shares are accumulated across the whole document: two lines at the
   // same rate post one tax line, as a paper invoice shows one VAT figure per
   // rate rather than one per row.
@@ -102,7 +109,8 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         return invalid(many ? where : 'taxIds', 'taxDirectionMismatch', { name: tax.name })
       if (!settles && !taxInEffect(tax, documentDate))
         return invalid(many ? where : 'taxIds', 'taxOutOfEffect', { name: tax.name, date: documentDate })
-      taxes.push(tax)
+      taxTerms.set(id, tax)
+      taxes.push(...taxesWithPriceMode([tax], taxPriceMode))
     }
 
     let amounts: LineAmounts
@@ -150,6 +158,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
       accountId: resolved.lineAccountId,
       amounts,
       firstTaxId: taxes[0]?.id ?? null,
+      taxIds: taxes.map((tax) => String(tax.id)),
     })
   }
 
@@ -212,6 +221,20 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
     amountTax: minorText(tax, scale),
     amountTotal: minorText(total, scale),
     moneyPolicyVersion: MONEY_POLICY_VERSION,
+    taxPriceMode: taxPriceMode ?? null,
+    taxBreakdown: [...taxTerms].map(([id, fact]) => ({
+      taxId: id,
+      name: String(fact.name),
+      amountType: String(fact.amountType),
+      rate: String(fact.amount),
+      amount: minorText(
+        sumMoneyMinor(
+          [...shares.values()].filter((share) => String(share.taxId) === id).map((share) => share.amount),
+          scale,
+        ),
+        scale,
+      ),
+    })),
     postedAt: null,
     revision: 0,
   }
@@ -226,6 +249,8 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
     extra: Row = {},
   ): void => {
     const minor = typeof amount === 'bigint' ? amount : moneyMinor(amount, scale)
+    const magnitude = minor < 0n ? -minor : minor
+    const debit = minor < 0n ? !debitSide : debitSide
     lineRows.push({
       id,
       moveId: args.id,
@@ -238,13 +263,13 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
       priceUnit: minorText(minor, scale),
       discount: '0',
       taxId: null,
-      debit: debitSide ? minorText(minor, scale) : minorText(0n, scale),
-      credit: debitSide ? minorText(0n, scale) : minorText(minor, scale),
+      debit: minorText(debit ? magnitude : 0n, scale),
+      credit: minorText(debit ? 0n : magnitude, scale),
       balance: minorText(debitSide ? minor : -minor, scale),
       dateMaturity: null,
       displayType: null,
       reconciled: false,
-      amountResidual: minorText(reconcilable ? minor : 0n, scale),
+      amountResidual: minorText(reconcilable ? magnitude : 0n, scale),
       sequence: 10,
       ...extra,
     })
@@ -267,6 +292,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         priceUnit: held.spec.priceUnit,
         discount: held.spec.discount,
         taxId: held.firstTaxId,
+        taxIds: held.taxIds,
         sequence: 10 + at,
       },
     )
@@ -292,8 +318,16 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
     { dateMaturity: due, sequence: 10 + priced.length + posting.length },
   )
 
+  return { move: moveRow, lines: lineRows }
+}
+
+export async function createInvoiceHandler(ctx: Ctx, args: Row, options: { inTransaction?: boolean } = {}) {
+  const built = await buildInvoiceDraft(ctx, args)
+  if ('ok' in built) return built
+  const { move: moveRow, lines: lineRows } = built
+  const transact: Ctx['tx'] = options.inTransaction ? (work) => work(ctx) : ctx.tx.bind(ctx)
   try {
-    const amountTotal = await ctx.tx(async (tx) => {
+    const amountTotal = await transact(async (tx) => {
       const inserted = await tx.db.insertIfAbsent('account.Move', moveRow)
       if (!('dryRun' in inserted) && !inserted.inserted) {
         const existing = (await tx.db.select('account.Move', { id: args.id }))[0]
@@ -332,7 +366,7 @@ export async function createInvoiceHandler(ctx: Ctx, args: Row) {
         return String(existing.amountTotal)
       }
       for (const row of lineRows) await tx.db.insert('account.MoveLine', row)
-      return minorText(total, scale)
+      return String(moveRow.amountTotal)
     })
     return { ok: true, id: args.id, amountTotal }
   } catch (error) {
@@ -380,6 +414,7 @@ export const createInvoiceFunction = defineFn({
   output: { ok: 'bool', id: 'id?', amountTotal: 'decimal?', errors: 'json?' },
   effects: [
     'read:account.Journal',
+    'read:account.Defaults',
     'read:account.Tax',
     'read:account.Move',
     'read:account.MoveLine',

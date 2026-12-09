@@ -1,12 +1,14 @@
+import { propertyFormControls } from './property-form-controls.ts'
 import { hospitalityRecordBack, hospitalityScopedHref } from './scoped-href.ts'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import { loadReservationGuaranteeWorkspace } from '../../hospitality_billing/screens/guarantee-workspace.tsx'
 import { loadFolioFinancialWorkspace } from '../../hospitality_billing/screens/folio-workspace.tsx'
-import { recordModalHref } from '../../../ui/record-modal.tsx'
+import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { propertyWorkbenchScreen } from './property-workbench.tsx'
 import type { PropertyWorkbench, Readiness } from './property-workbench.tsx'
 import { roomOperationsWorkbench } from './room-operations-workbench.tsx'
 import type { RoomOperationsRecord } from './room-operations-workbench.tsx'
+import type { RoomGuestAllocation } from '../functions/room-guest-context.ts'
 import { loadCollectionRows } from '../../backend/collection-search.ts'
 
 import { rowListSearch } from '../../backend/row-list.ts'
@@ -143,7 +145,7 @@ export const hospitalitySearchFunctions = {
 export type OperationResult = {
   ok?: boolean
   inventoryReleased?: number
-  errors?: Array<{ messageKey?: string; params?: Record<string, unknown> }>
+  errors?: Array<{ field?: string; code?: string; messageKey?: string; params?: Record<string, unknown> }>
 }
 
 export const operationErrors = (
@@ -456,21 +458,58 @@ export const renderHousekeepingRoomDetail = async (
 ) => {
   const room = (await ctx.call('hospitality_core.getHousekeepingRoom', { id }, url, req)) as RoomRow | null
   if (room?.active !== true) return text('Not found', { status: 404 })
-  const tasks = (await ctx.call(
-    'hospitality_core.listCleaningTasks',
-    { roomId: id, limit: 20 },
-    url,
-    req,
-  )) as CleaningTaskRow[]
+  const tasks = (await ctx.allows('hospitality_core.listCleaningTasks', url, req))
+    ? ((await ctx.call(
+        'hospitality_core.listCleaningTasks',
+        { roomId: id, limit: 20 },
+        url,
+        req,
+      )) as CleaningTaskRow[])
+    : []
   const operational = (await ctx.allows('hospitality_core.getRoomOperationsRecord', url, req))
     ? ((await ctx.call('hospitality_core.getRoomOperationsRecord', { id }, url, req)) as RoomOperationsRecord)
     : null
-  const names = ['blockRoom', 'reopenRoom', 'inspectRoom', 'completeRoomCleaning']
+  const names = [
+    'blockRoom',
+    'reopenRoom',
+    'inspectRoom',
+    'completeRoomCleaning',
+    'setRoomStatus',
+    'saveCleaningTask',
+    'getReservationWorkspace',
+    'moveRoom',
+  ]
   const capabilities = Object.fromEntries(
     await Promise.all(
       names.map(async (name) => [name, await ctx.allows(`hospitality_core.${name}`, url, req)]),
     ),
   )
+  const guestContext = (await ctx.allows('hospitality_core.getRoomGuestContext', url, req))
+    ? ((await ctx.call('hospitality_core.getRoomGuestContext', { id }, url, req)) as {
+        room: { id: string } | null
+        allocations: RoomGuestAllocation[]
+      })
+    : null
+  const occupant =
+    guestContext?.room?.id === room.id
+      ? guestContext.allocations.find((item) => item.kind === 'occupied')
+      : undefined
+  let guest: { name: string | null; href?: string; move?: boolean } | undefined
+  if (occupant) {
+    guest = { name: occupant.guestName }
+    if (occupant.reservationId && capabilities.getReservationWorkspace) {
+      const target = new URL(
+        `/admin/hospitality/reservations/${encodeURIComponent(occupant.reservationId)}`,
+        url,
+      )
+      const back = new URL(url)
+      for (const key of ['dialog', 'kind', 'status']) back.searchParams.delete(key)
+      target.searchParams.set('returnTo', back.pathname + back.search)
+      if (capabilities.moveRoom) target.searchParams.set('dialog', 'move')
+      guest.href = hospitalityScopedHref(url, target.pathname + target.search)
+      guest.move = capabilities.moveRoom
+    }
+  }
   const timezone = await propertyTimezone(ctx, room.propertyId, url, req)
   const lang = ctx.localeOf(url, req)
   const _ = ctx.translate(lang)
@@ -499,6 +538,13 @@ export const renderHousekeepingRoomDetail = async (
             `/admin/hospitality/housekeeping/rooms?property=${encodeURIComponent(room.propertyId)}`,
           ),
         ),
+        {
+          canSetStatus: capabilities.setRoomStatus,
+          canAssign: capabilities.saveCleaningTask,
+          actionHref: url.pathname + url.search,
+          draft: attempted,
+          guest,
+        },
       ),
   })
 }
@@ -686,6 +732,15 @@ export const defaultPropertyValues = (id: string): PropertyFormValues => ({
   code: '',
   name: '',
   publicName: null,
+  reservationEmail: null,
+  reservationPhone: null,
+  countryCode: 'VN',
+  divisionId: null,
+  divisionText: null,
+  street1: null,
+  street2: null,
+  locality: null,
+  postalCode: null,
   accommodationType: 'hotel',
   timezone: 'Asia/Ho_Chi_Minh',
   defaultCheckIn: '14:00',
@@ -710,12 +765,33 @@ export const propertyFormValues = (
 ): PropertyFormValues => ({
   id,
   editing: !!current,
+  provinceId: form.provinceId ?? null,
   expectedVersion: Number(form.expectedVersion ?? 0),
   requestKey: form.requestKey,
   branchId: form.branchId?.trim() || current?.branchId || null,
   code: form.code?.trim() ?? current?.code ?? '',
   name: form.name?.trim() ?? current?.name ?? '',
   publicName: form.publicName?.trim() || null,
+  ...Object.fromEntries(
+    [
+      'street1',
+      'street2',
+      'locality',
+      'postalCode',
+      'countryCode',
+      'divisionId',
+      'divisionText',
+      'reservationEmail',
+      'reservationPhone',
+    ]
+      .filter((key) => Object.hasOwn(form, key) || (current && Object.hasOwn(current, key)))
+      .map((key) => [
+        key,
+        Object.hasOwn(form, key)
+          ? form[key]?.trim() || null
+          : (current?.[key as keyof PropertyDetail] ?? null),
+      ]),
+  ),
   accommodationType: form.accommodationType?.trim() ?? current?.accommodationType ?? 'hotel',
   timezone: form.timezone?.trim() ?? current?.timezone ?? 'Asia/Ho_Chi_Minh',
   defaultCheckIn: form.defaultCheckIn?.trim() ?? current?.defaultCheckIn ?? '14:00',
@@ -735,15 +811,19 @@ export const propertyFormValues = (
 
 export const propertySaveInput = (values: PropertyFormValues, current: PropertyDetail | null = null) => ({
   ...Object.fromEntries(
-    Object.entries(values).filter(([key]) => !['editing', 'timezoneLocked'].includes(key)),
+    Object.entries(values).filter(
+      ([key]) => !['editing', 'timezoneLocked', 'provinceId', 'raw', 'fieldErrors'].includes(key),
+    ),
   ),
-  street1: current?.street1 ?? null,
-  street2: current?.street2 ?? null,
-  locality: current?.locality ?? null,
-  postalCode: current?.postalCode ?? null,
-  countryCode: current?.countryCode ?? null,
-  divisionId: current?.divisionId ?? null,
-  divisionText: current?.divisionText ?? null,
+  ...Object.fromEntries(
+    (['street1', 'street2', 'locality', 'postalCode'] as const).map((key) => [
+      key,
+      Object.hasOwn(values, key) ? values[key] : (current?.[key] ?? null),
+    ]),
+  ),
+  countryCode: values.countryCode ?? current?.countryCode ?? null,
+  divisionId: Object.hasOwn(values, 'divisionId') ? values.divisionId : (current?.divisionId ?? null),
+  divisionText: Object.hasOwn(values, 'divisionText') ? values.divisionText : (current?.divisionText ?? null),
   latitude: current?.latitude ?? null,
   longitude: current?.longitude ?? null,
 })
@@ -767,15 +847,22 @@ export const renderPropertyDetail = async (
       .then((allowed) =>
         allowed ? ctx.call('hospitality_core.listCancellationPolicies', {}, url, req) : [],
       ),
-    scope.company && (await ctx.allows('company.listBranches', url, req))
-      ? ctx.call('company.listBranches', { companyId: scope.company }, url, req)
-      : Promise.resolve([]),
+    ctx
+      .allows('hospitality_core.lookupPropertyBranches', url, req)
+      .then((allowed) => (allowed ? ctx.call('hospitality_core.lookupPropertyBranches', {}, url, req) : [])),
   ])) as [PropertyDetail | null, PolicyRow[], BranchChoice[]]
   if (!property) return text('Not found', { status: 404 })
-  const [workbench, readiness] = (await Promise.all([
+  const [workbench, readiness, addressOptions] = (await Promise.all([
     ctx.call('hospitality_core.getPropertyWorkbench', { propertyId: id }, url, req),
     ctx.call('hospitality_core.propertyReadiness', { propertyId: id }, url, req),
-  ])) as [PropertyWorkbench, Readiness]
+    ctx.call(
+      'hospitality_core.getPropertyAddressOptions',
+      { countryCode: property.countryCode ?? 'VN', divisionId: property.divisionId },
+      url,
+      req,
+    ),
+  ])) as [PropertyWorkbench, Readiness, NonNullable<PropertyWorkbench['addressOptions']>]
+  workbench.addressOptions = addressOptions
   const legacyDialog = url.searchParams.get('dialog')
   if (
     req.method === 'GET' &&
@@ -827,6 +914,18 @@ export const renderPropertyDetail = async (
       )) as Array<Record<string, unknown>>)
     : []
   const lang = ctx.localeOf(url, req)
+  workbench.addressOptions!.controls = await propertyFormControls(
+    ctx,
+    url,
+    req,
+    attempted ?? property,
+    policies,
+    workbench.branch && !branches.some((row) => row.id === workbench.branch!.id)
+      ? [...branches, workbench.branch]
+      : branches,
+    capabilities.saveProperty === true,
+    addressOptions,
+  )
   return adminPage(ctx, url, req, {
     title: property.name,
     translate: false,
@@ -879,6 +978,8 @@ export const roomTypeFormValues = (
   current: RoomTypeDetail | null = null,
 ): RoomTypeFormValues => ({
   id,
+  expectedVersion: Number(form.expectedVersion ?? 0),
+  requestKey: form.requestKey,
   propertyId: form.propertyId?.trim() ?? current?.propertyId ?? '',
   code: form.code?.trim() ?? current?.code ?? '',
   name: form.name?.trim() ?? current?.name ?? '',
@@ -930,6 +1031,7 @@ export const renderRoomTypeDetail = async (
   if (!roomType) return text('Not found', { status: 404 })
   const lang = ctx.localeOf(url, req)
   const _ = ctx.translate(lang)
+  const canSave = await ctx.allows('hospitality_core.saveRoomType', url, req)
   return adminPage(ctx, url, req, {
     title: roomType.name,
     translate: false,
@@ -944,6 +1046,7 @@ export const renderRoomTypeDetail = async (
         url.searchParams.get('status'),
         errors,
         attempted,
+        canSave,
       ),
   })
 }
@@ -954,6 +1057,9 @@ export const buildingFormValues = (
   current: BuildingDetail | null = null,
 ): BuildingFormValues => ({
   id,
+  expectedVersion: Number(form.expectedVersion ?? 0),
+  expectedPropertyVersion: Number(form.expectedPropertyVersion ?? 0),
+  requestKey: form.requestKey,
   propertyId: form.propertyId?.trim() ?? current?.propertyId ?? '',
   code: form.code?.trim() ?? current?.code ?? '',
   name: form.name?.trim() ?? current?.name ?? '',
@@ -971,6 +1077,8 @@ export const renderBuildingDetail = async (
   const building = (await ctx.call('hospitality_core.getBuilding', { id }, url, req)) as BuildingDetail | null
   if (!building) return text('Not found', { status: 404 })
   const lang = ctx.localeOf(url, req)
+  const canSave = await ctx.allows('hospitality_core.saveBuilding', url, req)
+  const canLifecycle = await ctx.allows('hospitality_core.archiveBuilding', url, req)
   return adminPage(ctx, url, req, {
     title: building.name,
     translate: false,
@@ -978,11 +1086,16 @@ export const renderBuildingDetail = async (
       buildingDetailScreen(
         ctx.translate(lang),
         building,
-        attempted ?? building,
+        attempted ?? {
+          ...building,
+          expectedVersion: building.version ?? 0,
+          expectedPropertyVersion: building.property?.version ?? 0,
+        },
         lang,
         frame,
         url.searchParams.get('status'),
         errors,
+        { canSave, canLifecycle, sourceHref: url.toString() },
       ),
   })
 }
@@ -993,6 +1106,9 @@ export const floorFormValues = (
   current: FloorDetail | null = null,
 ): FloorFormValues => ({
   id,
+  expectedVersion: Number(form.expectedVersion ?? 0),
+  expectedPropertyVersion: Number(form.expectedPropertyVersion ?? 0),
+  requestKey: form.requestKey,
   propertyId: form.propertyId?.trim() ?? current?.propertyId ?? '',
   buildingId: form.buildingId?.trim() ?? current?.buildingId ?? '',
   code: form.code?.trim() ?? current?.code ?? '',
@@ -1011,6 +1127,8 @@ export const renderFloorDetail = async (
   const floor = (await ctx.call('hospitality_core.getFloor', { id }, url, req)) as FloorDetail | null
   if (!floor) return text('Not found', { status: 404 })
   const lang = ctx.localeOf(url, req)
+  const canSave = await ctx.allows('hospitality_core.saveFloor', url, req)
+  const canLifecycle = await ctx.allows('hospitality_core.archiveFloor', url, req)
   return adminPage(ctx, url, req, {
     title: floor.name,
     translate: false,
@@ -1018,11 +1136,16 @@ export const renderFloorDetail = async (
       floorDetailScreen(
         ctx.translate(lang),
         floor,
-        attempted ?? floor,
+        attempted ?? {
+          ...floor,
+          expectedVersion: floor.version ?? 0,
+          expectedPropertyVersion: floor.property?.version ?? 0,
+        },
         lang,
         frame,
         url.searchParams.get('status'),
         errors,
+        { canSave, canLifecycle, sourceHref: url.toString() },
       ),
   })
 }
@@ -1033,6 +1156,8 @@ export const roomFormValues = (
   current: RoomDetail | null = null,
 ): RoomFormValues => ({
   id,
+  expectedVersion: Number(form.expectedVersion ?? 0),
+  requestKey: form.requestKey,
   propertyId: form.propertyId?.trim() ?? current?.propertyId ?? '',
   roomTypeId: form.roomTypeId?.trim() ?? current?.roomTypeId ?? '',
   buildingId: form.buildingId?.trim() || null,
@@ -1102,6 +1227,7 @@ export const renderRooms = async (
   url: URL,
   req: Parameters<Route>[1],
   errors: readonly string[] = [],
+  draft?: Record<string, string>,
 ) => {
   const requestedProperty = url.searchParams.get('property')?.trim() || undefined
   const options = await roomOptions(ctx, url, req, requestedProperty)
@@ -1126,10 +1252,20 @@ export const renderRooms = async (
   const _ = ctx.translate(lang)
   return adminPage(ctx, url, req, {
     title: 'hospitality_core.screen.rooms.title',
-    body: (_, frame) =>
+    body: async (_, frame) =>
       roomsScreen(
         _,
-        { rows, ...options, buildings, floors },
+        {
+          rows,
+          ...options,
+          buildings,
+          floors,
+          draft,
+          sourceHref: url.toString(),
+          canSaveBuilding: await ctx.allows('hospitality_core.saveBuilding', url, req),
+          canSaveFloor: await ctx.allows('hospitality_core.saveFloor', url, req),
+          canCreateRoom: await ctx.allows('hospitality_core.saveRoom', url, req),
+        },
         lang,
         frame,
         url.searchParams.get('status'),
@@ -1150,6 +1286,11 @@ export const renderRoomDetail = async (
   if (!room) return text('Not found', { status: 404 })
   const options = await roomOptions(ctx, url, req, room.propertyId, true)
   const lang = ctx.localeOf(url, req)
+  const capabilities = {
+    save: await ctx.allows('hospitality_core.saveRoom', url, req),
+    archive: await ctx.allows('hospitality_core.archiveRoom', url, req),
+    housekeeping: await ctx.allows('hospitality_core.getHousekeepingRoom', url, req),
+  }
   return adminPage(ctx, url, req, {
     title: room.name,
     translate: false,
@@ -1166,6 +1307,7 @@ export const renderRoomDetail = async (
         frame,
         url.searchParams.get('status'),
         errors,
+        capabilities,
       ),
   })
 }

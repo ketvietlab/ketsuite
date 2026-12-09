@@ -1,4 +1,6 @@
 import { catalogueCommand } from './catalogue-shared.ts'
+import { lockAmenity } from './amenity-access.ts'
+import { reject } from './command.ts'
 import {
   asc,
   defineFn,
@@ -194,6 +196,19 @@ export const saveRoomTypeHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
     }
     if (result.ok && Array.isArray(amenityIds)) {
       const L = tx.table('hospitality_core.RoomTypeAmenity')
+      const assigned = await tx.db.all(from(L).where(eq(L.roomTypeId, args.id)))
+      const previous = assigned.map((link) => String(link.amenityId))
+      const ids = [...new Set([...previous, ...amenityIds])].sort()
+      for (const id of ids) {
+        const amenity = await record(tx, 'hospitality_core.Amenity', id)
+        if (
+          !amenity ||
+          (amenityIds.includes(id) &&
+            (amenity.scope !== 'room' || (amenity.active !== true && !previous.includes(id))))
+        )
+          reject('amenityIds', 'room_type_amenities')
+        await lockAmenity(tx, amenity, previous.includes(id) !== amenityIds.includes(id))
+      }
       await tx.db.del(deleteFrom(L).where(eq(L.roomTypeId, args.id)))
       for (const id of amenityIds)
         await tx.db.insert('hospitality_core.RoomTypeAmenity', {
@@ -251,6 +266,7 @@ export const saveRoomTypeFunction = defineFn({
     'read:hospitality_core.Bed',
     'write:hospitality_core.Bed',
     'read:hospitality_core.Amenity',
+    'write:hospitality_core.Amenity',
     'read:hospitality_core.RoomTypeAmenity',
     'write:hospitality_core.RoomTypeAmenity',
     'read:hospitality_core.RoomType',

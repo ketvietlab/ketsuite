@@ -23,7 +23,7 @@ const workspace = createFlowWorkspace({ screen: 'my-work', basePath: '/flow/' },
 ```
 
 Register this factory with KetJS View's island manager; do not call `mount` manually
-in a product. Load `@ketvietlab/design-system/tokens.css` and
+in a product. Load `faifo-design/tokens.css` and
 `@ketvietlab/flow-ui/styles.css`. With `serverShell: true`, render
 `shellView(dataIsland)` using authorized `flowShellData` chrome metadata. Sidebar,
 header and routed tabs are SSR; only the data island starts with a deterministic

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { restoreRelationSelectionFocus } from '../packages/design-system/src/interactions/relation-select/focus.ts'
+import { restoreRelationSelectionFocus } from '#faifo-design/interactions/relation-select/focus.js'
 
 test('selected relation returns body/removed-option focus to its trigger without scrolling', () => {
   const calls: unknown[] = [],

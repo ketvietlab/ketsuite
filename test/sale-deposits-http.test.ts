@@ -16,6 +16,7 @@ async function booked(t: TestContext) {
   ] as const)
     await r.save('account.saveAccount', { id, code: id.replace('-', '.'), name: id, accountType, reconcile })
   await r.save('account.saveJournal', { id: 'sales', name: 'Sales', code: 'SAL', type: 'sale' })
+  await r.save('account.saveDefaults', { receivableAccountId: 'receivable' })
   await r.save('account.saveJournal', {
     id: 'bank',
     name: 'Ngân hàng',
@@ -23,11 +24,11 @@ async function booked(t: TestContext) {
     type: 'bank',
     defaultAccountId: 'bank',
   })
+  await r.save('sale.savePaymentMethod', { method: 'transfer', journalId: 'bank' })
   const collect = (input: Row) =>
     r.call('sale.collectDeposit', {
       orderId: 'order',
-      journalId: 'bank',
-      receivableAccountId: 'receivable',
+      method: 'transfer',
       ...input,
     })
   const deposits = async () => ((await r.call('sale.getOrder', { id: 'order' })).deposits as Row[]) ?? []
@@ -52,7 +53,8 @@ async function booked(t: TestContext) {
   return { ...r, collect, deposits, invoice, owed }
 }
 
-const refusal = (result: Row) => (result.errors as Row[] | undefined)?.[0]?.message
+const refusal = (result: Row) =>
+  (result.errors as Row[] | undefined)?.[0]?.message ?? (result.errors as Row[] | undefined)?.[0]?.messageKey
 
 test('D9 a deposit is a customer receipt linked to the order, never an invoice', async (t) => {
   const r = await booked(t)
@@ -62,8 +64,7 @@ test('D9 a deposit is a customer receipt linked to the order, never an invoice',
       await r.call('sale.collectDeposit', {
         id: 'q',
         orderId: 'quote',
-        journalId: 'bank',
-        receivableAccountId: 'receivable',
+        method: 'transfer',
         amount: '10',
       }),
     ),
@@ -139,8 +140,7 @@ test('D9 a deposit is a customer receipt linked to the order, never an invoice',
       await r.call('sale.collectDeposit', {
         id: 'dep-1',
         orderId: 'other',
-        journalId: 'bank',
-        receivableAccountId: 'receivable',
+        method: 'transfer',
         amount: '300',
       }),
     ),
@@ -166,17 +166,18 @@ test('D9 a deposit is a customer receipt linked to the order, never an invoice',
 test('D9 a deposit is set off against a posted invoice of the order, as far as both go', async (t) => {
   const r = await booked(t)
   await r.collect({ id: 'dep-1', percent: '30' })
-  await r.collect({ id: 'dep-2', amount: '200', receivableAccountId: 'receivable-2' })
+  // Accounting later points the company's receivable at another account: new deposits follow it.
+  await r.save('account.saveDefaults', { receivableAccountId: 'receivable-2' })
+  await r.collect({ id: 'dep-2', amount: '200' })
   await r.invoice('inv', false)
   const apply = (paymentId: string, invoiceId = 'inv') =>
     r.call('sale.applyDeposit', { orderId: 'order', paymentId, invoiceId })
   assert.equal(refusal(await apply('dep-1')), 'sale.error.deposit.invoicePosted')
   assert.equal((await r.call('account.postMove', { id: 'inv' })).ok, true)
-  assert.equal(await r.owed('inv'), '1000')
-  assert.deepEqual(await apply('dep-1'), { ok: true, id: 'dep-1:apply:inv', amount: '300' })
+  // Posting the invoice sets the order's deposits off against it, so it owes only what is left.
   assert.equal(await r.owed('inv'), '700')
-  // Applying again changes nothing.
-  assert.equal((await apply('dep-1')).ok, true)
+  // Applying the deposit by hand afterwards finds it already set off and changes nothing.
+  assert.deepEqual(await apply('dep-1'), { ok: true, id: 'dep-1:apply:inv' })
   assert.equal(await r.owed('inv'), '700')
   assert.deepEqual(
     (await r.deposits()).map((row) => [row.id, row.unapplied]),
@@ -216,9 +217,9 @@ test('D9 a deposit is set off against a posted invoice of the order, as far as b
 
 test('D9 a deposit larger than what is left owed stops at the invoice', async (t) => {
   const r = await booked(t)
-  await r.collect({ id: 'dep-1', percent: '100' })
+  // The invoice is posted before any deposit exists, so posting sets nothing off.
   await r.invoice('inv')
-  // The customer also paid 400 of the invoice directly.
+  // The customer paid 400 of the invoice directly, then left a deposit for the whole order.
   const paid = await r.call('account.registerPayment', {
     id: 'cash',
     name: 'cash',
@@ -231,6 +232,7 @@ test('D9 a deposit larger than what is left owed stops at the invoice', async (t
     amount: '400',
   })
   assert.equal(paid.ok, true, JSON.stringify(paid))
+  await r.collect({ id: 'dep-1', percent: '100' })
   assert.equal(await r.owed('inv'), '600')
   assert.equal(
     (await r.call('sale.applyDeposit', { orderId: 'order', paymentId: 'dep-1', invoiceId: 'inv' })).amount,
@@ -274,12 +276,12 @@ test('D9 collecting and applying deposits is the accountant’s; sellers read th
   const deposit = {
     id: 'dep-2',
     orderId: 'order',
-    journalId: 'bank',
-    receivableAccountId: 'receivable',
+    method: 'transfer',
     amount: '100',
   }
   const seller = await login('sales-representative')
-  assert.equal((await post(seller, 'sale.collectDeposit', deposit)).status, 403)
+  // Taking a deposit is the seller's job and needs no accounting right.
+  assert.equal((await post(seller, 'sale.collectDeposit', deposit)).status, 200)
   const context = (await (await seller.get('/admin/sales/record/order/context?lang=vi')).json()) as {
     data: Row
   }
@@ -288,9 +290,136 @@ test('D9 collecting and applying deposits is the accountant’s; sellers read th
       row.id,
       String(row.amountLabel).replace(/\s/g, ' '),
     ]),
-    [['dep-1', '100 ₫']],
+    [
+      ['dep-1', '100 ₫'],
+      ['dep-2', '100 ₫'],
+    ],
   )
-  assert.equal((context.data.permissions as Row).collectDeposit, false)
+  assert.equal((context.data.permissions as Row).collectDeposit, true)
+  // The seller reads which methods are ready, never the journal or account behind them.
+  assert.equal((await post(seller, 'sale.listPaymentMethods', {})).status, 200)
+  assert.equal((await post(seller, 'sale.listPaymentMethodSetup', {})).status, 403)
+  assert.equal(
+    (await post(seller, 'sale.savePaymentMethod', { method: 'cash', journalId: 'bank' })).status,
+    403,
+  )
   const accountant = await login('accountant')
-  assert.equal((await post(accountant, 'sale.collectDeposit', deposit)).status, 200)
+  assert.equal((await post(accountant, 'sale.listPaymentMethodSetup', {})).status, 200)
+  assert.equal(
+    (await post(accountant, 'sale.savePaymentMethod', { method: 'cash', journalId: 'bank' })).status,
+    200,
+  )
+  assert.equal((await post(accountant, 'sale.collectDeposit', { ...deposit, id: 'dep-3' })).status, 200)
+})
+
+test('T-43 a deposit takes its journal and receivable account from the method, never from the request', async (t) => {
+  const r = await booked(t)
+  await r.save('account.saveAccount', {
+    id: 'cash-account',
+    code: '1111',
+    name: 'Tiền mặt',
+    accountType: 'asset_cash',
+    reconcile: false,
+  })
+  await r.save('account.saveJournal', {
+    id: 'cash-book',
+    name: 'Quỹ',
+    code: 'CSH',
+    type: 'cash',
+    defaultAccountId: 'cash-account',
+  })
+  await r.save('sale.savePaymentMethod', { method: 'cash', journalId: 'cash-book' })
+  assert.equal((await r.collect({ id: 'by-transfer', amount: '100' })).ok, true)
+  assert.equal((await r.collect({ id: 'by-cash', amount: '50', method: 'cash' })).ok, true)
+  const rows = await r.deposits()
+  assert.deepEqual(
+    rows.map((row) => [row.id, row.journalId, row.receivableAccountId]),
+    [
+      ['by-transfer', 'bank', 'receivable'],
+      ['by-cash', 'cash-book', 'receivable'],
+    ],
+  )
+  // A request that names another journal or account is refused outright: the setup is not the seller's to override.
+  await assert.rejects(
+    r.call('sale.collectDeposit', {
+      id: 'forced',
+      orderId: 'order',
+      method: 'transfer',
+      journalId: 'cash-book',
+      receivableAccountId: 'receivable-2',
+      amount: '10',
+    }),
+    /unknown input "journalId"/,
+  )
+  assert.equal((await r.deposits()).length, 2)
+})
+
+test('T-43 a method accounting has not set up collects nothing and says so', async (t) => {
+  const r = await booked(t)
+  assert.equal(
+    refusal(await r.collect({ id: 'card', amount: '100', method: 'card' })),
+    'sale.error.paymentMethod.unconfigured',
+  )
+  assert.equal(
+    refusal(await r.collect({ id: 'bad', amount: '100', method: 'bitcoin' })),
+    'sale.error.paymentMethod.unknown',
+  )
+  assert.deepEqual(await r.deposits(), [])
+  const ready = (await r.call('sale.listPaymentMethods', {})) as unknown as Row[]
+  assert.deepEqual(
+    ready.map((row) => [row.id, row.configured]),
+    [
+      ['cash', false],
+      ['transfer', true],
+      ['cod', false],
+      ['card', false],
+    ],
+  )
+  // Without a company receivable account even a bound method is not ready.
+  await r.save('account.saveDefaults', { receivableAccountId: null })
+  assert.equal(
+    refusal(await r.collect({ id: 'norec', amount: '100' })),
+    'sale.error.paymentMethod.unconfigured',
+  )
+})
+
+test('T-43 only a cash or bank journal with a default account can be bound to a method', async (t) => {
+  const r = await booked(t)
+  assert.equal(
+    refusal(await r.call('sale.savePaymentMethod', { method: 'card', journalId: 'sales' })),
+    'sale.error.paymentMethod.journalNotLiquidity',
+  )
+  assert.equal(
+    refusal(await r.call('sale.savePaymentMethod', { method: 'card', journalId: 'missing' })),
+    'sale.error.paymentMethod.journalMissing',
+  )
+  assert.equal(
+    refusal(await r.call('sale.savePaymentMethod', { method: 'paypal', journalId: 'bank' })),
+    'sale.error.paymentMethod.unknown',
+  )
+  // Changing a bound method needs the revision that was read.
+  const setup = ((await r.call('sale.listPaymentMethodSetup', {})) as unknown as Row[]).find(
+    (row) => row.id === 'transfer',
+  )!
+  assert.equal(setup.journalName, 'Ngân hàng (BNK)')
+  assert.equal(
+    refusal(
+      await r.call('sale.savePaymentMethod', {
+        method: 'transfer',
+        journalId: 'bank',
+        expectedRevisionId: 'old',
+      }),
+    ),
+    'sale.error.paymentMethod.conflict',
+  )
+  assert.equal(
+    (
+      await r.call('sale.savePaymentMethod', {
+        method: 'transfer',
+        journalId: 'bank',
+        expectedRevisionId: setup.revisionId,
+      })
+    ).ok,
+    true,
+  )
 })

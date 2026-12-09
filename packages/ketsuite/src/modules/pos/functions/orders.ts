@@ -1,3 +1,10 @@
+import { quoteTaxLine } from '../../account/functions.ts'
+import {
+  BUYER_TAX_EFFECTS,
+  buyerIsOrganisation,
+  invoiceToOrganisationByDefault,
+} from '../../account/buyer-tax.ts'
+import { companyTaxPriceMode } from '../../account/tax-price-policy.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import {
@@ -11,7 +18,12 @@ import {
   n,
   nextOrderNumber,
   now,
+  recompute,
 } from './helpers.ts'
+
+/** The invoice choice a command asks for: undefined keeps it, null follows the customer's mark. */
+const invoiceChoice = (value: unknown): boolean | null | undefined =>
+  value === undefined ? undefined : value === null ? null : value === true
 
 export function listOrdersHandler(ctx: Ctx, args: Row) {
   return ctx.db.select('pos.Order', {
@@ -30,6 +42,10 @@ export async function getOrderHandler(ctx: Ctx, args: Row) {
         exchange: order.exchangeId
           ? ((await ctx.db.select('pos.Exchange', { id: order.exchangeId }))[0] ?? null)
           : null,
+        // The choice in force (the customer's mark when none was made) and what it means for tax.
+        invoiceToOrganisationInForce:
+          order.invoiceToOrganisation ?? (await invoiceToOrganisationByDefault(ctx, order.partnerId)),
+        organisationBuyer: await buyerIsOrganisation(ctx, order),
       }
     : null
 }
@@ -68,6 +84,8 @@ export async function createPosOrder(ctx: Ctx, args: Row) {
   if (session?.state !== 'opened') return invalid('sessionId', 'orders require an open POS session')
   if (args.partnerId && !(await ctx.db.select('partner.Partner', { id: args.partnerId }))[0])
     return invalid('partnerId', 'customer does not exist')
+  const taxPriceMode = await companyTaxPriceMode(ctx)
+  if (taxPriceMode === null) return invalid('taxPriceMode', 'account.error.taxPriceModeRequired')
   const sequenceNumber = await nextOrderNumber(ctx, args.sessionId),
     name = `Order ${String(sequenceNumber).padStart(5, '0')}`,
     posReference = `POS/${String(sequenceNumber).padStart(5, '0')}`
@@ -80,12 +98,14 @@ export async function createPosOrder(ctx: Ctx, args: Row) {
     sessionId: args.sessionId,
     configId: session.configId,
     partnerId: args.partnerId ?? null,
+    invoiceToOrganisation: invoiceChoice(args.invoiceToOrganisation) ?? null,
     state: 'draft',
     invoiceStatus: args.toInvoice ? 'to_invoice' : 'to_invoice',
     isRefund: false,
     refundedOrderId: null,
     dateOrder: now(),
     currency: await currencyOf(ctx),
+    taxPriceMode,
     amountUntaxed: '0',
     amountTax: '0',
     amountExact: '0',
@@ -105,24 +125,84 @@ export async function createPosOrder(ctx: Ctx, args: Row) {
   return { ok: true, id: args.id, name, revision: 0 }
 }
 
+/**
+ * Changes a draft's customer, invoice choice or note. Who buys decides the tax of a product that
+ * keeps a second tax for organisations (TT99 C22), so a new buyer retaxes the lines whose tax is the
+ * product's, at the price they had (C23); a tax a person chose stays. The buyer is fixed once any
+ * money is taken, since the total it would change is what was paid against. One transaction: a
+ * refused retax leaves the buyer as it was.
+ */
 export async function updateOrderHandler(ctx: Ctx, args: Row) {
-  const order = (await ctx.db.select('pos.Order', { id: args.id }))[0]
-  if (order?.paymentLockId) return invalid('id', 'order is locked by an external payment attempt')
-  if (order?.isRefund && (args.partnerId || args.clearPartner))
-    return invalid('partnerId', 'a return must keep the original invoice customer')
-  if (args.partnerId && !(await ctx.db.select('partner.Partner', { id: args.partnerId }))[0])
-    return invalid('partnerId', 'customer does not exist')
-  const claim = await claimDraftRevision(ctx, args.id, args.expectedRevision)
-  if (claim.ok !== true) return claim
-  await ctx.db.update(
-    'pos.Order',
-    { id: args.id },
-    {
-      ...(args.clearPartner ? { partnerId: null } : args.partnerId ? { partnerId: args.partnerId } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-    },
-  )
-  return { ok: true, id: args.id, revision: claim.revision }
+  return atomic(ctx, async (tx) => {
+    const order = (await tx.db.select('pos.Order', { id: args.id }))[0]
+    if (order?.paymentLockId) return invalid('id', 'order is locked by an external payment attempt')
+    if (order?.isRefund && (args.partnerId || args.clearPartner || args.invoiceToOrganisation !== undefined))
+      return invalid('partnerId', 'a return must keep the original invoice customer')
+    if (args.partnerId && !(await tx.db.select('partner.Partner', { id: args.partnerId }))[0])
+      return invalid('partnerId', 'customer does not exist')
+    const partnerId = args.clearPartner
+      ? null
+      : args.partnerId
+        ? String(args.partnerId)
+        : (order?.partnerId ?? null)
+    const requested = invoiceChoice(args.invoiceToOrganisation)
+    const choice = requested === undefined ? (order?.invoiceToOrganisation ?? null) : requested
+    const buyerChanged =
+      !!order && (partnerId !== (order.partnerId ?? null) || choice !== (order.invoiceToOrganisation ?? null))
+    if (buyerChanged) {
+      const payments = await tx.db.select('pos.Payment', { orderId: order.id })
+      if (payments.some((payment) => (payment.state ?? 'captured') !== 'voided'))
+        return invalid('partnerId', 'the customer and invoice choice are fixed once payment starts')
+    }
+    const claim = await claimDraftRevision(tx, args.id, args.expectedRevision)
+    if (claim.ok !== true) return claim
+    await tx.db.update(
+      'pos.Order',
+      { id: args.id },
+      {
+        ...(buyerChanged ? { partnerId, invoiceToOrganisation: choice } : {}),
+        ...(args.note !== undefined ? { note: args.note } : {}),
+      },
+    )
+    if (buyerChanged) {
+      const retaxed = await retaxForBuyer(tx, String(args.id))
+      if (retaxed !== true) return retaxed
+    }
+    return { ok: true, id: args.id, revision: claim.revision }
+  })
+}
+
+/** Takes the product's tax again for the order's buyer on every line that has it, then the totals. */
+async function retaxForBuyer(ctx: Ctx, orderId: string): Promise<true | Row> {
+  const order = (await ctx.db.select('pos.Order', { id: orderId }))[0]!
+  const lines = await ctx.db.select('pos.OrderLine', { orderId })
+  for (const line of lines) {
+    if (line.taxAutomatic !== true || line.lineKind) continue
+    const quote = await quoteTaxLine(
+      ctx,
+      {
+        productId: line.productId,
+        quantity: line.qty,
+        priceUnit: line.priceUnit,
+        discount: line.discount,
+      },
+      { document: order },
+    )
+    if (quote.ok !== true) return quote as Row
+    await ctx.db.update(
+      'pos.OrderLine',
+      { id: line.id },
+      {
+        taxId: quote.taxIds[0] ?? null,
+        taxIds: quote.taxIds,
+        taxEvidence: { currency: quote.currency, scale: quote.scale, taxes: quote.taxes },
+        priceSubtotal: quote.amountUntaxed,
+        priceSubtotalIncl: quote.amountTotal,
+      },
+    )
+  }
+  await recompute(ctx, orderId)
+  return true
 }
 
 export function cancelOrderHandler(ctx: Ctx, args: Row) {
@@ -169,7 +249,13 @@ export const ordersFunctions: Record<string, FnSpec> = {
   }),
   getOrder: defineFn({
     input: { id: 'id' },
-    effects: ['read:pos.Order', 'read:pos.OrderLine', 'read:pos.Payment', 'read:pos.Exchange'],
+    effects: [
+      'read:pos.Order',
+      'read:pos.OrderLine',
+      'read:pos.Payment',
+      'read:pos.Exchange',
+      ...BUYER_TAX_EFFECTS,
+    ],
     agent: true,
     handler: getOrderHandler,
   }),
@@ -186,6 +272,8 @@ export const ordersFunctions: Record<string, FnSpec> = {
       sessionId: 'id',
       partnerId: 'id?',
       toInvoice: 'bool?',
+      /** Invoice in the organisation's name (TT99 C22); absent follows the customer's mark. */
+      invoiceToOrganisation: 'bool?',
       note: 'text?',
       operatorId: 'text?',
       deviceId: 'text?',
@@ -203,10 +291,24 @@ export const ordersFunctions: Record<string, FnSpec> = {
       expectedRevision: 'int',
       partnerId: 'id?',
       clearPartner: 'bool?',
+      /** Invoice in the organisation's name (TT99 C22); null follows the customer's mark again. */
+      invoiceToOrganisation: 'bool?',
       note: 'text?',
     },
     output: { ok: 'bool', id: 'id?', revision: 'int?', errors: 'json?' },
-    effects: ['read:pos.Order', 'write:pos.Order', 'read:partner.Partner'],
+    effects: [
+      'read:pos.Order',
+      'write:pos.Order',
+      'read:pos.OrderLine',
+      'write:pos.OrderLine',
+      'read:pos.Payment',
+      ...BUYER_TAX_EFFECTS,
+      'read:product.Product',
+      'read:account.Defaults',
+      'read:account.Tax',
+      'read:account.ProductTax',
+      'read:company.Company',
+    ],
     idempotent: true,
     agent: true,
     handler: updateOrderHandler,

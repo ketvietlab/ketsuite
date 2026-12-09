@@ -303,7 +303,7 @@ const variantTable = (options: ProductVariantManagementOptions['variants']): Tem
 )
 
 export const productVariantManagement = (options: ProductVariantManagementOptions): TemplateResult => (
-  <div data-ui="stack" data-gap="default" data-scope="product-variants">
+  <div data-scope="product-variants">
     <section data-ui="section" data-product-panel="attributes">
       <header data-ui="section-head">
         <div>
@@ -316,7 +316,6 @@ export const productVariantManagement = (options: ProductVariantManagementOption
       </header>
       <div data-ui="section-body">{attributeTable(options.attributes)}</div>
     </section>
-
     <section data-ui="section" data-product-panel="variants">
       <header data-ui="section-head">
         <div>

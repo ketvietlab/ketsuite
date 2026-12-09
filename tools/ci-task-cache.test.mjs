@@ -158,3 +158,21 @@ test('types include generated ignored declarations and JS', (t) => {
   put('.types/sample/index.d.ts', 'export declare const value: number')
   assert.notEqual(taskKey(root, 'types'), next)
 })
+
+test('types key survives generated file lists larger than the default 1 MB maxBuffer', (t) => {
+  const { root, put } = fixture(t)
+  // ~1.5 MB of ignored paths: 3000 files under a long (but valid) directory.
+  const pad = `${'x'.repeat(200)}/${'y'.repeat(200)}/`
+  put('.gitignore', '.task-cache/\nnode_modules/\n.types/\n')
+  for (let index = 0; index < 3000; index++) put(`.types/${pad}${index}.d.ts`, 'export {}')
+  const listing = execFileSync(
+    'git',
+    ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', '.types'],
+    {
+      cwd: root,
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  )
+  assert.ok(listing.length > 1024 * 1024)
+  assert.match(taskKey(root, 'types'), /^ketjs-task-v1-types-[0-9a-f]{64}$/)
+})

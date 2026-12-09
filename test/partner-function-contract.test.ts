@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { functions } from '../packages/ketsuite/src/modules/partner/functions/index.ts'
 
-test('partner functions: split registry preserves all fourteen inputs, effects and permissions', () => {
+test('partner functions: split registry preserves all fifteen inputs, effects and permissions', () => {
   const expected = {
     listPartners: {
       input: {
@@ -26,7 +26,6 @@ test('partner functions: split registry preserves all fourteen inputs, effects a
         ref: 'text?',
         email: 'text?',
         phone: 'text?',
-        contactConsent: 'bool?',
         active: 'bool',
       },
       effects: ['read:partner.Partner', 'read:partner.Role'],
@@ -57,7 +56,6 @@ test('partner functions: split registry preserves all fourteen inputs, effects a
         ref: 'text?',
         email: 'text?',
         phone: 'text?',
-        contactConsent: 'bool?',
         lang: 'text?',
         active: 'bool',
         addresses: 'json?',
@@ -113,7 +111,6 @@ test('partner functions: split registry preserves all fourteen inputs, effects a
         ref: 'text?',
         email: 'text?',
         phone: 'text?',
-        contactConsent: 'bool?',
         lang: 'text?',
       },
       output: {
@@ -122,6 +119,24 @@ test('partner functions: split registry preserves all fourteen inputs, effects a
         errors: 'json?',
       },
       effects: ['read:partner.Partner', 'write:partner.Partner'],
+      idempotent: true,
+      agent: true,
+    },
+    createPartnerInRole: {
+      input: {
+        id: 'id',
+        kind: 'text',
+        name: 'text',
+        parentId: 'id?',
+        vat: 'text?',
+        ref: 'text?',
+        email: 'text?',
+        phone: 'text?',
+        lang: 'text?',
+        role: 'text',
+      },
+      output: { ok: 'bool', id: 'id?', errors: 'json?' },
+      effects: ['read:partner.Partner', 'write:partner.Partner', 'read:partner.Role', 'write:partner.Role'],
       idempotent: true,
       agent: true,
     },

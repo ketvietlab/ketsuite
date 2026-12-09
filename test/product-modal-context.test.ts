@@ -3,7 +3,7 @@ import { test, type TestContext } from 'node:test'
 import { bootDeployment, callFn } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import { recordTabsFor } from '../packages/ketsuite/src/modules/product/product-record-tabs.ts'
+import { recordTabsFor } from '../packages/ketsuite/src/modules/product_backend/screens/template/record-tabs.ts'
 import { islands } from '../packages/ketsuite/src/modules/product_backend/islands.ts'
 
 const companyScope = (company: string, branch = `root:${company}`) => ({
@@ -78,7 +78,7 @@ const boot = async (t: TestContext) => {
 
   await run('uom.saveUnit', { id: 'unit', name: 'Cái', relativeFactor: '1' })
   await run('product.saveCategory', { id: 'cat-1', name: 'Đồ nam' })
-  return { run, baseUrl: `http://127.0.0.1:${booted.port}` }
+  return { run, booted, baseUrl: `http://127.0.0.1:${booted.port}` }
 }
 
 test('product modal: every declared client, including the nested variant editor, is served by the build', async (t) => {
@@ -165,8 +165,10 @@ test('product modal context: an existing template carries its attributes-and-var
     ((context as Row).variants as Row[]).map((variant) => variant.label),
     ((setup.lines as Row[])[0]!.values as Row[]).map((value) => value.name),
   )
-  // Nothing in this deployment fills template.recordTabs.
+  // Nothing in this deployment fills template.recordTabs or template.media; the page is still told
+  // so, with an empty list to place.
   assert.deepEqual((context as Row).extensionTabs, [])
+  assert.deepEqual((context as Row).mediaExtension, [])
   // The modal's text travels with its data, so the view never shows a message key.
   assert.equal(result.messages['product_backend.tabs.general'], 'Thông tin chung')
   const editor = await run<Context>('product.templateModalContext', { id: 'tpl' }, 'staff')
@@ -439,6 +441,28 @@ test('variant setup: a variant left out that something may still name is archive
   assert.equal(context!.data.hasVariants, false, 'General shows the default variant again')
 })
 
+test('product modal context: islands another module fills into template.media are named for the page to place', async (t) => {
+  const { run, booted } = await boot(t)
+  await run('product.saveTemplate', { id: 'tpl', name: 'Áo thun', type: 'goods', uomId: 'unit' })
+  // The deployment as booted, given one more module's fills: nothing in it fills template.media.
+  booted.manifest.fills.push(
+    {
+      joint: 'product_backend:template.media',
+      by: 'channel_media',
+      template: '{% island "channel.template-media" %}',
+    },
+    {
+      joint: 'product_backend:variant.media',
+      by: 'channel_media',
+      template: '{% island "channel.variant-media" %}',
+    },
+  )
+  const context = await run<Context>('product.templateModalContext', { id: 'tpl' })
+  assert.deepEqual((context!.data as Row).mediaExtension, [
+    { id: 'channel_media', island: 'channel.template-media' },
+  ])
+})
+
 test('product modal context: a module filling template.recordTabs adds a tab labelled by its own message', () => {
   const manifest = {
     fills: [
@@ -448,9 +472,9 @@ test('product modal context: a module filling template.recordTabs adds a tab lab
         template: '{% island "cosmetic-care.product-cycle-record" %}',
       },
       {
-        joint: 'product_backend:template.tabs',
+        joint: 'product_backend:template.media',
         by: 'cosmetic_usage_care',
-        template: '{% island "cosmetic-care.product-cycle-tab" %}',
+        template: '{% island "cosmetic-care.product-media" %}',
       },
       { joint: 'product_backend:template.recordTabs', by: 'plain_markup', template: '<p>not an island</p>' },
       {
@@ -477,6 +501,7 @@ type PackagingContext = {
     record: Row
     packagings: Packaging[]
     packagingChoices: Array<{ value: string; label: string }>
+    uoms: Array<{ value: string; label: string; description?: string }>
     permissions: Record<string, boolean>
     variants: Array<{ id: string; packagingBarcodes: Record<string, string> }>
   }
@@ -506,6 +531,11 @@ test('product page: packagings are the units linked to the product, with their b
       { value: 'carton', label: 'Thùng 24 · 24 Cái' },
     ],
     'the choices count the product’s unit; another tree is not offered',
+  )
+  assert.deepEqual(
+    c.data.uoms.find((unit) => unit.value === 'box'),
+    { value: 'box', label: 'Hộp 6', description: '6 Cái' },
+    'the unit picker labels a unit by its name, as its server search does; the count is its description',
   )
   for (const name of ['addPackaging', 'removePackaging', 'packagingBarcodes'])
     assert.equal(c.data.permissions[name], true, name)

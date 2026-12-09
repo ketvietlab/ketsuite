@@ -1,12 +1,5 @@
 import { performance } from 'node:perf_hooks'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { openApiDocument } from '@ketvietlab/ketsuite'
 import { ketsuite } from '@ketvietlab/ketsuite/deployment'
 
@@ -43,7 +36,6 @@ const commandManifest = compose([command], { headless: true, companies: true })
 const adapter = sqliteAdapter()
 await adapter.open()
 await migrateOne(adapter, commandManifest)
-registerFunctions([command])
 const options = {
   adapter,
   manifest: commandManifest,

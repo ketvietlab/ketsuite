@@ -1,0 +1,31 @@
+/** The quotations list: its title, summary, empty states. */
+export const quotationListWords = {
+  vi: {
+    'quotations.title': 'Báo giá',
+    'quotation.kicker': 'Báo giá khách hàng',
+    'quotation.title': 'Báo giá',
+    'quotation.subtitle': 'Soạn, gửi và theo dõi báo giá trước khi xác nhận thành đơn bán hàng.',
+    'quotation.summary.total': 'Tổng báo giá',
+    'quotation.summary.cancelled': 'Đã huỷ',
+    'quotation.summary.draft': 'Bản nháp',
+    'quotation.summary.sent': 'Đã gửi',
+    'quotation.list.title': 'Báo giá hiện có',
+    'quotation.list.hint': 'Mở một báo giá để thêm sản phẩm, gửi hoặc xác nhận đơn hàng.',
+    'quotation.empty': 'Chưa có báo giá',
+    'quotation.emptyHint': 'Tạo báo giá đầu tiên để bắt đầu quy trình bán hàng.',
+  },
+  en: {
+    'quotations.title': 'Quotations',
+    'quotation.kicker': 'Customer quotations',
+    'quotation.title': 'Quotations',
+    'quotation.subtitle': 'Draft, send and track quotations before confirming a sales order.',
+    'quotation.summary.total': 'Total quotations',
+    'quotation.summary.cancelled': 'Cancelled',
+    'quotation.summary.draft': 'Draft',
+    'quotation.summary.sent': 'Sent',
+    'quotation.list.title': 'Current quotations',
+    'quotation.list.hint': 'Open a quotation to add products, send it or confirm the sales order.',
+    'quotation.empty': 'No quotations yet',
+    'quotation.emptyHint': 'Create the first quotation to start the sales flow.',
+  },
+}

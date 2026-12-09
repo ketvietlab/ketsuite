@@ -4,7 +4,7 @@ import { installRecordRefresh } from '../packages/ketsuite/src/ui/client/table-s
 
 // The backend shell refreshes the collection behind a record modal after a save
 // (ui/client/table-selection-view.tsx), unless the collection is an island that reads
-// itself again and says so by cancelling `ket:records-changed`.
+// itself again and says so by cancelling `faifo:records-changed`.
 
 const shell = (t: TestContext) => {
   const doc = Object.assign(new EventTarget(), { querySelector: () => ({}) })
@@ -31,7 +31,7 @@ const shell = (t: TestContext) => {
     },
   } as never)
   const announce = (detail: Record<string, unknown> = { kind: 'product.uom', ids: ['u1'] }) =>
-    doc.dispatchEvent(new CustomEvent('ket:records-changed', { cancelable: true, detail }))
+    doc.dispatchEvent(new CustomEvent('faifo:records-changed', { cancelable: true, detail }))
   return { doc, fetched, announce }
 }
 
@@ -58,7 +58,7 @@ test('record refresh: a closing modal has the shell read the collection without 
 test('record refresh: a collection island that reads itself again leaves the page alone', async (t) => {
   const { doc, fetched, announce } = shell(t)
   // The island listens after the shell, as one mounted by a later navigation does.
-  doc.addEventListener('ket:records-changed', (event) => event.preventDefault())
+  doc.addEventListener('faifo:records-changed', (event) => event.preventDefault())
   assert.equal(announce(), false)
   await settled()
   assert.deepEqual(fetched, [])

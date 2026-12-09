@@ -6,6 +6,7 @@ export const relations: Record<string, Record<string, RelationDef>> = {
     memberships: { hasMany: 'user.Membership', by: 'userId' },
     branchMemberships: { hasMany: 'user.BranchMembership', by: 'userId' },
     assignments: { hasMany: 'user.Assignment', by: 'userId' },
+    temporaryAssignments: { hasMany: 'user.TemporaryAssignment', by: 'userId' },
     authTokens: { hasMany: 'user.AuthToken', by: 'userId' },
   },
   'user.Membership': {
@@ -34,5 +35,11 @@ export const relations: Record<string, Record<string, RelationDef>> = {
   },
   'user.AuthToken': {
     user: { belongsTo: 'user.User', by: 'userId' },
+  },
+  'user.TemporaryAssignment': {
+    user: { belongsTo: 'user.User', by: 'userId' },
+    role: { belongsTo: 'user.Role', by: 'roleId' },
+    company: { belongsTo: 'company.Company', by: 'companyId' },
+    branch: { belongsTo: 'company.Branch', by: 'branchId' },
   },
 }

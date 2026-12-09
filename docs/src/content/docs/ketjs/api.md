@@ -53,10 +53,10 @@ Permission types include `ModulePermissionsDef`, `PermissionBundleDef`, `Permiss
 
 | API | Purpose |
 | --- | --- |
-| `defineFn`, `registerFunctions`, `callFn` | Declare, register, and execute effect-checked functions. |
+| `defineFn`, `compose`, `callFn` | Declare functions, bind their handlers to a manifest, and execute effect-checked calls. |
 | `enforcePolicy` | Apply one stable domain policy decision and emit sanitized denial evidence. |
 | `project` | Apply output projection rules. |
-| `defineJob`, `registerJobs` | Declare and register durable job handlers. |
+| `defineJob`, `compose` | Declare durable jobs and bind their handlers to a manifest. |
 | `createKetServer` | Create the low-level HTTP server from composed runtime services. |
 | `bootRuntime`, `bootDeployment`, `serveDeployment` | Boot runtime services or a complete HTTP deployment. |
 | `bootWorker`, `serveWorker` | Boot or continuously serve configured durable queues. |

@@ -45,16 +45,16 @@ const guides = {
   C -->|Thắng| D[Thành công]
   C -->|Thua| E[Thất bại, có lý do]
   D & E -.-> R[Quản lý mở lại, có lý do]
-  class D kv-positive
-  class E kv-danger`,
+  class D faifo-positive
+  class E faifo-danger`,
         `flowchart TD
   A[Card in a stage] -->|Drag the card or Move stage| B[Next stage]
   B -->|Close the outcome, from any stage| C{Outcome}
   C -->|Won| D[Won]
   C -->|Lost| E[Lost, with a reason]
   D & E -.-> R[A manager reopens, with a reason]
-  class D kv-positive
-  class E kv-danger`,
+  class D faifo-positive
+  class E faifo-danger`,
       ],
     ],
   ],
@@ -78,8 +78,8 @@ const guides = {
     [
       ['Tạo hoặc tiếp nhận lead', 'Create or receive a lead'],
       [
-        'Cần tiêu đề và điện thoại hoặc email. Khi gõ điện thoại hoặc email, khách trùng hiện ngay phía trên form. Chọn khách có sẵn để dùng lại định danh; nhu cầu mới vẫn là hồ sơ riêng. Mở từ nút Tạo lead trên trang khách hàng thì form điền sẵn khách đó và liên hệ của họ. Nguồn và UTM (nguồn, kênh, chiến dịch) đi theo hồ sơ vào báo cáo nguồn. Hồ sơ tiếp nhận từ nguồn đã kết nối, như form website, chống trùng bằng mã sự kiện nguồn. Ghi nhận đồng ý liên hệ trước khi gửi email.',
-        'A title and a phone or email are required. As you type a phone or email, matching customers appear above the form. Select an existing customer to reuse its identity; a new need is still a separate record. Opened from Create lead on a customer’s page, the form starts with that customer and their contact. Source and UTM (source, medium, campaign) travel with the record into the source report. Intake from connected sources, such as the website form, deduplicates by the source event ID. Record contact consent before sending email.',
+        'Cần tiêu đề và điện thoại hoặc email. Khi gõ điện thoại hoặc email, khách trùng hiện ngay phía trên form. Chọn khách có sẵn để dùng lại định danh; nhu cầu mới vẫn là hồ sơ riêng. Mở từ nút Tạo lead trên trang khách hàng thì form điền sẵn khách đó và liên hệ của họ. Nguồn và UTM (nguồn, kênh, chiến dịch) đi theo hồ sơ vào báo cáo nguồn. Hồ sơ tiếp nhận từ nguồn đã kết nối, như form website, chống trùng bằng mã sự kiện nguồn.',
+        'A title and a phone or email are required. As you type a phone or email, matching customers appear above the form. Select an existing customer to reuse its identity; a new need is still a separate record. Opened from Create lead on a customer’s page, the form starts with that customer and their contact. Source and UTM (source, medium, campaign) travel with the record into the source report. Intake from connected sources, such as the website form, deduplicates by the source event ID.',
       ],
     ],
   ],
@@ -94,8 +94,8 @@ const guides = {
     [
       ['Gửi báo giá cho khách', 'Send a quote to the customer'],
       [
-        'Gửi báo giá mở hộp thoại chọn kênh. Email gửi thật từ địa chỉ của công ty và nằm trong lịch sử hồ sơ cùng trạng thái giao (gửi lỗi thì thử lại); Zalo là bạn tự gửi qua Zalo rồi ghi nhận ở đây; Trao tận tay chỉ ghi nhận, không liên hệ khách. Email và Zalo cần hồ sơ lẫn khách hàng đã đồng ý liên hệ, người nhận đúng định dạng (email, hoặc số điện thoại 8–15 chữ số) và báo giá còn hạn; màn Bán hàng dùng cùng luật đó. Lần gửi làm ở màn Bán hàng, đơn được xác nhận, đang giao, đã giao hay bị huỷ cũng hiện trong lịch sử hồ sơ. Khi công ty cho phép, Gắn báo giá có sẵn lấy báo giá của cùng khách lập ở Bán hàng và chưa thuộc cơ hội nào.',
-        'Send quote opens a dialog to choose the channel. Email is sent from the company address and stays in the record history with its delivery state (retry a failed one); with Zalo you send it from your Zalo, then record it here; Handed over only records it and contacts nobody. Email and Zalo need both the record and the customer to have agreed to be contacted, a recipient that fits (an email, or a phone number of 8 to 15 digits) and a quote still valid; the Sales screens apply the same rule. A sending made in Sales, and the order being confirmed, shipping, delivered or cancelled, also show in the record history. When the company allows it, Attach an existing quote takes a quote of the same customer written in Sales and not yet on any opportunity.',
+        'Gửi báo giá mở hộp thoại chọn kênh. Email gửi thật từ địa chỉ của công ty và nằm trong lịch sử hồ sơ cùng trạng thái giao (gửi lỗi thì thử lại); Zalo là bạn tự gửi qua Zalo rồi ghi nhận ở đây; Trao tận tay chỉ ghi nhận, không liên hệ khách. Email và Zalo cần người nhận đúng định dạng (email, hoặc số điện thoại 8–15 chữ số) và báo giá còn hạn; màn Bán hàng dùng cùng luật đó. Lần gửi làm ở màn Bán hàng, đơn được xác nhận, đang giao, đã giao hay bị huỷ cũng hiện trong lịch sử hồ sơ. Khi công ty cho phép, Gắn báo giá có sẵn lấy báo giá của cùng khách lập ở Bán hàng và chưa thuộc cơ hội nào.',
+        'Send quote opens a dialog to choose the channel. Email is sent from the company address and stays in the record history with its delivery state (retry a failed one); with Zalo you send it from your Zalo, then record it here; Handed over only records it and contacts nobody. Email and Zalo need a recipient that fits (an email, or a phone number of 8 to 15 digits) and a quote still valid; the Sales screens apply the same rule. A sending made in Sales, and the order being confirmed, shipping, delivered or cancelled, also show in the record history. When the company allows it, Attach an existing quote takes a quote of the same customer written in Sales and not yet on any opportunity.',
       ],
     ],
     [
@@ -110,13 +110,13 @@ const guides = {
   B --> C[Báo giá]
   C -->|Khách chấp nhận| D[Đơn chưa thanh toán]
   B --> K[Chốt thắng hoặc thua, có lý do]
-  class D kv-accent`,
+  class D faifo-accent`,
         `flowchart TD
   A[Lead] -->|Convert| B[Deal]
   B --> C[Quote]
   C -->|Customer accepts| D[Unpaid order]
   B --> K[Close as won or lost, with a reason]
-  class D kv-accent`,
+  class D faifo-accent`,
       ],
     ],
   ],
@@ -142,8 +142,8 @@ const guides = {
     [
       ['Quản lý thành viên và tải', 'Manage members and workload'],
       [
-        'Chỉ số cho biết hồ sơ mở, hồ sơ chưa phân công, pipeline và doanh số thắng tháng này của đội; bấm để mở danh sách tương ứng. Bảng thành viên có thanh tải theo hồ sơ mở hiện tại; quản lý bấm một dòng để sửa trọng số hoặc ngưng hoạt động, người khác mở danh sách hồ sơ của thành viên đó. Một người không được thêm hai lần vào cùng đội. Trọng số là tương đối; thay đổi không tự chuyển hồ sơ đang có.',
-        "Metrics show the team's open records, unassigned records, pipeline and revenue won this month; select one to open the matching list. The member table draws each member's load from current open records; managers select a row to edit the weight or deactivate the member, others open that member's records. A person cannot be added twice to the same team. Weights are relative; changes do not reassign existing records.",
+        'Chỉ số cho biết hồ sơ mở, hồ sơ chưa phân công, pipeline và doanh số thắng tháng này của đội; bấm để mở danh sách tương ứng. Bảng thành viên có thanh tải theo hồ sơ mở hiện tại; quản lý bấm một dòng để sửa trọng số hoặc ngưng hoạt động, người khác mở danh sách hồ sơ của thành viên đó. Thêm thành viên liệt kê nhân sự nội bộ đang hoạt động trong công ty, kể cả người chưa có công việc CRM. Nếu thiếu nhân sự mới, kiểm tra trạng thái hoạt động và công ty của họ. Một người không được thêm hai lần vào cùng đội. Trọng số là tương đối; thay đổi không tự chuyển hồ sơ đang có.',
+        "Metrics show the team's open records, unassigned records, pipeline and revenue won this month; select one to open the matching list. The member table draws each member's load from current open records; managers select a row to edit the weight or deactivate the member, others open that member's records. Add member lists active internal users in the current company, including people with no CRM work yet. If a new hire is missing, check their active status and company membership. A person cannot be added twice to the same team. Weights are relative; changes do not reassign existing records.",
       ],
     ],
   ],

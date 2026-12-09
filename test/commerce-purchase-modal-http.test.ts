@@ -123,8 +123,15 @@ test('Commerce purchase modal uses live managed grants and refuses cross-company
   assert.equal((await app.client.get('/admin/purchase/record/order-b/context')).status, 404)
   const salesPage = await app.client.get('/admin/sales/quotations?lang=vi&q=')
   assert.equal(salesPage.status, 200, await salesPage.clone().text())
-  // A sales order opens as its own page, not a record modal over the list.
-  assert.match(await salesPage.text(), /href="\/admin\/sales\/quotations\/sale-a\?/)
+  // A sales order opens as its own page, not a record modal over the list: the island's row opens
+  // `/admin/sales/quotations/{id}` and never a `record=` modal.
+  assert.match(await salesPage.text(), /\/admin\/sales\/quotations\/\{id\}/)
+  const salesRows = await app.client.request('/admin/sales/quotations/read?lang=vi', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: '/admin/sales/quotations?lang=vi&q=' }),
+  })
+  assert.match(await salesRows.text(), /"id": "sale-a"/)
   const saleResponse = await app.client.get('/admin/sales/record/sale-a/context?lang=en')
   assert.equal(saleResponse.status, 200)
   const saleContext = (await saleResponse.json()) as typeof context

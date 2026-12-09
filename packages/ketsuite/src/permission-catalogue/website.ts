@@ -41,6 +41,7 @@ export const permissions = {
     enableCustomerAccess: ['security', 'security', 'website.security-audit'],
     resetCustomerPassword: ['security', 'security', 'website.security-audit'],
     setCustomerSelfSignup: ['security', 'security', 'website.security-audit'],
+    shareCustomerRealm: ['security', 'security', 'website.security-audit'],
     customerAccessForSite: ['read', 'security'],
     listCustomerAccounts: ['read', 'security'],
     restoreRevision: ['operate', ['operate', 'author']],
@@ -75,8 +76,21 @@ export const permissions = {
     imageForReader: ['internal-route', 'website_backend.image-download'],
     authenticateCustomer: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     changeCustomerPassword: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    // The phone sign-in steps run before a customer has a session: check the number, ask for a code,
+    // answer it, and finish signing up with the one-time verification token it gave. The Channel API
+    // route checks the site's origin and meters each step per number and per sender first.
+    checkCustomerPhone: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    completeCustomerOtpSignup: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     completeCustomerPasswordReset: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     requestCustomerPasswordReset: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    requestCustomerOtp: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    verifyCustomerOtp: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    // Settle a code once the channel answered: confirm it as the number's code, or drop it and give
+    // the number its slot back. Called only by the code request route, with the challenge it opened.
+    confirmCustomerOtpSent: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    abandonCustomerOtp: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
+    // The sweep of lapsed codes and rate meters; no caller input reaches a row it did not lapse.
+    pruneCustomerOtp: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     claimChannelRateSlot: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     customerRealmByKey: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],
     customerRealmForSite: ['anonymous', 'declared-public-or-cryptographic-realm-boundary'],

@@ -164,7 +164,7 @@ test('K64 a landed cost opened from its receipt is posted and raises the stock v
   await expect(main(page).getByRole('status').filter({ hasText: 'Từ phiếu nhập' })).toContainText(
     'HCM/IN/0064',
   )
-  await record(page).getByRole('button', { name: 'Nhà cung cấp', exact: true }).click()
+  await record(page).getByRole('combobox', { name: 'Nhà cung cấp', exact: true }).click()
   await page.getByRole('option', { name: 'Công ty CP Hóa mỹ phẩm Đông Á', exact: true }).click()
   await record(page).getByRole('button', { name: 'Thêm dòng', exact: true }).click()
   await page.keyboard.type('Phí vận chuyển')

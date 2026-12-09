@@ -71,8 +71,8 @@ export async function buildWebsiteClient() {
           b.onResolve({ filter: /^@ketvietlab\/ketsuite\/ui\/icons$/ }, () => ({
             path: resolve(root, 'packages/ketsuite/src/ui/icons.ts'),
           }))
-          b.onResolve({ filter: /^@ketvietlab\/design-system$/ }, () => ({
-            path: resolve(root, 'packages/design-system/src/index.ts'),
+          b.onResolve({ filter: /^faifo-design$/ }, () => ({
+            path: resolve(root, 'node_modules/faifo-design/dist/index.js'),
           }))
         },
       },
@@ -83,7 +83,7 @@ export async function buildWebsiteClient() {
   await build({
     stdin: {
       contents: [
-        'packages/design-system/src/styles.css',
+        'node_modules/faifo-design/dist/styles.css',
         'packages/ketsuite/src/ui/client/live-doc.css',
         'packages/website-client/client/ds-gaps.css',
         'packages/website-client/client/styles.css',

@@ -1,16 +1,7 @@
-import type { FieldProps } from '@ketvietlab/design-system'
+import type { FieldProps } from 'faifo-design'
 import { randomUUID } from 'node:crypto'
 import type { Route, ServeContext } from '@ketvietlab/ketjs'
-import {
-  ActionGroup,
-  Badge,
-  Dialog,
-  LinkButton,
-  Notice,
-  RecordForm,
-  Section,
-  Stack,
-} from '@ketvietlab/design-system'
+import { ActionGroup, Badge, Dialog, LinkButton, Notice, RecordForm, Section, Stack } from 'faifo-design'
 import { formatMoney } from '../../../ui/index.ts'
 type Item = Record<string, unknown>
 

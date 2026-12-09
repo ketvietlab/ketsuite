@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { MarkdownContent } from '@ketvietlab/design-system'
+import { MarkdownContent } from 'faifo-design'
 
 export const HelpThemePreview = () => (
   <MarkdownContent
@@ -19,11 +19,11 @@ Each diagram uses resolved Két tokens, Inter and the same stroke hierarchy.
 \`\`\`mermaid
 flowchart TD
  A([Request]) --> B[Check order]
- B --> C("Stock available?"):::kv-decision
+ B --> C("Stock available?"):::faifo-decision
  C -->|Yes| D[Reserve inventory]
- C -->|No| E[Contact customer]:::kv-warning
- D --> F([Complete]):::kv-positive
- E --> G([Cancelled]):::kv-danger
+ C -->|No| E[Contact customer]:::faifo-warning
+ D --> F([Complete]):::faifo-positive
+ E --> G([Cancelled]):::faifo-danger
 \`\`\`
 
 ## Sequence

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { recordIslandChanges, recordIslandKey } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import { recordIslandChanges, recordIslandKey } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 test('record island props: remount retained hosts once without restarting the owning record or unrelated attributes', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'Element')

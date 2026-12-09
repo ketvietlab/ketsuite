@@ -4,15 +4,7 @@
 // It consumes the public package exactly as another application would and renders
 // every component specimen from the package-owned catalogue.
 
-import {
-  compose,
-  createKetServer,
-  document,
-  json,
-  page,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { compose, createKetServer, cspNonce, document, json, page, sqliteAdapter } from '@ketvietlab/ketjs'
 import { html } from '@ketvietlab/ketjs-view'
 import {
   ActionGroup,
@@ -26,7 +18,7 @@ import {
   Stack,
   Surface,
   WorkspacePage,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import {
   CatalogueHead,
   CataloguePage,
@@ -40,7 +32,7 @@ import {
   layeringPresentations,
   surfaceKinds,
   surfaceStates,
-} from '@ketvietlab/design-system/catalogue'
+} from 'faifo-design/catalogue'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,8 +41,9 @@ import { createDemo2Routes, createDemoRoutes } from './demo.tsx'
 import { HelpThemePreview } from './help-theme-preview.tsx'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
+// The published faifo-design package: its bundled stylesheet and its runtime modules.
 const designSystemSrc = (dir: string): string => {
-  const candidate = join(dir, 'packages/design-system/src')
+  const candidate = join(dir, 'node_modules/faifo-design/dist')
   if (existsSync(join(candidate, 'styles.css'))) return candidate
   const parent = join(dir, '..')
   if (parent === dir) throw new Error('design-system styles were not found')
@@ -61,7 +54,6 @@ const ASSETS = designSystemSrc(HERE)
 // real listCustomers/createCustomer calls instead of a client-only illusion of a
 // backend — see demo-backend.ts.
 const manifest = compose([demoBackendModule], { headless: true, companies: true })
-registerFunctions([demoBackendModule])
 const adapter = sqliteAdapter()
 await adapter.open()
 
@@ -75,24 +67,27 @@ const app = await createKetServer({
   manifest,
   adapter,
   // The catalogue bundle owns this island factory; allow it in navigation fragments.
-  islandNames: ['design-system.relation-select'],
+  islandNames: ['design-system.relation-select', 'design-system.picture-grid-demo'],
+  // Every script of the catalogue and the demos is a file this server ships, linked from a page head
+  // without a nonce. The default policy trusts nonces alone, which blocked them all; trust the origin too.
+  securityHeaders: { contentSecurityPolicy: { 'script-src': "'self'" } },
   assets: [
     { prefix: '/design-system/vendor/', dir: join(HERE, 'vendor') },
     { prefix: '/design-system/', dir: ASSETS },
     { prefix: '/demo2/brand/', dir: join(ASSETS, '../../ketsuite/src/modules/backend/design/brand') },
   ],
   routes: {
-    '/help-theme': (url) =>
+    '/help-theme': (url, request) =>
       page({
         body: document({
           lang: 'en',
           title: 'Két Mermaid theme',
-          head: html`<link rel="stylesheet" href="/design-system/styles.css"><script type="module">import {configureMermaidLoader,attachDesignSystemInteractions} from '/design-system/runtime/index.js';configureMermaidLoader(async () => (await import('/design-system/vendor/mermaid.mjs')).default);attachDesignSystemInteractions(document);</script>`,
+          head: html`<link rel="stylesheet" href="/design-system/styles.css"><script type="module" nonce=${cspNonce(request) ?? ''}>import {configureMermaidLoader,attachDesignSystemInteractions} from '/design-system/runtime/index.js';configureMermaidLoader(async () => (await import('/design-system/vendor/mermaid.mjs')).default);attachDesignSystemInteractions(document);</script>`,
           body: (
             <div
-              data-kv-design-system
+              data-faifo-design
               data-theme={oneOf(url.searchParams.get('theme'), ['light', 'dark'] as const, 'light')}
-              style="background: var(--kv-page-bg); color: var(--kv-text-main); min-height: 100dvh"
+              style="background: var(--faifo-page-bg); color: var(--faifo-text-main); min-height: 100dvh"
             >
               <WorkspacePage title="Mermaid theme" body={<HelpThemePreview />} />
             </div>
@@ -111,7 +106,7 @@ const app = await createKetServer({
           title: 'Bulk selection',
           head: CatalogueHead(),
           body: (
-            <div data-kv-design-system data-theme="light">
+            <div data-faifo-design data-theme="light">
               <ListPage
                 title="Bulk selection"
                 controls={
@@ -144,11 +139,11 @@ const app = await createKetServer({
       page({
         body: document({
           lang: 'vi',
-          title: 'Date pickers · Két Việt Design System',
+          title: 'Date pickers · Faifo Design',
           head: CatalogueHead(),
           body: (
             <div
-              data-kv-design-system
+              data-faifo-design
               data-theme={oneOf(url.searchParams.get('theme'), ['light', 'dark', 'system'] as const, 'light')}
               data-density={oneOf(
                 url.searchParams.get('density'),
@@ -254,7 +249,7 @@ const app = await createKetServer({
       return page({
         body: document({
           lang: 'en',
-          title: 'Components · Két Việt Design System',
+          title: 'Components · Faifo Design',
           head: CatalogueHead(),
           body: <CataloguePage theme={theme} density={density} mode="components" path="/components" />,
         }),
@@ -264,7 +259,7 @@ const app = await createKetServer({
       page({
         body: document({
           lang: 'en',
-          title: 'Primitive harness · Két Việt Design System',
+          title: 'Primitive harness · Faifo Design',
           head: CatalogueHead(),
           body: (
             <CataloguePage
@@ -290,7 +285,7 @@ const app = await createKetServer({
       return page({
         body: document({
           lang: 'en',
-          title: 'Component group · Két Việt Design System',
+          title: 'Component group · Faifo Design',
           head: CatalogueHead(),
           body: (
             <CataloguePage
@@ -313,7 +308,7 @@ const app = await createKetServer({
       return page({
         body: document({
           lang: 'en',
-          title: 'Két Việt Design System',
+          title: 'Faifo Design',
           head: CatalogueHead(),
           body: <CataloguePage theme={theme} density={density} mode="overview" path="/" />,
         }),
@@ -324,7 +319,7 @@ const app = await createKetServer({
 
 const port = await app.listen(Number(process.env.PORT ?? 4100))
 console.log(`
-  Két Việt Design System
+  Faifo Design
 
     catalogue  http://127.0.0.1:${port}
     light      http://127.0.0.1:${port}/?theme=light

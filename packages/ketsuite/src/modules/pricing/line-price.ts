@@ -7,7 +7,7 @@ import {
   roundedQuotient,
   subtractDecimals,
 } from '../account/money.ts'
-import { variantPriceExtras, variantSalePrice } from '../product/variant-price.ts'
+import { variantSalePrice } from '../product/variant/price.ts'
 import { matchingRules } from './rule-selection.ts'
 
 const roundPrice = (amount: string, step: unknown): string => {
@@ -39,13 +39,9 @@ export async function linePrice(
   const nextSeen = new Set(seen).add(pricelistId)
   const rule = (await matchingRules(ctx, pricelistId, product, template, quantity, date, uomId))[0]
   if (!rule) return listed()
-  // A package's fixed amount is already per package. Template extras remain per base unit.
+  // A fixed rule replaces the listed variant price; no value surcharge is added.
   if (rule.computePrice === 'fixed') {
-    const extra = rule.appliedOn === '1_product' ? await variantPriceExtras(ctx, product, template) : '0'
-    const price = addDecimals(
-      multiplyDecimals(rule.fixedPrice, rule.uomId ? '1' : ratio),
-      multiplyDecimals(extra, ratio),
-    )
+    const price = multiplyDecimals(rule.fixedPrice, rule.uomId ? '1' : ratio)
     return { price, priceUnit: price, discount: '0', ruleId: String(rule.id) }
   }
   let base: string

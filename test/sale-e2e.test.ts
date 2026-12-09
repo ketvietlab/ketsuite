@@ -99,6 +99,14 @@ const contextOf = async (
   return ((await response.json()) as { data: SaleContext }).data
 }
 
+/** The text of one read of a sales list: the islands' answer for the list's address. */
+const readListText = async (e2e: Awaited<ReturnType<typeof bootSale>>['e2e'], path: string, lang = 'vi') =>
+  (
+    await e2e.client.post(`${path}/read?lang=${lang}`, JSON.stringify({ href: `${path}?lang=${lang}` }), {
+      headers: { 'content-type': 'application/json' },
+    })
+  ).text()
+
 test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) => {
   const { e2e, call } = await bootSale(t)
   await call('sale.setInvoicePolicy', { templateId: 'goods', invoicePolicy: 'delivery' })
@@ -173,7 +181,7 @@ test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) 
   const pages: Array<[string, RegExp]> = [
     ['/admin/sales', /Tổng quan bán hàng/],
     ['/admin/sales/quotations', /Báo giá/],
-    ['/admin/sales/orders', /S00001/],
+    ['/admin/sales/orders', /Đơn bán hàng/],
     ['/admin/sales/orders/so-1', /S00001/],
     ['/admin/sales/invoicing-policies', /Chính sách xuất hoá đơn/],
   ]
@@ -187,10 +195,12 @@ test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) 
     assert.doesNotMatch(html, VISIBLE_KEY, path)
     if (path === '/admin/sales/orders') {
       assert.match(html, /data-ui="list-page"/)
-      assert.match(html, /data-ui="kt-grid"/)
+      assert.match(html, /data-island="backend\.row-list"/)
       assert.doesNotMatch(html, /list-page-description/)
-      assert.match(html, /Khách hàng Minh Anh/)
-      assert.match(html, /href="\/admin\/sales\/orders\/so-1"/)
+      // The server renders the frame; the islands read the rows.
+      const rows = await readListText(e2e, path)
+      assert.match(rows, /Khách hàng Minh Anh/)
+      assert.match(rows, /"id": "so-1"/)
       assert.doesNotMatch(html, /data-ui="record-workspace"/)
       assert.doesNotMatch(html, /data-island="mail\.chatter"/)
     }
@@ -244,8 +254,20 @@ test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) 
     /href="\/admin\/sales\/quotations\/new\?lang=vi&amp;returnTo=%2Fadmin%2Fsales%3Flang%3Dvi"/,
   )
   assert.doesNotMatch(salesDashboardHtml, /record=sale\.order/)
-  assert.match(salesDashboardHtml, /href="\/admin\/sales\/quotations\?lang=vi&amp;preset=draft"/)
-  assert.match(salesDashboardHtml, /href="\/admin\/sales\/orders\?lang=vi"/)
+  // The page is the frame; its island reads the counters and the lists they open.
+  const dashboardRead = await e2e.client.request('/admin/sales/overview/read?lang=vi', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ href: '/admin/sales?lang=vi' }),
+  })
+  assert.equal(dashboardRead.status, 200)
+  const dashboard = (await dashboardRead.json()) as {
+    ok: boolean
+    value: { hrefs: { quotations: string; orders: string } }
+  }
+  assert.equal(dashboard.ok, true)
+  assert.equal(dashboard.value.hrefs.quotations, '/admin/sales/quotations?lang=vi')
+  assert.equal(dashboard.value.hrefs.orders, '/admin/sales/orders?lang=vi')
 
   const legacyInvalidRedirect = await e2e.client.post(
     '/admin/sales/quotations?lang=vi',
@@ -269,7 +291,7 @@ test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) 
     clientOrderRef: 'KH/2026/HTTP',
     pricelistId: 'retail',
   })
-  assert.match(createdQuotation, /data-ui="kt-grid"/)
+  assert.match(createdQuotation, /data-ui="ft-grid"/)
   assert.match(createdQuotation, /Khách hàng Minh Anh/)
   assert.match(createdQuotation, /Bản nháp/)
   assert.doesNotMatch(createdQuotation, /data-island="mail\.chatter"/)
@@ -301,7 +323,8 @@ test('sale-e2e: quotation to delivery and invoice crosses real HTTP', async (t) 
   const englishOrdersHtml = await englishOrders.text()
   assert.match(englishOrdersHtml, /data-ui="list-page"/)
   assert.doesNotMatch(englishOrdersHtml, /list-page-description/)
-  assert.match(englishOrdersHtml, /href="\/admin\/sales\/orders\/so-1\?lang=en"/)
+  assert.match(await readListText(e2e, '/admin/sales/orders', 'en'), /"id": "so-1"/)
+  assert.match(englishOrdersHtml, /\/admin\/sales\/orders\/\{id\}\?lang=en/)
   assert.doesNotMatch(englishOrdersHtml, /data-island="mail\.chatter"/)
   const englishPolicies = await e2e.client.get('/admin/sales/invoicing-policies?lang=en', {
     headers: { accept: 'text/html' },
@@ -397,9 +420,11 @@ test('sale-e2e: a quotation can lose a line and come back from cancelled', async
   // order on neither list.
   const cancelled = await post('/admin/sales/quotations/so-ux?lang=vi', { action: 'cancel' })
   assert.equal(cancelled.status, 200)
+  const listedRows = await readListText(e2e, '/admin/sales/quotations')
+  assert.match(listedRows, /"id": "so-ux"/)
+  assert.match(listedRows, /"state": "cancel"/)
   const listed = await e2e.client.get('/admin/sales/quotations?lang=vi', { headers: { accept: 'text/html' } })
   const listedHtml = await listed.text()
-  assert.match(listedHtml, /so-ux/)
   assert.match(listedHtml, /Đã huỷ/)
   assert.doesNotMatch(listedHtml, VISIBLE_KEY)
 
@@ -427,15 +452,15 @@ test('sale-e2e: the print group is translated and reaches the lists', async (t) 
   // in four backends while the document names beside it were translated.
   const detail = await contextOf(e2e, 'so-print')
   // Named the way the document heads itself, translated, never a message key.
-  assert.deepEqual(detail.reports, [{ label: 'BÁO GIÁ', href: '/reports/sale.quotation/so-print?lang=vi' }])
+  assert.deepEqual(detail.reports, [{ label: 'Báo giá', href: '/reports/sale.quotation/so-print?lang=vi' }])
 
   // Printing meant opening each record first.
-  const quotations = await e2e.client.get('/admin/sales/quotations?lang=vi', {
-    headers: { accept: 'text/html' },
-  })
-  assert.match(await quotations.text(), /href="\/reports\/sale\.quotation\/so-print/)
+  assert.match(
+    await readListText(e2e, '/admin/sales/quotations'),
+    /"printHref": "\/reports\/sale\.quotation\/so-print/,
+  )
 
-  // A confirmed order offers the pro-forma beside its own document, and the
+  // A confirmed order offers the proforma estimate beside its own document, and the
   // orders list prints too.
   await call('sale.confirmOrder', { id: 'so-print' })
   const order = await contextOf(e2e, 'so-print', 'en')
@@ -444,8 +469,10 @@ test('sale-e2e: the print group is translated and reaches the lists', async (t) 
     ['/reports/sale.salesOrder/so-print?lang=en', '/reports/sale.proforma/so-print?lang=en'],
   )
   assert.ok(order.reports.every((report) => !String(report.label).includes('.')))
-  const orders = await e2e.client.get('/admin/sales/orders?lang=en', { headers: { accept: 'text/html' } })
-  assert.match(await orders.text(), /href="\/reports\/sale\.salesOrder\/so-print/)
+  assert.match(
+    await readListText(e2e, '/admin/sales/orders', 'en'),
+    /"printHref": "\/reports\/sale\.salesOrder\/so-print/,
+  )
 
   // And the document itself renders, carrying the unit beside the quantity.
   const pdf = await e2e.client.get('/reports/sale.salesOrder/so-print?lang=vi')

@@ -49,8 +49,16 @@ const issue = (field: string, code: string, message: string, params?: Record<str
 const failure = (...errors: ReturnType<typeof issue>[]) => ({ ok: false as const, errors })
 
 export async function policyOf(ctx: Ctx): Promise<Row> {
+  if (!ctx.scope.company) throw new Error('accounting requires an active company')
+  // Keep an existing legacy policy and its locks. New policies need tenant-wide
+  // unique ids; company scope filters reads but does not change the primary key.
+  const legacy = (
+    await ctx.db.select('account.PeriodPolicy', { id: 'policy', companyId: ctx.scope.company })
+  )[0]
+  if (legacy) return legacy
+  const id = `policy:${ctx.scope.company}`
   await ctx.db.insertIfAbsent('account.PeriodPolicy', {
-    id: 'policy',
+    id,
     salesThrough: null,
     purchasesThrough: null,
     taxThrough: null,
@@ -60,7 +68,7 @@ export async function policyOf(ctx: Ctx): Promise<Row> {
     updatedAt: now(),
     updatedBy: null,
   })
-  const row = (await ctx.db.select('account.PeriodPolicy', { id: 'policy' }))[0]
+  const row = (await ctx.db.select('account.PeriodPolicy', { id }))[0]
   if (!row) throw new Error('accounting period policy could not be initialized')
   return row
 }

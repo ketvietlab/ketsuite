@@ -5,10 +5,10 @@ import {
   benefitSection,
   benefitDialogs,
   benefitCommands,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/benefit-dialogs.tsx'
-import { discountAction } from '../packages/ketsuite/src/modules/sale_backend/modal/discount-dialog.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/benefit-dialogs.tsx'
+import { discountAction } from '../packages/ketsuite/src/modules/sale_backend/screens/order/discount-dialog.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const context = () =>
   ({
     kind: 'sale.order',
@@ -51,10 +51,10 @@ const context = () =>
     draft: (_key: string, fallback = '') => fallback,
     fieldError: () => null,
     state: (_key: string, fallback = '') => fallback,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 
 // C21: everything that takes money off sits in the Giảm giá menu; the benefits block only reads.
-const menu = (c: RecordModalContext<SaleOrderModalData>) =>
+const menu = (c: RecordContext<SaleOrderModalData>) =>
   [...renderToString(html`${discountAction(c)}`).matchAll(/href="[^"]*dialog=(\w+)"/g)].map((m) => m[1])
 test('D31f the discount menu lists what the quotation can take, and the benefits block only reads', () => {
   const c = context()

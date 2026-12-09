@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { compose, migrateOne, type Row } from '@ketvietlab/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
-async function prepared(t: TestContext) {
-  const r = await setup(t)
+async function prepared(t: TestContext, taxPriceMode?: 'included' | 'excluded') {
+  const r = await setup(t, { taxPriceMode })
   const order = () => r.call('sale.getOrder', { id: 'order' })
   const apply = async (mode: string, value: string) =>
     r.call('sale.applyDiscount', {
@@ -50,14 +50,13 @@ test('D31a order discounts allocate exact minor amounts by tax group and replace
   assert.equal(discounts(await r.order()).length, 0)
 })
 test('D31a discounts are before tax even for included tax and do not reduce per-unit fixed levies', async (t) => {
-  const r = await prepared(t)
+  const r = await prepared(t, 'included')
   await r.save('account.saveTax', {
     id: 'included',
     name: 'Included VAT',
     typeTaxUse: 'sale',
     amountType: 'percent',
     amount: '10',
-    priceInclude: true,
   })
   await r.line('a', '110', ['included'])
   assert.equal((await r.apply('amount', '10')).ok, true)
@@ -73,8 +72,8 @@ test('D31a discounts are before tax even for included tax and do not reduce per-
   })
   await r.line('b', '100', ['fixed'])
   assert.equal((await r.apply('amount', '20')).ok, true)
-  assert.equal((await r.order()).amountUntaxed, '180')
-  assert.equal((await r.order()).amountTotal, '194')
+  assert.equal((await r.order()).amountUntaxed, '175')
+  assert.equal((await r.order()).amountTotal, '189')
 })
 test('D31a percentage on ordinary lines keeps structural rows and locks negotiated prices', async (t) => {
   const r = await prepared(t)
@@ -334,7 +333,7 @@ test('D31a viewers cannot apply discounts and stale requests keep order data int
 })
 
 test('D31a discount invoice retains included VAT and product-required confirmation excludes adjustments', async (t) => {
-  const r = await prepared(t)
+  const r = await prepared(t, 'included')
   const accounts = await accounting(r)
   await r.save('account.saveAccount', {
     id: 'tax-account',
@@ -348,7 +347,6 @@ test('D31a discount invoice retains included VAT and product-required confirmati
     typeTaxUse: 'sale',
     amountType: 'percent',
     amount: '10',
-    priceInclude: true,
     accountId: 'tax-account',
   })
   await r.save('sale.addLine', {

@@ -22,6 +22,9 @@ export const permissions = {
     'view',
   ],
   functions: {
+    payShipmentFreight: ['approve', 'transfer', 'stock.domain-policy'],
+    partialDelivery: ['approve', 'approve', 'stock.domain-policy'],
+    changeShipmentCodMode: ['approve', 'transfer', 'stock.domain-policy'],
     addMove: ['operate', 'operate'],
     addCountLine: ['operate', 'operate'],
     approveCountSession: ['approve', 'approve', 'stock.domain-policy'],
@@ -40,6 +43,7 @@ export const permissions = {
     saveCountLines: ['operate', 'operate'],
     startCountSession: ['operate', 'operate'],
     submitCountSession: ['operate', 'operate'],
+    postOpeningInventory: ['approve', 'accounting', 'stock.domain-policy'],
     adjustInventory: ['approve', 'approve', 'stock.domain-policy'],
     requestInventoryCount: ['operate', 'operate'],
     previewInventoryCount: ['read', 'operate'],
@@ -101,9 +105,13 @@ export const permissions = {
     listWarehouses: ['read', 'view'],
     // K15 (#1428): who a warehouse can be assigned to, and whose names its page shows.
     listWarehousePeople: ['read', 'view'],
+    listWarehouseBranches: ['read', 'view'],
     procure: ['operate', 'operate'],
     reconcileReservations: ['approve', 'approve', 'stock.domain-policy'],
     reserveMove: ['operate', 'operate'],
+    // K61: allocating what a receipt brings to the operations waiting for it.
+    getReceiptAllocation: ['read', 'view'],
+    allocateReceipt: ['operate', 'operate'],
     reserveMoves: ['operate', 'operate'],
     runOrderpoint: ['operate', 'operate'],
     runOrderpoints: ['operate', 'operate'],
@@ -129,9 +137,12 @@ export const permissions = {
     activateCarrier: ['configure', 'configure', 'stock.configuration-audit'],
     listShipments: ['read', 'view'],
     getShipment: ['read', 'view'],
+    listRecipientDivisions: ['read', 'view'],
     listDispatchQueue: ['read', 'view'],
     getDeliveryOverview: ['read', 'view'],
     createShipment: ['operate', 'transfer'],
+    // K48: what a delivery's new parcel would start with, for who makes it from the delivery's page.
+    getShipmentDraft: ['operate', 'transfer'],
     createShipments: ['operate', 'transfer'],
     saveShipment: ['operate', 'transfer'],
     bookShipment: ['operate', 'transfer'],
@@ -143,6 +154,13 @@ export const permissions = {
     handOverShipments: ['approve', 'transfer', 'stock.domain-policy'],
     deliverShipment: ['approve', 'transfer', 'stock.domain-policy'],
     returnShipment: ['approve', 'transfer', 'stock.domain-policy'],
+    // #2338: whoever works parcels reports a lost or damaged one and keeps its claim; moving it to the carrier,
+    // recording the carrier's answer or withdrawing it is the approver's, like delivering. Nothing here posts.
+    openShipmentClaim: ['operate', 'transfer'],
+    saveShipmentClaim: ['operate', 'transfer'],
+    attachShipmentClaimEvidence: ['operate', 'transfer'],
+    moveShipmentClaim: ['approve', 'transfer', 'stock.domain-policy'],
+    getShipmentClaimEvidence: ['read', 'view'],
     listDeliveryStatements: ['sensitive', 'valuation', 'stock.sensitive-data'],
     getDeliveryStatement: ['sensitive', 'valuation', 'stock.sensitive-data'],
     listSettlementJournals: ['read', 'accounting'],
@@ -173,5 +191,8 @@ export const permissions = {
   },
   exemptions: {
     deleteInventoryProduct: ['internal-route', 'stock.trusted-route-worker-or-service'],
+    // K58 (#1725): read-only, asked only by code that has just failed to reserve (a channel's handoff),
+    // which already runs under that caller's own stock right; it never holds or issues stock.
+    expiredLotShortfall: ['internal-route', 'stock.trusted-route-worker-or-service'],
   },
 } satisfies CatalogueSource

@@ -14,24 +14,29 @@ assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
   [
     'bypass target permissions',
-    'product_backend/search/read.js',
+    'product_backend/screens/search/read.js',
     'available.filter((provider) => provider.grants.every(may))',
     'available',
   ],
-  ['show blank-query catalogue', 'product_backend/search/read.js', '!query.q || !ctx.actor', '!ctx.actor'],
+  [
+    'show blank-query catalogue',
+    'product_backend/screens/search/read.js',
+    '!query.q || !ctx.actor',
+    '!ctx.actor',
+  ],
   [
     'repeat first page',
-    'product_backend/search/read.js',
+    'product_backend/screens/search/read.js',
     'let offset = (page - 1) * SEARCH_PAGE_SIZE;',
     'let offset = 0;',
   ],
   [
     'omit packaging barcode',
-    'product_backend/variants/read.js',
+    'product_backend/screens/variants/read.js',
     'packagingMatches.has(String(row.id))',
     'false',
   ],
-  ['omit imported codes', 'product/import-history.js', 'matched.map((item) => item.importId)', '[]'],
+  ['omit imported codes', 'product/import/history.js', 'matched.map((item) => item.importId)', '[]'],
 ]
 
 const selected = cases

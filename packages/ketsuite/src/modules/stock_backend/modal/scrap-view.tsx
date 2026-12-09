@@ -1,26 +1,13 @@
-import {
-  ActionGroup,
-  Badge,
-  Button,
-  DescriptionList,
-  Link,
-  Notice,
-  Stack,
-  Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps, RelationSelectConfig } from '@ketvietlab/design-system'
+import { ActionGroup, Badge, Button, DescriptionList, Link, Notice, Stack, Surface } from 'faifo-design'
+import type { FieldProps, RelationSelectConfig } from 'faifo-design'
 import {
   createRecordModal,
   recordIsland,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
-import {
-  RecordActionForm,
-  RecordDialogTrigger,
-  RecordModalForm,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
+import { RecordActionForm, RecordDialogTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { ScrapHelp } from '../screens/scrap-help.tsx'
 import { SCRAP_REASONS } from '../../stock/scrap-reasons.ts'
 
@@ -36,7 +23,7 @@ type Data = {
   value: string | null
   choices: Record<'warehouses' | 'products' | 'lots', Row[]>
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 
 const language = () =>
   typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi'
@@ -162,7 +149,7 @@ function summary(c: Context) {
           ? item('operation', 'scrap.operation', link(c.data.links.operation, record.name))
           : null,
         c.data.value ? item('value', 'scrap.value', c.data.value) : null,
-        record.replenishmentPickingId
+        record.replenishmentPickingId || record.replenishmentOrderId
           ? item(
               'replenishment',
               'scrap.replenishment',
@@ -176,11 +163,11 @@ function summary(c: Context) {
   )
 }
 
-export const scrapModalDefinition: RecordModalDefinition<Data> = {
+export const scrapModalDefinition: RecordDefinition<Data> = {
   kind: 'stock.scrap',
   size: 'default',
   observeDrafts: ['productId'],
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -201,7 +188,8 @@ export const scrapModalDefinition: RecordModalDefinition<Data> = {
         !c.creating &&
         c.data.record.state === 'done' &&
         c.data.record.replenish &&
-        !c.data.record.replenishmentPickingId ? (
+        !c.data.record.replenishmentPickingId &&
+        !c.data.record.replenishmentOrderId ? (
           <Notice
             tone="warning"
             title={t(c, 'scrap.replenishMissing')}
@@ -212,7 +200,7 @@ export const scrapModalDefinition: RecordModalDefinition<Data> = {
           <Surface
             title={t(c, 'scrap.what')}
             body={
-              <RecordModalForm
+              <RecordFieldForm
                 kind={c.kind}
                 command="save"
                 columns={1}
@@ -274,7 +262,7 @@ export const scrapModalDefinition: RecordModalDefinition<Data> = {
     undo: {
       title: (c) => t(c, 'scrap.undoTitle'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="undo"
           fields={[

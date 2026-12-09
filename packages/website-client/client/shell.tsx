@@ -13,7 +13,7 @@ import {
   NavigationToggle,
   Text,
   ToastRegion,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { routes } from './extensions.ts'
 import { navGroups } from './routes.ts'
 import { tr } from './i18n.ts'

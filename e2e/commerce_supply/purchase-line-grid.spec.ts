@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { DESKTOP, expect, settled, signIn, test } from '../product_backend/support.js'
 
-// M9 (#1363), on the Commerce deployment: a request for quotation's lines are edited in one KetGrid in the
+// M9 (#1363), on the Commerce deployment: a request for quotation's lines are edited in one FaifoGrid in the
 // order's record modal and saved at once; the RFQ page only reads them.
 
 test.use({ viewport: DESKTOP, locale: 'vi-VN' })

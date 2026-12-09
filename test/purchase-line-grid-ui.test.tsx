@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { KET_GRID_NO_CHANGES } from '@ketvietlab/design-system'
+import { FAIFO_GRID_NO_CHANGES } from 'faifo-design'
 import { postedPurchaseLines } from '../packages/ketsuite/src/modules/purchase_backend/modal/line-grid-draft.ts'
 import {
   linesInGrid,
@@ -180,7 +180,7 @@ test('the RFQ line grid takes each line in place: searched product, its units, p
   assert.equal(grid.readOnly, false)
   assert.deepEqual(
     [grid.name, grid.form, grid.carry],
-    ['lines', 'purchase-order-lines-form', KET_GRID_NO_CHANGES],
+    ['lines', 'purchase-order-lines-form', FAIFO_GRID_NO_CHANGES],
   )
   // Each part follows its own right: no add row, no removal, saved lines locked.
   const narrow = purchaseLinesGridConfig(context({ permissions: { saveLines: true, addLine: true } }))

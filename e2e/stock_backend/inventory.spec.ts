@@ -42,7 +42,7 @@ for (const viewport of [
       await open(page, `/admin/stock/inventory?lang=${locale}`)
       await expect(page.locator('[data-ui="app-main"]')).toBeVisible()
       await expect(page.locator('form[action="/login"]')).toHaveCount(0)
-      await expect(page.locator('[data-ui="kt-row"]')).toHaveCount(1)
+      await expect(page.locator('[data-ui="ft-row"]')).toHaveCount(1)
       await page.locator('a[href*="record=stock.count%3Anew"]').click()
       const adjustment = page.getByRole('dialog')
       await expect(adjustment.locator('[id="inventory-count-productId"]')).toBeVisible()
@@ -80,7 +80,7 @@ for (const viewport of [
 
 test('opens a single-product blind count without changing the balance', async ({ page }) => {
   await open(page, '/admin/stock/inventory?lang=vi')
-  const row = page.locator('[data-ui="kt-row"]').first()
+  const row = page.locator('[data-ui="ft-row"]').first()
   const before = await row.textContent()
   await row.click()
   const adjustment = page.getByRole('dialog')
@@ -88,12 +88,12 @@ test('opens a single-product blind count without changing the balance', async ({
   await expect(page).toHaveURL(/record=stock.countSession/)
   await expect(page.getByRole('dialog').getByText('Đang đếm', { exact: true })).toBeVisible()
   await open(page, '/admin/stock/inventory?lang=vi')
-  await expect(page.locator('[data-ui="kt-row"]').first()).toHaveText(before ?? '')
+  await expect(page.locator('[data-ui="ft-row"]').first()).toHaveText(before ?? '')
 })
 
 test('a row says when its goods came in and opens their history and replenishment', async ({ page }) => {
   await open(page, '/admin/stock/inventory?lang=vi')
-  const row = page.locator('[data-ui="kt-row"]').first()
+  const row = page.locator('[data-ui="ft-row"]').first()
   // The seed counts the goods in when the server starts, today in Hà Nội.
   const today = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(
     new Date(),
@@ -105,7 +105,7 @@ test('a row says when its goods came in and opens their history and replenishmen
   await expect(page.getByRole('button', { name: 'Bỏ: STOCK-JACKET' })).toBeVisible()
 
   await open(page, '/admin/stock/inventory?lang=vi')
-  await page.locator('[data-ui="kt-row"]').first().getByRole('link', { name: 'Bổ sung' }).click()
+  await page.locator('[data-ui="ft-row"]').first().getByRole('link', { name: 'Bổ sung' }).click()
   await expect(page).toHaveURL(/\/admin\/stock\/replenishment\?q=STOCK-JACKET/)
   await expect(page.getByRole('button', { name: 'Bỏ: STOCK-JACKET' })).toBeVisible()
 })

@@ -22,8 +22,8 @@ import {
   Tree,
   ReorderList,
   Status,
-} from '@ketvietlab/design-system'
-import type { TreeNode } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { TreeNode } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { CommandButton, fragments, icon } from '../ui.tsx'
 import { resourceSchemas, resourceValue } from '../resources.ts'

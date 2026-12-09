@@ -3,7 +3,7 @@ import { stockOverviewScreen } from '../packages/ketsuite/src/modules/stock_back
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MenuNode, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
-import { ModalSheet } from '@ketvietlab/design-system'
+import { ModalSheet } from 'faifo-design'
 import { shell } from '../packages/ketsuite/src/ui/index.ts'
 import purchaseBackend from '../packages/ketsuite/src/modules/purchase_backend/index.ts'
 import { messages as backendMessages } from '../packages/ketsuite/src/modules/backend/messages.ts'
@@ -11,20 +11,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import { purchaseOrderModalDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/order-modal-view.tsx'
-import { templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/modal/product-modal-view.tsx'
+import { productTemplateDefinition as templateModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/template/page.tsx'
 import { routes as productRoutes } from '../packages/ketsuite/src/modules/product_backend/routes.ts'
-import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+import { saleOrderModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 import { vendorPricelistDefinition } from '../packages/ketsuite/src/modules/purchase_backend/modal/pricelist-view.tsx'
-import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/policies/modal-view.tsx'
+import { salePolicyModalDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/modal.tsx'
 import { inventoryCountDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/inventory-view.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 import { stockConfigurationDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/configuration-view.tsx'
-import type {
-  RecordModalContext,
-  RecordModalDefinition,
-} from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext, RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
-const context = <T,>(definition: RecordModalDefinition<T>, creating = false): RecordModalContext<T> => ({
+const context = <T,>(definition: RecordDefinition<T>, creating = false): RecordContext<T> => ({
   kind: definition.kind,
   id: 'record-1',
   creating,
@@ -60,21 +57,19 @@ const context = <T,>(definition: RecordModalDefinition<T>, creating = false): Re
   href: () => '',
   outcome: <V,>() => null as V,
 })
-const size = <T,>(definition: RecordModalDefinition<T>, creating: boolean) =>
+const size = <T,>(definition: RecordDefinition<T>, creating: boolean) =>
   typeof definition.size === 'function' ? definition.size(context(definition, creating)) : definition.size
 
-test('Commerce favorite redirect retains the list query and its explicit or inherited locale', async () => {
+test('Commerce favorite redirect opens the saved-filter record modal over the list, keeping the query and locale', async () => {
   const entry = productRoutes['/admin/product/templates/favorites/new']
   assert.equal(typeof entry, 'function')
   if (typeof entry !== 'function') throw new Error('Expected favorite route factory')
-  const route = entry({
-    localeOf: () => 'vi',
-    translate: () => (key: string) => key,
-  } as unknown as ServeContext)
+  const route = entry({} as unknown as ServeContext)
+  const record = 'record=product.savedFilter%3Anew'
   for (const [returnTo, expected] of [
-    ['/admin/product/templates?q=AO', '/admin/product/templates?q=AO&lang=vi&modal=favorite'],
-    ['/admin/product/templates?q=AO&lang=en', '/admin/product/templates?q=AO&lang=en&modal=favorite'],
-    ['/elsewhere', '/admin/product/templates?lang=vi&modal=favorite'],
+    ['/admin/product/templates?q=AO', `/admin/product/templates?q=AO&lang=vi&${record}`],
+    ['/admin/product/templates?q=AO&lang=en', `/admin/product/templates?q=AO&lang=en&${record}`],
+    ['/elsewhere', `/admin/product/templates?lang=vi&${record}`],
   ]) {
     const url = new URL('http://commerce.test/admin/product/templates/favorites/new?lang=vi')
     url.searchParams.set('returnTo', returnTo!)
@@ -85,15 +80,15 @@ test('Commerce favorite redirect retains the list query and its explicit or inhe
 })
 
 test('Commerce modal width depends on record purpose, not active tab', () => {
-  assert.equal(size(purchaseOrderModalDefinition as RecordModalDefinition<unknown>, true), 'default')
-  assert.equal(size(purchaseOrderModalDefinition as RecordModalDefinition<unknown>, false), 'large')
+  assert.equal(size(purchaseOrderModalDefinition as RecordDefinition<unknown>, true), 'default')
+  assert.equal(size(purchaseOrderModalDefinition as RecordDefinition<unknown>, false), 'large')
   // A new quotation is as wide as a saved one, so its terms sit in the form's two columns.
-  assert.equal(size(saleOrderModalDefinition as RecordModalDefinition<unknown>, true), 'large')
-  assert.equal(size(saleOrderModalDefinition as RecordModalDefinition<unknown>, false), 'large')
+  assert.equal(size(saleOrderModalDefinition as RecordDefinition<unknown>, true), 'large')
+  assert.equal(size(saleOrderModalDefinition as RecordDefinition<unknown>, false), 'large')
   // A product opens on its own page: wide (`size: 'large'`) whether new or saved, its
   // cards and rail side by side.
-  assert.equal(size(templateModalDefinition as RecordModalDefinition<unknown>, true), 'large')
-  assert.equal(size(templateModalDefinition as RecordModalDefinition<unknown>, false), 'large')
+  assert.equal(size(templateModalDefinition as RecordDefinition<unknown>, true), 'large')
+  assert.equal(size(templateModalDefinition as RecordDefinition<unknown>, false), 'large')
   assert.equal(size(vendorPricelistDefinition, true), 'default')
   assert.equal(size(vendorPricelistDefinition, false), 'small')
   assert.equal(size(salePolicyModalDefinition, false), 'small')
@@ -115,7 +110,7 @@ test('Commerce modal width depends on record purpose, not active tab', () => {
   }
 })
 
-test('Purchase record edits its lines in one KetGrid, never through fields in the table', () => {
+test('Purchase record edits its lines in one FaifoGrid, never through fields in the table', () => {
   const base = context(purchaseOrderModalDefinition)
   const c = { ...base, data: { ...base.data, permissions: { addLine: true, saveLines: true } } }
   const tab = purchaseOrderModalDefinition.tabs?.[0]
@@ -246,5 +241,5 @@ test('Commerce vendor prices and stock queue render collection data without requ
   )
   for (const text of ['WH-IN-001', 'Nhận hàng', 'Nhà cung cấp', 'Kho nhận', '03/10/2026'])
     assert.ok(queue.includes(text))
-  assert.match(queue, /data-ui="ket-table"/)
+  assert.match(queue, /data-ui="faifo-table"/)
 })

@@ -1,7 +1,7 @@
 import type { TableGroup } from '../../../ui/index.ts'
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 export const FORECAST_PATH = '/admin/stock/forecast'
 export type ForecastRow = Row & { id: string; product: string; editHref: string }
@@ -21,7 +21,7 @@ export type ForecastProps = IslandProps & {
   query: ForecastQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function forecastQuery(url: URL, pageSize?: number): ForecastQuery {
   const clean = new URL(FORECAST_PATH, url)

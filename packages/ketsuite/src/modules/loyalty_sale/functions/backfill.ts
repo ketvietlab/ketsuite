@@ -1,7 +1,7 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { n } from '../../loyalty/engine.ts'
 import { finalizeOrderLoyalty } from '../../loyalty/order-functions.ts'
-import { ours } from '../../sale/scope.ts'
+import { ours } from '../../sale/shared/scope.ts'
 import { saleSnapshot } from './shared.ts'
 import { loyaltyTransaction } from '../order-lifecycle.ts'
 

@@ -98,6 +98,45 @@ than advertising every route in the package or hashing a static offline policy.
 
 Registration is immediately usable in the current phase; email activation is not required.
 
+### Which site a request serves
+
+Several websites can share one customer realm, so one account signs in on all of them. The realm says
+who the shopper is; the site says which catalogue, store settings, carts and orders they see. The Customer
+profile picks the site for every request in this order:
+
+1. `X-Channel-Site`: a hostname, looked up exactly like `Host` through the site's domains. A named site that
+   does not exist answers `404` with no fallback, so a typo never quietly shows another store.
+2. `Host`, when it is one of a site's domains.
+3. `X-Channel-Realm`, for native clients that only know the realm; they get the realm's primary site.
+
+The site of the request wins over the site an identity was created on. A shopper who registered on one site
+and calls another site of the same realm, with a cookie or a Bearer token, sees the second site's catalogue
+and carts. A token presented on a site of another realm is refused as if it were not there. A site with a realm
+of its own keeps working as before.
+
+A server-rendered storefront that calls the API on an internal address sends `X-Channel-Site` with the
+hostname the visitor opened, because the `Host` it sends is its own. A browser may send the header too, but
+only for the site it is on: when an `Origin` is present, its hostname must equal the named site, otherwise the
+request answers `404`.
+
+Browser calls from a site's own public address to the API on another origin get CORS: the origin is allowed
+only when it is one of a site's domains, and the preflight allows `X-Channel-Site`, `X-Channel-Realm`,
+`X-Cart-Token`, `Idempotency-Key`, `Authorization` and `X-CSRF-Token`. Cookie mutations still require the same
+origin and the CSRF token, so a cross-origin browser client uses a Bearer token.
+
+`website.shareCustomerRealm` moves a site into another site's realm. It refuses a site that does not exist, a
+site shared with itself, and a site whose current realm already holds accounts: those accounts would stop
+signing in there, so the call needs `leaveAccounts: true` to say that is intended.
+
+### Sender limits behind a proxy
+
+Code requests, phone checks and sign-in count attempts per sender address. By default that is the socket
+peer, and `X-Forwarded-For` is ignored, because any client can write it. A deployment behind its own proxy or
+load balancer sets `KET_CHANNEL_TRUSTED_PROXIES` to a comma-separated list of IP addresses or CIDR ranges.
+An entry that is not an address or a range with a numeric prefix is ignored, so a typo trusts nothing. When the peer is in that list, the sender is the nearest `X-Forwarded-For` entry that is not itself a trusted
+proxy, read from the right; a port the proxy wrote after an address is dropped. A forwarded header from any other peer is ignored, and a malformed chain falls back
+to the peer.
+
 ## Staff profile
 
 A staff identity is the verified session and nothing else. There is no realm header, no tenant hint in the
@@ -284,6 +323,20 @@ caller. Reads return a content-derived `qcv_` version and strong ETag. Upload an
 CSRF proof, an idempotency key, and `If-Match`; a stale attempt returns `409` before it can append evidence or
 finalize a superseded check.
 
+`manufacturing_staff_channel` contributes the shop floor as a checked facade over Manufacturing functions.
+`GET shop-floor/orders` lists manufacturing orders with `state`, `source` (`sale`, `rule`, `manual`) and
+`due` (`overdue`, `today`, `week`, `none`, counted in UTC days) filters and an opaque cursor;
+`GET shop-floor/work-orders` lists operations. Order detail carries components, operations and lot
+checks, and carries cost only when the caller holds the cost grant, so a worker's phone never receives
+prices. Order commands (`consume`, `return`, `outputs`, `scrap`, `complete`, `quality`) and operation
+commands (`start`, `pause`, `take`, `finish`, `assign`) require an idempotency key and `expectedVersion`
+(an `If-Match` that disagrees with it is refused). The version is passed to the domain, so an honest retry
+replays the stored result while a stale write returns `409`. Every other domain refusal returns `422`
+with the domain's `fieldErrors`, for example an overuse warning or work left before completion, so the
+client can show it inline. Grants stay with the Manufacturing functions: a missing grant returns `403`.
+The channel lives under `shop-floor/` so it composes beside a deployment that already owns its own
+`manufacturing/` staff routes.
+
 `business_report_staff_channel` contributes the business-overview report as a checked facade over Company,
 Sale, Account, Stock, and Partner functions. It supports the mobile contract's fixed UTC windows (`today`,
 `yesterday`, `this_week`, `this_month`, and `last_month`), fills every time bucket including zero-value days, and computes current-versus-previous
@@ -358,6 +411,59 @@ order was taken.
 
 Money and quantities cross the boundary as strings. A JSON number cannot hold every decimal the ledger can,
 and a storefront that rounds a total in transit is worse than one that never showed it.
+
+### Cart lines
+
+A line's `productId` is the product variant. Each line carries what a cart page shows — the name, display
+code, image, unit, list price, the price the store's pricelist gives, the subtotal and the shopper's note —
+and lines are listed in the order they were first added.
+
+| Route | What it does |
+| --- | --- |
+| `PUT retail/cart/lines` | Sets one variant to an **absolute** quantity, and its note when `note` is sent. Zero removes the line. To add one more, the storefront sends the sum. |
+| `POST retail/cart/sync` | Writes many lines at once, each at an absolute quantity. A product no longer on sale, or sold out, is skipped and listed in `skipped` as `{productId, reason}` with `reason` `productUnavailable` or `productSoldOut`, so the shopper's other items are not lost with it. With `replace: true` the cart becomes exactly the list. A malformed list writes nothing. |
+| `POST retail/cart/clear` | Empties the cart in one call. |
+
+A variant staff mark sold out on the site (`soldOut` on its catalogue item) cannot be added, changed or
+ordered: those answer `422 website_retail.productSoldOut`. A line already in the cart stays, with `soldOut:
+true` and `purchasable: false`, until the shopper removes it, which is always allowed. Stock on hand never
+blocks a web order; only this flag does.
+
+### Delivery and payment
+
+`POST retail/checkout` takes the orderer's name and phone, an optional email, the street address and, when
+the store has an address catalogue installed, a ward from `GET retail/address-wards?q=`. The lookup matches
+every typed word without accents, so `ba dinh` finds `Phường Ba Đình, Hà Nội`. A receiver is kept only when
+they differ from the orderer. A preferred delivery time and a note are free text. The only payment method is
+`cod`, and no shipping fee is charged.
+
+The order records where it came from (`clientOrderRef` is `Web · <site name>`) and its notes carry the
+orderer, the delivery address, the receiver, the delivery time, cash on delivery and every note, so the
+order in the Sales list is complete without opening the storefront. A guest becomes a customer of their own;
+a signed-in shopper orders as their account, and the address becomes that customer's default delivery
+address. The response's `orderCode` is the number staff see on the order.
+
+Nothing about the visit travels with the order: a body carrying a visitor id, a session id or a click id is
+refused, because Két Ads keeps attribution on the visit, not on the sale.
+
+Checkout requires an `Idempotency-Key`; the same key replays the same order. A guest's checkout also returns a
+`receiptProof`. `GET retail/receipts/{name}` with that proof in `X-Order-Receipt` reads the order back for a
+week; any other number or proof is `404`. A signed-in shopper reads their orders under `retail/orders`.
+
+### Reward points
+
+A signed-in shopper sees what they may spend with `GET retail/cart/loyalty`: each program with points
+available, each reward's required and maximum points, and whether it is usable now. `POST
+retail/cart/loyalty/apply` holds a reward on the cart and `POST retail/cart/loyalty/remove` drops it. The
+reward is applied to the order by Loyalty's own commands in the checkout transaction, so the points are
+reserved when the order is placed, spent when it is confirmed and returned when staff cancel it. A guest has no
+points and gets `401`.
+
+A reward that discounts per point (`discountMode: per_point`, set up in Loyalty) lets the shopper choose how many
+points to spend, from its required points up to `maxPoints`: the fewest of the points held, the points that
+cover the cart and the points the reward's maximum discount allows. When the programme has a minimum redeem
+step, `pointStep` names it, `maxPoints` is a whole number of steps and the points asked for are rounded down to
+one. A tier's redemption cap is not applied here.
 
 ## OpenAPI and Starlight
 

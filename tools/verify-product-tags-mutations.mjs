@@ -13,7 +13,7 @@ const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 for (const [name, file, before, after] of [
   ['accept long tag names', 'functions/tags.js', '[...name].length > 30', 'false'],
-  ['allow more than ten tags', 'tag-policy.js', 'ids.length > MAX_PRODUCT_TAGS', 'false'],
+  ['allow more than twenty tags', 'tag-policy.js', 'ids.length > MAX_PRODUCT_TAGS', 'false'],
   ['assign archived tags to new products', 'tag-policy.js', 'row.active !== false || held.has(id)', 'true'],
   ['forget tag field permission', 'functions/record.js', "general.push('tagIds')", 'void 0'],
   [

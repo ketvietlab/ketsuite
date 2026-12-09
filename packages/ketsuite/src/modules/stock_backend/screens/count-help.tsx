@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Phiên kiểm kê là gì
@@ -29,13 +29,13 @@ Chọn lý do cố định cho mỗi dòng lệch; ghi chú bổ sung là tùy c
 
 \`\`\`mermaid
 flowchart TB
-  S["Đang đếm"] -->|"Gửi duyệt, mọi dòng đã đếm"| R["Chờ duyệt"]:::kv-warning
-  R --> Q("Tồn không đổi, người duyệt chưa đếm?"):::kv-decision
-  Q -->|"Có"| D["Đã điều chỉnh: phiếu xuất/nhập, Nợ 13811 hoặc Có 33811"]:::kv-positive
-  D --> P["Kế toán xử lý chênh lệch, ghi KHO"]:::kv-positive
+  S["Đang đếm"] -->|"Gửi duyệt, mọi dòng đã đếm"| R["Chờ duyệt"]:::faifo-warning
+  R --> Q("Tồn không đổi, người duyệt chưa đếm?"):::faifo-decision
+  Q -->|"Có"| D["Đã điều chỉnh: phiếu xuất/nhập, Nợ 13811 hoặc Có 33811"]:::faifo-positive
+  D --> P["Kế toán xử lý chênh lệch, ghi KHO"]:::faifo-positive
   D --> I["In biên bản 05-VT"]
   Q -->|"Không, trả lại có lý do"| S
-  R -->|"Hủy, có lý do"| C["Đã hủy"]:::kv-danger
+  R -->|"Hủy, có lý do"| C["Đã hủy"]:::faifo-danger
 \`\`\`
 
 ## Kiểm kê một phần và theo chu kỳ
@@ -72,13 +72,13 @@ Choose a fixed reason for every differing line; notes are optional. Legacy notes
 
 \`\`\`mermaid
 flowchart TB
-  S["Counting"] -->|"Send for approval, every line counted"| R["Waiting for approval"]:::kv-warning
-  R --> Q("Stock unchanged, approver did not count?"):::kv-decision
-  Q -->|"Yes"| D["Adjusted: issue/receipt, Dr 13811 or Cr 33811"]:::kv-positive
-  D --> P["Accounting settles differences in KHO"]:::kv-positive
+  S["Counting"] -->|"Send for approval, every line counted"| R["Waiting for approval"]:::faifo-warning
+  R --> Q("Stock unchanged, approver did not count?"):::faifo-decision
+  Q -->|"Yes"| D["Adjusted: issue/receipt, Dr 13811 or Cr 33811"]:::faifo-positive
+  D --> P["Accounting settles differences in KHO"]:::faifo-positive
   D --> I["Print form 05-VT"]
   Q -->|"No, return with a reason"| S
-  R -->|"Cancel with a reason"| C["Cancelled"]:::kv-danger
+  R -->|"Cancel with a reason"| C["Cancelled"]:::faifo-danger
 \`\`\`
 
 ## Partial and cycle counts

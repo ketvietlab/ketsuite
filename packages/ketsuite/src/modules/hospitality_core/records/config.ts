@@ -6,6 +6,7 @@ export type RecordField = {
   fixed?: boolean
   multiple?: boolean
   options?: readonly string[]
+  optionPrefix?: string
   lookup?:
     | 'policies'
     | 'amenities'
@@ -27,6 +28,8 @@ export type CatalogueRecord = {
   save: string
   path: string
   list: string
+  /** The screen a record returns to when nothing asked for another: its list, or the property page for property-owned records. */
+  collection: string
   title: string
   parentVersion?: boolean
   parentPage?: boolean
@@ -53,6 +56,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'recordStayNoticeSubmission',
     path: 'stay-notices',
     list: 'notices',
+    collection: '/admin/hospitality/stay-notices',
     title: 'record.notice',
     fields: [
       {
@@ -83,6 +87,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveExtraLine',
     path: 'services',
     list: 'services',
+    collection: '/admin/hospitality/services',
     title: 'record.service',
     fields: [
       property,
@@ -129,6 +134,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveBuilding',
     path: 'buildings',
     list: 'properties',
+    collection: '/admin/hospitality/properties',
     title: 'record.building',
     parentVersion: true,
     parentPage: true,
@@ -146,6 +152,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveFloor',
     path: 'levels',
     list: 'properties',
+    collection: '/admin/hospitality/properties',
     title: 'record.floor',
     parentVersion: true,
     parentPage: true,
@@ -171,6 +178,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'savePropertyCharge',
     path: 'property-charges',
     list: 'properties',
+    collection: '/admin/hospitality/properties',
     title: 'record.fee',
     parentVersion: true,
     parentPage: true,
@@ -182,7 +190,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
         label: 'feeType',
         type: 'select',
         required: true,
-        options: ['parking', 'city_tax', 'internet', 'resort_fee', 'extra_bed', 'other'],
+        options: ['parking', 'city_tax', 'internet', 'resort_fee', 'other'],
         default: 'other',
       },
       { name: 'amount', label: 'amount', type: 'number', required: true, default: 0 },
@@ -196,6 +204,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
       },
       { name: 'included', label: 'included', type: 'checkbox', default: false },
       { name: 'description', label: 'description', type: 'textarea' },
+      { name: 'active', label: 'activeFee', type: 'checkbox', default: true },
     ],
   },
   {
@@ -205,6 +214,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveContentLocale',
     path: 'content-locales',
     list: 'properties',
+    collection: '/admin/hospitality/properties',
     title: 'record.locale',
     parentVersion: true,
     parentPage: true,
@@ -224,6 +234,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveCleaningTask',
     path: 'housekeeping/tasks',
     list: 'housekeeping',
+    collection: '/admin/hospitality/housekeeping',
     title: 'record.cleaningTask',
     fields: [
       property,
@@ -257,6 +268,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveRoom',
     path: 'rooms',
     list: 'rooms',
+    collection: '/admin/hospitality/rooms',
     title: 'record.room',
     parentVersion: true,
     lifecycle: 'archiveRoom',
@@ -276,6 +288,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveRoomType',
     path: 'room-types',
     list: 'room-types',
+    collection: '/admin/hospitality/room-types',
     title: 'record.roomType',
     parentVersion: true,
     fields: [
@@ -310,6 +323,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveAmenity',
     path: 'amenities',
     list: 'amenities',
+    collection: '/admin/hospitality/amenities',
     title: 'record.amenity',
     fields: [
       ...identity,
@@ -322,6 +336,8 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
         default: 'room',
       },
       { name: 'categoryId', label: 'category', type: 'select', lookup: 'categories' },
+      { name: 'notes', label: 'amenityNotes', type: 'textarea' },
+      { name: 'roomTypeIds', label: 'amenityRoomTypes', type: 'select', lookup: 'roomTypes', multiple: true },
       { name: 'sequence', label: 'sequence', type: 'number', default: 10 },
     ],
   },
@@ -332,6 +348,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveCancellationPolicy',
     path: 'policies',
     list: 'policies',
+    collection: '/admin/hospitality/policies',
     title: 'record.policy',
     fields: [
       ...identity,
@@ -345,15 +362,17 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
       },
       {
         name: 'feeRule',
-        label: 'feeRule',
+        label: 'policyFeeRule',
         type: 'select',
         required: true,
         options: ['template', 'percentage'],
+        optionPrefix: 'policyFeeRule',
         default: 'percentage',
       },
-      { name: 'freeCancellationHours', label: 'freeHours', type: 'number', default: 24 },
+      { name: 'freeCancellationHours', label: 'policyFreeHours', type: 'number', default: 24 },
       { name: 'penaltyPercent', label: 'penalty', type: 'number', default: 0 },
       { name: 'description', label: 'description', type: 'textarea' },
+      { name: 'active', label: 'activePolicy', type: 'checkbox', default: true },
     ],
   },
   {
@@ -363,6 +382,7 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
     save: 'saveRatePlan',
     path: 'rate-plans',
     list: 'rates',
+    collection: '/admin/hospitality/rate-plans',
     title: 'record.rate',
     parentVersion: true,
     fields: [
@@ -385,16 +405,33 @@ export const catalogueRecords: readonly CatalogueRecord[] = [
         default: 'nightly',
       },
       { name: 'amount', label: 'amount', type: 'number', required: true },
+      {
+        name: 'mealPlan',
+        label: 'mealPlan',
+        type: 'select',
+        options: ['', 'RO', 'BB', 'HB', 'FB', 'AI'],
+        optionPrefix: 'mealPlan',
+      },
       { name: 'minAdvanceDays', label: 'minAdvanceDays', type: 'number', default: 0 },
       { name: 'cancellationPolicyId', label: 'cancellationPolicy', type: 'select', lookup: 'policies' },
       { name: 'minStay', label: 'minStay', type: 'number', default: 1 },
       { name: 'maxStay', label: 'maxStay', type: 'number', default: 0 },
       { name: 'isDefault', label: 'defaultRate', type: 'checkbox', default: false },
+      { name: 'active', label: 'activeRate', type: 'checkbox', default: true },
     ],
   },
 ]
 export const HOSPITALITY_RECORD_LABELS: Record<'vi' | 'en', Record<string, string>> = {
   vi: {
+    'recordModal.save': 'Lưu',
+    'recordModal.unsavedDetail': 'Rời trang sẽ làm mất nội dung chưa lưu.',
+    'recordModal.discard': 'Bỏ thay đổi',
+    'recordModal.keepEditing': 'Tiếp tục chỉnh sửa',
+    'recordModal.confirm': 'Tiếp tục',
+    'recordModal.back': 'Quay lại',
+    'recordModal.deniedTitle': 'Bạn chưa có quyền mở bản ghi này',
+    'recordModal.missingTitle': 'Không tìm thấy bản ghi này',
+    'recordModal.denied': 'Liên hệ người quản lý để được cấp quyền phù hợp.',
     'recordModal.close': 'Đóng',
     'recordModal.loading': 'Đang tải…',
     'recordModal.loadFailed': 'Chưa đọc được bản ghi.',
@@ -408,6 +445,15 @@ export const HOSPITALITY_RECORD_LABELS: Record<'vi' | 'en', Record<string, strin
     'recordModal.uploadFailed': 'Chưa tải được tệp. Hãy thử lại.',
   },
   en: {
+    'recordModal.save': 'Save',
+    'recordModal.unsavedDetail': 'Closing now loses what you typed here.',
+    'recordModal.discard': 'Discard',
+    'recordModal.keepEditing': 'Keep editing',
+    'recordModal.confirm': 'Continue',
+    'recordModal.back': 'Go back',
+    'recordModal.deniedTitle': 'You cannot open this record',
+    'recordModal.missingTitle': 'This record is not here',
+    'recordModal.denied': 'Ask an administrator for access.',
     'recordModal.close': 'Close',
     'recordModal.loading': 'Loading…',
     'recordModal.loadFailed': 'The record could not be read.',

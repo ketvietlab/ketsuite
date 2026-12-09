@@ -124,7 +124,7 @@ test('manufacturing execution: a deployment counting in pieces adds a Pieces col
   const grid = config(counted)
   assert.ok(grid, 'the use grid is rendered')
   const keys = grid.columns.map((column: { key: string }) => column.key)
-  assert.deepEqual(keys.slice(0, 4), ['product', 'need', 'pieces', 'consumed'])
+  assert.deepEqual(keys.slice(0, 4), ['productId', 'need', 'pieces', 'consumed'])
   const rows = grid.rows as Array<Record<string, unknown>>
   assert.deepEqual(
     rows.map((row) => [row.id, row.pieces, row.piecesLocked]),

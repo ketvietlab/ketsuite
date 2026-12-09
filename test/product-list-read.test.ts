@@ -1,4 +1,4 @@
-// The product list's one paged read (product_backend/list/read.ts): what it applies,
+// The product list's one paged read (product_backend/screens/list/read.ts): what it applies,
 // clamps and counts, and what stock adds when stock answers the list.
 
 import assert from 'node:assert/strict'
@@ -10,7 +10,7 @@ import type {
   ProductListAnswer,
   ProductListGroup,
   ProductListRow,
-} from '../packages/ketsuite/src/modules/product_backend/list/read.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
 
 const scope = { company: 'acme', companies: ['acme'], branch: 'root:acme', branches: ['root:acme'] }
 
@@ -186,9 +186,12 @@ test('product list read: search covers variant codes and barcodes; a page past t
   assert.deepEqual(names(late), ['tee'])
   assert.equal(param(late.previous, 'page'), null, 'page 1 is the default, so it is left out')
   assert.equal(late.next, null)
-  // A modal over the list is not the list's state.
-  const overlaid = await list(run, '/admin/product/templates?modal=favorite&bulkError=delete')
-  assert.equal(param(overlaid.href, 'modal'), null)
+  // A record modal over the list is not the list's state.
+  const overlaid = await list(
+    run,
+    '/admin/product/templates?record=product.savedFilter%3Anew&bulkError=delete',
+  )
+  assert.equal(param(overlaid.href, 'record'), null)
   assert.equal(param(overlaid.sort.name!, 'bulkError'), null)
   // Another path cannot be read through this list.
   assert.equal(

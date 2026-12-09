@@ -44,7 +44,7 @@ test('ketspec page: a static page renders the overview with path-relative links 
   assert.match(html, /<title>Orders &lt;\/script&gt;.* · Spec<\/title>/)
   assert.match(
     html,
-    /<div id="spec" data-kv-design-system data-presentation="grouped" data-density="compact" data-ketspec/,
+    /<div id="spec" data-faifo-design data-presentation="grouped" data-density="compact" data-ketspec/,
   )
   assert.match(html, /<a data-ui="app-brand" href="\?" aria-label="Spec">/)
   assert.match(
@@ -163,9 +163,9 @@ test('ketspec page: the theme can be forced, and JSON for a script element is es
 
 test('ketspec page: the package stylesheet only frames the document, with tokens', () => {
   const css = readFileSync('packages/ketspec/src/styles.css', 'utf8')
-  assert.match(css, /@layer ket\.app/)
-  assert.match(css, /background: var\(--kv-page-bg\)/)
-  assert.match(css, /max-inline-size: var\(--kv-reading-width\)/)
+  assert.match(css, /@layer faifo\.app/)
+  assert.match(css, /background: var\(--faifo-page-bg\)/)
+  assert.match(css, /max-inline-size: var\(--faifo-reading-width\)/)
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i)
   for (const name of ['logo-light.svg', 'logo-dark.svg', 'mark.svg']) {
     const svg = readFileSync(`packages/ketspec/src/assets/${name}`, 'utf8')

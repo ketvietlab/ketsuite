@@ -12,13 +12,13 @@
 // Not registered yet: the functions it calls are still being built. See
 // `screens/access-policies-list.tsx`.
 
-import { Badge, Button, DataTable, DescriptionList, Notice, Section, Stack } from '@ketvietlab/design-system'
-import type { FieldOption, FieldProps } from '@ketvietlab/design-system'
+import { Badge, Button, DataTable, DescriptionList, Notice, Section, Stack } from 'faifo-design'
+import type { FieldOption, FieldProps } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import { createRecordModal, RECORD_COMMAND_FIELD } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
-import { RecordModalForm, recordStateSelectControl } from '../../../ui/client/record-modal-form.tsx'
+import { createRecordModal, RECORD_COMMAND_FIELD } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
+import { RecordFieldForm, recordStateSelectControl } from '../../../ui/client/record-form.tsx'
 import type { AccessPolicyMatchKind } from '../screens/access-policies-list.tsx'
 import { SurfaceAccessView } from './access-surfaces.tsx'
 import type { SurfaceAccess } from './access-surfaces.tsx'
@@ -58,7 +58,7 @@ export type AccessPolicyModalData = {
   lang: 'vi' | 'en'
 }
 
-type Context = RecordModalContext<AccessPolicyModalData>
+type Context = RecordContext<AccessPolicyModalData>
 
 const uuid = (): string =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -268,7 +268,7 @@ const ruleForm = (c: Context, commit: 'create' | 'save'): JSXChild =>
   Stack({
     gap: 'default',
     items: [
-      RecordModalForm({
+      RecordFieldForm({
         kind: c.kind,
         fields: ruleFields(c),
         actions: canWrite(c)
@@ -330,7 +330,7 @@ const stateSection = (c: Context): JSXChild =>
     ? Section({
         title: c.data.record.active ? t(c, 'policy.pauseTitle') : t(c, 'policy.resumeTitle'),
         description: c.data.record.active ? t(c, 'policy.pauseHint') : t(c, 'policy.resumeHint'),
-        body: RecordModalForm({
+        body: RecordFieldForm({
           kind: c.kind,
           fields: [],
           command: 'setActive',
@@ -360,10 +360,10 @@ const ruleInput = (form: FormData, c: Context, id: string | null): Record<string
   roleIds: selectedRoles(form, c),
 })
 
-export const accessPolicyModalDefinition: RecordModalDefinition<AccessPolicyModalData> = {
+export const accessPolicyModalDefinition: RecordDefinition<AccessPolicyModalData> = {
   kind: 'user.accessPolicy',
   size: 'default',
-  labels: () => USER_RECORD_MODAL_LABELS[pageLang()],
+  labels: () => USER_RECORD_LABELS[pageLang()],
   context: {
     fn: 'user.accessPolicyModalContext',
     input: (id, creating) => (creating ? { locale: pageLang() } : { id, locale: pageLang() }),

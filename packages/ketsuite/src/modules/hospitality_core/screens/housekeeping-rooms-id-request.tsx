@@ -79,9 +79,17 @@ export const hospitalityRequestHousekeepingRoomsId: RouteEntry =
       req,
     )) as OperationResult
     if (!result.ok)
-      return renderHousekeepingRoomDetail(ctx, url, req, params.id, operationErrors(ctx, url, req, result))
-    const query = new URLSearchParams({ status: 'updated' })
+      return renderHousekeepingRoomDetail(
+        ctx,
+        url,
+        req,
+        params.id,
+        operationErrors(ctx, url, req, result),
+        form,
+      )
+    const next = new URL(url)
+    next.searchParams.set('status', 'updated')
     const lang = url.searchParams.get('lang')?.trim() || form.lang?.trim()
-    if (lang) query.set('lang', lang)
-    return seeOther(`${url.pathname}?${query.toString()}`)
+    if (lang) next.searchParams.set('lang', lang)
+    return seeOther(next.pathname + next.search)
   }

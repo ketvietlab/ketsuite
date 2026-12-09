@@ -7,9 +7,10 @@
 
 import { each } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { Spinner } from 'faifo-design'
 import { icon } from './icons.ts'
 
-export const HOOKS = ['action', 'action-icon', 'action-label', 'action-spinner', 'action-group'] as const
+export const HOOKS = ['action', 'action-icon', 'action-label', 'action-group'] as const
 
 export type ActionVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive'
 export type ActionSize = 'compact' | 'default' | 'prominent'
@@ -42,7 +43,7 @@ export type LinkButtonSpec = ActionBase & { href: string }
 
 const content = (o: ActionBase, iconOnly = false): TemplateResult => (
   <>
-    {o.loading === true && <span data-ui="action-spinner" aria-hidden="true" />}
+    {o.loading === true && <Spinner label={o.label} size="small" decorative />}
     {o.loading !== true && !!o.icon && <span data-ui="action-icon">{icon(o.icon)}</span>}
     {!iconOnly && <span data-ui="action-label">{o.label}</span>}
   </>

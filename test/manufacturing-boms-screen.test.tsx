@@ -3,11 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { modalWorkspace } from '../packages/ketsuite/src/ui/index.ts'
-import {
-  bomCreateModal,
-  bomsListScreen,
-} from '../packages/ketsuite/src/modules/manufacturing_backend/screens/index.ts'
+import { bomsListScreen } from '../packages/ketsuite/src/modules/manufacturing_backend/screens/index.ts'
 
 const messages: Record<string, string> = {
   'manufacturing_backend.action.cancel': 'Hủy',
@@ -31,105 +27,39 @@ translate.locale = 'vi'
 translate.has = (key) => key in messages
 translate.resolves = translate.has
 
-const fields = [
-  { name: 'code', label: 'Mã', value: 'BOM/INVALID' },
-  {
-    name: 'productId',
-    label: 'Thành phẩm',
-    type: 'select' as const,
-    value: 'missing-product',
-    options: [{ value: 'missing-product', label: 'missing-product' }],
-    required: true,
-  },
-  { name: 'productQty', label: 'Số lượng', type: 'decimal' as const, value: '12.5', required: true },
-  {
-    name: 'productUomId',
-    label: 'Đơn vị',
-    type: 'select' as const,
-    value: 'kg',
-    options: [{ value: 'kg', label: 'kg' }],
-    required: true,
-  },
-  {
-    name: 'componentId',
-    label: 'Nguyên liệu',
-    type: 'select' as const,
-    value: 'component',
-    options: [{ value: 'component', label: 'Táo' }],
-    required: true,
-  },
-  { name: 'componentQty', label: 'Số lượng', type: 'decimal' as const, value: '2', required: true },
-  {
-    name: 'componentUomId',
-    label: 'Đơn vị',
-    type: 'select' as const,
-    value: 'kg',
-    options: [{ value: 'kg', label: 'kg' }],
-    required: true,
-  },
-  { name: 'operationName', label: 'Công đoạn', value: 'Đóng gói' },
-  {
-    name: 'workCenterId',
-    label: 'Trung tâm',
-    type: 'select' as const,
-    value: '',
-    options: [{ value: '', label: '—' }],
-  },
-  { name: 'durationExpected', label: 'Phút dự kiến', type: 'number' as const, value: '30' },
-]
-
-test('manufacturing BOM list: ListPage is collection-only with a localized modal URL', () => {
+test('manufacturing BOM list: ListPage is collection-only and Create opens the BOM page in create mode', () => {
   const html = renderToString(
     bomsListScreen(
       translate,
       {
-        createHref: '/admin/manufacturing/boms?create=1&lang=vi',
+        createHref: '/admin/manufacturing/boms/new?lang=vi',
         rows: [{ id: 'bom-1', code: 'BOM/0001', product: 'Giỏ trái cây', quantity: '10' }],
       },
       {},
     ),
   )
 
-  assert.match(html, /data-ui="ket-table"/)
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
+  assert.match(html, /data-ui="faifo-table"/)
+  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="faifo-table"'))
   assert.match(html, /data-ui="list-page"/)
-  assert.match(html, /href="\/admin\/manufacturing\/boms\?create=1&amp;lang=vi"/)
+  assert.match(html, /href="\/admin\/manufacturing\/boms\/new\?lang=vi"/)
   assert.match(html, /BOM\/0001/)
   assert.match(html, /Giỏ trái cây/)
   assert.match(html, />10</)
   assert.doesNotMatch(withoutGlobalSearchDialog(html), /data-ui="record-form"|data-ui="modal-layer"/)
 })
 
-test('manufacturing BOM create: modal keeps list context, values, errors and safe close action', () => {
-  const list = bomsListScreen(
-    translate,
-    {
-      createHref: '/admin/manufacturing/boms?create=1&lang=vi',
-      rows: [{ id: 'bom-1', code: 'BOM/0001', product: 'Giỏ trái cây', quantity: '10' }],
-    },
-    {},
-  )
+test('manufacturing BOM list: a reader who cannot save sees no Create', () => {
   const html = renderToString(
-    modalWorkspace(
-      list,
-      bomCreateModal(translate, {
-        action: '/admin/manufacturing/boms/new?lang=vi',
-        cancelHref: '/admin/manufacturing/boms?lang=vi',
-        errors: ['productId: Bản ghi không tồn tại.'],
-        fields,
-      }),
+    bomsListScreen(
+      translate,
+      {
+        createHref: null,
+        rows: [{ id: 'bom-1', code: 'BOM/0001', product: 'Giỏ trái cây', quantity: '10' }],
+      },
+      {},
     ),
   )
-
-  assert.match(html, /data-ui="list-page"/)
-  assert.match(html, /data-ui="modal-layer" data-route-modal="true"/)
-  assert.match(html, /data-ui="modal-sheet" data-size="large" role="dialog"/)
-  assert.match(html, /id="manufacturing-bom-create-form"/)
-  assert.match(html, /action="\/admin\/manufacturing\/boms\/new\?lang=vi"/)
-  assert.match(html, /data-ui="modal-close" href="\/admin\/manufacturing\/boms\?lang=vi"/)
-  assert.equal(html.match(/data-ui="form-field"/g)?.length, 10)
-  assert.match(html, /name="code"[^>]*value="BOM\/INVALID"/)
-  assert.match(html, /<option value="missing-product" selected="true">/)
-  assert.match(html, /name="componentQty"[^>]*value="2"/)
-  assert.match(html, /productId: Bản ghi không tồn tại\./)
+  assert.doesNotMatch(html, /Tạo định mức cơ bản/)
+  assert.match(html, /BOM\/0001/)
 })

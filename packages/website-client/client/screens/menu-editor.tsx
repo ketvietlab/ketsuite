@@ -14,14 +14,14 @@ import {
   Disclosure,
   EmptyState,
   ActionGroup,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, fragments, icon } from '../ui.tsx'
 import { ArchiveActions } from '../archive-actions.tsx'
 import { menuIssues } from '../content-schema.ts'
 import { flattenMenu, menuBranch, moveMenu, stepMenu, removeMenuItem, planMenuDrop } from '../menu-order.ts'
 import { menuKeyboardMove, menuPointerDrag } from '../menu-drag.ts'
 import { newId } from './format.ts'
-import type { FieldOption } from '@ketvietlab/design-system'
+import type { FieldOption } from 'faifo-design'
 import type { MenuPlacement } from '../menu-order.ts'
 import type { Commands, MenuItem, Screen, StudioContext, TaxonomyTerm } from '../types.ts'
 

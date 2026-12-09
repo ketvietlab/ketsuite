@@ -39,7 +39,6 @@ test('an edit keeps what its form does not carry and returns to the record', asy
     contactName: 'Chị Hoa',
     phone: '0909 111 222',
     priority: '2',
-    consent: 'on',
   })
   accepted(reply)
   // The demo's persona never rides along.
@@ -48,7 +47,6 @@ test('an edit keeps what its form does not carry and returns to the record', asy
   const after = await call('crm.case.get', { id: 'deal-mine' })
   assert.equal(after.name, 'Liệu trình da dầu · gói hai')
   assert.equal(after.priority, '2')
-  assert.equal(after.contactConsent, true)
   // What the edit form does not show stays as it was.
   assert.equal(after.stageId, 'crm-stage-proposition')
   assert.equal(after.partnerId, 'spa-party')
@@ -200,7 +198,6 @@ test('a new record finds its customer by phone, or makes one, and a retry create
     phone: '0903 555 111',
     source: 'Zalo OA',
     teamId: 'team-a',
-    consent: 'on',
     'tagIds[]': '',
   }
   const first = await send(app, fields)
@@ -210,10 +207,8 @@ test('a new record finds its customer by phone, or makes one, and a retry create
   const created = await call('crm.case.get', { id: requestId })
   assert.equal(created.kind, 'lead')
   assert.equal(created.utmSource, 'Zalo OA')
-  assert.equal(created.contactConsent, true)
   const partner = await call('partner.getPartner', { id: String(created.partnerId) })
   assert.equal(partner.name, 'Chị Lan')
-  assert.equal(partner.contactConsent, true)
 
   // The same request again is the same record.
   const again = await send(app, fields)
@@ -900,7 +895,7 @@ const draftQuote = async (app: App) => {
   )
 }
 
-test('a quote goes out on a channel the customer agreed to, and either screen sending it shows on the record', async (t) => {
+test('a quote goes out on either contact channel, and either screen sending it shows on the record', async (t) => {
   const { app, call } = await boot(t)
   await quotable(call)
   await login(app, 'admin')
@@ -925,10 +920,6 @@ test('a quote goes out on a channel the customer agreed to, and either screen se
       message: 'Chào chị, em gửi báo giá.',
       ...fields,
     })
-  // The record's contact has not agreed to be contacted.
-  const unagreed = await quoteSend()
-  assert.equal(unagreed.response?.code, 'E_CONSENT')
-  assert.equal(unagreed.response?.fields.consent, 'Ghi nhận đồng ý trước.')
   const before = await call('crm.case.get', { id: 'deal-mine' })
   accepted(
     await send(app, {
@@ -938,7 +929,6 @@ test('a quote goes out on a channel the customer agreed to, and either screen se
       name: String(before.name),
       contactName: 'Chị Hoa',
       email: 'hoa@example.com',
-      consent: 'on',
     }),
   )
   await call('partner.savePartner', {
@@ -946,19 +936,13 @@ test('a quote goes out on a channel the customer agreed to, and either screen se
     kind: 'company',
     name: 'ACME',
     email: 'sales@acme.example',
-    contactConsent: true,
   })
-  // Nor has the customer the quotation is written for: the sale's own rule says so.
-  const customer = await quoteSend()
-  assert.equal(customer.response?.code, 'E_CONSENT')
-  assert.equal(customer.response?.message, 'Khách chưa đồng ý nhận liên hệ; không gửi báo giá qua kênh này.')
   await call('partner.savePartner', {
     id: 'spa-party',
     kind: 'company',
     name: 'Spa Hoa Mai',
     email: 'hoa@example.com',
     phone: '0901234567',
-    contactConsent: true,
   })
   assert.equal(
     (await quoteSend({ recipient: 'hoa' })).response?.fields.recipient,
@@ -1201,7 +1185,7 @@ test('a duplicate merges into the record it repeats, with its quotes and, if cho
   assert.equal((await call<Row[]>('crm_sale.sale.listQuotations', { caseId: 'deal-twin' })).length, 0)
 })
 
-test('an email goes to a customer who agreed, from the company address, and a failed one is sent again', async (t) => {
+test('an email goes out from the company address and a failed one is sent again', async (t) => {
   const { app, call } = await boot(t)
   await login(app, 'admin')
   const detail = async () =>
@@ -1215,9 +1199,6 @@ test('an email goes to a customer who agreed, from the company address, and a fa
       message: 'Chào chị, em gửi đề xuất.',
       ...fields,
     })
-  const unconsented = await email()
-  assert.equal(unconsented.response?.code, 'E_CONSENT')
-  assert.equal(unconsented.response?.fields.consent, 'Ghi nhận đồng ý trước.')
   const before = await call('crm.case.get', { id: 'deal-mine' })
   accepted(
     await send(app, {
@@ -1227,7 +1208,6 @@ test('an email goes to a customer who agreed, from the company address, and a fa
       name: String(before.name),
       contactName: 'Chị Hoa',
       email: 'hoa@example.com',
-      consent: 'on',
     }),
   )
   // The company has no address to send from yet.
@@ -1239,7 +1219,6 @@ test('an email goes to a customer who agreed, from the company address, and a fa
     kind: 'company',
     name: 'ACME',
     email: 'sales@acme.example',
-    contactConsent: true,
   })
 
   const requestId = randomUUID()
@@ -1303,7 +1282,6 @@ test('an import is previewed against the customers and events already in, then c
       contactName: 'Chị Lan',
       phone: '0903 555 111',
       teamId: 'team-a',
-      consent: 'on',
     }),
   )
   const lanPartner = (await call('crm.case.get', { id: lan })).partnerId
@@ -1358,7 +1336,7 @@ test('an import is previewed against the customers and events already in, then c
   assert.equal(refused.response?.code, 'E_VALIDATION')
   assert.equal(refused.response?.message, 'Xem trước dữ liệu hợp lệ trước khi nhập.')
 
-  const first = await send(app, { command: 'import-preview', context, data, importConsent: 'on', ...mapping })
+  const first = await send(app, { command: 'import-preview', context, data, ...mapping })
   accepted(first)
   assert.equal(first.notice?.message, 'Đã xem trước; chưa nhập dữ liệu')
   const shown = await diagnostics(preview(first))
@@ -1384,7 +1362,6 @@ test('an import is previewed against the customers and events already in, then c
     kind: 'person',
     name: 'Anh Minh',
     phone: '0912000222',
-    contactConsent: true,
   })
   const stale = await send(app, { command: 'import', context, previewId: preview(first) })
   assert.equal(stale.response?.code, 'E_CONFLICT')
@@ -1394,7 +1371,6 @@ test('an import is previewed against the customers and events already in, then c
     command: 'import-preview',
     context,
     data,
-    importConsent: 'on',
     ...mapping,
   })
   const fields = { requestId: randomUUID(), command: 'import', context, previewId: preview(second) }
@@ -1415,7 +1391,6 @@ test('an import is previewed against the customers and events already in, then c
   )
   const [combo] = await named('Hỏi combo')
   assert.equal(combo?.utmSource, 'Import')
-  assert.equal(combo?.contactConsent, true)
   const hoa = await call('partner.getPartner', { id: String(combo?.partnerId) })
   assert.equal(hoa.name, 'Chị Hoa')
   // A skipped row makes no customer either.

@@ -1,4 +1,4 @@
-import { NavList, Section, Stack, Text } from '@ketvietlab/design-system'
+import { NavList, Section, Stack, Text } from 'faifo-design'
 import { text, withHeaders } from '@ketvietlab/ketjs'
 import type { MenuNode, Route, ServeContext } from '@ketvietlab/ketjs'
 import { workspaceScreen } from '../../ui/layout.tsx'

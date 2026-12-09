@@ -1,6 +1,6 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { KetTableColumn, KetTableRow, SearchFilterConfig } from '@ketvietlab/design-system'
+import type { FaifoTableColumn, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import { collectionActions, LinkButton, ListPage, shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { rowListLabels } from '../../backend/row-list-islands.ts'
@@ -22,7 +22,7 @@ export type RolesListScreenOptions = {
   lang: 'vi' | 'en'
 }
 
-export const roleGridColumns = (_: Translator): KetTableColumn[] => [
+export const roleGridColumns = (_: Translator): FaifoTableColumn[] => [
   {
     key: 'name',
     label: _('user_backend.field.name'),
@@ -63,7 +63,7 @@ export const roleGridColumns = (_: Translator): KetTableColumn[] => [
 ]
 
 /** The JSON row the island draws. A role no template owns has no area count. */
-export const roleGridRow = (row: RoleRow): KetTableRow => ({
+export const roleGridRow = (row: RoleRow): FaifoTableRow => ({
   id: row.id,
   name: row.name,
   description: row.description || '—',

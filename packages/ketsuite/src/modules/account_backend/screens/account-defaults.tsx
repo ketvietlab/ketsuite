@@ -1,5 +1,5 @@
 import type { Translator } from '@ketvietlab/ketjs'
-import { DescriptionList } from '@ketvietlab/design-system'
+import { DescriptionList, Surface } from 'faifo-design'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   badge,
@@ -15,7 +15,6 @@ import {
   Section,
   shell,
   stack,
-  Surface,
 } from '../../../ui/index.ts'
 import type { FormField, Frame } from '../../../ui/index.ts'
 
@@ -24,8 +23,10 @@ export type AccountDefaultRow = Record<string, unknown>
 export type AccountDefaultsScreenOptions = {
   frame: Frame
   action: string
+  canSave?: boolean
   categoryAction: string
   defaultsFields: FormField[]
+  taxPriceMode?: string
   /** Defaults the accounting standard fixes: shown with their account, not offered for change. */
   pinned?: readonly { id: string; label: string; value: string }[]
   categoryFields?: FormField[]
@@ -100,53 +101,73 @@ export const accountDefaultsScreen = (
         'neutral',
       )}
       actions={
-        <FormCluster
-          label={_('account_backend.defaults.company.title')}
-          forms={[
-            button({
-              label: _('account_backend.action.save'),
-              type: 'submit',
-              form: defaultsFormId,
-              variant: 'primary',
-            }),
-          ]}
-        />
+        options.canSave === false ? undefined : (
+          <FormCluster
+            label={_('account_backend.defaults.company.title')}
+            forms={[
+              button({
+                label: _('account_backend.action.save'),
+                type: 'submit',
+                form: defaultsFormId,
+                variant: 'primary',
+              }),
+            ]}
+          />
+        )
       }
       body={stack(
         [
-          <Section
+          <Surface
             title={_('account_backend.defaults.company.title')}
             description={_('account_backend.defaults.company.hint')}
-            body={
-              <Surface
-                body={stack(
-                  [
-                    <RecordForm
-                      id={defaultsFormId}
-                      scope="account-defaults"
-                      action={options.action}
-                      submit={_('account_backend.action.save')}
-                      submitVariant="primary"
-                      submitPlacement="external"
-                      fields={options.defaultsFields}
-                      errors={options.errors}
-                    />,
-                    options.pinned?.length ? (
-                      <Section
-                        title={_('account_backend.defaults.pinned.title')}
-                        description={_('account_backend.defaults.pinned.hint')}
-                        body={<DescriptionList items={[...options.pinned]} columns={1} />}
-                      />
-                    ) : null,
-                  ],
-                  'default',
-                )}
-              />
-            }
+            body={stack(
+              [
+                <RecordForm
+                  id={defaultsFormId}
+                  scope="account-defaults"
+                  action={options.action}
+                  submit={_('account_backend.action.save')}
+                  submitVariant="primary"
+                  submitPlacement="external"
+                  fields={[
+                    ...(options.taxPriceMode === undefined
+                      ? []
+                      : [
+                          {
+                            name: 'taxPriceMode',
+                            label: _('account_backend.field.taxPriceMode'),
+                            type: 'select' as const,
+                            required: true,
+                            value: options.taxPriceMode,
+                            options: [
+                              { value: '', label: _('account_backend.taxPriceMode.choose') },
+                              { value: 'excluded', label: _('account_backend.taxPriceMode.excluded') },
+                              { value: 'included', label: _('account_backend.taxPriceMode.included') },
+                            ],
+                            help: _('account_backend.taxPriceMode.help'),
+                          },
+                        ]),
+                    ...options.defaultsFields,
+                  ].map((field) => ({
+                    ...field,
+                    disabled: options.canSave === false || ('disabled' in field && field.disabled),
+                  }))}
+                  errors={options.errors}
+                />,
+                options.pinned?.length ? (
+                  <Section
+                    title={_('account_backend.defaults.pinned.title')}
+                    description={_('account_backend.defaults.pinned.hint')}
+                    body={<DescriptionList items={[...options.pinned]} columns={1} />}
+                  />
+                ) : null,
+              ],
+              'default',
+            )}
           />,
           ...(options.categoryFields
             ? [
-                <Section
+                <Surface
                   title={
                     options.editing
                       ? _('account_backend.defaults.category.edit.title')
@@ -162,25 +183,21 @@ export const accountDefaultsScreen = (
                       : undefined
                   }
                   body={
-                    <Surface
-                      body={
-                        <RecordForm
-                          id="account-category-form"
-                          scope="account-category"
-                          action={options.categoryAction}
-                          submit={options.categorySubmit ?? _('account_backend.action.create')}
-                          submitVariant="secondary"
-                          hidden={{ action: 'category' }}
-                          fields={options.categoryFields}
-                          errors={options.categoryErrors}
-                        />
-                      }
+                    <RecordForm
+                      id="account-category-form"
+                      scope="account-category"
+                      action={options.categoryAction}
+                      submit={options.categorySubmit ?? _('account_backend.action.create')}
+                      submitVariant="secondary"
+                      hidden={{ action: 'category' }}
+                      fields={options.categoryFields}
+                      errors={options.categoryErrors}
                     />
                   }
                 />,
               ]
             : []),
-          <Section
+          <Surface
             title={_('account_backend.defaults.categories.title')}
             description={_('account_backend.defaults.categories.hint')}
             body={table}

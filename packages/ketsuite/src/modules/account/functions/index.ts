@@ -1,3 +1,4 @@
+import { documentGridFunctions } from './document-grid.ts'
 import type { FnSpec } from '@ketvietlab/ketjs'
 import { productAccountsFunctions } from './product-accounts.ts'
 import { taxesFunctions } from './taxes.ts'
@@ -21,6 +22,7 @@ export function assembleAccountFunctions(groups: readonly Record<string, FnSpec>
 }
 
 export const functions = assembleAccountFunctions([
+  documentGridFunctions,
   productAccountsFunctions,
   taxesFunctions,
   setupFunctions,

@@ -1,7 +1,7 @@
 import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 import { addCalendarDays, dateKeyIn } from '../packages/ketsuite/src/modules/hospitality_core/calendar.ts'
@@ -12,7 +12,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (name: string, args: Record<string, unknown>, companyId = 'hotel') =>
     (
       await roomFixtureCall(`hospitality_core.${name}`, args, {
@@ -1312,6 +1311,150 @@ test('Hospitality structure edits enforce bounds and move all floor rooms atomic
   }
 })
 
+test('Published property fees retain inactive state for older callers and reject unknown types', async () => {
+  const { adapter, call } = await boot()
+  try {
+    const input = {
+      id: 'published-fee',
+      propertyId: 'hotel',
+      chargeType: 'parking',
+      name: 'Published fee',
+      amount: '50000',
+      basis: 'per_stay',
+      included: false,
+    }
+    const create = { ...input, active: false, expectedVersion: 0, requestKey: 'published-fee-create' }
+    assert.equal((await call('savePropertyCharge', create)).ok, true)
+    assert.equal((await call('savePropertyCharge', create)).ok, true)
+    const createdHistory = (await call('getPropertyWorkbench', { propertyId: 'hotel' })).history as Array<{
+      entityId: string
+      action: string
+    }>
+    assert.equal(
+      createdHistory.filter((event) => event.entityId === input.id && event.action === 'savePropertyCharge')
+        .length,
+      1,
+      'A fee save and its receipt replay must record exactly one action',
+    )
+    assert.equal(
+      (await call('savePropertyCharge', { ...input, name: 'Renamed by an older caller' })).ok,
+      true,
+    )
+    const workbench = await call('getPropertyWorkbench', { propertyId: 'hotel' })
+    const rows = workbench.charges as Array<{ id: string; active: boolean; name: string }>
+    const fee = rows.find((row) => row.id === input.id)!
+    assert.equal(fee.active, false, 'An omitted publish flag must preserve an inactive fee')
+    assert.equal(fee.name, 'Renamed by an older caller')
+    assert.ok(
+      codes(
+        await call('savePropertyCharge', {
+          ...input,
+          id: 'published-extra',
+          publishedFee: true,
+          chargeType: 'extra_bed',
+        }),
+      ).includes('property_charge_type'),
+    )
+    assert.equal(
+      (await call('savePropertyCharge', { ...input, id: 'legacy-extra', chargeType: 'extra_bed' })).ok,
+      true,
+      'Legacy service configuration remains compatible',
+    )
+    assert.ok(
+      codes(
+        await call('savePropertyCharge', { ...input, id: 'not-a-fee', chargeType: 'unknown-type' }),
+      ).includes('property_charge_type'),
+    )
+    assert.equal(
+      ((await call('getPropertyWorkbench', { propertyId: 'hotel' })).charges as unknown[]).length,
+      rows.length,
+    )
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Property workbench fees use their selected company currency without defaulting or crossing scope', async () => {
+  const { adapter, call } = await boot()
+  try {
+    assert.equal(
+      (await call('getPropertyWorkbench', { propertyId: 'hotel' })).currency,
+      'VND',
+      'Property fee display must use the company currency',
+    )
+    const saved = (
+      await callFn(
+        'company.saveCompany',
+        { id: 'hotel', partnerId: 'hotel-company-partner', currency: 'USD' },
+        { adapter, manifest, scope: { company: 'hotel', branches: null } },
+      )
+    ).value as { ok: boolean }
+    assert.equal(saved.ok, true)
+    assert.equal((await call('getPropertyWorkbench', { propertyId: 'hotel' })).currency, 'USD')
+    const location = (
+      await callFn(
+        'company.saveBranch',
+        { id: 'noncentral', companyId: 'hotel', code: 'OTHER', name: 'Assigned branch' },
+        { adapter, manifest, scope: { company: 'hotel', branches: null } },
+      )
+    ).value as { ok: boolean }
+    assert.equal(location.ok, true)
+    await adapter.run(
+      'UPDATE hospitality_core_property SET "branchId" = ? WHERE id = ? AND "companyId" = ?',
+      ['noncentral', 'hotel', 'hotel'],
+    )
+    const branch = (await call('getPropertyWorkbench', { propertyId: 'hotel' })).branch as {
+      id: string
+      code: string
+      name: string
+    }
+    assert.equal(branch.id, (await call('getProperty', { id: 'hotel' })).branchId)
+    assert.equal(branch.id, 'noncentral')
+    assert.ok(
+      branch.code && branch.name,
+      'An admitted property supplies its own branch label without listing other branches',
+    )
+    await assert.rejects(() => call('getPropertyWorkbench', { propertyId: 'hotel' }, 'foreign'))
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Property workbench excludes another company branch label even when a legacy row points at it', async () => {
+  const { adapter, call } = await boot()
+  try {
+    const context = { adapter, manifest, scope: { company: 'foreign-company', branches: null } }
+    await callFn(
+      'partner.savePartner',
+      { id: 'foreign-header', kind: 'company', name: 'Foreign fixture' },
+      context,
+    )
+    const created = (
+      await callFn(
+        'company.saveCompany',
+        { id: 'foreign-company', partnerId: 'foreign-header', currency: 'EUR' },
+        context,
+      )
+    ).value as { ok: boolean }
+    assert.equal(created.ok, true)
+    const [foreign] = await adapter.all('SELECT id FROM company_branch WHERE "companyId" = ?', [
+      'foreign-company',
+    ])
+    assert.ok(foreign)
+    await adapter.run('UPDATE company_branch SET name = ? WHERE id = ?', ['DO-NOT-EXPOSE', foreign.id])
+    await adapter.run(
+      'UPDATE hospitality_core_property SET "branchId" = ? WHERE id = ? AND "companyId" = ?',
+      [foreign.id, 'hotel', 'hotel'],
+    )
+    const result = await call('getPropertyWorkbench', { propertyId: 'hotel' })
+    assert.equal(result.branch, null, 'A branch label must belong to the selected company')
+    assert.doesNotMatch(JSON.stringify(result), /DO-NOT-EXPOSE/)
+    assert.equal(result.currency, 'VND')
+  } finally {
+    await adapter.close()
+  }
+})
+
 test('Hospitality property completeness and configuration keep the mock limits and central branch', async () => {
   const { adapter, call } = await boot()
   try {
@@ -1614,6 +1757,256 @@ test('Inventory workbench pages room types and clamps seven-day windows with bra
       { adapter, manifest, scope: { company: 'hotel', branches: ['outside'] } },
     )
     assert.equal((restricted.value as any).record, null)
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Inventory workbench reports reservation drift, records replay-safe runs and never repairs manual allotments', async () => {
+  const env = await boot()
+  const { adapter, call } = env
+  try {
+    await catalogueBooking(env)
+    const date = addCalendarDays(today, 1)
+    const initial = (await call('getInventoryWorkbench', { propertyId: 'hotel' })).record as any
+    assert.equal(initial.reconciliation.drifted, 0)
+    assert.equal(initial.roomTypes[0].nights.find((n: any) => n.date === date).expectedSold, 1)
+    await adapter.run(
+      'UPDATE hospitality_core_availability_ledger SET sold = 0, total = 1, totalManual = 1, version = version + 1 WHERE roomTypeId = ? AND date = ?',
+      ['type', date],
+    )
+    const args = { propertyId: 'hotel', requestKey: 'inventory-reconciliation-run-1' }
+    const checked = await call('reconcileInventory', args)
+    assert.equal(checked.ok, true, JSON.stringify(checked))
+    const report = checked.report as any
+    assert.equal(report.drifted, 1)
+    assert.deepEqual(report.drifts, [
+      { roomTypeId: 'type', date, sold: 0, expectedSold: 1, drift: -1, totalManual: true },
+    ])
+    assert.deepEqual(await call('reconcileInventory', args), checked)
+    assert.ok(codes(await call('reconcileInventory', { ...args, page: 2 })).includes('request_reused'))
+    const history = await call('getInventoryReconciliations', { propertyId: 'hotel' })
+    assert.equal((history.rows as any[]).length, 1)
+    assert.doesNotMatch(JSON.stringify(history), /partnerId|catalogue-guest|displayName/)
+    const ledger = (
+      await adapter.all(
+        'SELECT sold, total, totalManual FROM hospitality_core_availability_ledger WHERE roomTypeId = ? AND date = ?',
+        ['type', date],
+      )
+    )[0]!
+    assert.equal(Number(ledger.sold), 0)
+    assert.equal(Number(ledger.totalManual), 1)
+    assert.equal(Number(ledger.total), 1)
+    assert.deepEqual((await call('getInventoryReconciliations', { propertyId: 'hotel' }, 'outside')).rows, [])
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Inventory workbench handles legacy null quantities and ignores hourly, cancelled and foreign commitments', async () => {
+  const env = await boot()
+  const { adapter, call } = env
+  try {
+    await catalogueBooking(env)
+    await adapter.run('UPDATE hospitality_core_reservation SET roomQuantity = NULL WHERE id = ?', [
+      'catalogue-booking',
+    ])
+    const columns = (await adapter.all('PRAGMA table_info(hospitality_core_reservation)')).map((row) =>
+      String(row.name),
+    )
+    for (const [id, type, state, company] of [
+      ['hourly', 'hourly', 'confirmed', 'hotel'],
+      ['cancelled', 'nightly', 'cancelled', 'hotel'],
+      ['foreign', 'nightly', 'confirmed', 'outside'],
+    ]) {
+      const overrides: Record<string, unknown> = {
+        id,
+        code: id,
+        bookingType: type,
+        state,
+        companyId: company,
+        roomQuantity: 9,
+      }
+      const selected = columns.map((name) => (name in overrides ? '?' : `"${name}"`)).join(', ')
+      await adapter.run(
+        `INSERT INTO hospitality_core_reservation (${columns.map((name) => `"${name}"`).join(', ')}) SELECT ${selected} FROM hospitality_core_reservation WHERE id = ?`,
+        [...columns.filter((name) => name in overrides).map((name) => overrides[name]), 'catalogue-booking'],
+      )
+    }
+    const data = (await call('getInventoryWorkbench', { propertyId: 'hotel' })).record as any
+    assert.equal(data.reconciliation.drifted, 0)
+    const nights = data.roomTypes[0].nights
+    assert.deepEqual(
+      nights.filter((n: any) => n.expectedSold).map((n: any) => [n.date, n.expectedSold]),
+      [
+        [addCalendarDays(today, 1), 1],
+        [addCalendarDays(today, 2), 1],
+      ],
+    )
+    await adapter.run('UPDATE hospitality_core_reservation SET roomQuantity = 2 WHERE id = ?', [
+      'catalogue-booking',
+    ])
+    const multi = (await call('getInventoryWorkbench', { propertyId: 'hotel' })).record as any
+    assert.equal(multi.reconciliation.drifted, 2)
+    assert.equal(multi.roomTypes[0].nights.find((n: any) => n.expectedSold).expectedSold, 2)
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Inventory workbench refuses to publish a moving read-committed snapshot as confirmed drift', async () => {
+  const env = await boot()
+  const { adapter, call } = env
+  const transaction = adapter.tx.bind(adapter)
+  try {
+    await catalogueBooking(env)
+    let changed = false
+    adapter.tx = (run) =>
+      transaction(async (tx) => {
+        const read = tx.all.bind(tx)
+        tx.all = async (sql, params) => {
+          const rows = await read(sql, params)
+          if (!changed && /hospitality_core_reservation/i.test(sql) && /GROUP BY/i.test(sql)) {
+            changed = true
+            await tx.run(
+              'UPDATE hospitality_core_availability_ledger SET sold = sold + 1, version = version + 1 WHERE roomTypeId = ?',
+              ['type'],
+            )
+          }
+          return rows
+        }
+        return run(tx)
+      })
+    const data = (await call('getInventoryWorkbench', { propertyId: 'hotel' })).record as any
+    assert.equal(changed, true)
+    assert.equal(data.reconciliation.drifted, 0)
+    assert.equal(data.reconciliation.retry, 2)
+    assert.ok(
+      data.roomTypes[0].nights
+        .filter((n: any) => n.reconciliation === 'retry')
+        .every((n: any) => n.drift === null),
+    )
+  } finally {
+    adapter.tx = transaction
+    await adapter.close()
+  }
+})
+
+test('Property profile saves canonical divisions and reservations contacts atomically with CAS, replay and omission compatibility', async () => {
+  const { adapter, call, property } = await boot()
+  try {
+    const installed = await callFn(
+      'address.installCatalog',
+      { countryCode: 'VN' },
+      { adapter, manifest, scope: { company: 'hotel', branches: null } },
+    )
+    assert.equal((installed.value as { ok: boolean }).ok, true)
+    const options = await call('getPropertyAddressOptions', { countryCode: 'VN' })
+    assert.equal(options.installed, true)
+    const provinces = options.divisions as Array<{ id: string }>
+    assert.equal(provinces.length, 34)
+    const wards = (await call('lookupPropertyAddressDivisions', {
+      countryCode: 'VN',
+      parentId: provinces[0]!.id,
+      limit: 100,
+    })) as unknown as Array<{ id: string; officialName: string }>
+    assert.ok(wards.length > 0)
+    const search = wards[0]!.officialName
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .replace(/đ/gu, 'd')
+      .toUpperCase()
+    const found = (await call('lookupPropertyAddressDivisions', {
+      countryCode: 'VN',
+      parentId: provinces[0]!.id,
+      search,
+      limit: 1,
+    })) as unknown as Array<{ id: string }>
+    assert.deepEqual(
+      found.map((ward) => ward.id),
+      [wards[0]!.id],
+    )
+    const read = async () =>
+      (await call('getPropertyProfile', { id: 'hotel' })).property as Record<string, unknown>
+    const before = await read()
+    const command = {
+      ...property,
+      street1: '123 Synthetic Street',
+      countryCode: 'VN',
+      divisionId: wards[0]!.id,
+      reservationEmail: 'reservations@example.test',
+      reservationPhone: '+84 28 0000 1234',
+      expectedVersion: before.version,
+      requestKey: 'profile-contact-save',
+    }
+    const saved = await call('saveProperty', command)
+    assert.equal(saved.ok, true, JSON.stringify(saved))
+    assert.deepEqual(await call('saveProperty', command), saved)
+    const after = await read()
+    assert.equal(after.divisionId, wards[0]!.id)
+    assert.equal(after.reservationEmail, command.reservationEmail)
+    assert.equal(after.reservationPhone, command.reservationPhone)
+    const history = (await call('getPropertyWorkbench', { propertyId: 'hotel' })).history as Array<
+      Record<string, unknown>
+    >
+    assert.ok(history.some((row) => row.action === 'saveProperty'))
+    assert.ok(
+      history.every((row) => !Object.hasOwn(row, 'details')),
+      'the workspace history never needs raw event details',
+    )
+    const missingWard = await call('saveProperty', {
+      ...command,
+      expectedVersion: after.version,
+      requestKey: 'profile-missing-ward',
+      divisionId: null,
+    })
+    assert.equal(missingWard.ok, false)
+    assert.ok(
+      (missingWard.errors as Array<{ messageKey: string }>).some(
+        (entry) => entry.messageKey === 'hospitality_core.validation.property_division_required',
+      ),
+    )
+
+    const stale = await call('saveProperty', {
+      ...command,
+      requestKey: 'profile-contact-stale',
+      reservationPhone: '+84 1',
+    })
+    assert.equal(stale.ok, false)
+    assert.ok(codes(stale).includes('transition_conflict'))
+    assert.equal((await read()).reservationPhone, command.reservationPhone)
+    const invalid = await call('saveProperty', {
+      ...command,
+      expectedVersion: after.version,
+      requestKey: 'profile-contact-invalid',
+      name: 'Must roll back',
+      reservationEmail: 'not-an-email',
+    })
+    assert.equal(invalid.ok, false)
+    assert.ok(codes(invalid).includes('contact_email'))
+    assert.equal((await read()).name, after.name)
+    const legacy = await call('saveProperty', {
+      ...property,
+      name: 'Legacy rename',
+      expectedVersion: after.version,
+    })
+    assert.equal(legacy.ok, true, JSON.stringify(legacy))
+    const retained = await read()
+    assert.equal(retained.street1, command.street1)
+    assert.equal(retained.divisionId, command.divisionId)
+    assert.equal(retained.reservationPhone, command.reservationPhone)
+    const cleared = await call('saveProperty', {
+      ...property,
+      expectedVersion: retained.version,
+      reservationEmail: null,
+    })
+    assert.equal(cleared.ok, true)
+    assert.equal((await read()).reservationEmail, null)
+    assert.equal((await read()).reservationPhone, command.reservationPhone)
+    const selected = await call('getPropertyAddressOptions', { countryCode: 'VN', divisionId: wards[0]!.id })
+    assert.equal(selected.provinceId, provinces[0]!.id)
+    const foreign = await call('getPropertyProfile', { id: 'hotel' }, 'other-company')
+    assert.equal(foreign.property, null)
   } finally {
     await adapter.close()
   }

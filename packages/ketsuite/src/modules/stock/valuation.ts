@@ -1,6 +1,9 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { DraftMoveBoundaryError, insertDraftMove } from '../account/draft-moves.ts'
-import { minorText, moneyMinor as exactMinor, scaleOf } from '../account/money.ts'
+import { minorText, scaleOf } from '../account/money.ts'
+import { moneyMinor, share } from './exact.ts'
+
+export { moneyMinor, share }
 import { postMoveById } from '../account/posting.ts'
 import { InventoryRefused } from './inventory-validation.ts'
 import { ours } from './scope.ts'
@@ -49,12 +52,6 @@ export const withoutCosts = (row: Row): Row => {
   const { priceUnit: _price, unitCost: _cost, value: _value, ...rest } = row
   return rest
 }
-/** Drivers hand decimals back as text or numbers; money math takes exact text. */
-export const moneyMinor = (value: unknown, scale: number): bigint =>
-  exactMinor(
-    typeof value === 'number' ? value.toFixed(Math.max(scale, 6)) : String(value ?? '0').trim() || '0',
-    scale,
-  )
 /** Quantities are exact to six decimals, matching the stock ledger's tolerance. */
 const UNIT = 1_000_000n
 export const units = (value: unknown): bigint => {
@@ -71,15 +68,6 @@ export const unitsText = (value: bigint): string => {
     .padStart(6, '0')
     .replace(/0+$/, '')
   return `${negative ? '-' : ''}${magnitude / UNIT}${fraction ? `.${fraction}` : ''}`
-}
-/** round(numerator × multiplier ÷ divisor), half away from zero. */
-export const share = (numerator: bigint, multiplier: bigint, divisor: bigint): bigint => {
-  if (divisor === 0n) return 0n
-  const product = numerator * multiplier
-  const negative = product < 0n !== divisor < 0n
-  const magnitude = (product < 0n ? -product : product) * 2n + (divisor < 0n ? -divisor : divisor)
-  const rounded = magnitude / (2n * (divisor < 0n ? -divisor : divisor))
-  return negative ? -rounded : rounded
 }
 
 /** Value of `quantity` units at an exact per-unit cost, rounded once at currency scale. */

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { bulkModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/modal/bulk-modal-view.tsx'
-import type { BulkModalData } from '../packages/ketsuite/src/modules/product_backend/bulk/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import { bulkModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/list/bulk/modal.tsx'
+import type { BulkModalData } from '../packages/ketsuite/src/modules/product_backend/screens/list/bulk/types.ts'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { boot } from './fixtures/sale/commerce.ts'
 
 test('P55 native bulk modal starts without a chosen field and retains raw rejected values', () => {
@@ -14,7 +14,7 @@ test('P55 native bulk modal starts without a chosen field and retains raw reject
     fields: [{ value: 'listPrice', label: 'Sales price' }],
     choices: {},
   }
-  const c: RecordModalContext<BulkModalData> = {
+  const c: RecordContext<BulkModalData> = {
     id: 'new',
     kind: 'product.bulkEdit',
     creating: true,

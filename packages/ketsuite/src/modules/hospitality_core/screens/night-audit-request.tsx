@@ -12,6 +12,7 @@ import { randomUUID } from 'node:crypto'
 import { nightAuditWorkbench } from './night-audit-workbench.tsx'
 import type { NightAuditWorkbench } from './night-audit-workbench.tsx'
 import type { RouteEntry } from '@ketvietlab/ketjs'
+import { hospitalityExecutionFields, hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestNightAudit: RouteEntry =
   (ctx: ServeContext): Route =>
@@ -38,6 +39,9 @@ export const hospitalityRequestNightAudit: RouteEntry =
         return redirected(url, result.ok ? 'saved' : 'invalid', {
           property: form.propertyId,
           auditDate: form.auditDate,
+          arrival: result.ok ? undefined : form.reservationId,
+          choice:
+            !result.ok && (form.choice === 'hold' || form.choice === 'no_show') ? form.choice : undefined,
         })
       }
       if (form.operation !== 'request-night-audit') return text('unknown action', { status: 400 })
@@ -62,6 +66,8 @@ export const hospitalityRequestNightAudit: RouteEntry =
     const _ = ctx.translate(lang)
     const properties = (await ctx.call('hospitality_core.listProperties', {}, url, req)) as PropertyRow[]
     const requestedProperty = url.searchParams.get('property')?.trim()
+    if (requestedProperty && !properties.some((row) => row.id === requestedProperty))
+      return text('Not found', { status: 404 })
     const propertyId = properties.some((row) => row.id === requestedProperty)
       ? requestedProperty
       : properties[0]?.id
@@ -87,6 +93,7 @@ export const hospitalityRequestNightAudit: RouteEntry =
             propertyId,
             auditDate,
             today,
+            scopeFields: hospitalityExecutionFields(url),
             preview,
             runs,
             workbench: workbench
@@ -98,6 +105,28 @@ export const hospitalityRequestNightAudit: RouteEntry =
                   requestKey: randomUUID(),
                   canDecide: await ctx.allows('hospitality_core.decideAuditArrival', url, req),
                   canClose: await ctx.allows(requestAudit, url, req),
+                  noticeHref: (await ctx.allows('hospitality_core.searchStayNotices', url, req))
+                    ? hospitalityScopedHref(
+                        url,
+                        `/admin/hospitality/stay-notices?property=${encodeURIComponent(propertyId!)}&state=attention`,
+                      )
+                    : undefined,
+                  stockHref:
+                    manifest.functions['fnb_hospitality.searchProductFulfillments'] &&
+                    (await ctx.allows('fnb_hospitality.searchProductFulfillments', url, req))
+                      ? hospitalityScopedHref(
+                          url,
+                          `/admin/hospitality/product-fulfillments?property=${encodeURIComponent(propertyId!)}&state=uncertain`,
+                        )
+                      : undefined,
+                  draft:
+                    url.searchParams.get('status') === 'invalid' &&
+                    ['hold', 'no_show'].includes(url.searchParams.get('choice') ?? '')
+                      ? {
+                          reservationId: url.searchParams.get('arrival') ?? '',
+                          choice: url.searchParams.get('choice') as 'hold' | 'no_show',
+                        }
+                      : undefined,
                 })
               : undefined,
           },

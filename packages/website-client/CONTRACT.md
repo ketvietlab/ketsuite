@@ -188,7 +188,7 @@ AppShell {
   `bootstrap.home` (the KétSuite home).
 - **Navigation.** Groups `home`, `content`, `experience`, `settings`, in that order. Extensions may only
   add to these groups. The narrow drawer is opened by the topbar toggle (`externalTrigger`).
-- **Wrapper.** `data-kv-design-system` with `data-presentation="grouped"` and `data-density="compact"`.
+- **Wrapper.** `data-faifo-design` with `data-presentation="grouped"` and `data-density="compact"`.
 - **Runtime.** DS interactions (menus, drawer, dialogs) bind to elements present at attach time, and the
   Studio re-renders client-side. After each route, bootstrap or data change the Studio detaches and
   re-attaches `attachDesignSystemInteractions` on its root, keeping focus. See gap `ds-runtime-rebind`.
@@ -201,7 +201,7 @@ AppShell {
 
 ## 5. Layout rules
 
-The Design System layout rules L1–L8 (ketjs `packages/design-system/LAYOUT.md`) apply to every screen,
+The Design System layout rules L1–L8 (Layout rules in the `faifo-design` README) apply to every screen,
 core or extension.
 
 - Groups on the canvas are `Surface` and `Stack divided`; `Section` only inside a surface or overlay.
@@ -214,9 +214,9 @@ core or extension.
 - A workaround for a DS defect goes in `client/ds-gaps.css`, one rule per gap, each with a
   `GAP <id>:` comment, and a row in §6. Delete the rule when the DS fix lands and the override is bumped.
   Never move app layout into that file.
-- Collections are `ListPage` with `DataTable`, not `KetTable`. The Studio renders in the browser, and
-  the `KetTable` component runs its cell callbacks on the server only and has no empty-state actions.
-  Exception owner: Website; destination: `KetTable` once it renders on the client with empty actions.
+- Collections are `ListPage` with `DataTable`, not `FaifoTable`. The Studio renders in the browser, and
+  the `FaifoTable` component runs its cell callbacks on the server only and has no empty-state actions.
+  Exception owner: Website; destination: `FaifoTable` once it renders on the client with empty actions.
   Every `DataTable` that can be empty passes a Vietnamese `emptyTitle` and `emptyMessage` (the DS
   defaults are English). A table cell with commands uses `size="compact"` buttons.
 - The visitor theme (`client/theme/`) renders the public site, not the Studio. The audit does not apply.
@@ -239,15 +239,15 @@ Report each to ketjs. A fix there, then an override bump, removes the workaround
 | `ds-app-topbar-search` | `AppTopbar.search` is required. Its dialog uses `<template>`, whose `content` is empty when built by `ketjs-view` `html` on the client, so the dialog never opens (Cmd+K does nothing) and the trigger falls back to its link. | Search scoped to pages; lists have their own `SearchBar`. | Optional search; build the dialog without `<template>` or support client rendering. |
 | `ds-app-brand-text` | `AppBrand` renders an image or a label, never both. | `Inline [AppBrand, Text 'Web']`. | A product-name suffix on `AppBrand`. |
 | `ds-runtime-rebind` | `attachDesignSystemInteractions` binds only elements present at attach time; client re-renders lose menus and the drawer. | Detach and re-attach after each render, restoring focus. | Delegated listeners on the root, or a re-scan API. |
-| `ds-surface-head-height` | A `Surface` head with `actions` is as tall as its button; one without is as tall as its title. Two surfaces in one grid row put their titles and bodies 3.6px apart. | Rule in `ds-gaps.css`: `min-height: var(--kv-control-height)` on every head. | The same minimum height in the DS `surface-head` rule. |
+| `ds-surface-head-height` | A `Surface` head with `actions` is as tall as its button; one without is as tall as its title. Two surfaces in one grid row put their titles and bodies 3.6px apart. | Rule in `ds-gaps.css`: `min-height: var(--faifo-control-height)` on every head. | The same minimum height in the DS `surface-head` rule. |
 | `ds-section-head-align` | A `Section` head aligns to the top. With a title only, the 17px title sits on the top edge of its 30px action instead of its centre line. | Rule in `ds-gaps.css`, only without a description and above 48rem (below that the head is a column). | Centre the head when the heading has no description. |
 | `ds-grouped-field-grid-gap` | The grouped presentation gives every `Grid` in `app-main` the 8px card gap. In a `Grid` of fields, an input ends 8px from the next field's label. | Rule in `ds-gaps.css`: the `form-grid` gaps on a `Grid` whose children are fields. | Scope the grouped card gap to card grids, or a field-grid component. |
-| `ds-search-bar-type` | `SearchBar` sets no font size: its label and input inherit body text (15px) beside its 12px compact button, while field controls use `--kv-text-sm`. | Rule in `ds-gaps.css`. | `font-size: var(--kv-text-sm)` on the DS search-bar label and input. |
+| `ds-search-bar-type` | `SearchBar` sets no font size: its label and input inherit body text (15px) beside its 12px compact button, while field controls use `--faifo-text-sm`. | Rule in `ds-gaps.css`. | `font-size: var(--faifo-text-sm)` on the DS search-bar label and input. |
 | `ds-table-action-align` | An end-aligned `DataTable` cell uses `text-align: right`, which a flex `ActionGroup` ignores: the header is at the end, the buttons at the start. | Rule in `ds-gaps.css`. | End-align flex content in `data-align="end"` cells. |
 | `ds-bar-chart-row-columns` | Each `BarChart` row is its own grid with an `auto` value track, so a shorter value gives a longer bar track and the rows lose their shared scale edge. | Subgrid rule in `ds-gaps.css`, wide screens only. | Put the row tracks on `bar-chart-rows` and make rows a subgrid. |
 | `ds-description-strip-wrap` | A wrapped `DescriptionList` strip keeps the separator border and padding on the first item of each new line, so that line starts indented behind a stray rule. | Narrow-screen grid rule in `ds-gaps.css`. | Draw separators only between items on the same line, or switch to a grid when the strip wraps. |
 | `ds-app-shell-narrow-rows` | At ≤48rem the shell is one column with `min-height: 100dvh` and no row template; a short page stretches the empty sidebar row and opens a band above the location strip. | Rule in `ds-gaps.css`. | `grid-template-rows: auto minmax(0, 1fr)` in the DS. |
-| `ds-data-table-header-priority` | An operational `ListPage` hides `secondary` cells at ≤42rem. `DataTable` defaults cells to `secondary` but gives `th` no priority, so headers stay over missing cells. `responsive: 'stack'` overlaps rows inside the operational list. The same rule drops the table's 38rem minimum, so with every column kept titles break letter by letter. | Rules in `ds-gaps.css` keep the cells and the 38rem minimum, so the table scrolls. | Priority on `DataTable` headers, or move lists to `KetTable`. |
+| `ds-data-table-header-priority` | An operational `ListPage` hides `secondary` cells at ≤42rem. `DataTable` defaults cells to `secondary` but gives `th` no priority, so headers stay over missing cells. `responsive: 'stack'` overlaps rows inside the operational list. The same rule drops the table's 38rem minimum, so with every column kept titles break letter by letter. | Rules in `ds-gaps.css` keep the cells and the 38rem minimum, so the table scrolls. | Priority on `DataTable` headers, or move lists to `FaifoTable`. |
 | `ds-list-linked-cell-inset` | At ≤42rem an operational `ListPage` pads every cell 8px; a linked cell's `row-link` keeps its own 12px, so the linked title sits 12px right of its header. | Narrow-screen rule in `ds-gaps.css`: no padding on the linked cell, 8px on the link. | Give `row-link` the list's narrow cell inset. |
 | `ds-menu-trigger-icon` | An icon inside a `Menu` trigger renders unsized. | The site menu's trigger is text only. | Size icons in the trigger like `Button` does. |
 | `ds-builder-compact-identity` | WorkspacePage has no compact editor identity with back navigation and inline draft/publication states. | Builder-only geometry in ds-gaps.css; DS owns title typography and page inset. On narrow screens metadata, title, states and actions occupy separate rows so long catalog metadata cannot collapse the title. | Add a native compact editor identity, then remove this gap. |

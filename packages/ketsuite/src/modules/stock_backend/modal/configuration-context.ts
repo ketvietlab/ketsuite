@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { json, text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { productPageLink } from '../../backend/product-page.ts'
 import { stockConfigurations } from './configuration.ts'
 import { localizeGeneratedRecords } from '../generated-names.ts'
@@ -30,25 +30,37 @@ export const loadStockConfigurationContext = async (
   if (!record) return text('Not found', { status: 404 })
   const save = await ctx.allows(config.save, url, req)
   const lookup = (fn: string) => optionalRead<Row[]>(ctx, fn, {}, url, req, [])
-  const [locations, warehouses, templates, units, routes, rules, pickingTypes, people] = await Promise.all([
-    params.kind === 'route' ||
-    params.kind === 'lot' ||
-    config.fields.some((field) => field.lookup === 'locations')
-      ? lookup('stock.listLocations')
-      : [],
-    // A lot's page scraps from the warehouses that hold it (K37).
-    params.kind === 'lot' || config.fields.some((field) => field.lookup === 'warehouses')
-      ? lookup('stock.listWarehouses')
-      : [],
-    config.fields.some((field) => field.lookup === 'products') ? lookup('stock.listStorableProducts') : [],
-    config.fields.some((field) => field.lookup === 'units') ? lookup('uom.listUnits') : [],
-    config.fields.some((field) => field.lookup === 'routes') ? lookup('stock.listRoutes') : [],
-    params.kind === 'route' && !creating
-      ? optionalRead<Row[]>(ctx, 'stock.listRules', { routeId: params.id }, url, req, [])
-      : [],
-    params.kind === 'route' ? lookup('stock.listPickingTypes') : [],
-    config.fields.some((field) => field.lookup === 'people') ? lookup('stock.listWarehousePeople') : [],
-  ])
+  const [locations, warehouses, templates, units, routes, rules, pickingTypes, people, branches] =
+    await Promise.all([
+      params.kind === 'route' ||
+      params.kind === 'lot' ||
+      config.fields.some((field) => field.lookup === 'locations')
+        ? lookup('stock.listLocations')
+        : [],
+      // A lot's page scraps from the warehouses that hold it (K37).
+      params.kind === 'lot' || config.fields.some((field) => field.lookup === 'warehouses')
+        ? lookup('stock.listWarehouses')
+        : [],
+      config.fields.some((field) => field.lookup === 'products') ? lookup('stock.listStorableProducts') : [],
+      config.fields.some((field) => field.lookup === 'units') ? lookup('uom.listUnits') : [],
+      config.fields.some((field) => field.lookup === 'routes') ? lookup('stock.listRoutes') : [],
+      params.kind === 'route' && !creating
+        ? optionalRead<Row[]>(ctx, 'stock.listRules', { routeId: params.id }, url, req, [])
+        : [],
+      params.kind === 'route' ? lookup('stock.listPickingTypes') : [],
+      config.fields.some((field) => field.lookup === 'people') ? lookup('stock.listWarehousePeople') : [],
+      // D-16: the branches a warehouse may belong to, read with the warehouse rights, its own included.
+      config.fields.some((field) => field.lookup === 'branches')
+        ? optionalRead<Row[]>(
+            ctx,
+            'stock.listWarehouseBranches',
+            record.branchId == null ? {} : { include: String(record.branchId) },
+            url,
+            req,
+            [],
+          )
+        : [],
+    ])
   const products = templates.flatMap((template) =>
     ((template.variants as Row[]) ?? []).map((variant) => ({
       ...variant,
@@ -175,9 +187,10 @@ export const loadStockConfigurationContext = async (
         routes,
         pickingTypes: localizeGeneratedRecords(_, pickingTypes, 'pickingType'),
         people,
+        branches,
       },
     },
-    messages: { ...messages, ...USER_RECORD_MODAL_LABELS[lang] },
+    messages: { ...messages, ...USER_RECORD_LABELS[lang] },
   }
 }
 

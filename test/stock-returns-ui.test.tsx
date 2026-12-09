@@ -38,3 +38,13 @@ test('K19 a completed delivery with goods left offers Return to whoever may crea
     input.returnId,
   )
 })
+
+test('K18 a confirmed receipt page displays Ready; partial completion defaults to creating a backorder', () => {
+  const c = context({ state: 'confirmed', reserves: false }, { validatePicking: true })
+  const status = renderToString(transferModalDefinition.status!(c) as TemplateResult)
+  assert.match(status, /stock_backend.state.assigned/)
+  assert.doesNotMatch(status, /stock_backend.state.confirmed/)
+  const dialog = transferModalDefinition.dialogs!.validate!
+  const html = renderToString(dialog.view!(c) as TemplateResult)
+  assert.match(html, /value="create"[^>]*checked|checked[^>]*value="create"/)
+})

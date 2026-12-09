@@ -1,5 +1,5 @@
 import { tr, flowLocale } from './i18n.mjs'
-import { DatePicker } from '@ketvietlab/design-system/date-picker'
+import { DatePicker } from 'faifo-design/date-picker'
 import { html, each } from '@ketvietlab/ketjs-view'
 import { taskDrag } from './task-drag.mjs'
 // Lucide glyphs, vendored like the design system: regenerate with tools/vendor-lucide.mjs.
@@ -50,7 +50,7 @@ export const FlowButton = (p) =>
 /** Canonical DS calendar with Flow-owned sibling layout and translated content.
  * @param {{id:string,name?:string,label:string,icon?:keyof typeof icons,value?:string,min?:string,max?:string,step?:string,required?:boolean,disabled?:boolean,readOnly?:boolean,error?:string,onInput?:(event:Event)=>void,onChange?:(event:Event)=>void,onBlur?:(event:Event)=>void}} p */
 export const FlowDateInput = (p) =>
-  html`<div data-flow="field" data-flow-date-input data-kv-design-system><span>${p.icon ? FlowIcon(p.icon) : null}${p.label}</span>${DatePicker(
+  html`<div data-flow="field" data-flow-date-input data-faifo-design><span>${p.icon ? FlowIcon(p.icon) : null}${p.label}</span>${DatePicker(
     {
       id: p.id,
       name: p.name ?? p.id,

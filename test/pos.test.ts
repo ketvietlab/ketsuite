@@ -6,7 +6,6 @@ import {
   compose,
   defineDeployment,
   migrateOne,
-  registerFunctions,
   schemaFromManifest,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
@@ -111,7 +110,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, adapter)
   await call(
@@ -2060,7 +2058,12 @@ test('pos: refunds use a new open session, reverse accounting and return stock',
     await call('pos.closeSession', { id: 's1', closingCash: '110' }, adapter)
     await call('pos.createSession', { id: 's2', configId: 'shop', userId: 'cashier' }, adapter)
     await call('pos.openSession', { id: 's2' }, adapter)
+    await call('account.saveDefaults', { taxPriceMode: 'included' }, adapter)
     await call('pos.refundOrder', { id: 'refund', originalOrderId: 'sale', sessionId: 's2' }, adapter)
+    assert.equal(
+      (await adapter.all('SELECT "taxPriceMode" FROM pos_order WHERE id = ?', ['refund']))[0]!.taxPriceMode,
+      'excluded',
+    )
     assert.equal(
       (await adapter.all('SELECT "amountTotal" FROM pos_order WHERE id = ?', ['refund']))[0]!.amountTotal,
       '-110',
@@ -2888,6 +2891,63 @@ test('pos: lot and serial selections are revision-bound, exact and returned to t
         .n,
       0,
     )
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('pos: a line left to the product takes the tax for the order’s buyer', async () => {
+  const adapter = await boot()
+  try {
+    await call(
+      'account.saveTax',
+      { id: 'undeclared', name: 'Not declared', typeTaxUse: 'sale', amountType: 'percent', amount: '0' },
+      adapter,
+    )
+    await call(
+      'account.setProductTax',
+      { templateId: 'goods', taxId: 'vat10', organisationTaxId: 'undeclared' },
+      adapter,
+    )
+    // TT99 C22: a cooperative with a business tax code, and one marked the same without a code.
+    await call(
+      'partner.savePartner',
+      { id: 'coop', kind: 'company', name: 'Cooperative', vat: '0312345678' },
+      adapter,
+    )
+    await call('partner.savePartner', { id: 'uncoded', kind: 'company', name: 'Uncoded' }, adapter)
+    for (const partnerId of ['coop', 'uncoded']) {
+      await call('partner.saveTerms', { id: `${partnerId}-terms`, partnerId }, adapter)
+      // The company marks them; the mark is Sales' to write, so the row is set here.
+      await adapter.run('UPDATE partner_company_terms SET "buyerTaxKind" = ? WHERE id = ?', [
+        'organisation',
+        `${partnerId}-terms`,
+      ])
+    }
+    await call(
+      'pos.createSession',
+      { id: 'buyer-shift', configId: 'shop', userId: 'cashier', openingCash: '0' },
+      adapter,
+    )
+    await call('pos.openSession', { id: 'buyer-shift' }, adapter)
+    const taxed = async (id: string, partnerId?: string) => {
+      await call(
+        'pos.createOrder',
+        { id, sessionId: 'buyer-shift', ...(partnerId ? { partnerId } : {}) },
+        adapter,
+      )
+      await call(
+        'pos.addLine',
+        { id: `${id}-line`, orderId: id, productId: 'goods-1', productUomId: 'unit', qty: '1' },
+        adapter,
+      )
+      return (await adapter.all('SELECT "amountTax" FROM pos_order WHERE id = ?', [id]))[0]!.amountTax
+    }
+    assert.equal(Number(await taxed('for-coop', 'coop')), 0)
+    // The mark alone is not enough: without a business tax code the standard tax applies.
+    assert.equal(Number(await taxed('for-uncoded', 'uncoded')), 9)
+    assert.equal(Number(await taxed('for-customer', 'customer')), 9)
+    assert.equal(Number(await taxed('walk-in')), 9)
   } finally {
     await adapter.close()
   }

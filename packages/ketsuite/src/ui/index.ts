@@ -1,4 +1,6 @@
 export {
+  DISABLED_APPS_HEADER,
+  disabledAppsOf,
   placeholderApplications,
   SETTINGS_PATH,
   suiteApplications,
@@ -15,21 +17,21 @@ export {
 // no client state: the backend renders on the server and keeps what it knows in the
 // URL (D43). Interactivity, where a screen genuinely needs it, is an island.
 //
-// The public foundation lives in @ketvietlab/design-system. The backend module
+// The public foundation lives in faifo-design. The backend module
 // loads its CSS first, then this compatibility kit while screens migrate to the
 // public components. New shared UI must enter through that public contract.
 
-export * as designSystem from '@ketvietlab/design-system'
+export * as designSystem from 'faifo-design'
 export {
   Disclosure,
   LinkButton,
   Tabs as CollectionTabs,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 export type {
   FormPageSlots,
   LinkButtonProps,
   TabItem as CollectionTabItem,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 export { FormPage } from './form-page.tsx'
 export type { FormPageProps } from './form-page.tsx'
 export { RecordPage } from './record-page.tsx'
@@ -49,19 +51,19 @@ export type { ListPageProps } from './list-page.tsx'
  * The rule in the header is that new shared UI enters through the public
  * contract; a mirror of it in this file would be a second place for the markup
  * to drift. `Pipeline` owns its own hooks, stylesheet and catalogue specimen in
- * `@ketvietlab/design-system`, and the backend already loads that stylesheet and
- * marks its root with `data-kv-design-system`.
+ * `faifo-design`, and the backend already loads that stylesheet and
+ * marks its root with `data-faifo-design`.
  */
-export { DataMatrix, Pipeline } from '@ketvietlab/design-system'
+export { DataMatrix, Pipeline } from 'faifo-design'
 export type {
   DataMatrixColumn,
   DataMatrixProps,
   DataMatrixRow,
   PipelineStep,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 export { icon, hasIcon } from './icons.ts'
-export { formatDateTime, formatMoney } from './format.ts'
+export { formatDateTime, formatMoney, formatNumber } from './format.ts'
 export { ketGridLocale } from './ket-grid-locale.ts'
 export { button, linkButton, iconButton, actionGroup } from './actions.tsx'
 export type { ActionVariant, ActionSize, ButtonSpec, LinkButtonSpec } from './actions.tsx'
@@ -119,11 +121,6 @@ export type {
   ProductVariantManagementOptions,
   ProductVariantRowView,
 } from './product-variants.tsx'
-export { productMediaManagement } from './product-media.tsx'
-export type {
-  ProductMediaManagementOptions,
-  ProductMediaVariantView,
-} from './product-media.tsx'
 export { recordForm, recordActions, formCluster, formField, formFields } from './form.tsx'
 export { applicationIcon, authHandoffScreen, authTokenScreen, loginScreen } from './auth.tsx'
 export type { FormField, FormOption, RecordFormOptions } from './form.tsx'
@@ -161,8 +158,8 @@ export {
   recordPanelFrame,
   recordPageFrame,
   recordPageShell,
-} from './record-modal.tsx'
-export type { RecordModalTarget, RecordPageIslandProps, RecordPageTrailItem } from './record-modal.tsx'
+} from './record-islands.tsx'
+export type { RecordModalTarget, RecordPageIslandProps, RecordPageTrailItem } from './record-islands.tsx'
 export {
   RECORD_COMMAND_FIELD,
   RECORD_DIALOG_ATTRIBUTE,
@@ -171,26 +168,27 @@ export {
   createRecordPage,
   createRecordPanel,
   recordLayerHasDraft,
-} from './client/record-modal.tsx'
+} from './client/record-runtime.tsx'
 export {
   RecordDialogTrigger,
   RecordStateTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordDialogHref,
+  recordStateMenuItem,
   recordStateSelectControl,
-} from './client/record-modal-form.tsx'
+} from './client/record-form.tsx'
 export type {
   RecordCallResult,
   RecordContextEnvelope,
   RecordIssue,
-  RecordModalCommand,
-  RecordModalContext,
-  RecordModalDefinition,
-  RecordModalDialog,
-  RecordModalTab,
+  RecordCommand,
+  RecordContext,
+  RecordDefinition,
+  RecordDialog,
+  RecordTab,
   RecordPageOptions,
   RecordRuntimeOptions,
-} from './client/record-modal.tsx'
+} from './client/record-runtime.tsx'
 export type {
   RecordBreadcrumbs,
   RecordSummaryItem,
@@ -225,6 +223,7 @@ export {
 export type { OperationalScreenOptions } from './layout.tsx'
 export type { Extras, Frame } from './layout.tsx'
 export { HOOKS, OWNERS } from './hooks.ts'
+export { backendSecurityHeaders } from './security.ts'
 export { mailContractCases } from './mail.ts'
 export { activityContractCases } from './activity.ts'
 export { calendarContractCases } from './calendar.ts'
@@ -279,7 +278,6 @@ export { datePicker as DatePicker } from './date-picker.tsx'
 export { mediaPanel as MediaPanel } from './media.tsx'
 export { attachmentPanel as AttachmentPanel } from './attachments.tsx'
 export { productVariantManagement as ProductVariantManagement } from './product-variants.tsx'
-export { productMediaManagement as ProductMediaManagement } from './product-media.tsx'
 export { scheduleBoard as ScheduleBoard } from './schedule.tsx'
 export { gantt as Gantt } from './gantt.tsx'
 export {

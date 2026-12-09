@@ -1,8 +1,8 @@
 import { jsx } from '@ketvietlab/ketjs-view/jsx-runtime'
 import type { JSXChild, JSXComponent } from '@ketvietlab/ketjs-view/jsx-runtime'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import { Button } from '@ketvietlab/design-system'
-import type { ActionSize, ActionVariant } from '@ketvietlab/design-system'
+import { Button } from 'faifo-design'
+import type { ActionSize, ActionVariant } from 'faifo-design'
 import { icon as ketIcon } from '@ketvietlab/ketsuite/ui/icons'
 import type { CommandArgs } from './types.ts'
 

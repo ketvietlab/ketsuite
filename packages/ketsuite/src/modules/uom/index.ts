@@ -18,3 +18,5 @@ export default defineModule({
 
 export { convertQty, roundTo, compareQty, isZero, UomError } from './convert.ts'
 export type { Unit } from './convert.ts'
+export { DEFAULT_UNITS, planDefaultUnits } from './defaults.ts'
+export type { DefaultUnit, DefaultUnitInput } from './defaults.ts'

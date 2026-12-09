@@ -33,8 +33,8 @@ import {
   TextField,
   TreeGrid,
   WorkspacePage,
-} from '@ketvietlab/design-system'
-import type { NavigationItemData, Tone } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { NavigationItemData, Tone } from 'faifo-design'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import type { MessageKey, Translate } from './messages.ts'
 import {

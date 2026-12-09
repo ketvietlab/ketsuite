@@ -32,7 +32,8 @@ export type OrdersListScreenOptions = {
   table?: Partial<DataTable<ManufacturingOrderListRow>>
   rows: ManufacturingOrderListRow[]
   /** Locale-aware `/admin/manufacturing/new` URL supplied by the route. */
-  createHref: string
+  /** Only for a reader who may plan an order: sales reads the list without it (Q20). */
+  createHref: string | null
 }
 
 const stateTone = (state: string): 'positive' | 'danger' | 'warning' | 'neutral' =>
@@ -112,11 +113,13 @@ export const ordersListScreen = (
       title={_('manufacturing_backend.orders.title')}
       controls={collectionControls(_, _('manufacturing_backend.orders.title'), collection.frame)}
       headerActions={
-        <LinkButton
-          label={_('manufacturing_backend.orders.create')}
-          href={options.createHref}
-          variant="primary"
-        />
+        options.createHref ? (
+          <LinkButton
+            label={_('manufacturing_backend.orders.create')}
+            href={options.createHref}
+            variant="primary"
+          />
+        ) : undefined
       }
       actions={collectionActions(_, collection.frame)}
       footer={`${_('manufacturing_backend.orders.title')}: ${String(collection.total)}`}

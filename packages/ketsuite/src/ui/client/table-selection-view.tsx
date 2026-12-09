@@ -1,9 +1,13 @@
 import { installNativeFormGuard } from './native-form-guard.ts'
+import { confirmNativeDraft } from './native-draft-confirm.tsx'
+import { installNativeImageFields } from './native-image-field.ts'
 import { installBulkSelection } from './bulk-selection.ts'
+import { installFormInPlace } from './form-in-place.ts'
 import { installUserWorkflow } from './user-workflow.ts'
+import { NAVIGATE_EVENT, type NavigateDetail } from './soft-navigate.ts'
 import type { BrowserBehavior, BrowserNavigation } from '@ketvietlab/ketjs'
-import { attachDesignSystemInteractions, configureMermaidLoader } from '@ketvietlab/design-system'
-import type { SearchFilterNavigateDetail } from '@ketvietlab/design-system'
+import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design'
+import type { SearchFilterNavigateDetail } from 'faifo-design'
 
 const themeStorageKey = 'ket.backend.theme'
 const dismissibleDropdown = [
@@ -14,11 +18,6 @@ const dismissibleDropdown = [
   '[data-ui="record-more"]',
 ].join(', ')
 
-type KetBrowserGlobals = typeof globalThis & {
-  confirm: (message?: string) => boolean
-}
-
-const browserGlobals = globalThis as KetBrowserGlobals
 const eventElement = (event: Event): Element | null => (event.target instanceof Element ? event.target : null)
 
 type ThemePreference = 'light' | 'dark'
@@ -99,11 +98,11 @@ const installThemeToggle = (signal: AbortSignal): void => {
 const updateSelection = (table: Element): void => {
   const rows = [
     ...table.querySelectorAll<HTMLInputElement>(
-      ':is([data-ui="row-select"], [data-ui="kt-row-select"]):not(:disabled)',
+      ':is([data-ui="row-select"], [data-ui="ft-row-select"]):not(:disabled)',
     ),
   ]
   const checked = rows.filter((input) => input.checked).length
-  const all = table.querySelector<HTMLInputElement>('[data-ui="select-all"], [data-ui="kt-select-all"]')
+  const all = table.querySelector<HTMLInputElement>('[data-ui="select-all"], [data-ui="ft-select-all"]')
   if (all) {
     all.checked = rows.length > 0 && checked === rows.length
     all.indeterminate = checked > 0 && checked < rows.length
@@ -118,17 +117,17 @@ const installTableSelection = (signal: AbortSignal, navigation: BrowserNavigatio
       if (!(target instanceof HTMLInputElement)) return
       if (
         !target.matches(
-          '[data-ui="select-all"], [data-ui="row-select"], [data-ui="ket-table"][data-server="true"] input',
+          '[data-ui="select-all"], [data-ui="row-select"], [data-ui="faifo-table"][data-server="true"] input',
         )
       )
         return
       const table = target.closest(
-        '[data-ui="table"], [data-ui="ket-table"][data-server="true"] [data-ui="kt-grid"]',
+        '[data-ui="table"], [data-ui="faifo-table"][data-server="true"] [data-ui="ft-grid"]',
       )
       if (!table) return
-      if (target.matches('[data-ui="select-all"], [data-ui="kt-select-all"]'))
+      if (target.matches('[data-ui="select-all"], [data-ui="ft-select-all"]'))
         for (const input of table.querySelectorAll<HTMLInputElement>(
-          ':is([data-ui="row-select"], [data-ui="kt-row-select"]):not(:disabled)',
+          ':is([data-ui="row-select"], [data-ui="ft-row-select"]):not(:disabled)',
         ))
           input.checked = target.checked
       updateSelection(table)
@@ -151,12 +150,12 @@ const installTableSelection = (signal: AbortSignal, navigation: BrowserNavigatio
       const target = eventElement(event)
       if (
         target?.closest(
-          'a, button, input, select, textarea, label, summary, details, [data-ui="select-cell"], [data-ui="kt-select-cell"]',
+          'a, button, input, select, textarea, label, summary, details, [data-ui="select-cell"], [data-ui="ft-select-cell"]',
         )
       )
         return
       const row = target?.closest<HTMLElement>(
-        '[data-ui="row"][data-row-href], [data-ui="kt-row"][data-row-href]',
+        '[data-ui="row"][data-row-href], [data-ui="ft-row"][data-row-href]',
       )
       const href = row?.getAttribute('data-row-href')
       if (!href) return
@@ -170,7 +169,7 @@ const installTableSelection = (signal: AbortSignal, navigation: BrowserNavigatio
     (event) => {
       if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return
       const target = eventElement(event)
-      const row = target?.matches(':is([data-ui="row"], [data-ui="kt-row"])[data-row-href][tabindex="0"]')
+      const row = target?.matches(':is([data-ui="row"], [data-ui="ft-row"])[data-row-href][tabindex="0"]')
         ? target
         : null
       const href = row?.getAttribute('data-row-href')
@@ -337,6 +336,7 @@ export const eventStartedInNestedModal = (event: KeyboardEvent, routeModal: HTML
  * to compare and is never dirty, so the guard costs those screens nothing.
  */
 const modalHasDraft = (modal: HTMLElement): boolean => {
+  if (modal.querySelector('form[data-initial-draft="true"]')) return true
   for (const field of modal.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')) {
     if (field.disabled) continue
     if (field.type === 'checkbox' || field.type === 'radio') {
@@ -361,12 +361,20 @@ const modalHasDraft = (modal: HTMLElement): boolean => {
  * typed; it is not a lock, and nothing here should be read as one. The wording
  * comes from the server because this file cannot translate.
  */
-const mayLeaveModal = (modal: HTMLElement): boolean => {
+const mayLeaveModal = async (modal: HTMLElement, signal: AbortSignal): Promise<boolean> => {
   if (!modalHasDraft(modal)) return true
   const message = modal.getAttribute('data-unsaved-prompt')
   // No prompt declared means the screen did not ask to be guarded.
   if (!message) return true
-  return browserGlobals.confirm(message)
+  const locationBefore = location.href
+  const accepted = await confirmNativeDraft(document, message, signal)
+  return (
+    accepted &&
+    !signal.aborted &&
+    modal.isConnected &&
+    activeRouteModal() === modal &&
+    location.href === locationBefore
+  )
 }
 
 /** Progressive keyboard behavior for URL-owned create/edit workspaces. */
@@ -481,24 +489,27 @@ const installRouteModal = (signal: AbortSignal, navigation: BrowserNavigation): 
               target.matches('a[data-ui="action"][href]')),
         )
       if (!leaving || !modal.contains(leaving as HTMLElement)) return
-      if (!mayLeaveModal(modal)) {
-        event.preventDefault()
-        event.stopPropagation()
-      } else {
-        const close = modal.querySelector<HTMLAnchorElement>('[data-ui="modal-close"]')
-        if (leaving instanceof HTMLAnchorElement && close && leaving.href === close.href) {
-          event.preventDefault()
-          event.stopPropagation()
-          closeRouteModal(close.href, navigation)
+      event.preventDefault()
+      event.stopPropagation()
+      void mayLeaveModal(modal, signal).then((accepted) => {
+        if (accepted) {
+          const close = modal.querySelector<HTMLAnchorElement>('[data-ui="modal-close"]')
+          if (leaving instanceof HTMLAnchorElement && close && leaving.href === close.href) {
+            event.preventDefault()
+            event.stopPropagation()
+            closeRouteModal(close.href, navigation)
+          } else if (leaving instanceof HTMLAnchorElement) {
+            navigateTo(leaving.href, navigation)
+          }
         }
-      }
+      })
     },
     { capture: true, signal },
   )
 
   document.addEventListener(
     'click',
-    (event) => {
+    async (event) => {
       if (event.defaultPrevented) return
       const container = document.querySelector<HTMLElement>('[data-save-before-navigation]')
       const form =
@@ -507,7 +518,14 @@ const installRouteModal = (signal: AbortSignal, navigation: BrowserNavigation): 
       if (!container || !form || !anchor || activeRouteModal() || !modalHasDraft(container)) return
       event.preventDefault()
       event.stopPropagation()
-      if (!browserGlobals.confirm(container.dataset.saveBeforeNavigation)) return
+      const from = location.href
+      if (
+        !(await confirmNativeDraft(document, container.dataset.saveBeforeNavigation ?? '', signal, 'save')) ||
+        signal.aborted ||
+        !form.isConnected ||
+        location.href !== from
+      )
+        return
       let destination = form.querySelector<HTMLInputElement>('input[name="returnTo"]')
       if (!destination) {
         destination = document.createElement('input')
@@ -534,8 +552,9 @@ const installRouteModal = (signal: AbortSignal, navigation: BrowserNavigation): 
         const close = modal.querySelector<HTMLAnchorElement>('[data-ui="modal-close"]')
         if (!close) return
         event.preventDefault()
-        if (!mayLeaveModal(modal)) return
-        closeRouteModal(close.getAttribute('href') ?? close.href, navigation)
+        void mayLeaveModal(modal, signal).then((accepted) => {
+          if (accepted) closeRouteModal(close.getAttribute('href') ?? close.href, navigation)
+        })
         return
       }
       if (event.key !== 'Tab') return
@@ -573,7 +592,7 @@ export const installRecordRefresh = (
   navigation: Pick<BrowserNavigation, 'navigate'>,
 ): void => {
   document.addEventListener(
-    'ket:records-changed',
+    'faifo:records-changed',
     (event) => {
       if (event.defaultPrevented) return
       if (!document.querySelector('[data-ket-slot="backend.content"]')) return
@@ -593,7 +612,7 @@ export const installRecordRefresh = (
 
 export const backendShell: BrowserBehavior = ({ navigation, lifetime }) => {
   document.addEventListener(
-    'ket:search-filter-navigate',
+    'faifo:search-filter-navigate',
     (event) => {
       const { id, href, signal, respondWith } = (event as CustomEvent<SearchFilterNavigateDetail>).detail
       respondWith(
@@ -610,7 +629,20 @@ export const backendShell: BrowserBehavior = ({ navigation, lifetime }) => {
     },
     { signal: lifetime },
   )
+  document.addEventListener(
+    NAVIGATE_EVENT,
+    (event) => {
+      if (event.defaultPrevented) return
+      const { href } = (event as CustomEvent<NavigateDetail>).detail
+      event.preventDefault()
+      // One fallback: the shell reports a failed navigation as an error and the browser then
+      // loads the address itself.
+      void navigation.navigate(href, { fallback: 'error' }).catch(() => location.assign(href))
+    },
+    { signal: lifetime },
+  )
   installRecordRefresh(lifetime, navigation)
+  installFormInPlace(lifetime, navigation)
   // Screen help draws its ```mermaid fences with the copy bundled beside this client
   // (tools/build-backend-mermaid.mjs); the address is a variable so the bundler leaves it alone.
   const mermaid = new URL('./mermaid/mermaid.mjs', import.meta.url).href
@@ -623,7 +655,8 @@ export const backendShell: BrowserBehavior = ({ navigation, lifetime }) => {
   installDropdownDismiss(lifetime)
   installGlobalFilter(lifetime)
   const cleanupRouteModal = installRouteModal(lifetime, navigation)
-  const cleanupNativeDraft = installNativeFormGuard(document, lifetime)
+  const cleanupNativeDraft = installNativeFormGuard(document, lifetime, { navigation })
+  const cleanupNativeImages = installNativeImageFields(document, lifetime)
   const cleanupLiveRegion = installLiveRegion(lifetime, navigation)
   return () => {
     cleanupDesignSystem()
@@ -631,6 +664,7 @@ export const backendShell: BrowserBehavior = ({ navigation, lifetime }) => {
     cleanupLiveRegion?.()
     cleanupRouteModal()
     cleanupNativeDraft()
+    cleanupNativeImages()
     cleanupUserWorkflow()
   }
 }

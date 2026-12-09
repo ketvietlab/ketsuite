@@ -3,24 +3,7 @@
    warm neutrals, one decisive primary action, explicit state and 44px compact
    touch targets. They intentionally add no palette, radius or shadow. */
 
-@layer ket.app {
-  [data-ui="stack"] {
-    display: grid;
-    min-inline-size: 0;
-    gap: var(--admin-gap);
-  }
-  /* The kit's own stacks fit their column. A design-system Stack keeps its auto column, so one in a
-     table cell stays as wide as its text instead of running into the next cell. */
-  [data-ui="stack"]:not([data-pattern="stack"]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  [data-ui="stack"][data-gap="compact"] {
-    gap: var(--admin-gap-xs);
-  }
-  [data-ui="stack"][data-gap="loose"] {
-    gap: var(--admin-gap-md);
-  }
-
+@layer faifo.app {
   /* Equal columns that become one when there is not room for two.
 
      `auto-fit` with a `min(100%, …)` floor asks the question about the space
@@ -44,7 +27,11 @@
   }
   /* Equal height as well as equal width: two panels read as a pair, and one
      ending halfway up the other reads as the shorter one having run out rather
-     than as it simply having less in it. */
+     than as it simply having less in it.
+
+     Kept in the hook ratchet's baseline: `section`, `section-body` and `surface` here are
+     still the kit's own markup (`ui/surfaces.tsx`), which forms.css and content.css style
+     too. They leave together when those helpers become the public Section and Surface. */
   [data-ui="columns"] > [data-ui="section"] {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -52,28 +39,6 @@
   [data-ui="columns"] > [data-ui="section"] > [data-ui="section-body"],
   [data-ui="columns"] > [data-ui="section"] [data-ui="section-body"] > [data-ui="surface"] {
     block-size: 100%;
-  }
-
-  [data-ui="inline"] {
-    display: inline-flex;
-    min-inline-size: 0;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--admin-gap-xs);
-  }
-
-  /* `between` spreads a row across its container, which an inline box sized to its
-     content cannot do. */
-  [data-ui="inline"][data-align="between"] {
-    display: flex;
-  }
-
-  [data-ui="code"] {
-    color: var(--admin-ink);
-    font-family: var(--admin-font-mono);
-    font-size: var(--admin-size-sm);
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
   }
 
   /* Action hierarchy. Primary is brand-600, not brand-500: normal-size white
@@ -157,19 +122,6 @@
     inline-size: 0.875rem;
     block-size: 0.875rem;
     place-items: center;
-  }
-  [data-ui="action-spinner"] {
-    inline-size: 1rem;
-    block-size: 1rem;
-    border: 2px solid currentColor;
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: ket-action-spin 700ms linear infinite;
-  }
-  @keyframes ket-action-spin {
-    to {
-      transform: rotate(1turn);
-    }
   }
 
   /* Operational schedule: a real grid rather than a decorative calendar. The
@@ -311,20 +263,6 @@
   [data-ui="schedule-event-detail"] {
     font-size: 0.75rem;
     opacity: 0.82;
-  }
-
-  [data-ui="count-badge"] {
-    display: inline-grid;
-    min-inline-size: 1.25rem;
-    min-block-size: 1.25rem;
-    place-items: center;
-    padding-inline: 0.3125rem;
-    border-radius: 9999px;
-    background: var(--admin-accent-soft);
-    color: var(--admin-accent-text);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
   }
 }
 

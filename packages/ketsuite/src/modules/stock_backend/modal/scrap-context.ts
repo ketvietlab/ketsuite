@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { json, text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { formatMoney } from '../../../ui/money-format.ts'
 import { defaultWarehouseId } from '../../stock/default-warehouse.ts'
 
@@ -96,7 +96,12 @@ export const scrapContext =
           source: transferHref(record.pickingId),
           operation: transferHref(record.operationId),
           undo: transferHref(record.undoId),
-          replenishment: transferHref(record.replenishmentPickingId),
+          replenishment: record.replenishmentPickingId
+            ? transferHref(record.replenishmentPickingId)
+            : // The request lives in Purchase: linked only for a reader who may open it.
+              record.replenishmentOrderId && (await ctx.allows('purchase.getOrder', url, req))
+              ? `/admin/purchase/rfqs/${encodeURIComponent(String(record.replenishmentOrderId))}?${query}`
+              : null,
         },
         value:
           valuation?.total != null
@@ -118,7 +123,7 @@ export const scrapContext =
               key.startsWith('backend.validation.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

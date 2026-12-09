@@ -1,21 +1,14 @@
-import {
-  ActionGroup,
-  Badge,
-  Button,
-  DescriptionList,
-  LinkButton,
-  Stack,
-  Surface,
-  Text,
-} from '@ketvietlab/design-system'
+import { ActionGroup, Badge, Button, DescriptionList, Stack, Surface, Text } from 'faifo-design'
 import {
   createRecordPage,
   RecordDialogTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordIsland,
-} from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
+} from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
 import { CLEANING_CHECKS } from '../cleaning-checklist.ts'
+import { RecordNavigationLink } from '../../../ui/client/record-form.tsx'
+import type { HospitalityQueueNeighbor } from '../functions/queue-neighbor.ts'
 type Row = Record<string, unknown>
 export type CleaningTaskPageData = {
   record: Row
@@ -25,8 +18,9 @@ export type CleaningTaskPageData = {
   dueLocal: string
   backHref: string
   can: Record<string, boolean>
+  queue?: HospitalityQueueNeighbor | null
 }
-type Context = RecordModalContext<CleaningTaskPageData>
+type Context = RecordContext<CleaningTaskPageData>
 const tr = (c: Context, key: string) => c.t(`hospitality_core.${key}`)
 const label = (c: Context, key: string) => tr(c, `taskPage.${key}`)
 const row = (value: unknown) => (value ?? {}) as Row
@@ -50,6 +44,11 @@ const input = (c: Context, action: string) => ({
   id: c.id,
   expectedVersion: Number(c.data.record.version ?? 0),
   requestKey: `${c.data.commandKey}:${action}`,
+})
+const completeInput = (f: FormData, c: Context) => ({
+  ...input(c, 'complete'),
+  checklist: CLEANING_CHECKS.filter((key) => f.get(`check-${key}`) === 'yes'),
+  completionNotes: String(f.get('completionNotes') ?? ''),
 })
 const staff = (c: Context) =>
   recordIsland('backend.relation-select', {
@@ -175,7 +174,7 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
           <Surface
             title={label(c, 'checklist')}
             body={
-              <RecordModalForm
+              <RecordFieldForm
                 kind={c.kind}
                 id="cleaning-task-work"
                 fields={[
@@ -219,7 +218,7 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
     pageActions: (c) => (
       <ActionGroup
         actions={[
-          <LinkButton label={label(c, 'back')} href={c.data.backHref} />,
+          <RecordNavigationLink label={label(c, 'back')} href={c.data.backHref} />,
           ...(['start', 'complete'] as const).map((action) =>
             eligible(c, action) ? (
               <Button
@@ -233,6 +232,18 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
               />
             ) : null,
           ),
+          eligible(c, 'complete') && c.data.queue ? (
+            <Button
+              form="cleaning-task-work"
+              type="submit"
+              name="__command"
+              value="completeNext"
+              label={label(c, 'completeNext')}
+              disabled={c.busy}
+            />
+          ) : !eligible(c, 'complete') && c.data.queue?.nextHref ? (
+            <RecordNavigationLink label={label(c, 'openNext')} href={c.data.queue.nextHref} />
+          ) : null,
           eligible(c, 'assign') ? (
             <RecordDialogTrigger dialog="assign">
               <Button label={label(c, 'assign')} variant="secondary" disabled={c.busy} />
@@ -264,12 +275,13 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
       },
       complete: {
         fn: 'hospitality_core.completeCleaningTask',
-        input: (f, c) => ({
-          ...input(c, 'complete'),
-          checklist: CLEANING_CHECKS.filter((key) => f.get(`check-${key}`) === 'yes'),
-          completionNotes: String(f.get('completionNotes') ?? ''),
-        }),
+        input: completeInput,
         after: 'reload',
+      },
+      completeNext: {
+        fn: 'hospitality_core.completeCleaningTask',
+        input: completeInput,
+        navigate: (_value, c) => c.data.queue?.nextHref ?? c.data.queue?.listHref ?? c.data.backHref,
       },
       cancel: {
         fn: 'hospitality_core.cancelCleaningTask',
@@ -296,7 +308,7 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
         title: (c) => label(c, 'decline'),
         size: 'small',
         view: (c) => (
-          <RecordModalForm
+          <RecordFieldForm
             kind={c.kind}
             id="task-decline-form"
             fields={[
@@ -330,7 +342,7 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
         size: 'small',
         view: (c) =>
           eligible(c, 'assign') ? (
-            <RecordModalForm
+            <RecordFieldForm
               kind={c.kind}
               id="task-assignment-form"
               fields={[
@@ -391,7 +403,7 @@ export const cleaningTaskPage = createRecordPage<CleaningTaskPageData>(
       },
       cancel: {
         title: (c) => label(c, 'cancel'),
-        view: (c) => <RecordModalForm kind={c.kind} id="task-cancel-form" fields={[]} />,
+        view: (c) => <RecordFieldForm kind={c.kind} id="task-cancel-form" fields={[]} />,
         confirmation: {
           message: (c) => label(c, 'cancelHint'),
           label: (c) => label(c, 'cancel'),

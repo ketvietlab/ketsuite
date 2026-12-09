@@ -12,36 +12,36 @@ const run = () =>
 const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
-  ['row limit', 'product/packaging-grid.js', 'rows.size > 20', 'rows.size > 200'],
-  ['scope overlap', 'product/packaging-grid.js', 'if (overlaps(row, other))', 'if (false)'],
+  ['row limit', 'product/packaging/grid.js', 'rows.size > 20', 'rows.size > 200'],
+  ['scope overlap', 'product/packaging/grid.js', 'if (overlaps(row, other))', 'if (false)'],
   [
     'shared barcode',
-    'product/packaging-grid.js',
+    'product/packaging/grid.js',
     "if (row.barcode && row.productId === '*' && !held.singleProductId)",
     'if (false)',
   ],
   [
     'internal permission',
-    'product/packaging-grid.js',
+    'product/packaging/grid.js',
     "if (!(await holdsFunction(ctx, 'product.savePackagingGrid')))",
     'if (false)',
   ],
   [
     'stale revision',
-    'product/packaging-grid.js',
+    'product/packaging/grid.js',
     "if (args.expectedRevisionId !== (template.revisionId ?? 'initial'))",
     'if (false)',
   ],
-  ['one-save integration', 'product/save-record.js', "if (Object.hasOwn(args, 'packagings'))", 'if (false)'],
+  ['one-save integration', 'product/record/save.js', "if (Object.hasOwn(args, 'packagings'))", 'if (false)'],
   [
     'legacy writer revision',
-    'product/functions/packaging.js',
+    'product/packaging/functions.js',
     "await claimProductCodeRevision(ctx, template);\n        await ctx.db.insertIfAbsent('product.TemplateUom',",
     "await ctx.db.insertIfAbsent('product.TemplateUom',",
   ],
   [
     'barcode batch clear',
-    'product/packaging-grid.js',
+    'product/packaging/grid.js',
     'for (const link of changing)',
     'for (const link of [])',
   ],

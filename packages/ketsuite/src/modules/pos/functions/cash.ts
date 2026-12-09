@@ -1,9 +1,18 @@
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../../account/money.ts'
+import {
+  collectionCommand,
+  postCollectionEntry,
+  reverseCollectionEntry,
+  refuseCollection,
+} from '../../sale/collection/ledger.ts'
+import { fundOf } from '../../sale/collection/collections.ts'
+import { COLLECTION_EFFECTS } from '../../sale/collection/collections-functions.ts'
+import { branchFundBalance } from '../../sale/collection/funds.ts'
 import { appendAudit, claimSessionRevision, currencyOf, invalid, n, now } from './helpers.ts'
 
-export async function recordCashMovementHandler(ctx: Ctx, args: Row) {
+async function recordCashMovement(ctx: Ctx, args: Row) {
   if (!['in', 'out'].includes(String(args.direction)))
     return invalid('direction', 'cash movement direction must be in or out')
   if (!String(args.reason).trim()) return invalid('reason', 'cash movement requires a reason')
@@ -53,7 +62,7 @@ export async function recordCashMovementHandler(ctx: Ctx, args: Row) {
   return { ok: true, id: args.id, revision: claim.revision }
 }
 
-export async function reverseCashMovementHandler(ctx: Ctx, args: Row) {
+async function reverseCashMovement(ctx: Ctx, args: Row) {
   if (!String(args.reason).trim()) return invalid('reason', 'cash movement reversal requires a reason')
   const session = (await ctx.db.select('pos.Session', { id: args.sessionId }))[0]
   if (session?.state !== 'opened') return invalid('state', 'cash movement reversal requires an open shift')
@@ -97,6 +106,78 @@ export async function reverseCashMovementHandler(ctx: Ctx, args: Row) {
   return { ok: true, id: args.id, revision: claim.revision }
 }
 
+async function movementFund(ctx: Ctx, sessionId: unknown) {
+  const session = (await ctx.db.select('pos.Session', { id: sessionId }))[0]
+  const config = session ? (await ctx.db.select('pos.Config', { id: session.configId }))[0] : null
+  return config?.branchFundId ? fundOf(ctx, config.branchFundId) : null
+}
+export async function recordCashMovementHandler(ctx: Ctx, args: Row) {
+  const fund = await movementFund(ctx, args.sessionId)
+  if (!fund) return recordCashMovement(ctx, args)
+  return collectionCommand(ctx, async (tx) => {
+    const prior = (await tx.db.select('pos.CashMovement', { id: args.id }))[0]
+    if (prior && prior.counterpartAccountId !== args.counterpartAccountId) refuseCollection('id', 'reused')
+    if (!args.counterpartAccountId || args.counterpartAccountId === fund.cashAccountId)
+      refuseCollection('counterpartAccountId', 'configuration')
+    const scale = scaleOf(await currencyOf(tx)),
+      amount = moneyMinor(args.amount, scale)
+    const journal = (await tx.db.select('account.Journal', { id: fund.journalId }))[0]!
+    if (args.counterpartAccountId === journal.defaultAccountId)
+      refuseCollection('counterpartAccountId', 'configuration')
+    if (
+      !prior &&
+      args.direction === 'out' &&
+      amount > moneyMinor((await branchFundBalance(tx, fund)).balance, scale)
+    )
+      refuseCollection('amount', 'exceeds')
+    const result = await recordCashMovement(tx, { ...args, actorId: tx.actor ?? args.actorId })
+    if (result.ok !== true || prior) return result
+    const moveId = `pos-cash:${String(args.id)}`
+    await postCollectionEntry(
+      tx,
+      {
+        id: moveId,
+        journalId: fund.journalId,
+        date: now().slice(0, 10),
+        ref: String(args.reason),
+        sourceModule: 'pos',
+      },
+      [
+        {
+          amount,
+          debit: args.direction === 'in' ? journal.defaultAccountId : args.counterpartAccountId,
+          credit: args.direction === 'in' ? args.counterpartAccountId : journal.defaultAccountId,
+        },
+      ],
+    )
+    await tx.db.update(
+      'pos.CashMovement',
+      { id: args.id },
+      { accountMoveId: moveId, counterpartAccountId: args.counterpartAccountId },
+    )
+    return result
+  })
+}
+export async function reverseCashMovementHandler(ctx: Ctx, args: Row) {
+  const fund = await movementFund(ctx, args.sessionId)
+  if (!fund) return reverseCashMovement(ctx, args)
+  return collectionCommand(ctx, async (tx) => {
+    const prior = (await tx.db.select('pos.CashMovement', { id: args.id }))[0]
+    const original = (await tx.db.select('pos.CashMovement', { id: args.movementId }))[0]
+    const result = await reverseCashMovement(tx, { ...args, actorId: tx.actor ?? args.actorId })
+    if (result.ok !== true || prior) return result
+    if (!original?.accountMoveId) refuseCollection('movementId', 'missing')
+    const moveId = `pos-cash-reverse:${String(args.id)}`
+    await reverseCollectionEntry(tx, original!.accountMoveId, moveId, now().slice(0, 10), String(args.reason))
+    await tx.db.update(
+      'pos.CashMovement',
+      { id: args.id },
+      { accountMoveId: moveId, counterpartAccountId: original!.counterpartAccountId },
+    )
+    return result
+  })
+}
+
 export const cashFunctions: Record<string, FnSpec> = {
   recordCashMovement: defineFn({
     input: {
@@ -104,6 +185,7 @@ export const cashFunctions: Record<string, FnSpec> = {
       sessionId: 'id',
       direction: 'text',
       amount: 'decimal',
+      counterpartAccountId: 'id?',
       reason: 'text',
       note: 'text?',
       actorId: 'text',
@@ -112,6 +194,8 @@ export const cashFunctions: Record<string, FnSpec> = {
     },
     output: { ok: 'bool', id: 'id?', revision: 'int?', errors: 'json?' },
     effects: [
+      ...COLLECTION_EFFECTS,
+      'read:pos.Config',
       'read:pos.Session',
       'write:pos.Session',
       'read:pos.CashMovement',
@@ -136,6 +220,8 @@ export const cashFunctions: Record<string, FnSpec> = {
     },
     output: { ok: 'bool', id: 'id?', revision: 'int?', errors: 'json?' },
     effects: [
+      ...COLLECTION_EFFECTS,
+      'read:pos.Config',
       'read:pos.Session',
       'write:pos.Session',
       'read:pos.CashMovement',

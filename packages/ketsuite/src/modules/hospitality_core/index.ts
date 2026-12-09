@@ -4,7 +4,9 @@ import { folioServiceChargeFunctions } from './functions/folio-service-charge.ts
 import { folioWorkspaceFunctions } from './functions/folio-workspace.ts'
 import { inHouseGuestFunctions } from './functions/add-in-house-guest.ts'
 import { roomBoardFunctions } from './functions/room-board.ts'
+import { roomGuestContextFunctions } from './functions/room-guest-context.ts'
 import { roomPlanFunctions } from './functions/room-plan.ts'
+import { reservationAmendmentFunctions } from './functions/reservation-amendment.ts'
 import { reservationBookFunctions } from './functions/reservation-book.ts'
 import { stayBookFunctions } from './functions/stay-book.ts'
 import { folioBookFunctions } from './functions/folio-book.ts'
@@ -49,6 +51,10 @@ import {
 } from './functions/operational-commands.ts'
 import { noticeRecordFunctions } from './functions/notice-record.ts'
 import { serviceRecordFunctions } from './functions/service-record.ts'
+import {
+  inventoryReconciliationFunctions,
+  inventoryReconciliationJobs,
+} from './functions/inventory-reconciliation-jobs.ts'
 import { cleaningTaskFunctions } from './functions/save-cleaning-task.ts'
 
 export default defineModule({
@@ -69,8 +75,10 @@ export default defineModule({
         ...functions,
         ...frontDeskFunctions,
         ...roomBoardFunctions,
+        ...roomGuestContextFunctions,
         ...roomPlanFunctions,
         ...reservationBookFunctions,
+        ...reservationAmendmentFunctions,
         ...stayBookFunctions,
         ...folioBookFunctions,
         ...reservationWorkspaceFunctions,
@@ -84,6 +92,7 @@ export default defineModule({
         ...catalog,
         ...inventory,
         ...inventoryWorkbenchFunctions,
+        ...inventoryReconciliationFunctions,
         ...onlineBooking,
         ...operations,
         ...chargeAdjustmentFunctions,
@@ -107,7 +116,7 @@ export default defineModule({
       }),
     ),
   ),
-  jobs: { ...nightAuditJobs, ...arrivalHoldJobs, ...stayNoticeJobs },
+  jobs: { ...nightAuditJobs, ...arrivalHoldJobs, ...stayNoticeJobs, ...inventoryReconciliationJobs },
   routes,
   menus,
   messages,
@@ -115,6 +124,21 @@ export default defineModule({
   styles: ['room-plan.css'],
   islands,
   joints: {
+    ...Object.fromEntries(
+      ['room', 'roomType'].map((kind) => [
+        `${kind}.page`,
+        {
+          props: {
+            id: 'text',
+            title: 'text',
+            loading: 'text',
+            back: 'text',
+            width: 'text?',
+            envelope: 'json?',
+          },
+        },
+      ]),
+    ),
     'deskBooking.page': {
       props: { id: 'text', title: 'text', loading: 'text', back: 'text', width: 'text?', envelope: 'json?' },
     },
@@ -153,6 +177,12 @@ export default defineModule({
     },
   },
   fills: {
+    ...Object.fromEntries(
+      ['room', 'roomType'].map((kind) => [
+        `hospitality_core:${kind}.page`,
+        `{% island "hospitality.${kind}-page" %}`,
+      ]),
+    ),
     'hospitality_core:deskBooking.page': '{% island "hospitality.desk-booking-page" %}',
     'hospitality_core:folio.page': '{% island "hospitality.folio-page" %}',
     'hospitality_core:cleaningTask.page': '{% island "hospitality.cleaning-task-page" %}',

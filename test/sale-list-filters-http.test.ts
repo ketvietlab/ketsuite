@@ -145,23 +145,31 @@ test('D19 the sales order list narrows by salesperson, team, customer, product a
 
 test('D19 both lists read their filters from the address and name the choices in the bar', async (t) => {
   const r = await sold(t)
-  const page = async (path: string, listState: ListState) => {
-    const response = await r.app.client.get(encodeListState(listState, `${path}?lang=vi`))
+  // The list is its islands' read: the address in, one page of rows out.
+  const read = async (path: string, listState: ListState) => {
+    const response = await r.app.client.request(`${path}/read?lang=vi`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ href: encodeListState(listState, `${path}?lang=vi`) }),
+    })
     assert.equal(response.status, 200, path)
-    return response.text()
+    return ((await response.json()) as { value: { rows: Array<{ id: string }> } }).value
   }
-  const orders = await page('/admin/sales/orders', state([rule('teamId', 'isNotSet')]))
-  assert.match(orders, /href="\/admin\/sales\/orders\/huy-order/)
-  assert.doesNotMatch(orders, /href="\/admin\/sales\/orders\/linh-order/)
-  // The bar names the salespeople and teams it offers, archived teams marked.
-  assert.match(orders, /Hoàng Gia Huy/)
-  assert.match(orders, /Đội cũ \(Đã lưu trữ\)/)
-  assert.match(orders, /Tên khách hàng/)
-  const quotations = await page('/admin/sales/quotations', state([rule('userId', 'equals', 'linh')]))
-  assert.match(quotations, /\/admin\/sales\/quotations\/linh-quote/)
-  assert.doesNotMatch(quotations, /\/admin\/sales\/quotations\/order[?"]/)
-  const others = await page('/admin/sales/quotations', state([rule('userId', 'equals', 'huy')]))
-  assert.doesNotMatch(others, /\/admin\/sales\/quotations\/linh-quote/)
+  const ids = async (path: string, listState: ListState) =>
+    (await read(path, listState)).rows.map((row) => row.id)
+  const orders = await ids('/admin/sales/orders', state([rule('teamId', 'isNotSet')]))
+  assert.ok(orders.includes('huy-order'))
+  assert.ok(!orders.includes('linh-order'))
+  // The page itself is the frame: the bar names the salespeople and teams it offers, archived teams marked.
+  const frame = await (await r.app.client.get('/admin/sales/orders?lang=vi')).text()
+  assert.match(frame, /Hoàng Gia Huy/)
+  assert.match(frame, /Đội cũ \(Đã lưu trữ\)/)
+  assert.match(frame, /Tên khách hàng/)
+  const quotations = await ids('/admin/sales/quotations', state([rule('userId', 'equals', 'linh')]))
+  assert.ok(quotations.includes('linh-quote'))
+  assert.ok(!quotations.includes('order'))
+  const others = await ids('/admin/sales/quotations', state([rule('userId', 'equals', 'huy')]))
+  assert.ok(!others.includes('linh-quote'))
   // The overview's queue opens the orders waiting for an invoice.
   const overview = await (await r.app.client.get('/admin/sales?lang=vi')).text()
   assert.match(overview, /preset=to%20invoice/)

@@ -12,7 +12,7 @@ import {
   renderToStaticString,
   trustedMarkup,
 } from '@ketvietlab/ketjs-view'
-import { attachDesignSystemInteractions, ToastRegion } from '@ketvietlab/design-system'
+import { attachDesignSystemInteractions, ToastRegion } from 'faifo-design'
 import { WorkspacePage, withPageRegions, emptyRegion, createWebsiteRegion } from './page-regions.tsx'
 import type { StudioRegionProps } from './page-regions.tsx'
 import { routes, websiteExtensions, ownerOf, INSTANCE_HOOKS } from './extensions.ts'
@@ -40,7 +40,7 @@ export type StudioProps = {
   path?: string
   query?: Record<string, string>
   basePath?: string
-  applications?: import('@ketvietlab/design-system').AppSwitcherProps
+  applications?: import('faifo-design').AppSwitcherProps
   bootstrap?: Boot
   frameFallback?: boolean
 }
@@ -540,7 +540,7 @@ export function createWebsiteStudio(props: StudioProps = {}, dependencies: Studi
       root.addEventListener('change', onChange, { signal: lifetime })
       root.addEventListener('submit', onSubmit, { signal: lifetime })
       // Theme belongs to the design-system root the host renders around the island.
-      const scope = root.closest<HTMLElement>('[data-kv-design-system]')
+      const scope = root.closest<HTMLElement>('[data-faifo-design]')
       const stopTheme = effect(() => {
         document.documentElement.dataset.theme = theme()
         if (scope) scope.dataset.theme = theme()

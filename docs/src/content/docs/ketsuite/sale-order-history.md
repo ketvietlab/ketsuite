@@ -5,7 +5,7 @@ description: Who changed a quotation or sales order, how and when, and where the
 
 `sale.OrderEvent` is an append-only, company-scoped record of one command that changed an order: `orderId`, `action`, `actorId` (the caller, null for the system), `relatedId` (the invoice, deposit receipt, source quotation or template the command touched), `reason`, `details` (for example the source quotation's or template's name) and `occurredAt`. The index `(companyId, orderId, occurredAt)` serves the order page.
 
-Events are written in two ways (`modules/sale/order-history.ts`):
+Events are written in two ways (`modules/sale/order/order-history.ts`):
 
 - `sale.confirmOrder`, `sale.cancelOrder` and `sale.createInvoice` call `recordOrderEvent` inside the transaction that changes the order. The invoice event is keyed by order and invoice, so it is written once.
 - Every other order command is wrapped by `withOrderHistory`, by function name (`ORDER_COMMANDS`). The wrapper takes a digest of the order, its lines, tags and deposits before and after the command, and records one event only if the digest changed. Refused commands, no-op repeats and calls answered from their idempotency key add nothing. Setting a deposit off against an invoice changes no order row, so it is recorded on success under a key of its payment and invoice.

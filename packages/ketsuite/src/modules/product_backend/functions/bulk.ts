@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
-import { bulkFields, bulkFieldLabels } from '../../product/bulk-edit.ts'
-import { importCatalogue, importCategoryPath } from '../../product/import-catalogue.ts'
-import type { BulkModalData } from '../bulk/shared.ts'
+import { BULK_CLEAR, bulkClearLabels, bulkFields, bulkFieldLabels } from '../../product/bulk/edit.ts'
+import { importCatalogue, importCategoryPath } from '../../product/import/catalogue.ts'
+import type { BulkModalData } from '../screens/list/bulk/types.ts'
 
 export async function bulkContextHandler(ctx: Ctx, args: Row) {
   const keys = ctx.actor ? await effectiveFunctionKeys(ctx, ctx.actor) : []
@@ -24,12 +24,17 @@ export async function bulkContextHandler(ctx: Ctx, args: Row) {
   if (selected.some((row) => !row)) return null
   const lang = args.locale === 'en' ? 'en' : 'vi'
   const general = can('product.saveTemplate')
+  // The tax for organisations is accounting's field, offered to whoever sets product tax.
+  const accounting = Boolean(ctx.manifest.modules.account) && can('account.setProductTax')
   const categories = general ? await importCatalogue(ctx, 'product.Category') : []
   const tags = general ? await importCatalogue(ctx, 'product.Tag') : []
   const taxes =
-    general && ctx.manifest.modules.account
+    (general || accounting) && ctx.manifest.modules.account
       ? await ctx.db.select('account.Tax', { companyId: ctx.scope.company })
       : []
+  const saleTaxes = taxes
+    .filter((row) => row.active !== false && ['sale', 'none'].includes(String(row.typeTaxUse)))
+    .map((row) => ({ value: String(row.id), label: String(row.name) }))
   const data: BulkModalData = {
     id: randomUUID(),
     lang,
@@ -42,7 +47,9 @@ export async function bulkContextHandler(ctx: Ctx, args: Row) {
       .filter((field) =>
         field === 'isStorable'
           ? can('stock.configureProduct')
-          : general && (field !== 'taxId' || Boolean(ctx.manifest.modules.account)),
+          : field === 'organisationTaxId'
+            ? accounting
+            : general && (field !== 'taxId' || Boolean(ctx.manifest.modules.account)),
       )
       .map((value) => ({ value, label: bulkFieldLabels[lang][value] })),
     choices: {
@@ -53,9 +60,9 @@ export async function bulkContextHandler(ctx: Ctx, args: Row) {
         .filter((row) => row.active !== false)
         .map((row) => ({ value: String(row.id), label: String(row.name) })),
       removeTag: tags.map((row) => ({ value: String(row.id), label: String(row.name) })),
-      taxId: taxes
-        .filter((row) => row.active !== false && ['sale', 'none'].includes(String(row.typeTaxUse)))
-        .map((row) => ({ value: String(row.id), label: String(row.name) })),
+      taxId: saleTaxes,
+      // Clearing is a choice of its own, so the picker never reads an empty value as a request.
+      organisationTaxId: [...saleTaxes, { value: BULK_CLEAR, label: bulkClearLabels[lang] }],
     },
   }
   const messages = Object.fromEntries(

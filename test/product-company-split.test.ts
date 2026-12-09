@@ -11,7 +11,7 @@ import {
 } from '../packages/ketsuite/src/company-migration.ts'
 import { commerce, createCommerceDeployment } from '../packages/ketsuite/src/deployment.ts'
 import { createCommerceTestDeployment } from './commerce-test-deployment.ts'
-import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company-catalogue.ts'
+import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company/catalogue.ts'
 
 const modules = commerce.modules.map((module) => {
   if (typeof module === 'string') throw new Error('Unresolved Commerce module')

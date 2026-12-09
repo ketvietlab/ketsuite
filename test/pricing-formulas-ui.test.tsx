@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { html, renderToString } from '@ketvietlab/ketjs-view'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
 import { rulesGrid, postedRules } from '../packages/ketsuite/src/modules/pricing_backend/record/grid.tsx'
 import {
   pricelistDefinition,
   type PricelistData,
 } from '../packages/ketsuite/src/modules/pricing_backend/record/view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const context = () =>
   ({
     id: 'retail',
@@ -35,11 +35,11 @@ const context = () =>
     t: (key: string) => key,
     draft: (_key: string, value: string) => value,
     fieldError: () => undefined,
-  }) as unknown as RecordModalContext<PricelistData>
+  }) as unknown as RecordContext<PricelistData>
 test('D30 native rule grid uses dependent bases, one save form and read-only grants', () => {
   const c = context(),
     config = rulesGrid(c),
-    options = ketGridOptions(config)
+    options = faifoGridOptions(config)
   const base = options.columns.find((column) => column.key === 'base')!
   assert.deepEqual(
     base.optionsFor!({ computePrice: 'percentage' }).map((option) => option.value),

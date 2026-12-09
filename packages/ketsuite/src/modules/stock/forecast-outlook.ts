@@ -4,7 +4,7 @@ import { civilDate } from '../company/civil-date.ts'
 import { lotAvailable } from './lot-policy.ts'
 import { companyToday } from './reservation-policy.ts'
 import { ours } from './scope.ts'
-import type { MakeReplenishment } from './replenishment-policy.ts'
+import type { MakeReplenishment, SupplierReplenishment } from './replenishment-policy.ts'
 
 /**
  * K40: the stock forecast of a product in a warehouse. What the warehouse holds that may leave
@@ -36,7 +36,7 @@ export type ForecastEvent = {
   pickingId: string
   pickingName: string
   /** Receipt, delivery, an internal transfer into or out of the warehouse, or a draft order to make it. */
-  kind: 'in' | 'out' | 'transferIn' | 'transferOut' | 'make'
+  kind: 'in' | 'out' | 'transferIn' | 'transferOut' | 'make' | 'purchase'
   /** A draft that is not a transfer opens its own page (P12). */
   href?: string
   /** The other end of the move: where the goods come from or go to. */
@@ -79,6 +79,7 @@ export async function forecastLines(
   ctx: Ctx,
   filter: { warehouseId?: string; productId?: string } = {},
   make?: MakeReplenishment,
+  supplier?: SupplierReplenishment,
 ): Promise<{ today: string; lines: ForecastLine[] }> {
   const { today, zone } = await companyToday(ctx)
   const now = Date.now()
@@ -166,6 +167,32 @@ export async function forecastLines(
         at(source, move.productId),
         event(-1, code === 'internal' ? 'transferOut' : 'out', move.locationDestId),
       )
+  }
+
+  // RFQs promise supply at their receipt destination, but have no stock move until confirmed.
+  for (const draft of (await supplier?.planned?.(
+    ctx,
+    filter.productId ? { productId: filter.productId } : {},
+  )) ?? []) {
+    const warehouseId = warehouseOf.get(draft.locationId)
+    if (!warehouseId) continue
+    const date = draft.date ? civilDate(draft.date, zone) : today
+    const key = at(warehouseId, draft.productId)
+    drafts.set(key, [
+      ...(drafts.get(key) ?? []),
+      {
+        moveId: `purchase:${draft.id}`,
+        pickingId: '',
+        pickingName: draft.name,
+        href: draft.href,
+        kind: 'purchase',
+        party: '',
+        date,
+        day: date < today ? today : date,
+        late: date < today,
+        quantity: draft.quantity,
+      },
+    ])
   }
 
   // P12: a draft manufacturing order is on order in the warehouse it will fill.

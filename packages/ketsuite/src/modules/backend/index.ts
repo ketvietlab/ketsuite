@@ -18,7 +18,7 @@ import { islands } from './islands.ts'
 import { menus } from './menus.ts'
 import { savedSearchFunctions, savedSearchModels } from './saved-searches.ts'
 
-const designSystemStyles = new URL(import.meta.resolve('@ketvietlab/design-system/styles.css'))
+const designSystemStyles = new URL(import.meta.resolve('faifo-design/styles.css'))
 
 export default defineModule({
   name: 'backend',
@@ -52,7 +52,7 @@ export default defineModule({
     'backend.shell': {
       client: 'client/backend-shell.mjs',
       export: 'backendShell',
-      when: '[data-kv-design-system] [data-ui="app-shell"]',
+      when: '[data-faifo-design] [data-ui="app-shell"]',
     },
   },
   fills: {
@@ -105,7 +105,7 @@ export type {
   RelationSelectConfig,
   RelationSelectLabels,
 } from './relation-select.ts'
-export { formRefusal, readForm, seeOther } from './forms.ts'
+export { formIssueMessages, formRefusal, formRefusalIssues, readForm, seeOther } from './forms.ts'
 export type { FormRefusal } from './forms.ts'
 
 /**
@@ -153,12 +153,12 @@ export {
 export type { ListSearchBinding, SearchPayload } from './search-filter-state.ts'
 export { tableGrid } from './ket-table.ts'
 export type {
-  KetTableCellFormat,
-  KetTableColumn,
-  KetTableConfig,
-  KetTableGroup,
-  KetTableManager,
-  KetTableSelection,
+  FaifoTableCellFormat,
+  FaifoTableColumn,
+  FaifoTableConfig,
+  FaifoTableGroup,
+  FaifoTableManager,
+  FaifoTableSelection,
 } from './ket-table.ts'
 /** The same bar over a collection a module already holds in memory. */
 export {
@@ -194,6 +194,7 @@ export {
   shell,
   formatDateTime,
   formatMoney,
+  formatNumber,
   Framed,
   ListScreen,
   RecordScreen,

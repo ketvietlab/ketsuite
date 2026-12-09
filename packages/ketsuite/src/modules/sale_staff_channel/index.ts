@@ -1,4 +1,5 @@
 import { defineModule } from '@ketvietlab/ketjs'
+import { catalogRoutes } from './catalog-routes.ts'
 import { channelRoutes } from './channel-routes.ts'
 import { orderRoutes } from './order-routes.ts'
 import { productRoutes } from './product-routes.ts'
@@ -6,13 +7,23 @@ import { productRoutes } from './product-routes.ts'
 export default defineModule({
   name: 'sale_staff_channel',
   version: '0.1.0',
-  depends: ['channel_api', 'sale', 'partner', 'product', 'stock', 'uom'],
+  depends: [
+    'channel_api',
+    'company',
+    'sale',
+    'partner',
+    'product',
+    'product_media',
+    'stock',
+    'storage',
+    'uom',
+  ],
   compatible: { channel_api: '^1' },
   title: 'Sales Staff Channel',
   summary:
-    'Versioned sales customer, product, draft, confirmation, and cancellation routes for staff clients.',
+    'Versioned sales customer, product, priced catalogue, draft, confirmation, and cancellation routes for staff clients.',
   category: 'Sales',
-  routes: { ...channelRoutes, ...productRoutes, ...orderRoutes },
+  routes: { ...channelRoutes, ...productRoutes, ...catalogRoutes, ...orderRoutes },
   messages: {
     vi: {
       'app.title': 'Kênh nhân viên bán hàng',
@@ -44,4 +55,4 @@ export default defineModule({
   },
 })
 
-export { channelRoutes, orderRoutes, productRoutes }
+export { catalogRoutes, channelRoutes, orderRoutes, productRoutes }

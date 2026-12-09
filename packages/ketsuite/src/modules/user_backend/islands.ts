@@ -1,5 +1,5 @@
 import type { IslandDefinition } from '@ketvietlab/ketjs-view'
-import { defineRecordModalIsland, defineRecordPageIsland } from '../../ui/record-modal.tsx'
+import { defineRecordModalIsland, defineRecordPageIsland } from '../../ui/record-islands.tsx'
 
 /**
  * The users collection opens its records in a client-side modal (KetSuite

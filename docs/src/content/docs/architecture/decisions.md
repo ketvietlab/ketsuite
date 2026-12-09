@@ -1462,7 +1462,7 @@ letter that comes first.
 the team built and uses daily — `vidoo_backend_theme`, 228px sidebar, no desktop
 application bar, systray at the foot. A framework that ships a *different* good admin
 gives the company two products to learn. So the sidebar here is that sidebar: the
-same widths, the same 13px/500 rows, the same `--kv-*` palette the tokens were
+same widths, the same 13px/500 rows, the same `--faifo-*` palette the tokens were
 already derived from, the same brand row, menu search, app list, section tree with a
 rule down its left and a dot on each leaf, and the same footer.
 

@@ -5,7 +5,7 @@
  * `--color-text-muted` — four names that exist nowhere in the repo, so both rules
  * resolved to nothing and the preview had no box at all.
  */
-@layer ket.app {
+@layer faifo.app {
   [data-address-form] [data-ui="address-preview"] {
     margin: 0;
     padding: var(--admin-gap-sm) var(--admin-gap);

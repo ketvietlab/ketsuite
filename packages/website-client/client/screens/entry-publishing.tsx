@@ -1,4 +1,4 @@
-import { DateTimePicker, Stack, Notice, ActionGroup } from '@ketvietlab/design-system'
+import { DateTimePicker, Stack, Notice, ActionGroup } from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import { localDateTime, zonedDateTime } from './format.ts'
 import type { Entry, StudioContext } from '../types.ts'

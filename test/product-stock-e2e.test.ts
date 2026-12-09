@@ -71,7 +71,7 @@ test('product catalogue: uses SearchFilter and preserves a four-field group pipe
   // The page is the frame and the list island in its loading state; rows come from the read.
   assert.match(html, /data-island="product\.template-list"/)
   assert.match(html, /data-ui="search-filter"/)
-  assert.doesNotMatch(html, /data-ui="kt-row" data-row="tpl"/)
+  assert.doesNotMatch(html, /data-ui="ft-row" data-row="tpl"/)
   assert.doesNotMatch(html, /data-ui="chrome-search"/)
   // With stock installed and readable, stock answers the list.
   assert.match(html, /stock_backend\.searchProductTemplates/)
@@ -245,7 +245,16 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
     ],
   )
 
+  // The template page adds a picture as its command does (screens/template/commands.ts `addImage`):
+  // the file is stored first, then attached to the product.
   const uploadForm = new FormData()
+  for (const [key, value] of Object.entries({
+    resModel: 'product.Template',
+    resId: 'tpl',
+    resField: 'media',
+    public: 'false',
+  }))
+    uploadForm.set(key, value)
   uploadForm.set(
     'file',
     new File(
@@ -259,14 +268,16 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
       { type: 'image/png' },
     ),
   )
-  const uploadedResponse = await e2e.client.post(
-    '/admin/product/templates/tpl/media?tab=media&lang=vi',
-    uploadForm,
-    {
-      redirect: 'manual',
-    },
-  )
-  assert.equal(uploadedResponse.status, 303, await uploadedResponse.clone().text())
+  const uploadedResponse = await e2e.client.post('/files', uploadForm)
+  assert.equal(uploadedResponse.status, 201, await uploadedResponse.clone().text())
+  const stored = (await uploadedResponse.json()) as { id: string; name: string }
+  await call('product_media.attachMedia', {
+    id: stored.id,
+    attachmentId: stored.id,
+    templateId: 'tpl',
+    alt: stored.name,
+    primary: true,
+  })
   const afterUpload = (await call<Row[]>('product_media.listMedia', { templateId: 'tpl' })).value
   const uploadedMedia = afterUpload.find((row) => (row.attachment as Row | undefined)?.kind === 'stored')
   assert.ok(uploadedMedia)
@@ -324,7 +335,7 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
   )
 
   // General and Variants are rendered client side by the product.template record
-  // (see product_backend/modal/product-modal-view.tsx), so creation, editing and
+  // (see product_backend/screens/template/page.tsx), so creation, editing and
   // stock config go through the domain functions directly instead of a
   // page form — the record's commands call the very same functions.
   const invalidStockConfig = await call<Row>('stock.configureProduct', {
@@ -360,32 +371,21 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
   })
   assert.equal(createdConfig.value.ok, true)
 
-  const favoriteFragment = await e2e.client.get('/admin/product/templates?lang=vi&modal=favorite', {
-    headers: { 'x-ket-navigation': 'fragment-v1' },
-  })
-  const fragmentHtml = await favoriteFragment.text()
-  assert.match(
-    fragmentHtml,
-    /<template data-ket-slot="backend.content">[\s\S]*?product-favorite-create-form[\s\S]*?<\/template>/,
-  )
-  const closedFragment = await e2e.client.get('/admin/product/templates?lang=vi', {
-    headers: { 'x-ket-navigation': 'fragment-v1' },
-  })
-  assert.doesNotMatch(await closedFragment.text(), /product-favorite-create-form/)
-
-  const favoritePage = await e2e.client.get(
+  // The old "save this search" address opens the saved-filter record modal over the list,
+  // and the list's server markup carries no favorite form.
+  const favoriteRedirect = await e2e.client.get(
     '/admin/product/templates/favorites/new?returnTo=%2Fadmin%2Fproduct%2Ftemplates%3Fq%3DAO&lang=vi',
-    { headers: { accept: 'text/html' } },
+    { headers: { accept: 'text/html' }, redirect: 'manual' },
   )
-  assert.equal(favoritePage.status, 200)
-  const favoriteHtml = await favoritePage.text()
-  assert.match(favoriteHtml, /data-ui="modal-layer" data-route-modal="true"/)
-  assert.match(favoriteHtml, /id="product-favorite-create-form"/)
-  assert.match(favoriteHtml, /name="returnTo"[^>]*value="\/admin\/product\/templates\?q=AO&amp;lang=vi"/)
-  assert.match(favoriteHtml, /Lưu tìm kiếm hiện tại/)
-  assert.match(favoriteHtml, /name="name"[^>]*required/)
-  assert.match(favoriteHtml, /name="default"[^>]*type="checkbox"|type="checkbox"[^>]*name="default"/)
-  assert.doesNotMatch(favoriteHtml, /data-island="mail\.chatter"/)
+  assert.equal(favoriteRedirect.status, 303)
+  assert.equal(
+    favoriteRedirect.headers.get('location'),
+    '/admin/product/templates?q=AO&lang=vi&record=product.savedFilter%3Anew',
+  )
+  const listPage = await e2e.client.get('/admin/product/templates?lang=vi&record=product.savedFilter%3Anew', {
+    headers: { accept: 'text/html' },
+  })
+  assert.doesNotMatch(await listPage.text(), /product-favorite-create-form/)
 
   // A template is its own page: the server renders the RecordPage in its loading
   // state around the client-rendered `product.template-page` island (Media is
@@ -450,35 +450,35 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
   })
   assert.equal(savedTemplate.value.ok, true, JSON.stringify(savedTemplate.value))
 
+  // A link to the earlier server-rendered Media tab opens the template page, whose General tab
+  // holds the pictures; the page's context carries all three.
   const mediaPage = await e2e.client.get('/admin/product/templates/tpl?tab=media&lang=vi', {
     headers: { accept: 'text/html' },
   })
   assert.equal(mediaPage.status, 200)
   const mediaHtml = await mediaPage.text()
-  assert.match(mediaHtml, /data-ui="media" data-state="ready"/)
-  assert.match(mediaHtml, /data-island="product\.media-upload"/)
-  assert.match(mediaHtml, /action="\/admin\/product\/templates\/tpl\/media\?tab=media&amp;lang=vi"/)
-  assert.ok((mediaHtml.match(/<img /g) ?? []).length >= 3)
+  assert.match(mediaHtml, /data-island="product\.template-page"/)
+  assert.match(mediaHtml, /&quot;tab&quot;:&quot;general&quot;/)
+  assert.doesNotMatch(mediaHtml, /data-ui="media"|product\.media-upload/)
+  const pictures = (
+    (await (await e2e.client.get('/admin/product/templates/tpl/context?lang=vi')).json()) as {
+      data: { images: unknown[] }
+    }
+  ).data.images
+  assert.equal(pictures.length, 3)
 
-  const variantPage = await e2e.client.get('/admin/product/templates/tpl/variants/p1?tab=general&lang=vi', {
+  const variantPath = '/admin/product/templates/tpl/variants/p1'
+  const variantPage = await e2e.client.get(`${variantPath}?tab=general&lang=vi`, {
     headers: { accept: 'text/html' },
   })
   assert.equal(variantPage.status, 200)
   const variantHtml = await variantPage.text()
-  assert.match(variantHtml, /data-ui="form-page"[^>]*data-scope="product-variant-form-page"/)
-  assert.match(variantHtml, /data-scope="product-variant"/)
-  assert.match(variantHtml, /id="product-variant-form"/)
-  assert.match(variantHtml, /data-island="mail\.chatter"/)
-  assert.match(variantHtml, /data-island="activity\.record"/)
-  assert.match(variantHtml, /&quot;resModel&quot;:&quot;product\.Product&quot;/)
-  assert.match(
-    variantHtml,
-    /data-ui="tab" data-active="true" href="\/admin\/product\/templates\/tpl\/variants\/p1\?tab=general&amp;lang=vi"/,
-  )
+  assert.match(variantHtml, /data-island="product\.variant-page"/)
+  assert.doesNotMatch(variantHtml, /id="product-variant-form"/)
 
-  const variantPartial = await e2e.client.post(
-    '/admin/product/templates/tpl/variants/p1?tab=general&lang=vi',
-    new URLSearchParams({
+  const variantSaved = await e2e.client.post(
+    `${variantPath}?lang=vi`,
+    JSON.stringify({
       defaultCode: 'AO-UPDATED',
       barcode: '8938500000102',
       weight: '0.25',
@@ -487,24 +487,32 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
       uomId: 'unit',
       uomBarcode: '8938500000119',
     }),
-    { headers: { accept: 'text/html', 'x-ket-partial': 'product-variant' } },
+    { headers: { 'content-type': 'application/json' } },
   )
-  assert.equal(variantPartial.status, 200)
-  assert.match(variantPartial.headers.get('content-type') ?? '', /^text\/vnd\.ket\.fragments\+html/)
-  const variantPartialHtml = await variantPartial.text()
-  assert.match(variantPartialHtml, /AO-UPDATED/)
-  assert.doesNotMatch(variantPartialHtml, /data-ui="sidebar"|<!doctype/)
-  assert.doesNotMatch(variantPartialHtml, /data-island="(?:product\.editor|mail\.chatter|activity\.record)"/)
-  // The variant's unit picker is a field of the body, and it is held to the
-  // template's unit tree — so the fragment carries that constraint with it.
-  assert.match(variantPartialHtml, /data-island="backend\.relation-select"/)
-  assert.match(variantPartialHtml, /listInput&quot;:\{&quot;rootId&quot;:&quot;unit&quot;\}/)
+  assert.equal(variantSaved.status, 200)
+  assert.deepEqual(await variantSaved.json(), { ok: true, value: { id: 'p1' } })
+  const variantContext = await e2e.client.get(`${variantPath}/context?lang=vi`)
+  const { data: variantData } = (await variantContext.json()) as {
+    data: {
+      record: Row
+      unitPicker: { manager: { listInput: Row } }
+      collaboration: Array<{ id: string; island: string }>
+    }
+  }
+  assert.equal(variantData.record.defaultCode, 'AO-UPDATED')
+  assert.deepEqual(variantData.unitPicker.manager.listInput, { rootId: 'unit' })
+  // The rail's islands are named by the context and placed by the page on `product.Product`.
+  assert.deepEqual(variantData.collaboration.map((entry) => entry.island).sort(), [
+    'activity.record',
+    'mail.chatter',
+  ])
+
   // Without `product.cost` the form has no cost field, and saving it must not
   // write zero over the cost it never showed.
   const withoutCost = await e2e.client.post(
-    '/admin/product/templates/tpl/variants/p1?tab=general&lang=vi',
-    new URLSearchParams({ defaultCode: 'AO-UPDATED', weight: '0.25', volume: '0.1', uomId: 'unit' }),
-    { headers: { accept: 'text/html', 'x-ket-partial': 'product-variant' } },
+    `${variantPath}?lang=vi`,
+    JSON.stringify({ defaultCode: 'AO-UPDATED', weight: '0.25', volume: '0.1', uomId: 'unit' }),
+    { headers: { 'content-type': 'application/json' } },
   )
   assert.equal(withoutCost.status, 200)
   const kept = await call<{ cost: { standardPrice: string } | null }>('product.getVariant', { id: 'p1' })
@@ -515,46 +523,63 @@ test('product-stock-e2e: UoM, variants, media and pricing cross real HTTP', asyn
   })
   assert.equal(attributesPage.status, 200)
   const attributesHtml = await attributesPage.text()
-  assert.match(attributesHtml, /data-ui="ket-table"/)
+  assert.match(attributesHtml, /data-ui="faifo-table"/)
   assert.match(attributesHtml, /data-island="product\.attribute-modal"/)
-  assert.match(attributesHtml, /data-island="backend\.search-filter"/)
-  assert.match(attributesHtml, /data-ui="search-filter"[^>]*data-size="compact"/)
+  // The attributes screen owns its controls island (screens/attributes/list.tsx) and draws
+  // the shared list chrome inside it (search form plus compact filter menus), rather than
+  // mounting backend.search-filter.
+  assert.match(attributesHtml, /data-island="product\.attribute-controls"/)
+  assert.match(attributesHtml, /data-ui="list-search"[^>]*role="search"/)
+  assert.match(attributesHtml, /data-ui="menu"[^>]*data-size="compact"/)
   assert.doesNotMatch(attributesHtml, /data-ui="chrome-search"/)
   assert.match(attributesHtml, /record=product.attribute%3Anew/)
-  assert.match(attributesHtml, /record=product.attribute%3Acolor/)
+  // The page only holds the loading table; the rows, with the links that open each record,
+  // come from the paged read the results island calls (screens/attributes/read.ts).
+  assert.match(attributesHtml, /data-island="product\.attribute-results"[^>]*>[\s\S]*?data-loading="true"/)
+  const attributeRows = await call<{ rows: Row[] }>('product_backend.searchAttributes', {
+    href: '/admin/product/attributes?lang=vi',
+  })
+  assert.match(JSON.stringify(attributeRows.value.rows), /record=product.attribute%3Acolor/)
   assert.doesNotMatch(attributesHtml, /id="product-attribute-create"|data-ui="card-grid"/)
   assert.doesNotMatch(attributesHtml, /data-island="mail\.chatter"/)
 
-  const invalidAttribute = await e2e.client.post(
-    '/admin/product/attributes?lang=vi',
-    new URLSearchParams({ name: '   ', sequence: '20' }),
-    { headers: { accept: 'text/html' } },
-  )
-  assert.match(await invalidAttribute.text(), /Dữ liệu chưa hợp lệ/)
+  // Attributes are created through the record modal's draft command; the page no longer takes a form post.
+  const invalidAttribute = (
+    await call<{ ok: boolean }>('product.saveAttributeDraft', {
+      id: 'blank',
+      name: '   ',
+      sequence: 20,
+      displayType: 'pills',
+      createVariant: 'always',
+      values: [],
+    })
+  ).value
+  assert.equal(invalidAttribute.ok, false)
   assert.equal((await call<Row[]>('product.listAttributes')).value.length, 1)
 
   const invalidAttributeValue = await e2e.client.post(
     '/admin/product/attributes/color/values?lang=vi',
     new URLSearchParams({ name: '   ', sequence: '20' }),
-    { headers: { accept: 'text/html' } },
+    { headers: { accept: 'text/html' }, redirect: 'manual' },
   )
-  assert.match(await invalidAttributeValue.text(), /Dữ liệu chưa hợp lệ/)
+  // The list screen shows no inline error any more; the value route still refuses with the redirect.
+  assert.equal(invalidAttributeValue.status, 303)
+  assert.equal(invalidAttributeValue.headers.get('location'), '/admin/product/attributes?invalid=1&lang=vi')
   const attributesAfterInvalidValue = (await call<Array<Row & { values: Row[] }>>('product.listAttributes'))
     .value
   assert.equal(attributesAfterInvalidValue.find((row) => row.id === 'color')?.values.length, 2)
 
-  const createdAttribute = await e2e.client.post(
-    '/admin/product/attributes?lang=vi',
-    new URLSearchParams({
+  const createdAttribute = (
+    await call<{ ok: boolean }>('product.saveAttributeDraft', {
+      id: 'finish',
       name: 'Hoàn thiện',
-      sequence: '20',
+      sequence: 20,
       displayType: 'pills',
       createVariant: 'no_variant',
-    }),
-    { headers: { accept: 'text/html' } },
-  )
-  assert.equal(createdAttribute.status, 200)
-  assert.match(await createdAttribute.text(), /Hoàn thiện/)
+      values: [],
+    })
+  ).value
+  assert.equal(createdAttribute.ok, true)
   assert.equal((await call<Row[]>('product.listAttributes')).value.length, 2)
 
   const pricingPage = await e2e.client.get('/admin/pricing/pricelists/retail?lang=vi', {
@@ -721,7 +746,7 @@ test('product-stock-e2e: inventory, reservation, partial completion and backorde
   const inventoryHtml = await inventoryPage.text()
   assert.match(inventoryHtml, /data-ui="list-page"/)
   assert.match(inventoryHtml, /record=stock.count%3Anew/)
-  assert.match(inventoryHtml, /data-ui="kt-grid"/)
+  assert.match(inventoryHtml, /data-ui="ft-grid"/)
   assert.match(inventoryHtml, /Áo thun/)
   assert.match(inventoryHtml, /Kiểm kê/)
   assert.doesNotMatch(inventoryHtml, /data-island="mail\.chatter"/)
@@ -828,7 +853,9 @@ test('product-stock-e2e: inventory, reservation, partial completion and backorde
   })
   const localizedDoneHtml = await localizedDonePage.text()
   assert.match(localizedDoneHtml, /<html lang="vi">/)
-  assert.doesNotMatch(localizedDoneHtml, /stock_backend\./)
+  // A raw message key would show as text; the module's stylesheet asset path
+  // (`/_ket/asset/stock_backend.style-0/...`) is a URL, not a key.
+  assert.doesNotMatch(localizedDoneHtml.replace(/\b(href|src)="[^"]*"/g, ''), /stock_backend\./)
 
   await call('stock.saveWarehouse', {
     id: 'wh-config',

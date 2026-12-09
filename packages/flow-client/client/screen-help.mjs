@@ -71,7 +71,7 @@ export function createScreenHelp(ctx) {
   }
   return {
     attach(root, lifetime) {
-      root.addEventListener('ket:screen-help-request', request, { capture: true, signal: lifetime })
+      root.addEventListener('faifo:screen-help-request', request, { capture: true, signal: lifetime })
     },
     afterRender(root) {
       if (!pending) return
@@ -85,7 +85,9 @@ export function createScreenHelp(ctx) {
       const trigger = next.trigger.isConnected
         ? next.trigger
         : root.querySelector('[data-ui="app-switcher-help"]')
-      trigger?.dispatchEvent(new CustomEvent('ket:screen-help-request', { bubbles: true, cancelable: true }))
+      trigger?.dispatchEvent(
+        new CustomEvent('faifo:screen-help-request', { bubbles: true, cancelable: true }),
+      )
     },
     view() {
       const value = current()

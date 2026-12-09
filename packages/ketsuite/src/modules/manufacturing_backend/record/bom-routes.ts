@@ -1,8 +1,8 @@
 import { text } from '@ketvietlab/ketjs'
 import type { Route, ServeContext } from '@ketvietlab/ketjs'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { defineRecordPageIsland } from '../../../ui/record-modal.tsx'
-import type { RecordPageIslandProps } from '../../../ui/record-modal.tsx'
+import { defineRecordPageIsland, RECORD_NEW_ID } from '../../../ui/record-islands.tsx'
+import type { RecordPageIslandProps } from '../../../ui/record-islands.tsx'
 import { adminPage, inLocale } from '../../backend/screen.ts'
 import { bomPageScreen } from './bom-help.tsx'
 
@@ -12,11 +12,14 @@ export const bomPageIsland = defineRecordPageIsland({
   export: 'bomPage',
 })
 
-export const bomPageRoute =
+/** The reader who may not save a BOM has no create page: `new` is a 403 for them, not an empty form. */
+const bomPage =
   (ctx: ServeContext): Route =>
   async (url, req, params) => {
     if (req.method !== 'GET') return text('GET', { status: 405 })
-    if (!(await ctx.allows('manufacturing.getBom', url, req))) return text('Forbidden', { status: 403 })
+    const creating = params.id === RECORD_NEW_ID
+    if (!(await ctx.allows(creating ? 'manufacturing.saveBom' : 'manufacturing.getBom', url, req)))
+      return text('Forbidden', { status: 403 })
     return adminPage(ctx, url, req, {
       title: 'manufacturing_backend.boms.title',
       active: '/admin/manufacturing/boms',
@@ -41,3 +44,11 @@ export const bomPageRoute =
         ),
     })
   }
+
+export const bomPageRoute = bomPage
+
+/** `/admin/manufacturing/boms/new`: the BOM page in create mode. */
+export const bomNewRoute =
+  (ctx: ServeContext): Route =>
+  (url, req) =>
+    bomPage(ctx)(url, req, { id: RECORD_NEW_ID })

@@ -5,28 +5,28 @@ import {
   Button,
   DataTable,
   DescriptionList,
-  KET_GRID_NO_CHANGES,
+  FAIFO_GRID_NO_CHANGES,
   Link,
   Notice,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps, KetGridIslandConfig, RelationSelectConfig } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps, FaifoGridIslandConfig, RelationSelectConfig } from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
   RECORD_COMMAND_FIELD,
-  type RecordModalContext,
-  type RecordModalDefinition,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordContext,
+  type RecordDefinition,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordActionForm,
   RecordCloseTrigger,
   RecordDialogTrigger,
-  RecordModalForm,
-} from '../../../ui/client/record-modal-form.tsx'
+  RecordFieldForm,
+} from '../../../ui/client/record-form.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 import { SPLIT_METHODS } from '../../stock/landed-cost-split.ts'
 import { heldCostLine, postedCostLines } from './landed-cost-lines.ts'
@@ -47,7 +47,7 @@ type Data = {
   allocations: Row[]
   choices: Record<'vendors' | 'receipts', { id: string; name: string }[]>
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 
 const FORM = 'stock-landed-cost-form'
 const language = () =>
@@ -143,7 +143,7 @@ function draftFields(c: Context): FieldProps[] {
   ]
 }
 
-export function costGridConfig(c: Context): KetGridIslandConfig {
+export function costGridConfig(c: Context): FaifoGridIslandConfig {
   return {
     label: t(c, 'landedCost.lines'),
     ...ketGridLocale(language()),
@@ -187,7 +187,7 @@ export function costGridConfig(c: Context): KetGridIslandConfig {
     visibleRows: 6,
     name: 'lines',
     form: FORM,
-    carry: c.draft('lines', KET_GRID_NO_CHANGES),
+    carry: c.draft('lines', FAIFO_GRID_NO_CHANGES),
   }
 }
 
@@ -314,11 +314,11 @@ const saveInput = (form: FormData, c: Context) => {
 /** A refusal of one cost's cell shows once, above the grid that posted it. */
 const issueField = (name: string) => (name.startsWith('lines') ? 'lines' : name)
 
-export const landedCostDefinition: RecordModalDefinition<Data> = {
+export const landedCostDefinition: RecordDefinition<Data> = {
   kind: 'stock.landedCost',
   observeDrafts: ['lines', 'pickingIds'],
   size: 'large',
-  labels: () => USER_RECORD_MODAL_LABELS[language()],
+  labels: () => USER_RECORD_LABELS[language()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -344,7 +344,7 @@ export const landedCostDefinition: RecordModalDefinition<Data> = {
         editable(c) ? (
           <Surface
             title={t(c, 'landedCost.what')}
-            body={<RecordModalForm id={FORM} kind={c.kind} command={null} fields={draftFields(c)} />}
+            body={<RecordFieldForm id={FORM} kind={c.kind} command={null} fields={draftFields(c)} />}
           />
         ) : null,
         <Surface title={t(c, 'landedCost.lines')} body={costLines(c)} />,
@@ -413,7 +413,7 @@ export const landedCostDefinition: RecordModalDefinition<Data> = {
     cancel: {
       title: (c) => t(c, 'landedCost.cancelTitle'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="cancel"
           fields={[

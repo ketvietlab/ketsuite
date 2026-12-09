@@ -8,8 +8,8 @@ import {
 } from '../packages/ketsuite/src/modules/stock_backend/screens/replenishment-record.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 import { replenishmentQuery } from '../packages/ketsuite/src/modules/stock_backend/replenishment/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-const context = (save = true): RecordModalContext<ReplenishmentData> => ({
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+const context = (save = true): RecordContext<ReplenishmentData> => ({
   id: 'point',
   kind: 'stock.replenishment',
   creating: false,
@@ -228,7 +228,9 @@ test('P50 supplier receipt uses translated empty states without purchase price c
   }
   const html = render(transferModalDefinition.body!(c))
   assert.match(html, /stock_backend.modal.noProducts/)
-  assert.match(html, /stock_backend.modal.noPicked/)
+  // The products and picked grids are one (ccef48ca5): each row takes what was picked of it, so the empty
+  // receipt has the one translated empty state and no separate picked table.
+  assert.doesNotMatch(html, /stock_backend.modal.noPicked/)
   assert.match(html, /Vendor/)
   assert.doesNotMatch(html, /No records|There is nothing|purchasePrice/)
 })

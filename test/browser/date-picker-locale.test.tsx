@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { DatePicker, DateTimePicker } from '../../packages/design-system/src/forms/date-time/index.tsx'
+import { DatePicker, DateTimePicker } from '#faifo-design/forms/date-time/index.js'
 
 // The browser lane (browser.yml), not the HTTP and unit gate: this drives a headless Chrome. A native
 // date field writes the day in the browser's language whatever the page's lang, so the runtime types
@@ -27,9 +27,9 @@ test('browser: a single date is typed and shown in the reader’s order and stil
 }, () => {
   const directory = mkdtempSync(join(tmpdir(), 'ket-date-locale-'))
   try {
-    const root = 'packages/design-system/src/forms/date-time'
+    const root = 'node_modules/faifo-design/dist/forms/date-time'
     const markup = renderToString(
-      <div data-kv-design-system>
+      <div data-faifo-design>
         <form id="form">
           <DatePicker
             id="due"
@@ -81,7 +81,7 @@ form.reset(); await tick(); await tick();
 check(due.value === '2026-11-25' && entry.value === '11/25/2026', 'reset: ' + due.value + ' ' + entry.value);
 check(entry.validationMessage === '', 'reset keeps the message: ' + entry.validationMessage);
 const picker = due.closest('[data-ui="date-picker"]');
-picker.querySelector('[name="kv-date-open"]').click(); await tick();
+picker.querySelector('[name="faifo-date-open"]').click(); await tick();
 const status = document.querySelector('#due-calendar [data-ui="date-calendar-status"]').textContent;
 check(status.startsWith('11/25/2026'), 'calendar status not month first: ' + status);
 document.querySelector('#due-calendar button[data-date="2026-11-28"]').click(); await tick();

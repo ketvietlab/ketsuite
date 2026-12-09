@@ -15,7 +15,7 @@ import {
   Surface,
   TextArea,
   TextField,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, commandValue, icon } from '../ui.tsx'
 import { newId } from './format.ts'
 import type { CatalogProduct } from '../catalog-binding.ts'

@@ -1,5 +1,17 @@
 import { chargeDescription } from '../records/charge-description.ts'
+import { hospitalityScopedHref } from './scoped-href.ts'
+import { roomStatusTone as statusTone } from '../room-status.ts'
 import { randomUUID } from 'node:crypto'
+import {
+  Field,
+  FormGrid,
+  RecordForm as DesignRecordForm,
+  Section as DesignSection,
+  Stack as DesignStack,
+  createRelationSelectView,
+} from 'faifo-design'
+import type { FieldProps, RelationSelectConfig } from 'faifo-design'
+import { relationLabels } from '../../backend/relation-select.ts'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import {
@@ -13,6 +25,7 @@ import {
   emptyState,
   formatDateTime,
   formatMoney,
+  formFields,
   FormCluster,
   RecordScreen,
   icon,
@@ -96,6 +109,7 @@ export const providerName = (_: Translator, provider: string): string =>
     : provider.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 
 export type PropertyRow = {
+  version?: number | null
   id: string
   companyId?: string
   branchId?: string | null
@@ -107,6 +121,8 @@ export type PropertyRow = {
   country?: string | null
   addressLine?: string | null
   publicName?: string | null
+  reservationEmail?: string | null
+  reservationPhone?: string | null
   description?: string | null
   active: boolean
   rooms: number
@@ -125,6 +141,8 @@ export type PropertyDetail = {
   code: string
   name: string
   publicName?: string | null
+  reservationEmail?: string | null
+  reservationPhone?: string | null
   accommodationType: string
   timezone: string
   defaultCheckIn: string
@@ -161,6 +179,9 @@ export type PropertyDetail = {
 }
 
 export type PropertyFormValues = {
+  raw?: Record<string, string>
+  fieldErrors?: Record<string, string>
+  provinceId?: string | null
   expectedVersion?: number
   requestKey?: string
   editing?: boolean
@@ -172,6 +193,15 @@ export type PropertyFormValues = {
   | 'code'
   | 'name'
   | 'publicName'
+  | 'reservationEmail'
+  | 'reservationPhone'
+  | 'countryCode'
+  | 'divisionId'
+  | 'divisionText'
+  | 'street1'
+  | 'street2'
+  | 'locality'
+  | 'postalCode'
   | 'accommodationType'
   | 'timezone'
   | 'defaultCheckIn'
@@ -190,6 +220,7 @@ export type PropertyFormValues = {
 >
 
 export type BranchChoice = {
+  central?: boolean
   id: string
   code: string
   name: string
@@ -214,7 +245,11 @@ export type BuildingDetail = BuildingRow & {
   rooms: RoomRow[]
 }
 
-export type BuildingFormValues = Pick<BuildingRow, 'id' | 'propertyId' | 'code' | 'name' | 'sequence'>
+export type BuildingFormValues = Pick<BuildingRow, 'id' | 'propertyId' | 'code' | 'name' | 'sequence'> & {
+  expectedVersion?: number
+  expectedPropertyVersion?: number
+  requestKey?: string
+}
 
 export type FloorRow = {
   version?: number
@@ -238,9 +273,10 @@ export type FloorDetail = FloorRow & {
 export type FloorFormValues = Pick<
   FloorRow,
   'id' | 'propertyId' | 'buildingId' | 'code' | 'name' | 'sequence'
->
+> & { expectedVersion?: number; expectedPropertyVersion?: number; requestKey?: string }
 
 export type RoomRow = {
+  version?: number
   id: string
   propertyId: string
   code: string
@@ -272,7 +308,7 @@ export type RoomDetail = RoomRow & {
   floor?: { id?: string; code?: string; name?: string } | null
 }
 
-export type RoomFormValues = Pick<
+export type RoomFormValues = { expectedVersion?: number; requestKey?: string } & Pick<
   RoomDetail,
   'id' | 'propertyId' | 'roomTypeId' | 'buildingId' | 'floorId' | 'code' | 'name' | 'capacity'
 >
@@ -287,6 +323,7 @@ export type RoomStatusSummary = {
 }
 
 export type RoomTypeRow = {
+  version?: number
   id: string
   propertyId?: string
   code: string
@@ -331,7 +368,7 @@ export type RoomTypeDetail = Omit<
   cancellationPolicy?: { id?: string; code?: string; name?: string } | null
 }
 
-export type RoomTypeFormValues = Pick<
+export type RoomTypeFormValues = { expectedVersion?: number; requestKey?: string } & Pick<
   RoomTypeDetail,
   | 'id'
   | 'propertyId'
@@ -490,6 +527,7 @@ export type CleaningTaskRow = {
   property?: { code?: string; name?: string } | null
   stay?: { code?: string } | null
   assigneeId?: string | null
+  assigneeName?: string | null
 }
 
 export type CleaningTaskSummary = {
@@ -749,13 +787,7 @@ export type TapeChart = {
   }>
 }
 
-export const statusTone = (status: string): 'positive' | 'warning' | 'danger' | 'info' | 'neutral' => {
-  if (status === 'available') return 'positive'
-  if (status === 'dirty' || status === 'cleaning') return 'warning'
-  if (status === 'maintenance' || status === 'out_of_order') return 'danger'
-  if (status === 'occupied') return 'info'
-  return 'neutral'
-}
+export { statusTone }
 
 export const workflowTone = (status: string): 'positive' | 'warning' | 'danger' | 'info' | 'neutral' => {
   if (status === 'confirmed' || status === 'checked_in' || status === 'open') return 'positive'
@@ -1144,7 +1176,7 @@ export const cleaningTaskColumns = (
   {
     key: 'assignee',
     label: _('hospitality_core.col.assignee'),
-    cell: (row) => row.assigneeId ?? '—',
+    cell: (row) => row.assigneeName ?? row.assigneeId ?? '—',
   },
   {
     key: 'requestedAt',
@@ -1176,7 +1208,7 @@ export const propertyFormFields = (
   branches: readonly BranchChoice[],
 ): FormField[] => {
   const timezones = [...new Set([values.timezone, ...PROPERTY_TIMEZONES])]
-  return [
+  const fields: FormField[] = [
     {
       name: 'code',
       label: _('hospitality_core.property.field.code'),
@@ -1192,13 +1224,42 @@ export const propertyFormFields = (
       help: _('hospitality_core.property.field.publicNameHint'),
     },
     {
+      name: 'street1',
+      label: _('hospitality_core.property.field.street1'),
+      type: 'textarea',
+      value: values.street1,
+      required: true,
+      span: 'full',
+    },
+    { name: 'street2', label: _('hospitality_core.property.field.street2'), value: values.street2 },
+    { name: 'provinceId', label: _('hospitality_core.property.field.province'), value: values.provinceId },
+    { name: 'divisionId', label: _('hospitality_core.property.field.division'), value: values.divisionId },
+    {
+      name: 'reservationEmail',
+      label: _('hospitality_core.property.field.reservationEmail'),
+      type: 'email',
+      value: values.reservationEmail,
+    },
+    {
+      name: 'reservationPhone',
+      label: _('hospitality_core.property.field.reservationPhone'),
+      type: 'tel',
+      value: values.reservationPhone,
+    },
+    { name: 'locality', label: _('hospitality_core.property.field.locality'), value: values.locality },
+    { name: 'postalCode', label: _('hospitality_core.property.field.postalCode'), value: values.postalCode },
+    {
       name: 'branchId',
       label: _('hospitality_core.property.field.branch'),
+      required: true,
       type: 'select',
       value: values.branchId,
       help: _('hospitality_core.property.field.branchHint'),
       options: [
         { value: '', label: _('hospitality_core.property.value.noBranch') },
+        ...(values.branchId && !branches.some((branch) => branch.id === values.branchId)
+          ? [{ value: values.branchId, label: _('hospitality_core.property.value.currentBranch') }]
+          : []),
         ...branches.map((branch) => ({
           value: branch.id,
           label: `${branch.code} · ${branch.name}`,
@@ -1323,6 +1384,89 @@ export const propertyFormFields = (
       span: 'full',
     },
   ]
+  return fields.map((field) => ({
+    ...field,
+    ...(values.raw &&
+    Object.hasOwn(values.raw, field.name) &&
+    !field.readOnly &&
+    !field.disabled &&
+    field.type !== 'checkbox'
+      ? { value: values.raw[field.name] }
+      : {}),
+    error: values.fieldErrors?.[field.name],
+  }))
+}
+
+export type PropertyAddressOptions = {
+  divisions: Array<{ id: string; officialName: string }>
+  installed: boolean
+  provinceId?: string | null
+  controls?: Record<string, import('@ketvietlab/ketjs-view').JSXChild>
+}
+
+export const propertyFormRelationConfigs = (
+  _: Translator,
+  values: PropertyFormValues,
+  policies: readonly PolicyRow[],
+  branches: readonly BranchChoice[],
+  action: string,
+  editable: boolean,
+  addressOptions: PropertyAddressOptions,
+) => {
+  const result: Record<string, { id: string; config: RelationSelectConfig }> = {}
+  for (const item of propertyFormFields(_, values, policies, branches)) {
+    if (item.name === 'provinceId' && item.value == null) item.value = addressOptions.provinceId
+    const field = { id: `property-${values.id}-${item.name}`, name: item.name, label: item.label }
+    if (['provinceId', 'divisionId', 'branchId', 'defaultCancellationPolicyId'].includes(item.name)) {
+      const address = ['provinceId', 'divisionId'].includes(item.name)
+      const options = address
+        ? addressOptions.divisions
+            .filter((row) =>
+              item.name === 'provinceId'
+                ? row.id !== values.divisionId || row.id === addressOptions.provinceId
+                : row.id === values.divisionId,
+            )
+            .map((row) => ({ value: row.id, label: row.officialName }))
+        : [...(item.options ?? [])].filter((row) => row.value)
+      if (item.value && !options.some((row) => row.value === item.value))
+        options.push({
+          value: String(item.value),
+          label: item.name === 'divisionId' ? values.divisionText || String(item.value) : String(item.value),
+        })
+      const config: RelationSelectConfig = {
+        name: field.name,
+        required: item.required,
+        ariaLabel: field.label,
+        triggerId: field.id,
+        value: String(item.value || ''),
+        options,
+        disabled: !editable || (address && !addressOptions.installed),
+        labels: relationLabels(_, field.label),
+        invalid: !!item.error,
+        describedBy: item.error ? `${field.id}-error` : null,
+        ...(item.name === 'divisionId'
+          ? {
+              manager: {
+                listFunction: 'hospitality_core.lookupPropertyAddressDivisions',
+                requestQuery: new URLSearchParams(
+                  [...new URL(action, 'http://hospitality.local').searchParams].filter(([key]) =>
+                    ['company', 'companies', 'branch', 'branches', 'lang'].includes(key),
+                  ),
+                ).toString(),
+                listInput: { countryCode: values.countryCode ?? 'VN' },
+                listInputFields: { parentId: 'provinceId' },
+                searchInDropdown: true,
+                resolveParam: 'id',
+                labelField: 'officialName',
+                limit: 20,
+              },
+            }
+          : {}),
+      }
+      result[item.name] = { id: `${field.id}-picker`, config }
+    }
+  }
+  return result
 }
 
 export const propertyForm = (
@@ -1334,24 +1478,98 @@ export const propertyForm = (
   action: string,
   submit: string,
   cancelHref: string,
-): TemplateResult => (
-  <RecordForm
-    action={action}
-    fields={propertyFormFields(_, values, policies, branches)}
-    hidden={{
-      id: values.id,
-      lang: locale,
-      expectedVersion: String(
-        values.expectedVersion ?? ('version' in values ? Number(values.version ?? 0) : 0),
-      ),
-      requestKey: values.requestKey ?? randomUUID(),
-    }}
-    submit={submit}
-    submitVariant="primary"
-    cancelHref={cancelHref}
-    cancelLabel={_('hospitality_core.action.cancel')}
-  />
-)
+  editable = true,
+  addressOptions: PropertyAddressOptions = { divisions: [], installed: false },
+): TemplateResult => {
+  const addressFields = new Set([
+    'street1',
+    'street2',
+    'provinceId',
+    'divisionId',
+    'locality',
+    'postalCode',
+    'reservationEmail',
+    'reservationPhone',
+  ])
+  const generalFields = new Set(['code', 'name', 'publicName', 'branchId', 'accommodationType', 'starRating'])
+  const relations = propertyFormRelationConfigs(
+    _,
+    values,
+    policies,
+    branches,
+    action,
+    editable,
+    addressOptions,
+  )
+  const fields = propertyFormFields(_, values, policies, branches).map((item): FieldProps => {
+    const field: FieldProps = {
+      ...item,
+      id: `property-${values.id}-${item.name}`,
+      layout: 'inline',
+      fields: undefined,
+      disabled: !editable || item.disabled,
+    }
+    const relation = relations[item.name]
+    if (relation) {
+      field.control = addressOptions.controls?.[item.name] ?? createRelationSelectView(relation).view()
+      if (['provinceId', 'divisionId'].includes(item.name) && !addressOptions.installed)
+        field.help = _('hospitality_core.property.field.catalogueMissing')
+    }
+    return field
+  })
+  const groups = [
+    {
+      id: 'property-general',
+      title: _('hospitality_core.property.group.general'),
+      fields: fields.filter((field) => generalFields.has(field.name)),
+    },
+    {
+      id: 'property-address',
+      title: _('hospitality_core.property.group.address'),
+      fields: fields.filter((field) => addressFields.has(field.name)),
+    },
+    {
+      id: 'property-settings',
+      title: _('hospitality_core.property.group.settings'),
+      fields: fields.filter((field) => !addressFields.has(field.name) && !generalFields.has(field.name)),
+    },
+  ]
+  return editable ? (
+    <DesignRecordForm
+      action={action}
+      fields={[]}
+      groups={groups}
+      hidden={{
+        id: values.id,
+        lang: locale,
+        countryCode: values.countryCode ?? 'VN',
+        divisionText: values.divisionText ?? '',
+        ...(!addressOptions.installed ? { divisionId: values.divisionId ?? '' } : {}),
+        expectedVersion: String(
+          values.expectedVersion ?? ('version' in values ? Number(values.version ?? 0) : 0),
+        ),
+        requestKey: values.requestKey ?? randomUUID(),
+      }}
+      submitLabel={submit}
+      submitVariant="primary"
+      unsavedPrompt={_('hospitality_core.form.discardDraft')}
+      initialDraft={!!values.requestKey}
+      cancelHref={cancelHref}
+      cancelLabel={_('hospitality_core.action.cancel')}
+    />
+  ) : (
+    <DesignStack
+      divided
+      items={groups.map((group) => (
+        <DesignSection
+          id={group.id}
+          title={group.title}
+          body={<FormGrid items={group.fields.map((field) => <Field {...field} />)} />}
+        />
+      ))}
+    />
+  )
+}
 
 export const propertyFeedback = (
   _: Translator,
@@ -1435,6 +1653,7 @@ export const roomFormFields = (
     name: 'code',
     label: _('hospitality_core.room.field.code'),
     value: values.code,
+    readOnly: 'version' in values || Number(values.expectedVersion ?? 0) > 0,
     required: true,
     help: _('hospitality_core.room.field.codeHint'),
   },
@@ -1486,17 +1705,29 @@ export const roomForm = (
   action: string,
   submit: string,
   cancelHref: string,
+  editable = true,
+  sourceHref?: string,
 ): TemplateResult => (
   <RecordForm
-    action={action}
-    fields={roomFormFields(_, values, properties, roomTypes, buildings, floors)}
+    action={hospitalityScopedHref(new URL(sourceHref ?? action, 'http://hospitality.local'), action)}
+    fields={roomFormFields(_, values, properties, roomTypes, buildings, floors).map((field) =>
+      editable ? field : { ...field, disabled: true, readOnly: true },
+    )}
     hidden={{
+      id: values.id,
+      expectedVersion: String(
+        values.expectedVersion ?? ('version' in values ? Number(values.version ?? 0) : 0),
+      ),
+      requestKey: values.requestKey ?? randomUUID(),
       lang: locale,
       propertyId: values.propertyId,
     }}
     submit={submit}
     submitVariant="primary"
-    cancelHref={cancelHref}
+    submitPlacement={editable ? 'inside' : 'external'}
+    unsavedPrompt={editable ? _('hospitality_core.form.discardDraft') : undefined}
+    initialDraft={editable && !!values.requestKey}
+    cancelHref={hospitalityScopedHref(new URL(sourceHref ?? action, 'http://hospitality.local'), cancelHref)}
     cancelLabel={_('hospitality_core.action.cancel')}
   />
 )
@@ -1520,24 +1751,49 @@ export const locationFeedback = (
   return null
 }
 
-export const buildingForm = (_: Translator, values: BuildingFormValues, locale: string): TemplateResult => (
+export const buildingForm = (
+  _: Translator,
+  values: BuildingFormValues,
+  locale: string,
+  editable = true,
+  sourceHref?: string,
+): TemplateResult => (
   <RecordForm
-    action={`/admin/hospitality/buildings/${encodeURIComponent(values.id)}?lang=${encodeURIComponent(locale)}`}
-    hidden={{ propertyId: values.propertyId }}
+    action={hospitalityScopedHref(
+      new URL(
+        sourceHref ?? `/admin/hospitality/buildings/${encodeURIComponent(values.id)}`,
+        'http://hospitality.local',
+      ),
+      `/admin/hospitality/buildings/${encodeURIComponent(values.id)}?lang=${encodeURIComponent(locale)}`,
+    )}
+    hidden={{
+      id: values.id,
+      propertyId: values.propertyId,
+      expectedVersion: String(values.expectedVersion ?? 0),
+      expectedPropertyVersion: String(values.expectedPropertyVersion ?? 0),
+      requestKey: values.requestKey ?? randomUUID(),
+    }}
     submit={_('hospitality_core.building.action.save')}
     submitVariant="primary"
+    submitPlacement={editable ? 'inside' : 'external'}
+    unsavedPrompt={editable ? _('hospitality_core.form.discardDraft') : undefined}
+    initialDraft={editable && !!values.requestKey}
     fields={[
       {
         name: 'code',
         label: _('hospitality_core.building.field.code'),
         value: values.code,
+        readOnly: true,
         required: true,
+        disabled: !editable,
       },
       {
         name: 'name',
         label: _('hospitality_core.building.field.name'),
         value: values.name,
         required: true,
+        readOnly: !editable,
+        disabled: !editable,
       },
       {
         name: 'sequence',
@@ -1545,29 +1801,57 @@ export const buildingForm = (_: Translator, values: BuildingFormValues, locale: 
         type: 'number',
         value: values.sequence,
         step: '1',
+        readOnly: !editable,
+        disabled: !editable,
       },
     ]}
   />
 )
 
-export const floorForm = (_: Translator, values: FloorFormValues, locale: string): TemplateResult => (
+export const floorForm = (
+  _: Translator,
+  values: FloorFormValues,
+  locale: string,
+  editable = true,
+  sourceHref?: string,
+): TemplateResult => (
   <RecordForm
-    action={`/admin/hospitality/levels/${encodeURIComponent(values.id)}?lang=${encodeURIComponent(locale)}`}
-    hidden={{ propertyId: values.propertyId, buildingId: values.buildingId }}
+    action={hospitalityScopedHref(
+      new URL(
+        sourceHref ?? `/admin/hospitality/levels/${encodeURIComponent(values.id)}`,
+        'http://hospitality.local',
+      ),
+      `/admin/hospitality/levels/${encodeURIComponent(values.id)}?lang=${encodeURIComponent(locale)}`,
+    )}
+    hidden={{
+      id: values.id,
+      propertyId: values.propertyId,
+      buildingId: values.buildingId,
+      expectedVersion: String(values.expectedVersion ?? 0),
+      expectedPropertyVersion: String(values.expectedPropertyVersion ?? 0),
+      requestKey: values.requestKey ?? randomUUID(),
+    }}
     submit={_('hospitality_core.floor.action.save')}
     submitVariant="primary"
+    submitPlacement={editable ? 'inside' : 'external'}
+    unsavedPrompt={editable ? _('hospitality_core.form.discardDraft') : undefined}
+    initialDraft={editable && !!values.requestKey}
     fields={[
       {
         name: 'code',
         label: _('hospitality_core.floor.field.code'),
         value: values.code,
+        readOnly: true,
         required: true,
+        disabled: !editable,
       },
       {
         name: 'name',
         label: _('hospitality_core.floor.field.name'),
         value: values.name,
         required: true,
+        readOnly: !editable,
+        disabled: !editable,
       },
       {
         name: 'sequence',
@@ -1575,6 +1859,8 @@ export const floorForm = (_: Translator, values: FloorFormValues, locale: string
         type: 'number',
         value: values.sequence,
         step: '1',
+        readOnly: !editable,
+        disabled: !editable,
       },
     ]}
   />
@@ -1666,6 +1952,7 @@ export const roomTypeFormFields = (
     name: 'code',
     label: _('hospitality_core.roomType.field.code'),
     value: values.code,
+    readOnly: !creating,
     required: true,
     help: _('hospitality_core.roomType.field.codeHint'),
   },
@@ -1818,17 +2105,29 @@ export const roomTypeForm = (
   submit: string,
   cancelHref: string,
   creating: boolean,
+  editable = true,
+  sourceHref?: string,
 ): TemplateResult => (
   <RecordForm
-    action={action}
-    fields={roomTypeFormFields(_, values, properties, policies, creating)}
+    action={hospitalityScopedHref(new URL(sourceHref ?? action, 'http://hospitality.local'), action)}
+    fields={roomTypeFormFields(_, values, properties, policies, creating).map((field) =>
+      editable ? field : { ...field, disabled: true, readOnly: true },
+    )}
     hidden={{
+      id: values.id,
+      expectedVersion: String(
+        values.expectedVersion ?? ('version' in values ? Number(values.version ?? 0) : 0),
+      ),
+      requestKey: values.requestKey ?? randomUUID(),
       lang: locale,
       ...(!creating ? { propertyId: values.propertyId } : {}),
     }}
     submit={submit}
     submitVariant="primary"
-    cancelHref={cancelHref}
+    submitPlacement={editable ? 'inside' : 'external'}
+    unsavedPrompt={editable ? _('hospitality_core.form.discardDraft') : undefined}
+    initialDraft={editable && !!values.requestKey}
+    cancelHref={hospitalityScopedHref(new URL(sourceHref ?? action, 'http://hospitality.local'), cancelHref)}
     cancelLabel={_('hospitality_core.action.cancel')}
   />
 )

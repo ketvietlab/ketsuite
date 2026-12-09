@@ -1,4 +1,4 @@
-import { categoryFailure } from '../../product/category-policy.ts'
+import { categoryFailure } from '../../product/category/policy.ts'
 import { writeCategoryAccounts } from '../category-accounting.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'

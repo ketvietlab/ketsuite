@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
-import { matchesProductUse } from '../packages/ketsuite/src/modules/product/use-filter.ts'
+import { matchesProductUse } from '../packages/ketsuite/src/modules/product/search/use-filter.ts'
 const templates = 'product.templates',
   variants = 'product.variants'
 const filters = (r: Awaited<ReturnType<typeof boot>>) => r.call('product_backend.searchTemplates', {})

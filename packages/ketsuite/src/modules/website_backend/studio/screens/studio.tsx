@@ -1,5 +1,5 @@
 import { createWebsiteStudio, type Call } from '@ketvietlab/website-client'
-import type { AppSwitcherProps } from '@ketvietlab/design-system'
+import type { AppSwitcherProps } from 'faifo-design'
 import { WebsiteStudioDocument } from '../../../../ui/website-public.ts'
 
 /** The native transport keeps the request identity, company scope and function grants. */

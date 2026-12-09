@@ -1,8 +1,8 @@
-import { Field, FormGrid, Section, Stack } from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+import { Field, FormGrid, Section, Stack, Surface } from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 
-type FormProps = Parameters<typeof RecordModalForm>[0]
+type FormProps = Parameters<typeof RecordFieldForm>[0]
 type Translate = (key: string) => string
 
 /** Keep each adult's identity in a named region without introducing another form owner. */
@@ -26,9 +26,9 @@ export const HospitalityGuestForm = ({
     })
     groups.set(match[1]!, fields)
   }
-  if (!groups.size) return <RecordModalForm {...props} />
+  if (!groups.size) return <RecordFieldForm {...props} />
   return (
-    <RecordModalForm
+    <RecordFieldForm
       {...props}
       fields={[]}
       body={
@@ -53,17 +53,25 @@ export const HospitalityGuestForm = ({
   )
 }
 
-export const RoomTypeFormSections = (props: { fields: readonly FieldProps[]; id: string; t: Translate }) => {
+export const RoomTypeFormSections = (props: {
+  fields: readonly FieldProps[]
+  id: string
+  t: Translate
+  presentation?: 'page' | 'modal'
+}) => {
   const groups = [
     ['identity', ['propertyId', 'code', 'name', 'publicName']],
     ['capacity', ['defaultCapacity', 'maxAdults', 'maxChildren', 'maxInfants', 'maxExtraBeds', 'sizeSqm']],
     ['bedding', ['bedType', 'bedQuantity', 'amenityIds']],
     ['selling', ['baseRate', 'cancellationPolicyId', 'description']],
   ] as const
+  // A page body is canvas. Its blocks own their surfaces; the modal already owns one.
+  const Block = props.presentation === 'page' ? Surface : Section
   return (
     <Stack
+      divided={props.presentation !== 'page'}
       items={groups.map(([key, names]) => (
-        <Section
+        <Block
           id={`${props.id}-${key}`}
           title={props.t(`hospitality_core.form.${key}`)}
           body={

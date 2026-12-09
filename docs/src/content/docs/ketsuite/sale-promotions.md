@@ -92,7 +92,7 @@ A materialization refusal rolls back the original edit, reservations and revisio
 Create retries preserve existing quotations. Confirmed benefits remain historical
 facts even when a permitted fulfilment-related quantity edit changes the order.
 
-The reusable `sale/quotation-mutations.ts` writers and
+The reusable `sale/line/quotation-mutations.ts` writers and
 `sale_template/domain.ts` in-transaction services are domain contracts: callers
 must own the transaction, retain the function descriptor's effects and permissions,
 and abort returned refusals. Composition does not invoke private handlers or start

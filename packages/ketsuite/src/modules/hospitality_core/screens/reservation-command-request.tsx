@@ -14,10 +14,16 @@ export const reservationCommandRequest: RouteEntry = (ctx) => async (url, req) =
     !Number.isSafeInteger(Number(form.expectedVersion))
   )
     return text('Invalid request identity', { status: 400 })
-  if (form.operation !== 'amend' && form.operation !== 'departure' && form.operation !== 'move')
+  if (
+    form.operation !== 'amendPreview' &&
+    form.operation !== 'amend' &&
+    form.operation !== 'departurePreview' &&
+    form.operation !== 'departure' &&
+    form.operation !== 'move'
+  )
     return text('Invalid operation', { status: 400 })
   const fn =
-    form.operation === 'amend'
+    form.operation === 'amend' || form.operation === 'amendPreview'
       ? 'hospitality_core.amendReservation'
       : form.operation === 'move'
         ? 'hospitality_core.moveRoom'
@@ -58,14 +64,27 @@ export const reservationCommandRequest: RouteEntry = (ctx) => async (url, req) =
   if (!checkOut)
     return json({ ok: true, value: { ok: false, errors: [commandIssue('checkOut', 'datetime')] } })
   const identity = { expectedVersion: Number(form.expectedVersion), requestKey: form.requestKey! }
-  if (form.operation === 'departure') {
+  if (form.operation === 'departure' || form.operation === 'departurePreview') {
     const stay = record.stay as Record<string, unknown> | null
     if (!stay) return text('Not found', { status: 404 })
     return json({
       ok: true,
       value: await ctx.call(
-        'hospitality_core.adjustStayDeparture',
-        { ...identity, stayId: stay.id, checkOut },
+        form.operation === 'departurePreview'
+          ? 'hospitality_core.previewStayDeparture'
+          : 'hospitality_core.adjustStayDeparture',
+        {
+          ...(form.operation === 'departurePreview'
+            ? { expectedVersion: identity.expectedVersion }
+            : {
+                ...identity,
+                expectedAmountTotal: form.expectedAmountTotal,
+                expectedFolioVersion: Number(form.expectedFolioVersion),
+              }),
+          stayId: stay.id,
+          checkOut,
+          reason: form.reason,
+        },
         url,
         req,
       ),
@@ -76,9 +95,13 @@ export const reservationCommandRequest: RouteEntry = (ctx) => async (url, req) =
   return json({
     ok: true,
     value: await ctx.call(
-      'hospitality_core.amendReservation',
+      form.operation === 'amendPreview'
+        ? 'hospitality_core.previewReservationAmendment'
+        : 'hospitality_core.amendReservation',
       {
-        ...identity,
+        ...(form.operation === 'amendPreview' ? { expectedVersion: identity.expectedVersion } : identity),
+        ...(form.operation === 'amend' ? { expectedAmountTotal: form.expectedAmountTotal } : {}),
+        reason: form.reason,
         id: record.id,
         partnerId: form.partnerId,
         roomTypeId: form.roomTypeId,

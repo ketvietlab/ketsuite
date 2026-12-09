@@ -24,9 +24,9 @@ export const installBulkSelection = (root: Document, signal: AbortSignal): (() =
             (control): control is HTMLInputElement =>
               control instanceof HTMLInputElement &&
               !control.disabled &&
-              ((control.matches('[data-ui="row-select"], [data-ui="kt-row-select"]') && control.checked) ||
+              ((control.matches('[data-ui="row-select"], [data-ui="ft-row-select"]') && control.checked) ||
                 (control.type === 'hidden' &&
-                  !!control.parentElement?.matches('[data-ui="kt-select-persisted"]') &&
+                  !!control.parentElement?.matches('[data-ui="ft-select-persisted"]') &&
                   control.value === '1')),
           )
           .map((control) => control.name),

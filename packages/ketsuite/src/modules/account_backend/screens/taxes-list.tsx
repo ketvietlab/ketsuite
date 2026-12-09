@@ -23,7 +23,6 @@ export type TaxListSummary = {
   total: number
   sale: number
   purchase: number
-  included: number
 }
 
 export type TaxesListScreenOptions = {
@@ -88,17 +87,6 @@ export const taxListColumns = (
     cell: (row: TaxListRow) => taxValidity(_, row),
   },
   {
-    key: 'included',
-    label: _('account_backend.field.priceInclude'),
-    kind: 'status' as const,
-    cell: (row: TaxListRow) =>
-      badge(
-        row.priceInclude ? _('account_backend.yes') : _('account_backend.no'),
-        row.priceInclude ? 'positive' : 'neutral',
-        row.priceInclude ? 'yes' : 'no',
-      ),
-  },
-  {
     key: 'base',
     label: _('account_backend.column.includeBaseAmount'),
     kind: 'status' as const,
@@ -128,7 +116,6 @@ export const taxesListScreen = (_: Translator, options: TaxesListScreenOptions):
     `${_('account_backend.tax.summary.total')}: ${String(options.summary.total)}`,
     `${_('account_backend.tax.summary.sale')}: ${String(options.summary.sale)}`,
     `${_('account_backend.tax.summary.purchase')}: ${String(options.summary.purchase)}`,
-    `${_('account_backend.tax.summary.included')}: ${String(options.summary.included)}`,
   ].join(' · ')
   const collection = prepareCollectionTable(_, options.frame, {
     rows: options.rows,

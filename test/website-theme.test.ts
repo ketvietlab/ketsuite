@@ -303,7 +303,7 @@ test('an installed theme is offered, chosen, published and served from tenant st
   assert.equal((await select(designer, { versionId })).value.ok, false)
   await fixture('website_theme.setThemeVersionStatus', { id: versionId, status: 'available' }, 'studio-a')
 
-  // The page before any theme: no policy header, no theme root.
+  // The page before any theme uses KetJS's default policy and has no theme root.
   await fixture('website.saveDomain', {
     id: 'theme-domain',
     siteId: 'site-a',
@@ -322,7 +322,10 @@ test('an installed theme is offered, chosen, published and served from tenant st
   const legacy = await fixture('website.getEntryByPath', { siteId: 'site-a', path: '/' })
   assert.equal(legacy.appearance, null)
   const plain = await anonymous.get('/')
-  assert.equal(plain.headers.get('content-security-policy'), null)
+  assert.match(
+    plain.headers.get('content-security-policy') ?? '',
+    /script-src 'nonce-[^']+' 'strict-dynamic'/,
+  )
   assert.doesNotMatch(await plain.text(), /data-site-theme/)
 
   const listed = await send(designer, 'website_theme.listThemes', { siteId: 'site-a' })

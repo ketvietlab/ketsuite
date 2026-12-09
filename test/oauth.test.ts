@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { company, oauth, partner, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 
@@ -37,7 +37,6 @@ const boot = async () => {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = <T = Record<string, unknown>>(name: string, input: Record<string, unknown>, actor?: string) =>
     callFn(name, input, {
       adapter,
@@ -347,6 +346,104 @@ test('oauth domain: accounts a provider created follow its profile; linked accou
       true,
     )
     assert.deepEqual(await userOf('operator'), { name: 'Operator', email: 'operator@example.test' })
+  } finally {
+    await runtime.adapter.close()
+  }
+})
+
+test('oauth domain: first sign-in seeds language and time zone; a local rename lasts until the provider renames', async () => {
+  const runtime = await boot()
+  try {
+    await runtime.call(
+      'oauth.saveProvider',
+      { ...providerInput, autoProvision: true, defaultCompanyId: 'acme' },
+      'admin',
+    )
+    const provider = await runtime.call<Record<string, unknown>>(
+      'oauth.getProvider',
+      { id: 'provider-main' },
+      'admin',
+    )
+    const login = (subject: string, extra: Record<string, unknown>) =>
+      runtime.call<{ ok: boolean; userId: string }>('oauth.resolveLogin', {
+        providerId: 'provider-main',
+        providerUpdatedAt: provider.updatedAt,
+        mode: 'login',
+        issuer: provider.issuer,
+        subject,
+        email: `${subject}@example.test`,
+        ...extra,
+      })
+    const userOf = async (id: string) => ({
+      ...(await runtime.adapter.all('SELECT name, lang, timezone FROM user_user WHERE id = ?', [id]))[0],
+    })
+    const verifiedOf = async (subject: string) =>
+      (
+        await runtime.adapter.all('SELECT "emailVerified" FROM oauth_external_identity WHERE subject = ?', [
+          subject,
+        ])
+      )[0]?.emailVerified
+
+    // A regional locale maps to the deployment's language; a known zone is kept.
+    const seeded = await login('seeded', {
+      emailVerified: true,
+      displayName: 'Seeded',
+      locale: 'en-GB',
+      zoneinfo: 'Asia/Ho_Chi_Minh',
+    })
+    assert.equal(seeded.ok, true)
+    assert.deepEqual(await userOf(seeded.userId), {
+      name: 'Seeded',
+      lang: 'en',
+      timezone: 'Asia/Ho_Chi_Minh',
+    })
+    assert.equal(Boolean(await verifiedOf('seeded')), true)
+
+    // A language the deployment does not speak and an unknown zone are left empty, never guessed.
+    const unknown = await login('unknown', {
+      emailVerified: true,
+      displayName: 'Unknown',
+      locale: 'xx-YY',
+      zoneinfo: 'Mars/Olympus',
+    })
+    assert.deepEqual(await userOf(unknown.userId), { name: 'Unknown', lang: null, timezone: null })
+
+    // The person renames themselves in KetSuite: the same provider name on the next sign-in keeps it.
+    await runtime.adapter.run('UPDATE user_user SET name = ? WHERE id = ?', ['Chosen Name', seeded.userId])
+    assert.equal((await login('seeded', { emailVerified: true, displayName: 'Seeded' })).ok, true)
+    assert.equal((await userOf(seeded.userId)).name, 'Chosen Name')
+    // A later sign-in reports the address unverified: the identity records it, the user keeps its email.
+    assert.equal((await login('seeded', { emailVerified: false, displayName: 'Seeded' })).ok, true)
+    assert.equal(Boolean(await verifiedOf('seeded')), false)
+    // A name that changed at the provider wins again.
+    assert.equal((await login('seeded', { emailVerified: true, displayName: 'Renamed Upstream' })).ok, true)
+    assert.equal((await userOf(seeded.userId)).name, 'Renamed Upstream')
+    // Language and time zone are seeded once: a later sign-in with other claims leaves them alone.
+    assert.equal(
+      (
+        await login('seeded', {
+          emailVerified: true,
+          displayName: 'Renamed Upstream',
+          locale: 'vi',
+          zoneinfo: 'Europe/Paris',
+        })
+      ).ok,
+      true,
+    )
+    assert.deepEqual(await userOf(seeded.userId), {
+      name: 'Renamed Upstream',
+      lang: 'en',
+      timezone: 'Asia/Ho_Chi_Minh',
+    })
+
+    // An identity stored before the provider's name was kept has nothing to compare with: the claim wins.
+    const legacy = await login('legacy', { emailVerified: true, displayName: 'Legacy' })
+    await runtime.adapter.run('UPDATE oauth_external_identity SET "displayName" = NULL WHERE subject = ?', [
+      'legacy',
+    ])
+    await runtime.adapter.run('UPDATE user_user SET name = ? WHERE id = ?', ['Stale Local', legacy.userId])
+    assert.equal((await login('legacy', { emailVerified: true, displayName: 'From Claim' })).ok, true)
+    assert.equal((await userOf(legacy.userId)).name, 'From Claim')
   } finally {
     await runtime.adapter.close()
   }

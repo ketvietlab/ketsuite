@@ -1,5 +1,5 @@
 import type { Translator } from '@ketvietlab/ketjs'
-import { DescriptionList, Link } from '@ketvietlab/design-system'
+import { DescriptionList, Link } from 'faifo-design'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   badge,

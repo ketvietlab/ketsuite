@@ -28,7 +28,7 @@ const customer = {
     kind: { type: 'string', enum: ['company', 'person'] },
     emailHint: { type: ['string', 'null'] },
     phoneHint: { type: ['string', 'null'] },
-    contactConsent: { type: 'boolean' },
+    contactConsent: { type: 'boolean', deprecated: true, description: 'Always true.' },
   },
   required: ['id', 'name', 'kind', 'emailHint', 'phoneHint', 'contactConsent'],
 }
@@ -63,9 +63,13 @@ const customerBody = {
     kind: { type: 'string', enum: ['company', 'person'] },
     email: { type: ['string', 'null'], maxLength: 320 },
     phone: { type: ['string', 'null'], minLength: 7, maxLength: 40 },
-    contactConsent: { type: 'boolean' },
+    contactConsent: {
+      type: 'boolean',
+      deprecated: true,
+      description: 'Accepted for compatibility and ignored.',
+    },
   },
-  required: ['name', 'kind', 'contactConsent'],
+  required: ['name', 'kind'],
 }
 const envelope = (data: unknown) => ({
   type: 'object',
@@ -104,9 +108,9 @@ const project = (row: Record<string, unknown>): Customer => ({
   id: String(row.id),
   name: String(row.name),
   kind: String(row.kind),
-  emailHint: row.contactConsent === true ? maskEmail(row.email) : null,
-  phoneHint: row.contactConsent === true ? maskPhone(row.phone) : null,
-  contactConsent: row.contactConsent === true,
+  emailHint: maskEmail(row.email),
+  phoneHint: maskPhone(row.phone),
+  contactConsent: true,
 })
 
 const commandId = (namespace: string, key: string): string => {
@@ -135,8 +139,6 @@ const contactInput = (ctx: ServeContext, url: URL, req: Req, body: Record<string
     .normalize('NFKC')
     .trim()
   const phoneDigits = rawPhone.replace(/\D/g, '')
-  if ((email || rawPhone) && body.contactConsent !== true)
-    return { error: invalidCustomer(ctx, url, req, 'contactConsent') }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { error: invalidCustomer(ctx, url, req, 'email') }
   if (rawPhone && (phoneDigits.length < 7 || phoneDigits.length > 15))
@@ -146,7 +148,6 @@ const contactInput = (ctx: ServeContext, url: URL, req: Req, body: Record<string
     value: {
       email: email || null,
       phone: rawPhone ? (international ? `+${phoneDigits.replace(/^00/, '')}` : phoneDigits) : null,
-      contactConsent: body.contactConsent === true,
     },
   }
 }

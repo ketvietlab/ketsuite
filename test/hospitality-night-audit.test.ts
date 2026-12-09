@@ -10,7 +10,6 @@ import {
   createQueue,
   defineDeployment,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
@@ -92,7 +91,6 @@ const arrivalGuests = [
 
 const seedLongStay = async (adapter: Adapter): Promise<void> => {
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'guest', kind: 'person', name: 'Nguyễn An' }, adapter)
   await call('uom.saveUnit', { id: 'unit', name: 'Lần', relativeFactor: '1' }, adapter)
   await call(
@@ -210,6 +208,24 @@ test('hospitality night audit: queue worker catches up rent and nightly services
       '2026-07-01',
     )
 
+    const shortened = (
+      await call(
+        'hospitality_core.adjustStayDeparture',
+        {
+          stayId: 'monthly:stay',
+          checkOut: '2026-08-30T12:00:00Z',
+          reason: 'Leave before the next rental period',
+          expectedAmountTotal: '900',
+        },
+        producer,
+      )
+    ).value as Row
+    assert.equal(shortened.ok, true, JSON.stringify(shortened))
+    assert.equal(
+      (await producer.all('SELECT COUNT(*) AS n FROM hospitality_core_charge'))[0]!.n,
+      1,
+      'changing the schedule does not repost rent',
+    )
     await setBusinessDate(producer, '2026-08-20')
     const preview = (
       await call(
@@ -305,7 +321,6 @@ test('hospitality night audit: queue worker catches up rent and nightly services
     )
 
     // A closed day stays closed: asking again answers with the completed run and posts nothing.
-    registerFunctions(modules)
     const rerun = (
       await call(
         'hospitality_core.requestNightAudit',
@@ -337,7 +352,71 @@ test('hospitality night audit: queue worker catches up rent and nightly services
       ),
       910,
     )
+    const oldRent = await after.all(`SELECT * FROM hospitality_core_charge WHERE type = 'room' ORDER BY id`)
+    const current = (await call('hospitality_core.getStay', { id: 'monthly:stay' }, after)).value as Row
+    const extension = {
+      stayId: current.id,
+      expectedVersion: current.version,
+      checkOut: '2026-09-15T12:00:00Z',
+      reason: 'Extend after posted rent',
+    }
+    const reviewed = (await call('hospitality_core.previewStayDeparture', extension, after)).value as Row
+    assert.equal(reviewed.ok, true, JSON.stringify(reviewed))
+    const review = reviewed.review as Row
+    assert.equal(review.roomAmountRecorded, '900')
+    assert.equal(review.folioAmountAfter, '910')
+    assert.equal(review.nextBillDate, '2026-08-30')
+    const extended = (
+      await call(
+        'hospitality_core.adjustStayDeparture',
+        { ...extension, expectedAmountTotal: review.amountTotal, expectedFolioVersion: review.folioVersion },
+        after,
+      )
+    ).value as Row
+    assert.equal(extended.ok, true, JSON.stringify(extended))
+    assert.deepEqual(
+      await after.all(`SELECT * FROM hospitality_core_charge WHERE type = 'room' ORDER BY id`),
+      oldRent,
+    )
+    t.mock.timers.setTime(new Date('2026-08-31T01:00:00Z').getTime())
+    await setBusinessDate(after, '2026-08-30')
+    const nextRun = (
+      await call(
+        'hospitality_core.requestNightAudit',
+        { propertyId: 'hotel', auditDate: '2026-08-30' },
+        after,
+      )
+    ).value as Row
+    assert.equal(nextRun.ok, true, JSON.stringify(nextRun))
     await after.close()
+    assert.equal(await worker.drain(), 1)
+    const final = sqliteAdapter(file)
+    await final.open()
+    try {
+      const finalRun = (
+        await final.all(
+          `SELECT "rentPosted", "servicePosted" FROM hospitality_core_night_audit_run WHERE id = 'hotel:2026-08-30'`,
+        )
+      )[0]!
+      assert.equal(finalRun.rentPosted, 1, 'only the newly due period is posted after extension')
+      assert.equal(finalRun.servicePosted, 1)
+      const rent = await final.all(`SELECT * FROM hospitality_core_charge WHERE type = 'room' ORDER BY id`)
+      assert.equal(rent.length, 4)
+      for (const previous of oldRent)
+        assert.deepEqual(
+          rent.find((row) => row.id === previous.id),
+          previous,
+        )
+      assert.equal(
+        Number(
+          (await final.all(`SELECT "amountTotal" FROM hospitality_core_folio WHERE id = 'monthly:folio'`))[0]!
+            .amountTotal,
+        ),
+        1220,
+      )
+    } finally {
+      await final.close()
+    }
   } finally {
     await worker?.close()
     await producer.close().catch(() => {})
@@ -351,7 +430,6 @@ test('hospitality night audit: a property can defer the first long-stay charge t
   await adapter.open()
   try {
     await migrateOne(adapter, manifest)
-    registerFunctions(modules)
     await call('partner.savePartner', { id: 'guest', kind: 'person', name: 'Guest' }, adapter)
     await prepareHotel(
       adapter,

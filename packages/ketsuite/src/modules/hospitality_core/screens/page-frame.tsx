@@ -1,6 +1,13 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { collectionActions, collectionControls, FormPage, ListPage, shell } from '../../../ui/index.ts'
+import {
+  collectionActions,
+  collectionControls,
+  FormPage,
+  ListPage,
+  RecordPage,
+  shell,
+} from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 
 type PageFrameProps = {
@@ -43,16 +50,24 @@ export const ListScreenFrame = ({
   )
 }
 
-export const FormScreenFrame = ({ translator: _, title, frame, body }: PageFrameProps): TemplateResult =>
-  shell(
+const recordFrame = (
+  { translator: _, title, frame, body }: PageFrameProps,
+  legacy: boolean,
+): TemplateResult => {
+  const actions = collectionActions(_, frame)
+  return shell(
     _,
     title,
-    <FormPage
-      variant="operational"
-      frame={frame}
-      title={title}
-      actions={collectionActions(_, frame)}
-      body={body}
-    />,
+    legacy ? (
+      <FormPage variant="operational" frame={frame} title={title} actions={actions} body={body} />
+    ) : (
+      // The Hospitality shell already says where the reader is; the record page adds no second trail.
+      <RecordPage variant="operational" context={null} title={title} actions={actions} body={body} />
+    ),
     { ...frame, chrome: null, topbar: false },
   )
+}
+
+/** Compatibility for older detail renderers; new durable forms use the canonical RecordPage. */
+export const FormScreenFrame = (props: PageFrameProps): TemplateResult => recordFrame(props, true)
+export const RecordScreenFrame = (props: PageFrameProps): TemplateResult => recordFrame(props, false)

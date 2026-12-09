@@ -7,7 +7,7 @@ import {
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -31,7 +31,6 @@ async function boot(cleanRooms = false): Promise<Adapter> {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'Công ty ACME' }, adapter)
   await call(
     'company.saveCompany',
@@ -1372,6 +1371,7 @@ test('hospitality housekeeping: checkout creates one urgent task and cleaning re
     assert.equal((detail.room as Row).status, 'dirty')
     assert.equal((detail.property as Row).name, 'Ket Hotel')
     assert.equal((detail.stay as Row).code, 'S-CLEAN')
+    assert.deepEqual(Object.keys(detail.stay as Row).sort(), ['code', 'id'])
     const hidden = await callFn(
       'hospitality_core.getCleaningTask',
       { id: 'checkout:clean:stay' },
@@ -1552,8 +1552,12 @@ test('hospitality housekeeping: room board is scoped, exact and rejects unsafe s
     )
     assert.equal(((occupiedBlocked.value as Row).errors as Row[])[0]!.code, 'room_occupied')
     const occupied = (await call('hospitality_core.getHousekeepingRoom', { id: '102' }, adapter)).value as Row
-    assert.equal((occupied.currentStay as Row).code, 'S-OCCUPIED-BOARD')
-    assert.equal(((occupied.currentStay as Row).partner as Row).name, 'Nguyễn An')
+    assert.deepEqual(Object.keys(occupied.currentStay as Row), ['checkOut'])
+    const authorized = (await call('hospitality_core.getRoomGuestContext', { id: '102' }, adapter))
+      .value as Row
+    assert.equal((authorized.allocations as Row[])[0]!.code, 'OCCUPIED-BOARD')
+    assert.equal((authorized.allocations as Row[])[0]!.stayId, 'occupied-board:stay')
+    assert.equal((authorized.allocations as Row[])[0]!.guestName, 'Nguyễn An')
   } finally {
     await adapter.close()
   }

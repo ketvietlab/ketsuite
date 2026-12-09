@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, gt, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { functions as coreFunctions, ledgerOf } from './functions.ts'
 import { minorText, moneyMinor } from './money.ts'
+import { postDepreciationSchedule, runAssetBatchFunction } from './asset-depreciation.ts'
+import { ASSET_DEPRECIATION_SOURCE, assetDepreciationEffects } from './asset-depreciation-ledger.ts'
 
 const now = (): string => new Date().toISOString()
 const failure = (field: string, code: string, message: string) => ({
@@ -99,45 +101,74 @@ const scheduleAsset = async (ctx: Ctx, asset: Row): Promise<Record<string, unkno
   return { ok: true, assetId: asset.id, scheduleVersion: version, periods, basis: minorText(basis, scale) }
 }
 
-const createScheduleMove = async (ctx: Ctx, line: Row): Promise<Record<string, unknown>> => {
-  const asset = (await ctx.db.select('account.Asset', { id: line.assetId }))[0]
-  const category = asset ? (await ctx.db.select('account.AssetCategory', { id: asset.categoryId }))[0] : null
-  if (!asset || !category) return failure('assetId', 'assetMissing', 'asset does not exist')
-  if (line.moveId) return { ok: true, id: line.moveId, existing: true }
-  const moveId = `asset:${String(line.id)}`
-  const move = await callCore('createMove', ctx, {
-    id: moveId,
-    journalId: category.journalId,
-    moveType: 'entry',
-    accountingDate: line.accountingDate,
-    documentDate: line.accountingDate,
-    ref: `${category.kind === 'tool' ? 'Allocation' : 'Depreciation'} · ${String(asset.name)}`,
-  })
-  if (move.ok !== true) return move
-  const { scale } = await ledgerOf(ctx)
-  const amount = minorText(moneyMinor(line.amount, scale), scale)
-  const debit = await callCore('addMoveLine', ctx, {
-    id: `${moveId}:expense`,
-    moveId,
-    name: String(asset.name),
-    accountId: category.expenseAccountId,
-    debit: amount,
-    credit: '0',
-    sequence: 10,
-  })
-  if (debit.ok !== true) return debit
-  const credit = await callCore('addMoveLine', ctx, {
-    id: `${moveId}:accumulated`,
-    moveId,
-    name: String(asset.name),
-    accountId: category.accumulatedAccountId,
-    debit: '0',
-    credit: amount,
-    sequence: 20,
-  })
-  if (credit.ok !== true) return credit
-  await ctx.db.update('account.AssetScheduleLine', { id: line.id }, { state: 'draft', moveId })
-  return { ok: true, id: moveId, existing: false }
+const assetSourceRow = (line: Row, move: Row, category: Row): Row => ({
+  id: line.id,
+  moveId: line.moveId,
+  moveName: move.name,
+  accountingDate: move.accountingDate,
+  name: line.name,
+  accountId: line.accountId,
+  amount: line.debit,
+  categoryId: category.id,
+  categoryName: category.name,
+  kind: category.kind,
+})
+
+/** Filter ledger lines in the database; bound IN lists for both supported adapters. */
+const assetSourceLines = async (ctx: Ctx): Promise<Row[]> => {
+  const categories = new Map<string, Row>()
+  for (const category of await ctx.db.select('account.AssetCategory', { active: true }))
+    if (!categories.has(String(category.acquisitionAccountId)))
+      categories.set(String(category.acquisitionAccountId), category)
+  if (!categories.size) return []
+  const M = ctx.table('account.Move')
+  const L = ctx.table('account.MoveLine')
+  const A = ctx.table('account.Asset')
+  const moves = await ctx.db.all(from(M).select(M.id, M.name, M.accountingDate).where(eq(M.state, 'posted')))
+  const accountIds = [...categories.keys()]
+  const result: Row[] = []
+  for (let at = 0; at < moves.length; at += 200) {
+    const batch = moves.slice(at, at + 200)
+    const byId = new Map(batch.map((move) => [String(move.id), move]))
+    for (let offset = 0; offset < accountIds.length; offset += 200) {
+      const lines = await ctx.db.all(
+        from(L).where(
+          and(
+            inArray(L.moveId, [...byId.keys()]),
+            inArray(L.accountId, accountIds.slice(offset, offset + 200)),
+            gt(L.debit, '0'),
+          ),
+        ),
+      )
+      for (let start = 0; start < lines.length; start += 200) {
+        const candidates = lines.slice(start, start + 200)
+        const recorded = new Set(
+          (
+            await ctx.db.all(
+              from(A)
+                .select(A.sourceLineId)
+                .where(
+                  inArray(
+                    A.sourceLineId,
+                    candidates.map((line) => line.id),
+                  ),
+                ),
+            )
+          ).map((asset) => String(asset.sourceLineId)),
+        )
+        for (const line of candidates)
+          if (!recorded.has(String(line.id)))
+            result.push(
+              assetSourceRow(line, byId.get(String(line.moveId))!, categories.get(String(line.accountId))!),
+            )
+      }
+    }
+  }
+  return result.sort(
+    (left, right) =>
+      String(left.accountingDate).localeCompare(String(right.accountingDate)) ||
+      String(left.moveName).localeCompare(String(right.moveName)),
+  )
 }
 
 export const assetCostingFunctions: Record<string, FnSpec> = {
@@ -170,11 +201,11 @@ export const assetCostingFunctions: Record<string, FnSpec> = {
     },
   }),
   listAssetSchedule: defineFn({
-    input: { assetId: 'id', scheduleVersion: 'int?' },
+    input: { assetId: 'id?', scheduleVersion: 'int?' },
     effects: ['read:account.AssetScheduleLine'],
     agent: true,
     handler: async (ctx, args) =>
-      (await ctx.db.select('account.AssetScheduleLine', { assetId: args.assetId }))
+      (await ctx.db.select('account.AssetScheduleLine', args.assetId ? { assetId: args.assetId } : {}))
         .filter((row) => args.scheduleVersion == null || row.scheduleVersion === args.scheduleVersion)
         .sort((left, right) => Number(left.sequence) - Number(right.sequence)),
   }),
@@ -270,7 +301,7 @@ export const assetCostingFunctions: Record<string, FnSpec> = {
       const category = (await ctx.db.select('account.AssetCategory', { id: args.categoryId }))[0]
       if (category?.active !== true)
         return failure('categoryId', 'assetCategoryMissing', 'active asset category does not exist')
-      if (!['invoice', 'migration', 'manual'].includes(String(args.sourceType)))
+      if (!['invoice', 'move', 'migration', 'manual'].includes(String(args.sourceType)))
         return failure('sourceType', 'assetSourceInvalid', 'unsupported asset source')
       const { scale } = await ledgerOf(ctx)
       let cost: bigint
@@ -322,6 +353,70 @@ export const assetCostingFunctions: Record<string, FnSpec> = {
       }
       await auditAsset(ctx, row, 'created', {}, snapshotOf(row), args)
       return { ok: true, id: args.id, duplicate: false }
+    },
+  }),
+  listAssetSourceLines: defineFn({
+    input: {},
+    effects: [
+      'read:account.AssetCategory',
+      'read:account.Move',
+      'read:account.MoveLine',
+      'read:account.Asset',
+      'read:company.Company',
+    ],
+    agent: true,
+    handler: async (ctx) => assetSourceLines(ctx),
+  }),
+  createAssetFromMoveLine: defineFn({
+    input: { id: 'id', moveLineId: 'id', name: 'text?', custodianId: 'text?', actorId: 'text?' },
+    effects: [
+      'read:account.AssetCategory',
+      'read:account.Asset',
+      'read:account.Move',
+      'read:account.MoveLine',
+      'read:company.Company',
+      'write:account.Asset',
+      'write:account.AssetEvent',
+    ],
+    idempotent: true,
+    agent: true,
+    handler: async (ctx, args) => {
+      const held = (await ctx.db.select('account.MoveLine', { id: args.moveLineId }))[0]
+      const existing = (await ctx.db.select('account.Asset', { sourceLineId: args.moveLineId }))[0]
+      if (existing)
+        return failure('moveLineId', 'assetSourceLineRecorded', 'this journal line already has an asset')
+      const move = held
+        ? (await ctx.db.select('account.Move', { id: held.moveId, state: 'posted' }))[0]
+        : null
+      const category = held
+        ? (
+            await ctx.db.select('account.AssetCategory', {
+              acquisitionAccountId: held.accountId,
+              active: true,
+            })
+          )[0]
+        : null
+      const { scale } = await ledgerOf(ctx)
+      if (!held || !move || !category || moneyMinor(held.debit, scale) <= 0n)
+        return failure(
+          'moveLineId',
+          'assetSourceLineInvalid',
+          'asset source must be a posted debit line on an asset category acquisition account',
+        )
+      const line = assetSourceRow(held, move, category)
+      const name = String(args.name ?? '').trim() || String(line.name ?? '').trim() || String(line.moveName)
+      return assetCostingFunctions.createAsset!.handler(ctx, {
+        id: args.id,
+        name,
+        categoryId: line.categoryId,
+        sourceType: 'move',
+        sourceId: line.moveId,
+        sourceLineId: line.id,
+        originalCost: line.amount,
+        startDate: line.accountingDate,
+        custodianId: args.custodianId ?? null,
+        actorId: args.actorId ?? ctx.actor ?? null,
+      })
     },
   }),
   transitionAsset: defineFn({
@@ -383,142 +478,21 @@ export const assetCostingFunctions: Record<string, FnSpec> = {
       return { ok: true, id: asset.id, state: nextState, revision: values.revision }
     },
   }),
-  runAssetBatch: defineFn({
-    input: { id: 'id', idempotencyKey: 'text', cutoffDate: 'date', batchSize: 'int?' },
-    effects: [
-      'read:account.AssetBatchRun',
-      'read:account.AssetScheduleLine',
-      'read:account.Asset',
-      'read:account.AssetCategory',
-      'read:account.Journal',
-      'read:account.Account',
-      'read:account.Move',
-      'read:account.MoveLine',
-      'read:company.Company',
-      'write:account.AssetBatchRun',
-      'write:account.AssetScheduleLine',
-      'write:account.Move',
-      'write:account.MoveLine',
-    ],
-    idempotent: true,
-    agent: true,
-    handler: async (ctx, args) => {
-      const held = (await ctx.db.select('account.AssetBatchRun', { idempotencyKey: args.idempotencyKey }))[0]
-      if (held) return { ok: true, id: held.id, duplicate: true, state: held.state, artifact: held.artifact }
-      const lockKey = `asset:${String(args.cutoffDate)}`
-      const run = {
-        id: args.id,
-        idempotencyKey: args.idempotencyKey,
-        activeLockKey: lockKey,
-        cutoffDate: args.cutoffDate,
-        state: 'running',
-        progress: 0,
-        checkpoint: null,
-        cancelRequested: false,
-        artifact: null,
-        createdAt: now(),
-        completedAt: null,
-      }
-      const inserted = await ctx.db.insertIfAbsent('account.AssetBatchRun', run)
-      if (!('dryRun' in inserted) && !inserted.inserted) {
-        const duplicate = (
-          await ctx.db.select('account.AssetBatchRun', { idempotencyKey: args.idempotencyKey })
-        )[0]
-        if (duplicate)
-          return {
-            ok: true,
-            id: duplicate.id,
-            duplicate: true,
-            state: duplicate.state,
-            artifact: duplicate.artifact,
-          }
-        return failure('cutoffDate', 'assetBatchLocked', 'another asset batch owns this cutoff')
-      }
-      const limit = Math.max(1, Math.min(Number(args.batchSize ?? 100), 500))
-      const activeAssets = new Set(
-        (await ctx.db.select('account.Asset'))
-          .filter((row) => row.state === 'running')
-          .map((row) => String(row.id)),
-      )
-      const due = (await ctx.db.select('account.AssetScheduleLine'))
-        .filter(
-          (line) =>
-            activeAssets.has(String(line.assetId)) &&
-            line.state === 'planned' &&
-            String(line.accountingDate) <= String(args.cutoffDate),
-        )
-        .sort(
-          (left, right) =>
-            String(left.accountingDate).localeCompare(String(right.accountingDate)) ||
-            String(left.id).localeCompare(String(right.id)),
-        )
-        .slice(0, limit)
-      const created: string[] = []
-      for (const [index, line] of due.entries()) {
-        const result = await createScheduleMove(ctx, line)
-        if (result.ok !== true) {
-          await ctx.db.update(
-            'account.AssetBatchRun',
-            { id: args.id },
-            {
-              state: 'failed',
-              checkpoint: String(line.id),
-              activeLockKey: null,
-              artifact: { created, error: result.errors ?? [] },
-              completedAt: now(),
-            },
-          )
-          return { ok: false, id: args.id, errors: result.errors }
-        }
-        created.push(String(result.id))
-        await ctx.db.update(
-          'account.AssetBatchRun',
-          { id: args.id },
-          {
-            progress: index + 1,
-            checkpoint: String(line.id),
-          },
-        )
-      }
-      const remaining = (await ctx.db.select('account.AssetScheduleLine')).filter(
-        (line) =>
-          activeAssets.has(String(line.assetId)) &&
-          line.state === 'planned' &&
-          String(line.accountingDate) <= String(args.cutoffDate),
-      ).length
-      const state = remaining > 0 ? 'checkpointed' : 'completed'
-      const artifact = { created, processed: created.length, remaining, cutoffDate: args.cutoffDate }
-      await ctx.db.update(
-        'account.AssetBatchRun',
-        { id: args.id },
-        {
-          state,
-          activeLockKey: null,
-          artifact,
-          completedAt: now(),
-        },
-      )
-      return { ok: true, id: args.id, duplicate: false, state, artifact }
-    },
-  }),
+  runAssetBatch: runAssetBatchFunction,
   postAssetScheduleLine: defineFn({
     input: { id: 'id', expectedMoveRevision: 'int?' },
     effects: [
-      'read:account.AssetScheduleLine',
-      'read:account.Asset',
+      ...assetDepreciationEffects,
       'read:account.Move',
       'read:account.MoveLine',
       'read:account.Journal',
       'read:account.Account',
       'read:account.PeriodPolicy',
       'read:company.Company',
-      'write:account.AssetScheduleLine',
-      'write:account.Asset',
       'write:account.Journal',
       'write:account.Move',
       'write:account.PeriodPolicy',
       'write:account.AuditEvent',
-      'write:account.AssetEvent',
     ],
     idempotent: true,
     agent: true,
@@ -528,6 +502,9 @@ export const assetCostingFunctions: Record<string, FnSpec> = {
       if (line.state === 'posted') return { ok: true, id: line.id, existing: true }
       if (line.state !== 'draft')
         return failure('id', 'assetScheduleStateInvalid', 'only a draft schedule line can be posted')
+      const ownedMove = (await ctx.db.select('account.Move', { id: line.moveId }))[0]
+      if (ownedMove?.sourceModule === ASSET_DEPRECIATION_SOURCE)
+        return postDepreciationSchedule(ctx, line, ownedMove, args.expectedMoveRevision)
       const posted = await callCore('postMove', ctx, {
         id: line.moveId,
         expectedRevision: args.expectedMoveRevision,

@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import { bootDeployment, callFn } from '@ketvietlab/ketjs'
 import type { Scope } from '@ketvietlab/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
-import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/list/read.ts'
+import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
 
 const roles = {
   'commerce.company-administrator': { cost: true, activity: true },

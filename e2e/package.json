@@ -15,6 +15,7 @@
     "test:user": "E2E_MODULE=user_backend playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1"
+    "@playwright/test": "^1.62.1",
+    "pdfjs-dist": "6.5.438"
   }
 }

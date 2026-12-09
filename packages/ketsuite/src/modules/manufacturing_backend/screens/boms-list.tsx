@@ -30,7 +30,7 @@ export type BomsListScreenOptions = {
   table?: Partial<DataTable<BomListRow>>
   rows: BomListRow[]
   /** Locale-aware URL that opens the create modal over this collection. */
-  createHref: string
+  createHref: string | null
 }
 
 export const bomListColumns = (_: Translator): Array<Column<BomListRow>> => [
@@ -100,11 +100,13 @@ export const bomsListScreen = (
       title={_('manufacturing_backend.boms.title')}
       controls={collectionControls(_, _('manufacturing_backend.boms.title'), collection.frame)}
       headerActions={
-        <LinkButton
-          label={_('manufacturing_backend.boms.create')}
-          href={options.createHref}
-          variant="primary"
-        />
+        options.createHref ? (
+          <LinkButton
+            label={_('manufacturing_backend.boms.create')}
+            href={options.createHref}
+            variant="primary"
+          />
+        ) : undefined
       }
       actions={collectionActions(_, collection.frame)}
       footer={`${_('manufacturing_backend.boms.title')}: ${String(collection.total)}`}

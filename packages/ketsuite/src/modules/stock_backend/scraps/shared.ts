@@ -1,6 +1,6 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 
 export const SCRAPS_PATH = '/admin/stock/scraps'
@@ -35,7 +35,7 @@ export type ScrapProps = IslandProps & {
   query: ScrapQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function scrapQuery(url: URL, pageSize?: number): ScrapQuery {
   const clean = new URL(SCRAPS_PATH, url)

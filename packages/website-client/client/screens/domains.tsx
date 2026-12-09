@@ -9,7 +9,7 @@ import {
   Checkbox,
   LinkButton,
   Status,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import { formatTime, newId } from './format.ts'
 import type { Screen, StudioContext, Tone } from '../types.ts'

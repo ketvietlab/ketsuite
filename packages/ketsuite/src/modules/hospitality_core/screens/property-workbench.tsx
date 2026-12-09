@@ -1,8 +1,10 @@
 // biome-ignore-all lint/plugin/no-raw-jsx-tag: pending kit work — a #1044 workbench whose ConfirmDialog submits a hand-written hidden form — needs a kit confirm form
 import { propertyStructure } from './property-structure.tsx'
 import { propertyGallery } from './property-gallery.tsx'
-import { recordModalHref } from '../../../ui/record-modal.tsx'
-import { hospitalityScopedHref } from './scoped-href.ts'
+import { propertyFees } from './property-fees.tsx'
+import { propertyReadiness } from './property-readiness.tsx'
+import { recordModalHref } from '../../../ui/record-islands.tsx'
+import { hospitalityRecordBack, hospitalityScopedHref } from './scoped-href.ts'
 import { randomUUID } from 'node:crypto'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
@@ -11,18 +13,26 @@ import {
   Badge,
   ConfirmDialog,
   Dialog,
+  Inline,
   LinkButton,
   Notice,
   RecordForm,
   Section,
   Stack,
+  Surface,
   TabbedView,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { RecordScreen } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { propertyFeedback, propertyForm } from './shared.tsx'
-import type { BranchChoice, PolicyRow, PropertyDetail, PropertyFormValues } from './shared.tsx'
+import type {
+  BranchChoice,
+  PolicyRow,
+  PropertyDetail,
+  PropertyFormValues,
+  PropertyAddressOptions,
+} from './shared.tsx'
 
 type Item = Record<string, unknown>
 export type PropertyWorkbench = {
@@ -37,6 +47,9 @@ export type PropertyWorkbench = {
   primaryImage: boolean
   history?: Item[]
   timezoneLocked?: boolean
+  currency?: string | null
+  branch?: BranchChoice | null
+  addressOptions?: PropertyAddressOptions
   missingContent: Array<{ code: string; name?: string }>
 }
 export type Readiness = {
@@ -92,17 +105,12 @@ export function propertyWorkbenchScreen(
     requestKey: randomUUID(),
   })
   const field = (name: string, row?: Item, fallback = '') => draft?.[name] ?? String(row?.[name] ?? fallback)
-  const notices = (
-    <Stack
-      items={[
-        propertyFeedback(_, url.searchParams.get('status'), errors),
-        <Badge
-          label={t(`lifecycle.${lifecycle}`)}
-          tone={lifecycle === 'active' ? 'positive' : lifecycle === 'setup' ? 'info' : 'neutral'}
-        />,
-      ]}
-    />
-  )
+  const branchChoices =
+    data.branch && !branches.some((branch) => branch.id === data.branch!.id)
+      ? [...branches, data.branch]
+      : branches
+  const feedback = propertyFeedback(_, url.searchParams.get('status'), errors)
+  const notices = feedback ? <Surface body={feedback} /> : null
   let body: JSXChild
   const dialogs = []
   if (section === 'information') {
@@ -110,33 +118,43 @@ export function propertyWorkbenchScreen(
     const next = lifecycle === 'stopped' ? 'setup' : lifecycle === 'setup' ? 'active' : 'stopped'
     body = (
       <Stack
+        divided
         items={[
-          capabilities.saveProperty ? (
-            <Section
-              title={t('information')}
-              body={propertyForm(
-                _,
-                {
-                  ...(attempted ?? property),
-                  code: property.code,
-                  editing: true,
-                  timezoneLocked: data.timezoneLocked,
-                  timezone: data.timezoneLocked
-                    ? property.timezone
-                    : (attempted?.timezone ?? property.timezone),
-                },
-                policies,
-                branches,
-                frame.locale ?? 'vi',
-                action,
-                t('save'),
-                href(),
-              )}
-            />
-          ) : (
-            <Notice title={t('readOnly')} message={t('readOnlyHint')} />
-          ),
           <Section
+            id="property-information"
+            title={t('information')}
+            body={
+              <Stack
+                items={[
+                  !capabilities.saveProperty ? (
+                    <Notice title={t('readOnly')} message={t('readOnlyHint')} />
+                  ) : null,
+                  propertyForm(
+                    _,
+                    {
+                      ...(attempted ?? property),
+                      code: property.code,
+                      editing: true,
+                      timezoneLocked: data.timezoneLocked,
+                      timezone: data.timezoneLocked
+                        ? property.timezone
+                        : (attempted?.timezone ?? property.timezone),
+                    },
+                    policies,
+                    branchChoices,
+                    frame.locale ?? 'vi',
+                    action,
+                    t('save'),
+                    href(),
+                    capabilities.saveProperty === true,
+                    data.addressOptions,
+                  ),
+                ]}
+              />
+            }
+          />,
+          <Section
+            id="property-operation"
             title={t('operation')}
             body={
               <Stack
@@ -232,26 +250,22 @@ export function propertyWorkbenchScreen(
     body = propertyStructure(_, property, data, capabilities, url, action, href, record, destination)
   } else if (section === 'fees') {
     body = (
-      <Stack
-        items={[
-          <Text variant="bodySm">{t('feesHint')}</Text>,
+      <Section
+        id="property-fees"
+        title={t('fees')}
+        description={t('feesHint')}
+        actions={
           capabilities.savePropertyCharge ? (
-            <ActionGroup actions={[<LinkButton href={record('fee')} label={t('newFee')} />]} />
-          ) : null,
-          ...data.charges.map((row) => (
-            <Section
-              title={String(row.name)}
-              actions={
-                capabilities.savePropertyCharge ? (
-                  <LinkButton href={record('fee', String(row.id))} label={t('edit')} />
-                ) : undefined
-              }
-              body={
-                <Text variant="bodySm">{`${t(`fee.${row.chargeType}`)} · ${row.amount} · ${t(`basis.${row.basis ?? 'per_stay'}`)} · ${t(row.included ? 'included' : 'extra')}`}</Text>
-              }
-            />
-          )),
-        ]}
+            <LinkButton href={record('fee')} label={t('newFee')} />
+          ) : undefined
+        }
+        body={propertyFees(
+          _,
+          data.charges,
+          frame.locale ?? 'vi',
+          data.currency,
+          capabilities.savePropertyCharge ? (row) => record('fee', String(row.id)) : undefined,
+        )}
       />
     )
     if (dialog === 'fee' && capabilities.savePropertyCharge) {
@@ -359,42 +373,48 @@ export function propertyWorkbenchScreen(
               actions={[<LinkButton href={record('locale', 'new', localeExtra)} label={t('newLocale')} />]}
             />
           ) : null,
-          ...locales.map((row) => (
-            <Section
-              title={String(row.locale)}
-              body={
-                <Stack
-                  items={[
-                    <Text variant="bodyMd">{String(row.title)}</Text>,
-                    <Text variant="bodySm">{String(row.description)}</Text>,
-                    <ActionGroup
-                      actions={[
-                        capabilities.saveContentLocale ? (
-                          <LinkButton
-                            href={record('locale', String(row.id), localeExtra)}
-                            label={t('edit')}
-                          />
-                        ) : null,
-                        capabilities.removeContentLocale && row.locale !== 'vi' ? (
-                          <LinkButton
-                            href={href({ dialog: 'locale-remove', item: String(row.id) })}
-                            label={t('removeLocale')}
-                          />
-                        ) : null,
+          <Stack
+            divided
+            items={[
+              ...locales.map((row) => (
+                <Section
+                  id={`property-locale-${String(row.id)}`}
+                  title={String(row.locale)}
+                  body={
+                    <Stack
+                      items={[
+                        <Text variant="bodyMd">{String(row.title)}</Text>,
+                        <Text variant="bodySm">{String(row.description)}</Text>,
+                        <ActionGroup
+                          actions={[
+                            capabilities.saveContentLocale ? (
+                              <LinkButton
+                                href={record('locale', String(row.id), localeExtra)}
+                                label={t('edit')}
+                              />
+                            ) : null,
+                            capabilities.removeContentLocale && row.locale !== 'vi' ? (
+                              <LinkButton
+                                href={href({ dialog: 'locale-remove', item: String(row.id) })}
+                                label={t('removeLocale')}
+                              />
+                            ) : null,
+                          ]}
+                        />,
                       ]}
-                    />,
-                  ]}
+                    />
+                  }
                 />
-              }
-            />
-          )),
-          !locales.some((row) => row.locale === 'vi') && capabilities.saveContentLocale ? (
-            <LinkButton
-              href={record('locale', 'new', { ...localeExtra, locale: 'vi' })}
-              label={t('defaultLocale')}
-            />
-          ) : null,
-          propertyGallery(_, property, data, url, capabilities, errors, draft),
+              )),
+              !locales.some((row) => row.locale === 'vi') && capabilities.saveContentLocale ? (
+                <LinkButton
+                  href={record('locale', 'new', { ...localeExtra, locale: 'vi' })}
+                  label={t('defaultLocale')}
+                />
+              ) : null,
+              propertyGallery(_, property, data, url, capabilities, errors, draft),
+            ]}
+          />,
         ]}
       />
     )
@@ -477,10 +497,11 @@ export function propertyWorkbenchScreen(
     }
   }
   const history = data.history?.length ? (
-    <Section
+    <Surface
       title={t('history')}
       body={
         <Stack
+          divided
           items={data.history.map((row) => (
             <Text variant="bodySm">{`${new Intl.DateTimeFormat(frame.locale ?? 'vi', { dateStyle: 'short', timeStyle: 'short', timeZone: property.timezone }).format(new Date(String(row.occurredAt)))} · ${String(row.actorName ?? row.actorId ?? t('system'))} · ${_.resolves(`hospitality_core.propertyWorkbench.event.${String(row.action)}`) ? t(`event.${String(row.action)}`) : t('otherChange')}`}</Text>
           ))}
@@ -492,22 +513,60 @@ export function propertyWorkbenchScreen(
     <RecordScreen
       translator={_}
       title={property.name}
+      meta={
+        <Inline
+          items={[
+            <Badge
+              label={t(`lifecycle.${lifecycle}`)}
+              tone={lifecycle === 'active' ? 'positive' : lifecycle === 'setup' ? 'info' : 'neutral'}
+            />,
+            <Text variant="bodySm" tone="muted">
+              {[
+                property.code,
+                _(`hospitality_core.accommodation.${property.accommodationType}`),
+                branchChoices.find((branch) => branch.id === property.branchId)?.name,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>,
+          ]}
+        />
+      }
+      actions={
+        <ActionGroup
+          actions={[
+            <LinkButton
+              label={_('hospitality_core.catalogue.return')}
+              href={hospitalityRecordBack(
+                url.href,
+                hospitalityScopedHref(url, '/admin/hospitality/properties'),
+              )}
+            />,
+          ]}
+        />
+      }
       frame={frame}
+      aside={propertyReadiness(_, property, data, readiness)}
+      asideLabel={t('overview')}
       body={
         <Stack
           items={[
             notices,
-            <TabbedView
-              id="property-workbench"
-              label={t('sections')}
-              scroll="page"
-              items={['information', 'structure', 'fees', 'content'].map((id) => ({
-                id,
-                label: t(id),
-                href: href({ section: id }),
-                active: id === section,
-              }))}
-              body={body}
+            <Surface
+              body={
+                <TabbedView
+                  id="property-workbench"
+                  label={t('sections')}
+                  scroll="page"
+                  items={['information', 'structure', 'fees', 'content'].map((id) => ({
+                    id,
+                    label: t(id),
+                    href: href({ section: id }),
+                    active: id === section,
+                  }))}
+                  body={body}
+                />
+              }
             />,
             history,
             ...dialogs,

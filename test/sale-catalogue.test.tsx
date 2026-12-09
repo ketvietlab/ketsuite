@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
-import { createGridModel } from '../packages/design-system/src/interactions/ket-grid/model.ts'
-import { resolveColumn } from '../packages/design-system/src/interactions/ket-grid/columns.ts'
-import { catalogueDraftInput } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { createSaleCatalogueView } from '../packages/ketsuite/src/ui/client/sale-catalogue-view.tsx'
-import { catalogueMessages } from '../packages/ketsuite/src/modules/sale_backend/catalogue-messages.ts'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
+import { createGridModel } from '#faifo-design/interactions/faifo-grid/model.js'
+import { resolveColumn } from '#faifo-design/interactions/faifo-grid/columns.js'
+import { catalogueDraftInput } from '../packages/ketsuite/src/modules/sale_backend/screens/order/lines.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { createSaleCatalogueBundle } from '../packages/ketsuite/src/ui/client/sale-catalogue-view.tsx'
+import { catalogueMessages } from '../packages/ketsuite/src/modules/sale_backend/screens/catalogue/words.ts'
 
 test('D27 constant write sets distinguish manual price, automatic selection and inverse margin', () => {
   const row = { id: 'line', product: 'a', quantity: 2, price: '100', cost: '60', automatic: true }
-  const options = ketGridOptions({
+  const options = faifoGridOptions({
     label: 'Lines',
     rows: [row],
     draftFlags: ['automatic'],
@@ -96,7 +96,7 @@ test('D27 catalogue navigation reads captured parent drafts and preserves unchan
     draft: (_name: string, fallback: string) => fallback,
     recordDraft: (name: string, fallback: string) =>
       name === 'lines' ? JSON.stringify(changes) : name === 'shippingPolicy' ? 'one' : fallback,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   assert.deepEqual(catalogueDraftInput(c), {
     id: 'order',
     expectedRevision: 4,
@@ -105,42 +105,103 @@ test('D27 catalogue navigation reads captured parent drafts and preserves unchan
   })
 })
 
-test('D27 catalogue SSR shows accessible quantities only for editable orders and an honest empty state', () => {
-  const props = {
-    id: 'order',
-    data: {
-      ok: true,
-      order: { state: 'draft', revision: 1 },
-      rows: [
-        { id: 'sku', name: 'Coffee', code: 'CF', price: '10', currency: 'VND', unit: 'Each', quantity: '0' },
-      ],
-      total: 1,
-      page: 1,
-      pageSize: 24,
-      categories: [],
-      attributes: [],
-    },
-    editable: true,
-    filters: {},
-    labels: catalogueMessages.en,
-    lang: 'en',
-    href: '/admin/sales/catalogue/order',
-  }
-  const html = renderToString(createSaleCatalogueView(props).view!())
+const catalogueProps = {
+  key: 'catalogue:order:',
+  id: 'order',
+  query: { valueIds: [], page: 1 },
+  canEdit: true,
+  labels: catalogueMessages.en,
+  lang: 'en',
+  action: '/admin/sales/catalogue/order',
+  scope: {},
+}
+const answer = (rows: Record<string, unknown>[]) => ({
+  ok: true,
+  order: { state: 'draft', revision: 1 },
+  rows,
+  total: rows.length,
+  page: 1,
+  pageSize: 24,
+  categories: [{ id: 'cat', name: 'Drinks', count: 1234 }],
+  attributes: [],
+})
+const coffee = {
+  id: 'sku',
+  name: 'Coffee',
+  code: 'CF',
+  price: '10',
+  currency: 'VND',
+  unit: 'Each',
+  quantity: '0',
+}
+const read = (data: ReturnType<typeof answer>) => async () => ({ phase: 'ready' as const, data })
+
+test('D27 catalogue pages carry no row: the islands render a loading frame until they read', () => {
+  const bundle = createSaleCatalogueBundle(catalogueProps, read(answer([coffee])))
+  const grid = renderToString(bundle.results.view!())
+  assert.match(grid, /aria-busy="true"/)
+  assert.doesNotMatch(grid, /Coffee|data-sku=|name="quantity"/)
+  assert.doesNotMatch(renderToString(bundle.footer.view!()), /products/)
+})
+
+test('D27 catalogue islands read the answer, then show accessible quantities only for editable orders and an honest empty state', async () => {
+  const bundle = createSaleCatalogueBundle(catalogueProps, read(answer([coffee])))
+  await bundle.model.load()
+  const html = renderToString(bundle.results.view!())
   assert.match(html, /Increase quantity · Coffee/)
   assert.match(html, /data-sku="sku"/)
   assert.match(html, /name="quantity"/)
-  const readOnly = renderToString(createSaleCatalogueView({ ...props, editable: false }).view!())
-  assert.doesNotMatch(readOnly, /data-sku=/)
-  assert.match(readOnly, /read-only catalogue/)
-  const empty = renderToString(
-    createSaleCatalogueView({ ...props, data: { ...props.data, rows: [] } }).view!(),
-  )
-  assert.match(empty, /No matching products/)
+  assert.match(renderToString(bundle.controls.view!()), /Drinks \(1,234\)/)
+  assert.match(renderToString(bundle.footer.view!()), /1 products/)
+  const readOnly = createSaleCatalogueBundle({ ...catalogueProps, canEdit: false }, read(answer([coffee])))
+  await readOnly.model.load()
+  const readOnlyHtml = renderToString(readOnly.results.view!())
+  assert.doesNotMatch(readOnlyHtml, /data-sku=/)
+  assert.match(readOnlyHtml, /read-only catalogue/)
+  const empty = createSaleCatalogueBundle(catalogueProps, read(answer([])))
+  await empty.model.load()
+  assert.match(renderToString(empty.results.view!()), /No matching products/)
+})
+
+test('D27 catalogue islands say when the read is refused or fails', async () => {
+  const denied = createSaleCatalogueBundle(catalogueProps, async () => ({ phase: 'denied' }))
+  await denied.model.load()
+  assert.match(renderToString(denied.results.view!()), /denied/)
+  const failed = createSaleCatalogueBundle(catalogueProps, async () => ({ phase: 'failed' }))
+  await failed.model.load()
+  assert.match(renderToString(failed.results.view!()), /sale-catalogue-retry/)
+})
+
+test('D27 two catalogues with different keys share no model and leave nothing behind', async () => {
+  const one = createSaleCatalogueBundle({ ...catalogueProps, key: 'one' }, read(answer([coffee])))
+  const two = createSaleCatalogueBundle({ ...catalogueProps, key: 'two' }, read(answer([])))
+  await one.model.load()
+  assert.notEqual(one.model, two.model)
+  assert.equal(two.model.data(), null)
+  const again = createSaleCatalogueBundle({ ...catalogueProps, key: 'one' }, read(answer([])))
+  assert.equal(again.model.data(), null)
+  assert.notEqual(again.model, one.model)
+})
+
+test('D27 a read that returns after the filters moved on does not replace the newer page', async () => {
+  const reads: string[] = []
+  const bundle = createSaleCatalogueBundle(catalogueProps, async (query) => {
+    reads.push(String(query.search))
+    return { phase: 'ready', data: answer([{ ...coffee, name: String(query.search) }]) }
+  })
+  await bundle.model.load()
+  const started = bundle.model.query()
+  bundle.model.navigate({ ...started, search: 'tea' }, 'none')
+  await bundle.model.load()
+  assert.equal(bundle.model.show(started, answer([{ ...coffee, name: 'late' }])), false)
+  await new Promise((done) => setTimeout(done, 0))
+  assert.equal(bundle.model.data()?.rows[0]?.name, 'tea')
+  assert.equal(reads.at(-1), 'tea')
+  assert.equal(bundle.model.show(bundle.model.query(), answer([{ ...coffee, name: 'now' }])), true)
 })
 
 test('D27 user draft flags cannot overwrite row, tier or column locks', () => {
-  const options = ketGridOptions({
+  const options = faifoGridOptions({
     label: 'Lines',
     rows: [],
     lockedField: 'locked',

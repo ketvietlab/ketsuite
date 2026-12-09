@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { relationMenuPlacement } from '../packages/design-system/src/interactions/relation-select/placement.ts'
+import { relationMenuPlacement } from '#faifo-design/interactions/relation-select/placement.js'
 
 const place = (
   anchor: { left: number; right: number; top: number; bottom: number },

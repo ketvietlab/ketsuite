@@ -1,22 +1,25 @@
-import { Button, KET_GRID_NO_CHANGES, Notice, Stack } from '@ketvietlab/design-system'
-import type { KetGridIslandConfig } from '@ketvietlab/design-system'
-import { recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+import { Button, FAIFO_GRID_NO_CHANGES, Notice, Stack } from 'faifo-design'
+import type { FaifoGridIslandConfig } from 'faifo-design'
+import { recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import { heldLineValues } from './transfer-grid-draft.ts'
+import { doneLabelKey } from '../scheduled.ts'
 
 type Row = Record<string, unknown>
 type Data = {
   record: Row & { moves: Row[] }
+  /** The operation's kind, which names what its lines did. */
+  kind?: string | null
   permissions: Record<string, boolean>
   valuation?: { drafts: Array<{ moveLineId: string; unitCost: string | null }> } | null
   choices: Record<string, Row[]>
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const t = (c: Context, key: string) => c.t(`stock_backend.${key}`)
 
-/** Transfer lines are entered in one grid (DS: editable rows are a KetGrid), saved at once. */
+/** Transfer lines are entered in one grid (DS: editable rows are a FaifoGrid), saved at once. */
 export const PICKING_GRID_FORM = 'stock-transfer-lines-form'
 
 /** Whether this reader edits the transfer's lines in the grid: an open transfer and some line right. */
@@ -25,7 +28,7 @@ export const linesInGrid = (c: Context) =>
   c.data.permissions.savePickingLines === true &&
   ['saveMoveLine', 'prepareReceiptLot', 'setReceiptUnitCost'].some((fn) => c.data.permissions[fn] === true)
 
-export function pickingGridConfig(c: Context): KetGridIslandConfig {
+export function pickingGridConfig(c: Context): FaifoGridIslandConfig {
   const moves = c.data.record.moves
   const allowed = c.data.permissions
   const receipts = moves.some((move) => move.receiptLotInput === true)
@@ -67,7 +70,7 @@ export function pickingGridConfig(c: Context): KetGridIslandConfig {
       },
       {
         key: 'quantity',
-        label: t(c, 'modal.quantity'),
+        label: t(c, doneLabelKey(c.data.kind ?? c.data.record.pickingTypeCode)),
         type: 'number',
         editable: true,
         lockedBy: 'lineLocked',
@@ -179,14 +182,14 @@ export function pickingGridConfig(c: Context): KetGridIslandConfig {
     visibleRows: 8,
     name: 'lines',
     form: PICKING_GRID_FORM,
-    carry: c.draft('lines', KET_GRID_NO_CHANGES),
+    carry: c.draft('lines', FAIFO_GRID_NO_CHANGES),
   }
 }
 
 export const PickingLineGrid = ({ context: c }: { context: Context }) => {
   const error = c.fieldError('lines')
   return (
-    <RecordModalForm
+    <RecordFieldForm
       kind={c.kind}
       id={PICKING_GRID_FORM}
       command="lines"

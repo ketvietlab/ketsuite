@@ -9,7 +9,7 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { amountWords } from '../../../ui/amount-words.ts'

@@ -118,7 +118,6 @@ export const addInHouseGuestHandler: FnSpec['handler'] = (ctx, args) =>
       id,
       name: person.fullName,
       kind: 'person',
-      contactConsent: false,
     })
     if (!saved.ok) reject('guest-0-fullName', 'required')
     await tx.db.insert('hospitality_core.StayGuest', {

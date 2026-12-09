@@ -16,6 +16,7 @@ import { cmsFunctions } from './cms.ts'
 import { translationFunctions, translationJobs } from './translations.ts'
 import { publicationFunctions } from './publication.ts'
 import { customerFunctions } from './customer.ts'
+import { customerOtpFunctions, customerOtpJobs } from './customer-otp.ts'
 import { jobs } from './jobs.ts'
 import { visitFunctions, visitJobs } from './visits.ts'
 
@@ -123,6 +124,10 @@ export default defineModule({
       'error.publicationStaleBase': 'Nội dung công khai vừa thay đổi. Hãy xem lại rồi xuất bản.',
       'error.publicationNoBase': 'Chưa có lần xuất bản trước để quay lại.',
       'customer.error.realmUnavailable': 'Website chưa sẵn sàng cho tài khoản khách hàng.',
+      'customer.error.siteNotFound': 'Không tìm thấy website này.',
+      'customer.error.sameSite': 'Chọn một website khác để dùng chung tài khoản khách hàng.',
+      'customer.error.realmHasAccounts':
+        'Website này đang có tài khoản khách hàng riêng. Xác nhận để chuyển sang dùng chung; các tài khoản cũ sẽ không đăng nhập được ở website này nữa.',
       'customer.error.invalidName': 'Tên khách hàng không hợp lệ hoặc quá dài.',
       'customer.error.invalidEmail': 'Địa chỉ email không hợp lệ.',
       'customer.error.invalidPassword': 'Mật khẩu phải có từ 6 đến 128 ký tự.',
@@ -142,6 +147,13 @@ export default defineModule({
       'customer.error.originMismatch': 'Nguồn gửi yêu cầu không được phép.',
       'customer.error.invalidRequest': 'Yêu cầu không hợp lệ.',
       'customer.error.resetExpired': 'Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được dùng.',
+      'customer.error.otpInvalid': 'Mã xác minh không đúng.',
+      'customer.error.otpExpired': 'Mã xác minh đã hết hạn. Vui lòng xin mã mới.',
+      'customer.error.otpAttempts': 'Bạn đã nhập sai quá nhiều lần. Vui lòng xin mã mới.',
+      'customer.error.otpUnavailable': 'Chưa gửi được mã xác minh. Vui lòng thử lại sau.',
+      'customer.error.otpRecipientUnreachable':
+        'Không gửi được mã tới số điện thoại này. Vui lòng kiểm tra lại số.',
+      'customer.error.verificationExpired': 'Phiên xác minh đã hết hạn. Vui lòng xin mã mới.',
     },
     en: {
       'app.title': 'Website',
@@ -241,6 +253,10 @@ export default defineModule({
       'error.publicationStaleBase': 'What is public changed while you were working. Review, then publish.',
       'error.publicationNoBase': 'There is no earlier publication to roll back to.',
       'customer.error.realmUnavailable': 'Customer accounts are not ready for this site.',
+      'customer.error.siteNotFound': 'This website was not found.',
+      'customer.error.sameSite': 'Choose a different website to share customer accounts with.',
+      'customer.error.realmHasAccounts':
+        'This website has customer accounts of its own. Confirm to share instead; those accounts will no longer sign in on it.',
       'customer.error.invalidName': 'The customer name is invalid or too long.',
       'customer.error.invalidEmail': 'The email address is invalid.',
       'customer.error.invalidPassword': 'The password must contain 6 to 128 characters.',
@@ -259,6 +275,13 @@ export default defineModule({
       'customer.error.originMismatch': 'The request origin is not allowed.',
       'customer.error.invalidRequest': 'The request is invalid.',
       'customer.error.resetExpired': 'This password reset link has expired or was already used.',
+      'customer.error.otpInvalid': 'The verification code is incorrect.',
+      'customer.error.otpExpired': 'The verification code has expired. Please request a new one.',
+      'customer.error.otpAttempts': 'Too many wrong codes. Please request a new one.',
+      'customer.error.otpUnavailable': 'The verification code could not be sent. Please try again later.',
+      'customer.error.otpRecipientUnreachable':
+        'A code cannot be sent to this phone number. Please check the number.',
+      'customer.error.verificationExpired': 'The verification has expired. Please request a new code.',
     },
   },
   requires: ['layout', 'website.page'],
@@ -276,10 +299,11 @@ export default defineModule({
     saveStudioStyle,
     ...publicationFunctions,
     ...customerFunctions,
+    ...customerOtpFunctions,
     ...imageFunctions,
     ...visitFunctions,
   },
-  jobs: { ...jobs, ...imageJobs, ...visitJobs, ...translationJobs },
+  jobs: { ...jobs, ...imageJobs, ...visitJobs, ...translationJobs, ...customerOtpJobs },
   tokens,
 })
 

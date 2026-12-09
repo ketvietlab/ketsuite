@@ -1,8 +1,8 @@
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { DescriptionList } from '@ketvietlab/design-system'
-import type { KetGridIslandConfig } from '@ketvietlab/design-system'
+import { DescriptionList } from 'faifo-design'
+import type { FaifoGridIslandConfig } from 'faifo-design'
 import { islands as backendIslands } from '../../backend/islands.ts'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import {
@@ -145,7 +145,7 @@ const criteriaGrid = (
   _: Translator,
   record: QualityTemplateRecord,
   editable: boolean,
-): KetGridIslandConfig => ({
+): FaifoGridIslandConfig => ({
   label: _('manufacturing_backend.qualityTemplates.criteria'),
   ...ketGridLocale(_.locale === 'en' ? 'en' : 'vi'),
   columns: [

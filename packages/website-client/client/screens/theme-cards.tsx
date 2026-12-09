@@ -1,4 +1,4 @@
-import { CardGrid, ContentCard, Status, LinkButton, EmptyState } from '@ketvietlab/design-system'
+import { CardGrid, ContentCard, Status, LinkButton, EmptyState } from 'faifo-design'
 import type { ResourceRecord } from '../resources.ts'
 import type { StudioContext } from '../types.ts'
 import { presetCover, skinnedPreset } from '../theme/presets.ts'

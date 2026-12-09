@@ -21,6 +21,10 @@ const manifest = compose(
     defineModule({
       name: 'hospitality_core',
       models: {
+        Property: {
+          scope: 'company',
+          fields: { id: 'id', branchId: 'id?' },
+        },
         CleaningTask: {
           scope: 'company',
           fields: {
@@ -42,10 +46,17 @@ const manifest = compose(
 
 test('cleaning list API supports offset with stable ordering and unchanged scoped filters', async () => {
   let query: { toSQL: () => { text: string; params: unknown[] } } | undefined
+  let propertyScope: typeof query
   const ctx = {
+    // The property read scope resolves the company's properties before the task query runs.
+    scope: { company: 'company-1', branches: null },
     table: (name: string) => table(manifest, name),
     db: {
-      all: async (value: typeof query) => {
+      all: async (value: NonNullable<typeof query>) => {
+        if (/FROM "hospitality_core_property"/i.test(value.toSQL().text)) {
+          propertyScope = value
+          return [{ id: 'hotel-authorized' }]
+        }
         query = value
         return []
       },
@@ -64,9 +75,12 @@ test('cleaning list API supports offset with stable ordering and unchanged scope
   const sql = query.toSQL()
   assert.deepEqual(sql.params, ['hotel-authorized', 'room-1', 'todo', 'staff-1', 500, 500])
   assert.match(sql.text, /"priority" DESC[\s\S]*"requestedAt" ASC[\s\S]*"id" ASC[\s\S]*LIMIT \? OFFSET \?/)
+  assert.deepEqual(propertyScope?.toSQL().params, ['company-1', 'hotel-authorized'])
   assert.deepEqual(housekeeping.listCleaningTasks.effects, [
+    'read:hospitality_core.Property',
     'read:hospitality_core.CleaningTask',
     'read:hospitality_core.Room',
+    'read:user.User',
   ])
   assert.equal(housekeeping.listCleaningTasks.anonymous, undefined)
   assert.equal(housekeeping.listCleaningTasks.crossCompany, undefined)
@@ -160,7 +174,7 @@ test('cleaning search uses translated visible values and clamps an out-of-range 
   )
   // Nothing found means nothing to page through, so the pager goes away.
   assert.doesNotMatch(empty, /data-ui="pager"/)
-  assert.doesNotMatch(empty, /data-ui="ket-table"/)
+  assert.doesNotMatch(empty, /data-ui="faifo-table"/)
   assert.match(empty, /hospitality_core.screen.cleaningTasks.empty/)
 })
 

@@ -16,6 +16,7 @@ import {
   permissionDigest,
 } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Manifest, Row } from '@ketvietlab/ketjs'
+import { temporaryRoleApplies } from './temporary-role-window.ts'
 
 type Issue = { field: string; code: string; params?: Record<string, unknown> }
 const issue = (field: string, code: string, params?: Record<string, unknown>): Issue => ({
@@ -64,6 +65,8 @@ export type EffectivePermissionPath = {
   templateVersion: number | null
   bundlePath: string[]
   sourceKind: string
+  validFrom?: string
+  validUntil?: string
 }
 
 export type EffectivePermission = {
@@ -226,6 +229,7 @@ export const recordAuthorizationAudit = async (
     after: unknown
     revision: number
     outcome?: string
+    actorKey?: string
   },
 ) => {
   await ctx.db.insert('user.SecurityAudit', {
@@ -236,7 +240,7 @@ export const recordAuthorizationAudit = async (
     occurredAt: nowIso(),
     networkFingerprint: null,
     metadata: values.metadata ?? { roleId: values.source, assignmentId: values.targetId },
-    actorKey: ctx.actor,
+    actorKey: values.actorKey ?? ctx.actor,
     targetKind: values.targetKind,
     targetId: values.targetId,
     scopeKey: values.scopeKey ?? null,
@@ -378,10 +382,16 @@ export async function resolveEffectivePermissions(
 
   const A = ctx.table('user.Assignment')
   const P = ctx.table('user.PolicyAssignment')
+  const T = ctx.table('user.TemporaryAssignment')
   const policyAssignments = await ctx.db.all(from(P).where(eq(P.userId, userId)))
+  const now = Date.now()
+  const temporaryAssignments = (
+    await ctx.db.all(from(T).where(eq(T.userId, userId), eq(T.state, 'active')))
+  ).filter((row) => temporaryRoleApplies(row, now))
   const assignments = [
     ...(projection.assignments ?? (await ctx.db.all(from(A).where(eq(A.userId, userId))))),
     ...policyAssignments,
+    ...temporaryAssignments,
   ].filter((assignment) => roleApplies(assignment, companyId, branchId))
   if (!assignments.length) return empty()
   const roleIds = [...new Set(assignments.map((assignment) => String(assignment.roleId)))]
@@ -465,6 +475,9 @@ export async function resolveEffectivePermissions(
           templateVersion: role.templateVersion == null ? null : Number(role.templateVersion),
           bundlePath,
           sourceKind: String(source.sourceKind),
+          ...(assignment.validUntil
+            ? { validFrom: String(assignment.validFrom), validUntil: String(assignment.validUntil) }
+            : {}),
         })
       }
     }
@@ -555,6 +568,7 @@ export const AUTHORIZATION_EFFECTS = [
   'read:user.GrantSource',
   'write:user.GrantSource',
   'read:user.Assignment',
+  'read:user.TemporaryAssignment',
   'read:user.PolicyAssignment',
   'write:user.Assignment',
   'read:user.Membership',

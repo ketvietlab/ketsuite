@@ -7,7 +7,6 @@ import {
   modalHref,
   modalResultRedirect,
   modalValues,
-  randomUUID,
   ratePlansScreen,
   readForm,
   text,
@@ -27,12 +26,21 @@ export const hospitalityRequestRatePlans: RouteEntry =
       return renderHospitalityCollection(ctx, url, req, collectionPages.find((page) => page.id === 'rates')!)
     }
     if (req.method === 'POST') {
+      if (!(await ctx.allows('hospitality_core.saveRatePlan', url, req)))
+        return text('Forbidden', { status: 403 })
       const form = await readForm(req)
+      if (!form.id?.trim() || !form.requestKey?.trim())
+        return text(ctx.translate(ctx.localeOf(url, req))('hospitality_core.validation.request_key'), {
+          status: 400,
+        })
       if (form.operation !== 'save-rate-plan') return text('unknown action', { status: 400 })
       const result = (await ctx.call(
         'hospitality_core.saveRatePlan',
         {
-          id: randomUUID(),
+          id: form.id.trim(),
+          requestKey: form.requestKey,
+          expectedVersion: Number(form.expectedVersion ?? 0),
+          expectedPropertyVersion: Number(form.expectedPropertyVersion ?? 0),
           propertyId: form.propertyId ?? '',
           roomTypeId: form.roomTypeId ?? '',
           code: form.code ?? '',
@@ -49,6 +57,10 @@ export const hospitalityRequestRatePlans: RouteEntry =
         req,
       )) as { ok?: boolean }
       const values = {
+        id: form.id,
+        requestKey: form.requestKey,
+        expectedVersion: form.expectedVersion,
+        expectedPropertyVersion: form.expectedPropertyVersion,
         property: form.propertyId,
         roomTypeId: form.roomTypeId,
         code: form.code,
@@ -70,6 +82,8 @@ export const hospitalityRequestRatePlans: RouteEntry =
       )
     }
     if (req.method !== 'GET') return text('GET or POST', { status: 405 })
+    const canCreate = await ctx.allows('hospitality_core.saveRatePlan', url, req)
+    if (url.searchParams.get('create') === '1' && !canCreate) return text('Forbidden', { status: 403 })
     const lang = ctx.localeOf(url, req)
     const _ = ctx.translate(lang)
     const properties = (await ctx.call('hospitality_core.listProperties', {}, url, req)) as PropertyRow[]
@@ -86,7 +100,12 @@ export const hospitalityRequestRatePlans: RouteEntry =
       body: (_, frame) =>
         ratePlansScreen(_, rows, properties, roomTypes, propertyId, frame, url.searchParams.get('status'), {
           open: url.searchParams.get('create') === '1',
+          canCreate,
           createHref: modalHref(url, true, [
+            'id',
+            'requestKey',
+            'expectedVersion',
+            'expectedPropertyVersion',
             'roomTypeId',
             'code',
             'name',
@@ -99,6 +118,10 @@ export const hospitalityRequestRatePlans: RouteEntry =
             'active',
           ]),
           closeHref: modalHref(url, false, [
+            'id',
+            'requestKey',
+            'expectedVersion',
+            'expectedPropertyVersion',
             'roomTypeId',
             'code',
             'name',
@@ -112,18 +135,25 @@ export const hospitalityRequestRatePlans: RouteEntry =
           ]),
           action: modalAction(url),
           errors: modalErrors(url, _),
-          values: modalValues(url, [
-            'roomTypeId',
-            'code',
-            'name',
-            'rateType',
-            'amount',
-            'mealPlan',
-            'minStay',
-            'maxStay',
-            'isDefault',
-            'active',
-          ]),
+          values: {
+            expectedPropertyVersion: String(properties.find((row) => row.id === propertyId)?.version ?? 0),
+            ...modalValues(url, [
+              'id',
+              'requestKey',
+              'expectedVersion',
+              'expectedPropertyVersion',
+              'roomTypeId',
+              'code',
+              'name',
+              'rateType',
+              'amount',
+              'mealPlan',
+              'minStay',
+              'maxStay',
+              'isDefault',
+              'active',
+            ]),
+          },
         }),
     })
   }

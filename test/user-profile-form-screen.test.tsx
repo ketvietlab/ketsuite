@@ -51,3 +51,25 @@ test('profile uses FormPage with security integrations and sessions in the aside
   assert.match(html, /action="\/admin\/users\/user%2Fa\/sessions\/session%2Fa\?lang=en"/)
   assert.match(html, /data-integration="oauth"/)
 })
+
+test('profile offers no password form when the sign-in provider owns the password', () => {
+  const html = renderToString(
+    profileScreen(
+      translate,
+      {
+        id: 'u',
+        login: 'admin',
+        name: 'Admin',
+        accessKind: 'internal',
+        securityVersion: 1,
+        passwordReady: false,
+        active: true,
+        superuser: false,
+      },
+      { sessions: [], timezoneAction: '/admin/profile/timezone', sessionAction: () => '/x' },
+    ),
+  )
+  assert.match(html, /action="\/admin\/profile\/timezone"/)
+  assert.doesNotMatch(html, /\/admin\/profile\/password/)
+  assert.doesNotMatch(html, /name="action" value="change"/)
+})

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { encodeListState } from '@ketvietlab/ketjs'
 import type { FilterNode, Row } from '@ketvietlab/ketjs'
-import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search.ts'
+import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search/search.ts'
 import { boot } from './fixtures/sale/commerce.ts'
-import { categoryDescendants } from '../packages/ketsuite/src/modules/product/category-tree.ts'
-import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/list/read.ts'
-import type { VariantAnswer } from '../packages/ketsuite/src/modules/product_backend/variants/read.ts'
+import { categoryDescendants } from '../packages/ketsuite/src/modules/product/category/tree.ts'
+import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
+import type { VariantAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/variants/read.ts'
 
 const equals = (value: string): FilterNode => ({
   kind: 'rule',

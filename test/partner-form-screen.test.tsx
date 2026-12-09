@@ -74,6 +74,20 @@ test('partner create: uses the lightweight FormPage header and external primary 
   assert.doesNotMatch(html, /data-ui="form-page-aside"/)
 })
 
+test('partner create: starts with the role of the context it was opened from', () => {
+  const ticked = (html: string) =>
+    ['customer', 'supplier', 'employee'].filter((role) =>
+      new RegExp(`<input[^>]*name="${role}"[^>]*checked|<input[^>]*checked[^>]*name="${role}"`).test(html),
+    )
+  const open = (roles?: ReadonlySet<string>) =>
+    renderToString(newPartnerScreen(translate, [], {}, undefined, '', undefined, roles))
+  // Opened from the Contacts directory: Customer is ticked and can be unticked.
+  assert.deepEqual(ticked(open()), ['customer'])
+  // Opened from a supplier list, or re-shown after a refusal with what was posted.
+  assert.deepEqual(ticked(open(new Set(['supplier']))), ['supplier'])
+  assert.deepEqual(ticked(open(new Set())), [])
+})
+
 test('partner edit: connects Chatter in the rail and keeps save beside the compact title', () => {
   const html = renderToString(
     partnerFormScreen(

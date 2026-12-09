@@ -3,8 +3,8 @@ import type { JSXChild } from '@ketvietlab/ketjs-view'
 import type { Frame } from './layout.tsx'
 import { bulkActions, listChrome } from './chrome.tsx'
 import { inline } from './primitives.tsx'
-import { Disclosure } from '@ketvietlab/design-system'
-import type { KetTableColumn, KetTableConfig, KetTableGroup, KetTableRow } from '@ketvietlab/design-system'
+import { Disclosure } from 'faifo-design'
+import type { FaifoTableColumn, FaifoTableConfig, FaifoTableGroup, FaifoTableRow } from 'faifo-design'
 import type { DataTable, TableGroup, TableSelection } from './table.tsx'
 import { collectionQueryKeep, paginateCollectionRows } from './collection-state.ts'
 
@@ -157,7 +157,7 @@ export const collectionGridLabels = (
   _: Translator,
   empty: string,
   emptyHint = '',
-): KetTableConfig['labels'] => ({
+): FaifoTableConfig['labels'] => ({
   region: _('backend.table.results'),
   selectAll: _('backend.table.selectAll'),
   selectRow: _('backend.table.selectRow'),
@@ -174,22 +174,22 @@ export const collectionGridLabels = (
 
 export type CollectionGrid<R> = {
   /** Island columns: what each one reads out of a view row, as JSON. */
-  columns: KetTableColumn[]
+  columns: FaifoTableColumn[]
   rows: readonly R[]
   groups?: readonly TableGroup<R>[]
   id: (row: R) => string
   /** The JSON row the island renders; it must carry `id` and every field a column reads. */
-  view: (row: R) => KetTableRow
+  view: (row: R) => FaifoTableRow
   /** A `{id}` href that opens a row, such as its record modal. */
   rowHrefTemplate?: string
   /** The bulk form the row checkboxes post to; null offers no selection. */
   selection?: TableSelection | null
-  labels: KetTableConfig['labels']
+  labels: FaifoTableConfig['labels']
 }
 
 /**
  * The island counterpart of `prepareCollectionTable` for a list screen whose table
- * is the KetTable island. The toolbar keeps its page, column chooser and group
+ * is the FaifoTable island. The toolbar keeps its page, column chooser and group
  * state from the same URL rules; the island receives only the rows of this page,
  * as JSON, with the selection bound to the bulk form the toolbar shows.
  */
@@ -198,7 +198,7 @@ export const prepareCollectionGrid = <R,>(
   frame: Frame,
   grid: CollectionGrid<R>,
   options: { paginate?: boolean } = {},
-): { frame: Frame; config: KetTableConfig } => {
+): { frame: Frame; config: FaifoTableConfig } => {
   const prepared = prepareCollectionTable(
     _,
     frame,
@@ -211,7 +211,7 @@ export const prepareCollectionGrid = <R,>(
     options,
   )
   const shown = new Set(prepared.table.columns.map((column) => column.key))
-  const groups = (nodes: readonly TableGroup<R>[]): KetTableGroup[] =>
+  const groups = (nodes: readonly TableGroup<R>[]): FaifoTableGroup[] =>
     nodes.map((node) => ({
       id: node.id,
       label: node.label,

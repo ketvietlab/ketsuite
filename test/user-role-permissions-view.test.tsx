@@ -10,10 +10,10 @@ import { renderToString } from '@ketvietlab/ketjs-view'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import { roleModalDefinition } from '../packages/ketsuite/src/modules/user_backend/modal/role-modal-view.tsx'
 import type { RoleModalData } from '../packages/ketsuite/src/modules/user_backend/modal/role-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const render = (node: JSXChild): string => renderToString(<>{node}</>)
-const runtime = readFileSync('packages/ketsuite/src/ui/client/record-modal.tsx', 'utf8')
+const runtime = readFileSync('packages/ketsuite/src/ui/client/record-runtime.tsx', 'utf8')
 
 const bundle = (module: string, capability: string, over: Record<string, unknown> = {}) => ({
   key: `${module}.${capability}`,
@@ -53,7 +53,7 @@ const dataOf = (bundles: Array<Record<string, unknown>>): RoleModalData => ({
 const contextOf = (
   data: RoleModalData,
   checks: Record<string, boolean> = {},
-): RecordModalContext<RoleModalData> => ({
+): RecordContext<RoleModalData> => ({
   kind: 'user.role',
   id: data.record.id,
   creating: false,

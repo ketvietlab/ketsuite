@@ -118,7 +118,15 @@ export const functions: Record<string, FnSpec> = {
   }),
 
   saveCatalogItem: defineFn({
-    input: { id: 'id', siteId: 'id', productId: 'id', active: 'bool?', position: 'int?' },
+    input: {
+      id: 'id',
+      siteId: 'id',
+      productId: 'id',
+      active: 'bool?',
+      position: 'int?',
+      /** Temporarily sold out on this site; left out keeps what is set. */
+      soldOut: 'bool?',
+    },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
     effects: [
       'read:website.Site',
@@ -155,6 +163,7 @@ export const functions: Record<string, FnSpec> = {
         productId: args.productId,
         active: args.active !== false,
         position: Math.min(Math.max(Number(args.position ?? 0), 0), 1_000_000),
+        soldOut: args.soldOut == null ? existing?.soldOut === true : args.soldOut === true,
       }
       if (existing) await ctx.db.update('website_retail.CatalogItem', { id: args.id }, row)
       else await ctx.db.insert('website_retail.CatalogItem', row)

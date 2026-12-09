@@ -1,8 +1,16 @@
 import { GUARANTEE_READS, reservationGuaranteeValid } from './guarantee-source.ts'
-import { defineFn, eq, from, lte } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, lte, KetError } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../calendar.ts'
-import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
+import {
+  claimVersion,
+  hasPropertyScope,
+  propertyAccess,
+  readRecord,
+  recordChange,
+  reject,
+  runCommand,
+} from './command.ts'
 
 export async function lateArrivalPlan(
   ctx: Ctx,
@@ -100,6 +108,8 @@ export const auditDecisionFunctions: Record<string, FnSpec> = {
       runState: 'text?',
       canClose: 'bool',
       pending: 'int',
+      noticeAttention: 'int',
+      stockUnknown: 'int?',
       arrivals: 'json',
     },
     effects: [
@@ -108,11 +118,17 @@ export const auditDecisionFunctions: Record<string, FnSpec> = {
       'read:hospitality_core.Reservation',
       'read:hospitality_core.NightAuditRun',
       'read:hospitality_core.AuditArrivalDecision',
+      'read:hospitality_core.StayNotice',
       'read:partner.Partner',
     ],
     handler: async (ctx, args) => {
-      const property = await propertyAccess(ctx, args.propertyId),
-        day = String(args.auditDate)
+      const property = await readRecord(ctx, 'hospitality_core.Property', args.propertyId)
+      if (!property || !hasPropertyScope(ctx, property))
+        throw new KetError({
+          code: 'E_FN_NOT_PERMITTED',
+          message: 'The property is not available in the selected scope',
+        })
+      const day = String(args.auditDate)
       const businessDate = String(property.businessDate ?? dateKeyIn(new Date(), String(property.timezone)))
       const late = await lateArrivalPlan(ctx, property, day)
       const arrivals = await Promise.all(
@@ -134,6 +150,14 @@ export const auditDecisionFunctions: Record<string, FnSpec> = {
         })),
       )
       const pending = arrivals.filter((row) => !row.guaranteeValid || (row.editable && !row.choice)).length
+      const N = ctx.table('hospitality_core.StayNotice')
+      const noticeAttention = await ctx.db.count(
+        from(N).where(
+          eq(N.companyId!, ctx.scope.company),
+          eq(N.propertyId, property.id),
+          eq(N.state, 'attention'),
+        ),
+      )
       const run = await readRecord(ctx, 'hospitality_core.NightAuditRun', `${property.id}:${day}`)
       const today = dateKeyIn(new Date(), String(property.timezone)),
         hour = Number(
@@ -156,6 +180,7 @@ export const auditDecisionFunctions: Record<string, FnSpec> = {
           pending === 0 &&
           !['queued', 'running', 'completed'].includes(String(run?.state ?? '')),
         pending,
+        noticeAttention,
         arrivals,
       }
     },

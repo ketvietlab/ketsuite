@@ -74,10 +74,21 @@ async function catalogue(t: TestContext) {
         attributeId: 'size',
         values: [
           { valueId: 'small', priceExtra: '0' },
-          { valueId: 'large', priceExtra: '30' },
+          { valueId: 'large', priceExtra: '0' },
         ],
       },
     ],
+  })
+  // A variant sells for its own price; value extras no longer price it (#1861).
+  const teeSetup = (
+    (await booted.call('product.templateModalContext', { id: 'tee', locale: 'en' })).data as Row
+  ).variantSetup as { lines: Row[]; variants: Row[] }
+  await save('product.saveVariantSetup', {
+    templateId: 'tee',
+    lines: teeSetup.lines,
+    variants: teeSetup.variants.map((row) =>
+      (row.valueIds as Row).size === 'large' ? { ...row, listPrice: '130' } : row,
+    ),
   })
   await save('product.saveRecord', {
     id: 'tailoring',

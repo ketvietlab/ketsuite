@@ -1,18 +1,19 @@
-import { salesConfiguration } from '../sale/configuration.ts'
-import { createOrder } from '../sale/create-order.ts'
+import { salesConfiguration } from '../sale/configuration/configuration.ts'
+import { createOrder } from '../sale/order/create-order.ts'
 import { effectiveFunctionKeys } from '../user/authorization.ts'
 import { randomUUID, createHash } from 'node:crypto'
 import { deleteFrom, eq } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { compareDecimals } from '../account/money.ts'
-import { sellableProduct } from '../product/sellable.ts'
-import { ours, companyKey } from '../sale/scope.ts'
+import { sellableProduct } from '../product/variant/sellable.ts'
+import { ours, companyKey } from '../sale/shared/scope.ts'
 import { claimRevision, recompute, refreshStatus, SaleRefused } from '../sale/functions/shared.ts'
-import { writeQuotationLine, replaceQuotationLines } from '../sale/functions/lines.ts'
-import { automaticLinePrice } from '../sale/automatic-price.ts'
-import { resizeComboDemand } from '../sale/combo-demand.ts'
+import { writeQuotationLine, replaceQuotationLines } from '../sale/line/lines-functions.ts'
+import { defaultSaleTaxIds } from '../account/buyer-tax.ts'
+import { automaticLinePrice } from '../sale/pricing/automatic-price.ts'
+import { resizeComboDemand } from '../sale/line/combo-demand.ts'
 import { InventoryRefused } from '../stock/inventory-validation.ts'
-import { saleRecordResult } from '../sale/record-result.ts'
+import { saleRecordResult } from '../sale/order/record-result.ts'
 import { templateAudience, canUseTemplate, hasTemplateGrant } from './access.ts'
 export const refused = (field: string, code: string, params: Row = {}) => ({
   ok: false,
@@ -247,7 +248,7 @@ export async function saveTemplate(ctx: Ctx, args: Row) {
     const days = args.validityDays == null ? null : Number(args.validityDays)
     if (kind === 'quotation' && days !== null && (!Number.isInteger(days) || days < 1 || days > 365))
       abort('validityDays', 'days')
-    const percent = String(args.prepaymentPercent ?? '100')
+    const percent = String(args.prepaymentPercent ?? existing?.prepaymentPercent ?? '100')
     try {
       if (compareDecimals(percent, '0') < 0 || compareDecimals(percent, '100') > 0)
         abort('prepaymentPercent', 'percent')
@@ -271,8 +272,11 @@ export async function saveTemplate(ctx: Ctx, args: Row) {
         revision: args.expectedRevision,
         validityDays: kind === 'quotation' ? days : null,
         notes: kind === 'quotation' ? (args.notes ?? null) : null,
-        requireSignature: kind === 'quotation' ? args.requireSignature === true : null,
-        requirePayment: kind === 'quotation' ? args.requirePayment === true : null,
+        // The template screen no longer offers signature or payment (#1672); a save without them keeps the stored ones.
+        requireSignature:
+          kind === 'quotation' ? (args.requireSignature ?? existing?.requireSignature) === true : null,
+        requirePayment:
+          kind === 'quotation' ? (args.requirePayment ?? existing?.requirePayment) === true : null,
         prepaymentPercent: kind === 'quotation' ? percent : null,
       },
       lines,
@@ -408,6 +412,10 @@ export async function applyTemplateInTransaction(tx: Ctx, args: Row, section: bo
         const price = await automaticLinePrice(tx, order, draft, draft.productUomQty)
         if (!price.ok) throw new SaleRefused(price)
         draft.priceUnit = price.priceUnit
+        // A template holds products, not taxes: its line starts from the product's tax for this buyer.
+        draft.taxIds = await defaultSaleTaxIds(tx, draft.productId, order)
+        // ...and follows the buyer when the quotation's buyer changes (TT99 C23).
+        draft.taxAutomatic = true
       }
       const result = await writeQuotationLine(tx, draft, undefined, [], undefined, true)
       if (!result.ok) throw new SaleRefused(result)
@@ -418,11 +426,17 @@ export async function applyTemplateInTransaction(tx: Ctx, args: Row, section: bo
       }
     }
   } else {
-    await replaceQuotationLines(
-      tx,
-      order.id,
-      ordinary.map((line) => ({ ...line, id: randomUUID(), priceAutomatic: true })),
-    )
+    const applied: Row[] = []
+    for (const line of ordinary)
+      applied.push({
+        ...line,
+        id: randomUUID(),
+        priceAutomatic: true,
+        ...(line.productId
+          ? { taxIds: await defaultSaleTaxIds(tx, line.productId, order), taxAutomatic: true }
+          : {}),
+      })
+    await replaceQuotationLines(tx, order.id, applied)
     await removeChildren(tx, 'sale_template.OrderOption', 'orderId', order.id)
     for (const line of lines.filter((line) => line.optional))
       await tx.db.insert('sale_template.OrderOption', {

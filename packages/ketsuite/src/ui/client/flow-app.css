@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   [data-ui="flow-board-columns"] {
     display: grid;
     grid-auto-columns: minmax(17rem, 1fr);

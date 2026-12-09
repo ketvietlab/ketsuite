@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { cpus, platform, release, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { company, loyalty, partner, pricing, product, stock, uom } from '@ketvietlab/ketsuite'
@@ -32,7 +32,6 @@ for (const [name, value] of Object.entries({
 const modules = [address, partner, company, uom, product, pricing, stock, loyalty]
 const manifest = compose(modules, { headless: true, companies: true })
 const scope = { company: 'bench', branches: null }
-registerFunctions(modules)
 
 const pgConfigured = process.env.KET_BENCH_PG ?? 'postgres://dev:devpassword@127.0.0.1:5435/postgres'
 const pgAdminUrl = new URL(pgConfigured)

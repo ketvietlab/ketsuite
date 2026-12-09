@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { tagModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/modal/tag-modal-view.tsx'
-import { tagQuery } from '../packages/ketsuite/src/modules/product_backend/tags/shared.ts'
-import type { TagModalData } from '../packages/ketsuite/src/modules/product_backend/tags/shared.ts'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import { tagModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/tags/modal.tsx'
+import { validateForm } from '@ketvietlab/ketjs-view'
+import { tagForm, TAG_NAME_MAX } from '../packages/ketsuite/src/modules/product_backend/screens/tags/form.ts'
+import { tagQuery } from '../packages/ketsuite/src/modules/product_backend/screens/tags/query.ts'
+import type { TagModalData } from '../packages/ketsuite/src/modules/product_backend/screens/tags/types.ts'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const data: TagModalData = {
   lang: 'en',
   record: { id: 'tag', name: 'Tag', active: true, revisionId: 'revision' },
   permissions: { edit: true, lifecycle: true },
   usage: { products: 1, names: ['Product'] },
 }
-const context = (permissions = data.permissions): RecordModalContext<TagModalData> => ({
+const context = (permissions = data.permissions): RecordContext<TagModalData> => ({
   id: 'tag',
   kind: 'product.tag',
   creating: false,
@@ -74,4 +76,15 @@ test('tag list query keeps filters and bounds pages while excluding record and d
   assert.match(query.href, /company=acme/)
   assert.match(query.href, /status=archived/)
   assert.doesNotMatch(query.href, /record=|dialog=/)
+})
+
+test('the save command declares the same form schema the server rule mirrors', () => {
+  assert.equal(definition.commands!.save!.form, tagForm)
+  assert.equal(definition.commands!.archive!.form, undefined)
+  assert.equal(validateForm(tagForm, { name: 'x'.repeat(TAG_NAME_MAX) }).valid, true)
+  const long = validateForm(tagForm, { name: 'x'.repeat(TAG_NAME_MAX + 1) })
+  assert.equal(long.valid, false)
+  assert.ok(long.fieldErrors.name?.length)
+  assert.equal(validateForm(tagForm, { name: '' }).valid, false)
+  assert.equal(validateForm(tagForm, {}).valid, false)
 })

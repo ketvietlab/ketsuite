@@ -1,5 +1,9 @@
+import { followUpErrors } from './follow-up-messages.ts'
+import { serviceCostingMessages } from './service-costing-messages.ts'
+import { followUpFunctions } from './follow-ups.ts'
 import { defineModule } from '@ketvietlab/ketjs'
 import { analyticsFunctions } from './analytics.ts'
+import { serviceCostingFunctions } from './service-costing.ts'
 import { assetCostingFunctions } from './assets-costing.ts'
 import { auditFunctions } from './audit.ts'
 import { bookFunctions } from './books.ts'
@@ -22,13 +26,17 @@ export default defineModule({
   // openItemSummary and cashFlow, the aggregates an overview screen is made of.
   // 0.7.0 adds a company-scoped product-to-sales-tax mapping. Products remain
   // shared catalogue data while the tax belongs to one legal entity's chart.
-  version: '0.12.3',
+  // 0.15.0 adds PaymentTermGuard, so two pickers creating the same term name at
+  // once make one term rather than two.
+  version: '0.15.0',
   depends: ['company', 'partner', 'product', 'uom'],
   optional: ['sale'],
   title: 'Kế toán',
   summary: 'Sổ cái kép, hoá đơn, thanh toán và kiểm soát kỳ kế toán.',
   category: 'Tài chính',
   models,
+  // How this company taxes a partner's purchases; see buyer-tax.ts.
+  extend: { 'partner.CompanyTerms': { buyerTaxKind: 'text?' } },
   relations,
   functions: {
     ...functions,
@@ -42,11 +50,15 @@ export default defineModule({
     ...openItemFunctions,
     ...nettingFunctions,
     ...cashReceivableFunctions,
+    ...followUpFunctions,
     ...assetCostingFunctions,
+    ...serviceCostingFunctions,
   },
   reports,
   messages: {
     vi: {
+      ...serviceCostingMessages.vi,
+      ...followUpErrors.vi,
       'app.title': 'Kế toán',
       'app.summary': 'Sổ cái kép, hoá đơn, thanh toán và kiểm soát kỳ kế toán.',
       'app.category': 'Tài chính',
@@ -80,6 +92,16 @@ export default defineModule({
       'error.reversalNoLines': 'Bút toán không có dòng nào để đảo.',
       'error.reversalIdReused': 'Mã này đã thuộc về một bút toán đảo khác.',
       'error.moveAlreadyReversed': 'Bút toán này đã có một bút toán đảo khác.',
+      'error.assetPeriodJournal': 'Các nhóm tài sản của kỳ phải dùng cùng một sổ nhật ký.',
+      'error.assetPeriodChanged': 'Lịch hoặc tài sản của kỳ đã thay đổi; hãy lập lại lô khấu hao.',
+      'error.assetPeriodOrder': 'Hãy ghi sổ các tháng khấu hao trước trước khi ghi tháng này.',
+      'error.assetPeriodReverseOrder': 'Hãy đảo các kỳ khấu hao sau trước khi đảo kỳ này.',
+      'error.assetPeriodPosted': 'Kỳ đã ghi sổ; hãy đảo bút toán kỳ trước khi lập lại.',
+      'error.assetBatchReused': 'Mã lô đã được dùng cho một lần chạy khác.',
+      'error.assetPeriodAccounts': 'Kiểm tra tài khoản và sổ nhật ký của các nhóm tài sản.',
+      'error.assetPeriodOwned': 'Dòng khấu hao do lô của kỳ quản lý; hãy lập lại lô để thay đổi.',
+      'error.documentTaxSelectionMissing':
+        'Chứng từ cũ thiếu tập thuế từng dòng. Hãy lập lại bản nháp với thuế đã đối chiếu trước khi sửa dòng.',
       'error.moveSourceOwned': 'Bút toán này do phân hệ khác tạo; hãy điều chỉnh từ chứng từ gốc.',
       'error.lineDraftOnly': 'Chỉ thêm được dòng vào bút toán còn ở trạng thái nháp.',
       'error.lineIdTaken': 'Mã này đã thuộc về một dòng bút toán khác.',
@@ -139,6 +161,12 @@ export default defineModule({
       'error.bankTransactionMissing': 'Giao dịch ngân hàng không tồn tại.',
       'error.bankTransactionNotPosted': 'Chỉ giao dịch đã ghi nhận mới được đối soát.',
       'error.matchRuleMissing': 'Rule matching đang hoạt động không tồn tại.',
+      'error.matchRuleInvalid':
+        'Nhập tên quy tắc, trọng số nguyên không âm và ngưỡng tự duyệt không thấp hơn điểm tối thiểu.',
+      'error.reconciliationTransactionConflict': 'Mã đối soát đã dùng cho giao dịch khác.',
+      'error.bankTransactionReconciled': 'Giao dịch này đã được đối soát.',
+      'error.directReconciliationAccountInvalid':
+        'Chọn tài khoản thu nhập hoặc chi phí đang hoạt động; không kèm phân bổ hay chênh lệch.',
       'error.reconcileAllocationsRequired': 'Cần ít nhất một dòng phân bổ.',
       'error.writeOffAccountRequired': 'Chênh lệch đối soát cần tài khoản xử lý.',
       'error.writeOffAmountMismatch': 'Số chênh lệch không khớp phân bổ.',
@@ -160,6 +188,9 @@ export default defineModule({
       'error.assetAccountMissing': 'Danh mục tài sản thiếu tài khoản bắt buộc.',
       'error.assetJournalInvalid': 'Danh mục tài sản cần sổ nhật ký chung.',
       'error.assetMissing': 'Tài sản hoặc công cụ dụng cụ không tồn tại.',
+      'error.assetSourceLineRecorded': 'Dòng bút toán này đã được ghi tăng tài sản.',
+      'error.assetSourceLineInvalid':
+        'Chọn dòng Nợ đã ghi sổ thuộc tài khoản nguyên giá của nhóm tài sản đang dùng.',
       'error.assetSourceInvalid': 'Nguồn ghi tăng tài sản không được hỗ trợ.',
       'error.assetBasisInvalid': 'Nguyên giá, hao mòn hoặc giá trị thu hồi không hợp lệ.',
       'error.assetConcurrent': 'Tài sản vừa thay đổi; hãy tải lại trước khi thao tác.',
@@ -208,11 +239,16 @@ export default defineModule({
       'error.taxAccountRoot': 'Thuế này phải ghi vào tài khoản thuộc nhánh {roots}.',
       'error.taxAccountRootFormat': 'Nhánh tài khoản thuế là danh sách mã tài khoản.',
       'error.taxDirectionMismatch': 'Thuế “{name}” không khớp chiều của chứng từ.',
+      'error.organisationTaxSame': 'Thuế khi bán cho tổ chức phải khác thuế bán của sản phẩm.',
+      'error.organisationTaxNeedsTax': 'Chọn thuế bán của sản phẩm trước khi đặt thuế khi bán cho tổ chức.',
       'error.taxOutOfEffect': 'Thuế “{name}” không còn hoặc chưa có hiệu lực vào ngày {date}.',
       'error.taxEffectRange': 'Ngày hết hiệu lực của thuế phải từ ngày bắt đầu hiệu lực trở đi.',
       'error.taxPostingAccountMissing': 'Thuế “{name}” cần một tài khoản hạch toán hợp lệ.',
       'error.taxMixedPriceInclude':
         'Một dòng không thể vừa có thuế đã gồm trong giá vừa có thuế chưa gồm trong giá.',
+      'error.taxPriceModeRequired':
+        'Các thuế cũ có cách nhập giá khác nhau. Hãy chọn cách nhập giá trong Cài đặt kế toán của công ty.',
+      'error.taxPriceModeInvalid': 'Chọn giá đã gồm thuế hoặc giá chưa gồm thuế.',
       'error.taxManyPriceInclude': 'Mỗi dòng chỉ chịu tối đa một sắc thuế đã gồm trong giá.',
       'error.taxDivisionFull': 'Thuế tính ngược từ 100% trở lên không có cơ sở tính hữu hạn.',
       'error.productMissing': 'Mẫu sản phẩm không tồn tại.',
@@ -222,6 +258,12 @@ export default defineModule({
       'error.termValueUnsupported': 'Kiểu giá trị phải là phần trăm hoặc số tiền cố định.',
       'error.termDelayUnsupported': 'Cách tính hạn không được hỗ trợ.',
       'error.termPercentRange': 'Phần trăm phải nằm trong khoảng 0 đến 100.',
+      'error.paymentTermNameRequired': 'Nhập tên điều khoản thanh toán.',
+      'error.paymentTermDays': 'Số ngày phải là số nguyên từ 0 đến {max}.',
+      'error.paymentTermNameTaken': 'Đã có điều khoản “{name}”. Chọn điều khoản đó trong danh sách.',
+      'error.paymentTermNameArchived':
+        'Điều khoản “{name}” đã lưu trữ. Khôi phục ở màn Điều khoản thanh toán hoặc đặt tên khác.',
+      'error.paymentTermEditOnScreen': 'Sửa điều khoản đã có ở màn Điều khoản thanh toán.',
 
       'error.invoiceTypeRequired':
         'Chức năng này cần loại chứng từ là hoá đơn, hoá đơn trả lại hoặc biên lai.',
@@ -269,6 +311,8 @@ export default defineModule({
       'error.reconcileConcurrent': 'Số dư còn lại vừa thay đổi; hãy đối soát lại.',
     },
     en: {
+      ...serviceCostingMessages.en,
+      ...followUpErrors.en,
       'app.title': 'Accounting',
       'app.summary': 'Double-entry ledger, invoices, payments, and accounting-period controls.',
       'app.category': 'Finance',
@@ -302,6 +346,18 @@ export default defineModule({
       'error.reversalNoLines': 'The entry has no journal items to reverse.',
       'error.reversalIdReused': 'A different reversal already uses this id.',
       'error.moveAlreadyReversed': 'This entry already has a different reversal.',
+      'error.assetPeriodJournal': 'All asset categories in a period must use the same journal.',
+      'error.assetPeriodChanged':
+        'The period schedule or assets changed; prepare the depreciation batch again.',
+      'error.assetPeriodOrder': 'Post earlier depreciation months before this month.',
+      'error.assetPeriodReverseOrder': 'Reverse later depreciation periods before this period.',
+      'error.assetPeriodPosted': 'The period is posted; reverse its entry before preparing it again.',
+      'error.assetBatchReused': 'The batch identifier is already used by another run.',
+      'error.assetPeriodAccounts': 'Check the asset categories’ accounts and journal.',
+      'error.assetPeriodOwned':
+        'Depreciation lines are managed by the monthly batch; prepare it again to change them.',
+      'error.documentTaxSelectionMissing':
+        'This legacy document lacks per-line tax selections. Recreate its draft with verified taxes before editing lines.',
       'error.moveSourceOwned': 'Another module created this entry; correct it from the source document.',
       'error.lineDraftOnly': 'Lines can only be added to an entry that is still a draft.',
       'error.lineIdTaken': 'A different journal item already uses this id.',
@@ -361,6 +417,13 @@ export default defineModule({
       'error.bankTransactionMissing': 'The bank transaction does not exist.',
       'error.bankTransactionNotPosted': 'Only a posted bank transaction can be reconciled.',
       'error.matchRuleMissing': 'The active matching rule does not exist.',
+      'error.matchRuleInvalid':
+        'Enter a rule name, nonnegative integer weights and an auto-match threshold no lower than the minimum score.',
+      'error.reconciliationTransactionConflict':
+        'This reconciliation identifier belongs to another transaction.',
+      'error.bankTransactionReconciled': 'This transaction has already been reconciled.',
+      'error.directReconciliationAccountInvalid':
+        'Select an active income or expense account without allocations or a write-off.',
       'error.reconcileAllocationsRequired': 'At least one allocation is required.',
       'error.writeOffAccountRequired': 'A difference requires a write-off account.',
       'error.writeOffAmountMismatch': 'The write-off does not match the allocation difference.',
@@ -381,6 +444,9 @@ export default defineModule({
       'error.assetLifeInvalid': 'Useful life must be greater than zero.',
       'error.assetAccountMissing': 'The asset category is missing a required account.',
       'error.assetJournalInvalid': 'The asset category requires a general journal.',
+      'error.assetSourceLineRecorded': 'This journal line already has an asset.',
+      'error.assetSourceLineInvalid':
+        'Choose a posted debit line on an active asset category acquisition account.',
       'error.assetMissing': 'The asset or long-lived tool does not exist.',
       'error.assetSourceInvalid': 'The asset recognition source is unsupported.',
       'error.assetBasisInvalid': 'Cost, accumulated amount, or residual value is invalid.',
@@ -430,10 +496,16 @@ export default defineModule({
       'error.taxAccountRoot': 'This tax posts to an account under {roots}.',
       'error.taxAccountRootFormat': 'Tax account branches are a list of account codes.',
       'error.taxDirectionMismatch': 'Tax “{name}” does not match the direction of this document.',
+      'error.organisationTaxSame': 'The tax for organisations must differ from the product’s sales tax.',
+      'error.organisationTaxNeedsTax':
+        'Choose the product’s sales tax before setting a tax for organisations.',
       'error.taxOutOfEffect': 'Tax “{name}” is not in effect on {date}.',
       'error.taxEffectRange': 'A tax cannot stop applying before it starts.',
       'error.taxPostingAccountMissing': 'Tax “{name}” needs a valid posting account.',
       'error.taxMixedPriceInclude': 'A line cannot mix price-included and price-excluded taxes.',
+      'error.taxPriceModeRequired':
+        'Legacy taxes use different price modes. Choose the company price entry mode in Accounting settings.',
+      'error.taxPriceModeInvalid': 'Choose tax included or tax excluded.',
       'error.taxManyPriceInclude': 'A line carries at most one price-included tax.',
       'error.taxDivisionFull': 'A division tax of 100% or more has no finite base.',
       'error.productMissing': 'The product template does not exist.',
@@ -443,6 +515,12 @@ export default defineModule({
       'error.termValueUnsupported': 'A value type must be a percentage or a fixed amount.',
       'error.termDelayUnsupported': 'That due-date rule is not supported.',
       'error.termPercentRange': 'A percentage must be between 0 and 100.',
+      'error.paymentTermNameRequired': 'Enter a name for the payment term.',
+      'error.paymentTermDays': 'Days must be a whole number from 0 to {max}.',
+      'error.paymentTermNameTaken': 'A payment term named “{name}” exists. Choose it from the list.',
+      'error.paymentTermNameArchived':
+        'The payment term “{name}” is archived. Restore it on the Payment terms screen or use another name.',
+      'error.paymentTermEditOnScreen': 'Change an existing payment term on the Payment terms screen.',
 
       'error.invoiceTypeRequired': 'This needs an invoice, refund, or receipt document type.',
       'error.invoiceIdReused': 'A different invoice already uses this id.',

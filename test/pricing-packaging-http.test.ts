@@ -73,7 +73,7 @@ test('P37 quantity ordering preserves decimal thresholds beyond Number precision
   assert.equal((await quote({ quantity: '9007199254740993' })).price, '800')
 })
 
-test('P37 variant scope outranks template packaging and template fixed prices scale variant extras', async (t) => {
+test('P37 variant scope outranks template packaging and value extras leave fixed prices alone', async (t) => {
   const { rule, quote, save, call } = await priced(t)
   await save('product.saveAttributeDraft', {
     id: 'size',
@@ -95,7 +95,8 @@ test('P37 variant scope outranks template packaging and template fixed prices sc
     uomId: 'box',
     fixedPrice: '900',
   })
-  assert.equal((await quote({ productId })).price, '1260', '900 per box + 30 extra × 12')
+  // Value extras no longer price a variant (#1861): the box costs what the rule says.
+  assert.equal((await quote({ productId })).price, '900', '900 per box, no value extra')
   await rule({ id: 'variant-base', productId, fixedPrice: '110' })
   assert.equal((await quote({ productId })).price, '1320', 'variant wins over template packaging')
   await rule({ id: 'variant-box', productId, uomId: 'box', fixedPrice: '990' })

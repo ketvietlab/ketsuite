@@ -2,14 +2,14 @@
    KetSuite backend — enterprise-dense application styling.
 
    The [data-ui] attributes are the stable interface. Rules stay intentionally
-   shallow so ket.user can override them without specificity fights.
+   shallow so faifo.user can override them without specificity fights.
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* The stable hook inventory is generated beside the components in
    packages/ketsuite/src/ui/* and locked by test/backend-ui.test.ts. Keeping a
    second hand-written list here was the drift this kit was created to remove. */
 
-@layer ket.app {
+@layer faifo.app {
   :where(*, *::before, *::after) {
     box-sizing: border-box;
   }

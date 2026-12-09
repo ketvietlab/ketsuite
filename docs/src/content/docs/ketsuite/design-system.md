@@ -7,20 +7,15 @@ The KetSuite design system is a public, server-rendered package and a documentat
 package owns reusable markup, tokens, component styles, and `data-ui` contracts. KetSuite modules own
 business data, translated copy, routes, permissions, and workflow behavior.
 
-Design guidance is maintained only in [Két Design System](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system).
-Install it with `npx @ketvietlab/ket-design-system-skill@latest`. This page documents
+Design guidance is maintained only in [Faifo Design](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design).
+Install it with `npx faifo-design-skill@latest`. This page documents
 APIs and runtime delivery; it does not define a competing visual rulebook.
 
-The interface typeface is Inter 4.1, bundled as variable fonts (normal and italic,
-weights 100–900, optical sizes 14–32) under the SIL Open Font License. `--kv-font-sans`
-names KÉT Sans, Két Việt's own typeface, before Inter. The package does not ship
-KÉT Sans: its license forbids redistributing the font files, and its use is limited to
-Két Việt products. A Két Việt product that registers KÉT Sans with its own `@font-face`
-rules renders it, with Medium registered for `500 600` so text set at 600 does not fall
-through to Bold; every other consumer renders Inter. The font files and licenses live in
-`packages/design-system/src/foundations/fonts/`; their sources are pinned in that
-directory's README. `tokens.css` registers these fonts, so consumers do not depend
-on fonts installed on the user's operating system.
+Porto Faifo Sans supplies the interface and display roles, and Porto Faifo Mono
+supplies the monospace role. Both cover Vietnamese and ₫. Inter 4.1 is included
+as a sans fallback. The OFL-licensed fonts and their pinned sources live in
+`faifo-design/packages/faifo-design/src/foundations/fonts/`. The public `tokens.css` registers
+the fonts so consumers can use them on any operating system.
 The built `styles.css` embeds WOFF2 data URLs, keeping the stylesheet relocatable
 when KetJS serves it at a content-addressed URL, with no third-party font request.
 Consumers with a Content Security Policy must permit `data:` in `font-src`.
@@ -43,7 +38,7 @@ contracts described under screen guidance below. The native drawer owns its
 header, scrolling and responsive behavior: modeless desktop, modal mobile.
 Render one drawer with the current screen content. Use a public Button/IconButton with `name="screen-help"`, its
 drawer id as `value` and `controls`, and `expanded={false}`. The shared runtime also
-accepts `ket:screen-help-request`; disposing a frame closes its drawer and removes
+accepts `faifo:screen-help-request`; disposing a frame closes its drawer and removes
 the listeners. Do not put fixed screen help in the application shell.
 
 Studio supplies its translated labels and a bounded heading/paragraph lexer
@@ -72,16 +67,18 @@ application still owns the open state and the region's id. Omitting both keeps t
 
 ## Inventory contract
 
-The inventory is derived from the public and compatibility entry points and is not committed:
+The inventory, its policy and the governance check below live in the
+[faifo-design repository](https://github.com/ketvietlab/faifo-design); KetSuite installs the published
+package and runs none of them. The inventory is derived from the public and compatibility entry points and is not committed:
 `npm run build` and `npm run check` write it to
-`packages/design-system/src/catalogue/inventory.generated.{ts,json}` (ignored by Git), and the package
-publishes it as `@ketvietlab/design-system/catalogue/inventory.json`. It counts tests, consumers and CSS
+`faifo-design/packages/faifo-design/src/catalogue/inventory.generated.{ts,json}` (ignored by Git), and the package
+publishes it as `faifo-design/catalogue/inventory.json`. It counts tests, consumers and CSS
 lines, so a committed copy changed on almost every branch and made them conflict.
 `npm run design:inventory` writes it on its own; `npm run design:inventory:check` fails when a public or
-compatibility export has no policy entry. The commit hook and the verification pipeline run that check.
+compatibility export has no policy entry. The faifo-design commit hook and verification pipeline run that check.
 
 Classification policy lives in
-`packages/design-system/src/catalogue/inventory-policy.json`. A source module must have an owner,
+`faifo-design/packages/faifo-design/src/catalogue/inventory-policy.json`. A source module must have an owner,
 decision, target, wave, and gap task before its exports can enter the registry. Planned components use
 the same vocabulary before implementation starts.
 
@@ -114,7 +111,7 @@ The catalogue has three separate responsibilities:
 
 Run `npm run design:governance:check` to enforce public-export coverage, unique registrations, valid
 component directories, specimen references, unique hook declarations, selector ownership, and the ban
-on unsupported package deep imports. This check is part of `npm run verify`.
+on unsupported package deep imports. This check is part of faifo-design's `npm run verify`.
 
 ## CSS delivery
 
@@ -122,10 +119,10 @@ Component source owns its selectors. The package continues to publish one ordere
 so applications do not have to reconstruct cascade order. As components move into per-component
 directories, their CSS moves with them and the aggregate entry remains compatible.
 
-The public cascade is `ket.reset`, `ket.theme`, `ket.app`, then `ket.user`.
+The public cascade is `faifo.reset`, `faifo.theme`, `faifo.app`, then `faifo.user`.
 Visual and compatibility ownership rules live in the skill.
 
-### SearchFilter and KetTable
+### SearchFilter and FaifoTable
 
 SearchFilter owns its popup geometry. The panel anchors to the search bar, fits its container, and
 switches from stacked sections to three columns using the component's container query. Consumers
@@ -133,7 +130,7 @@ must not compensate with sidebar-width calculations or raise the entire applicat
 `size: 'compact'` changes the bar density. `maxGroupBy` optionally limits grouping depth while leaving
 removal and reordering available. The added grouping labels are optional for existing consumers.
 
-KetTable supports two delivery modes through the same public `createKetTableView` contract:
+FaifoTable supports two delivery modes through the same public `createFaifoTableView` contract:
 
 - **RPC:** supply `manager` for client-driven sorting, paging and group loading.
 - **URL-driven:** supply server-rendered rows and groups, column `sortHref`, and group `href`/`open`.
@@ -142,7 +139,7 @@ KetTable supports two delivery modes through the same public `createKetTableView
   otherwise `pager: { prev, next }` renders native links (page size comes from `manager.pageSize`,
   default 50). Native navigation preserves bookmarks, server permissions and record-modal links.
 
-Both modes share row selection and external bulk forms. The primary `kt-row-link` has
+Both modes share row selection and external bulk forms. The primary `ft-row-link` has
 `data-primary="true"`; its hit area spans the row while checkboxes and cell controls remain separate.
 An empty grouped result uses the same empty-state contract as a flat result.
 
@@ -159,15 +156,15 @@ All `ListPage` consumers preserve navigation context for same-path GET controls.
 `{ href }` apply result uses the backend shell's shared fragment navigation: filtering, grouping,
 clearing and selecting favorites no longer reload the document. The shell updates the results,
 toolbar and URL together, then focuses the search input (desktop) or filter trigger (mobile).
-Back/Forward re-renders the corresponding server state. This covers native/static `KetTable`
+Back/Forward re-renders the corresponding server state. This covers native/static `FaifoTable`
 adapters and island-backed tables without duplicating domain queries in the browser.
 
 Full-page collections are client islands over one paged read (see "Collections are client islands"
-in `@ketvietlab/design-system`): the server renders the frame and a loading state from the URL, and the
+in `faifo-design`): the server renders the frame and a loading state from the URL, and the
 browser reads one page of one query, with its facet counts, through the function transport. The
 fragment navigation above is the compatibility path for server-rendered lists that have not moved yet;
 a new list does not use it, and an existing one moves when it is next changed. Permissions stay in the
-read function. Inside a list island, KetTable is used in its server form (`columns[].cell`, `sortHref`)
+read function. Inside a list island, FaifoTable is used in its server form (`columns[].cell`, `sortHref`)
 rendered by the island; the RPC `manager` mode keeps its fixed-input client loading for embedded tables.
 
 #### Shared row-list islands
@@ -187,7 +184,7 @@ instead of writing its own: `backend.row-list-controls`, `backend.row-list` and 
   (`?columns=` through a `Menu`) and `pin`, the parameters another list on the same path differs by.
   `selection: { formId }` checks rows into a bulk form the page renders on the server (`ListPage`
   `selection`, `collectionSelection`); it posts natively. The check marks live in the list's store
-  (KetTable `selectionState`), so a re-render keeps them, a new read clears them, the bar's "Clear
+  (FaifoTable `selectionState`), so a re-render keeps them, a new read clears them, the bar's "Clear
   selection" clears them, and the form's `returnTo` follows the list's URL.
 - **Read.** `rowListReadRoute(read)` at `<list path>/read` takes a same-origin `POST { href }` (at most
   16KB) and answers `{ ok, value }` with `cache-control: no-store`; `read` returns `null` for a viewer who
@@ -219,18 +216,27 @@ Use `bulkPresentation="replace"` to show page-selection commands in place of the
 toolbar; `selectedCount` controls the switch and cleared selection restores the query.
 Filter menus in `ListChrome` wrap within the available canvas at desktop and mobile
 widths; each control stays intact.
-Danger badges own `--kv-badge-danger-text`, a theme-aware foreground from the Két
+Danger badges own `--faifo-badge-danger-text`, a theme-aware foreground from the Két
 palette that meets small-text AA contrast over their tinted table and record surfaces.
 
+Két Blue (`#1746ff`) remains the brand reference colour. The accent role
+(`--faifo-accent`) and primary actions use a quieter `#365fd6` fill in both themes, so
+progress fills, sliders, selected marks and buttons share one blue. Hover (`#3151c6`) and pressed (`#2b46b7`) deepen the fill
+while keeping white-label contrast at or above 5.58:1. Links use
+`--faifo-accent-text` (`#1238db` light / `#9eb5ff` dark), rather than the fill colour.
+The primary scale also owns selected rows/navigation, focus, the navy topbar and the
+first chart series. Neutral surfaces and success/warning/danger colours are unchanged.
+Azure, cyan and deep reference swatches are reserved for identity and illustration.
+
 Use `rowAnchorHref` / `rememberRowAnchor` / `takeRowAnchor` / `restoreRowAnchor` with
-`KetTable.currentRow` when a collection opens a record page. On a plain click the
+`FaifoTable.currentRow` when a collection opens a record page. On a plain click the
 runtime remembers the row's viewport top and table horizontal scroll in history,
 and adds measured `top` / `left` coordinates to the native link's `returnTo` fragment.
 Back and the record header restore the same row position and focus after the CSR
 read renders the rows. Unmeasured shared links centre the row. Missing rows are
 announced; changed queries clear the anchor. Position travels on the URL, without storage.
 
-For a custom shell, listen for `ket:search-filter-navigate` on `document`. Its exported
+For a custom shell, listen for `faifo:search-filter-navigate` on `document`. Its exported
 `SearchFilterNavigateDetail` contains the filter `id`, `href`, cancellation `signal` and
 `respondWith(promise)` callback. Supply the navigation promise synchronously. A failed navigation
 rolls back chips to the displayed list; retryable failures retain the exact attempted draft. Without
@@ -240,13 +246,13 @@ supported. A new filter attempt aborts its preceding navigation request.
 `locale` controls formatted cells. Currency cells and `FormattedMoney` accept decimal strings without
 coercing them through a floating-point number, preserving database precision.
 
-Custom cells register through `KetTableExtensions` in one shared SSR/client adapter, not through
+Custom cells register through `FaifoTableExtensions` in one shared SSR/client adapter, not through
 callbacks serialized in island props. KetSuite's `thumbnail-label` renderer intentionally reuses the
 existing backend thumbnail compatibility primitive pending that primitive's public promotion.
 
-The public `KetTable<Row>` server component renders through this same grid engine. Use it when a
+The public `FaifoTable<Row>` server component renders through this same grid engine. Use it when a
 URL-owned collection has semantic cell callbacks, record links or inline command forms. Its
-`KetTableServerProps<Row>` accepts `columns[].cell`, rows, recursive groups, sort state, caption,
+`FaifoTableServerProps<Row>` accepts `columns[].cell`, rows, recursive groups, sort state, caption,
 responsive mode and external-form selection. These callbacks execute only on the server; they never
 cross an island JSON boundary. Native checkboxes submit `fieldName.id=1` to the supplied form.
 `rowLink: false` retains keyboard row navigation when the first cell already contains a link.
@@ -273,7 +279,7 @@ attribute submits and validates that form. `ModalSheet mode="embedded"` renders 
 specimen, while active route modals require the shared focus/history runtime.
 
 The collection adapter exposes `frame.chrome.create`, `headerActions`, `actions`
-and `controls`; the [skill](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system)
+and `controls`; the [skill](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design)
 defines their composition. Example:
 
 ```tsx
@@ -287,6 +293,11 @@ defines their composition. Example:
   body={collectionTable(_, table)}
 />
 ```
+
+`RecordForm.enctype="multipart/form-data"` preserves native upload submission. When
+embedding a public field such as `FileUpload`, use `standaloneControl: true` so the
+field owns its label, help, errors and grid span without a second adapter label.
+Place a full-page form inside `Surface`; the page owns the surrounding canvas gap.
 
 ### Record and workspace composition
 
@@ -309,7 +320,7 @@ timeline recipes by composing `ListPage`, `RecordPage`, or `WorkspacePage`. Thes
 not additional page-pattern exports. Canvas recipes are reserved for spatial work and keep their own
 horizontal overflow contract on narrow screens.
 
-`Stack({ divided: true })` owns the 1px `--kv-panel-border` boundary between
+`Stack({ divided: true })` owns the 1px `--faifo-panel-border` boundary between
 peer groups and its gap on both sides. Flattening a child Disclosure or Surface
 preserves that parent boundary, including in flat presentation. See specimen
 `peer-section-dividers` and `test/design-system-peer-sections.test.tsx`.
@@ -372,8 +383,8 @@ unbounded dataset. Use `Tree` for navigation hierarchy; use `TreeGrid` only when
 independently useful tabular columns. Every large or spatial surface owns its local overflow on narrow
 screens.
 
-Editing rows in place uses `KetGrid` (`createKetGrid` from client code, or the `ketGrid` island whose
-server view is only `KetGridPlaceholder`); reading a collection stays `KetTable`. The grid runs in the
+Editing rows in place uses `FaifoGrid` (`createFaifoGrid` from client code, or the `faifoGrid` island whose
+server view is only `FaifoGridPlaceholder`); reading a collection stays `FaifoTable`. The grid runs in the
 browser: spreadsheet keyboard and clipboard, typed values in either decimal convention, undo by
 operation, live merges with conflict choices, and drawing only the rows in view. Fills go by cell: an
 editable cell is light green, an edited cell light yellow until the host calls `markSaved()`, read-only
@@ -384,7 +395,7 @@ choice fill the row or limits a row's choices (a product's units), `tiers` (with
 unit) to step a price, and `compute` (`multiply` or `difference`) for live figures. The host saves, from the grid's
 hidden JSON input or `changes()`; pressing outside the grid or submitting the input's form commits an
 open editor, and the submit is stopped while any cell is invalid. A paged grid takes the previous input
-value as `carry`, so one save covers edits on every page. Contract: README "Editable grids: KetGrid".
+value as `carry`, so one save covers edits on every page. Contract: README "Editable grids: FaifoGrid".
 
 ## Maturity and compatibility
 
@@ -408,9 +419,9 @@ This check establishes release readiness; it does not publish. Publication must 
 reachable from `master`. Private Két Việt pinning, cohort migrations, zero-consumer deletion, and rollback
 evidence follow the released exact SHA.
 
-Public operational `ListPage.actionsPlacement="header"` places `actions` in the `list-page-tools` subgroup beside `headerActions`, without a separate action row. The KétSuite wrapper selects this placement for every operational list. `actionsHidden` hides only the tools subgroup in this mode, preserving the primary action and external form associations. Bulk-only tools initially stay hidden, including when extensions render empty fragments. The client follows each form's enabled row checkboxes and KetTable island persisted selection inputs. Clearing selection closes that form's menu and hides its tools when no other commands remain. The public component retains its default body placement for compatibility. Complete inline creation/configuration forms belong in the body above the table, not in the header tools.
+Public operational `ListPage.actionsPlacement="header"` places `actions` in the `list-page-tools` subgroup beside `headerActions`, without a separate action row. The KétSuite wrapper selects this placement for every operational list. `actionsHidden` hides only the tools subgroup in this mode, preserving the primary action and external form associations. Bulk-only tools initially stay hidden, including when extensions render empty fragments. The client follows each form's enabled row checkboxes and FaifoTable island persisted selection inputs. Clearing selection closes that form's menu and hides its tools when no other commands remain. The public component retains its default body placement for compatibility. Complete inline creation/configuration forms belong in the body above the table, not in the header tools.
 
-`ReorderList` owns ordered editable row layout, drag handles, add/remove and accessible move controls. It emits the ordered stable ids as JSON through its hidden native field and a bubbling `change` event; its controlled parent supplies updated row content. The record-modal runtime captures textual drafts before consuming this field into view state. `RecordModalForm.body` composes the editor inside the single submission form; `dirty` keeps structural and retained edits subject to the existing close guard.
+`ReorderList` owns ordered editable row layout, drag handles, add/remove and accessible move controls. It emits the ordered stable ids as JSON through its hidden native field and a bubbling `change` event; its controlled parent supplies updated row content. The record-modal runtime captures textual drafts before consuming this field into view state. `RecordFieldForm.body` composes the editor inside the single submission form; `dirty` keeps structural and retained edits subject to the existing close guard.
 
 `SearchFilterConfig.capabilities` can disable `groupBy`, `favorites`, or `customFilters` for a consumer
 that does not support those operations. Omitted flags enable sections that have usable content: grouping
@@ -458,8 +469,8 @@ value/label pairs for selection and reference editors. KétSuite maps declared s
 supply permission-checked `fieldChoices`; product uses its existing category/unit API results.
 Number/date/datetime use typed controls, ranges have two inputs, and valueless operators have none.
 
-`favoriteHref` links to an existing screen-owned form; product keeps that route modal inside
-`backend.content` so fragment navigation can open and close it. Without it, the local save form is
+`favoriteHref` links to an existing screen-owned form (product uses the saved-filter record modal,
+`record=product.savedFilter:new`, from its own menu, and does not set it). Without it, the local save form is
 created below `favorite-save-toggle` only after the reader requests it. This trigger is not a menu
 selection and keeps the desktop panel open. Opening focuses the name; cancellation and successful saving
 return focus to the trigger while the component remains mounted. API errors in favorite operations use
@@ -473,7 +484,7 @@ is independent.
 
 ### Application topbar and compact lists
 
-Agent integration guidance lives in `skills/ket-design-system/references/shell.md`:
+Agent integration guidance lives in `faifo-design/skills/faifo-design/references/shell.md`:
 shell ownership, SSR/fragment lifetime, app rail, Search/Collapse, settings layering,
 screen guidance and deployment-scoped verification.
 
@@ -485,10 +496,10 @@ columns and scroll horizontally; the scroll region is keyboard focusable. Classi
 image space across a page only when at least one visible record has an image.
 
 `AppShell` requires an `applications` configuration: translated navigation and
-new-tab labels, optional `helpLabel` and `settings: { id, label, items }`, `activeId`, and items with `id`, `label`, Lucide `icon` and optional `href`. Without a destination, supply `unavailableLabel`; the icon exposes its status with `aria-disabled` and has no navigation action.
+new-tab labels, optional `helpLabel` and `settings: { id, label, items }`, `activeId`, and items with `id`, `label`, `IconName` for `icon` and optional `href`. Without a destination, supply `unavailableLabel`; the icon exposes its status with `aria-disabled` and has no navigation action.
 Its `AppSwitcher` is a 48px graphite rail to the left of the primary navigation,
 with hover/focus names and an active indicator. Every enabled app link opens a new tab, except an item with `sameTab: true`: an app served inside this same shell, which reloads the current tab (`data-ket-reload`). When `helpLabel` is supplied, a question-mark footer button emits
-`ket:screen-help-request` with `detail.trigger`; guide drawers and their content
+`faifo:screen-help-request` with `detail.trigger`; guide drawers and their content
 are screen-owned through the public `HelpDrawer` contract below. Below it, the settings
 gear opens a shared `Menu` on click/touch or keyboard, never hover. The menu opens
 to the right, grows upwards and stays inside the viewport/drawer. Escape closes
@@ -496,7 +507,7 @@ the settings menu before closing mobile navigation. Hosts own its translated
 entries and destinations; the demo uses placeholder entries.
 On mobile it appears only when the application menu opens, inside the drawer's
 focus boundary. The shell and rail remain SSR chrome during menu navigation.
-KetSuite owns destination URLs. Backend frames and Website Studio use `suiteApplications` with the deployment's permission-filtered menu: Kinh doanh/Sales and Website open permitted routes; Phone opens the first permitted entry of the `phone` menu root in the same tab when a module supplies one, and its screens call `adminPage`/`frameOf` with `app: 'phone'` (the frame sets `Frame.app`, the rail and the menu) so the rail, sidebar name and sidebar menu follow it, rather than assembling a frame of their own; Accounting, Flow and Chat are coming soon without URLs. Accounting and the duplicate Website destination are hidden from the main menu; Website remains in the app rail. Administration links move into the rail's settings menu, and help is hidden until guides are ready. `placeholderApplications` remains a catalogue sample. Hosts can override actual entries through `Frame.applications`; browser consumers import the pure adapter from `@ketvietlab/ketsuite/ui/application-switcher`.
+KetSuite owns destination URLs. Backend frames and Website Studio use `suiteApplications` with the deployment's permission-filtered menu: Kinh doanh/Sales and Website open permitted routes; Phone opens the first permitted entry of the `phone` menu root in the same tab when a module supplies one, and its screens call `adminPage`/`frameOf` with `app: 'phone'` (the frame sets `Frame.app`, the rail and the menu) so the rail, sidebar name and sidebar menu follow it, rather than assembling a frame of their own; Chat does the same with the `chat` menu root (`app: 'chat'`) when a deployment composes a module that supplies it and the viewer may open one of its entries, and is coming soon without a URL otherwise; Accounting and Flow are coming soon without URLs. Accounting and the duplicate Website destination are hidden from the main menu; Website remains in the app rail. Administration links move into the rail's settings menu, and help is hidden until guides are ready. `placeholderApplications` remains a catalogue sample. Hosts can override actual entries through `Frame.applications`; browser consumers import the pure adapter from `@ketvietlab/ketsuite/ui/application-switcher`.
 
 Consumer contract checks should load only the current deployment's composition and permitted menu, covering app availability, backend frames and Website bootstrap/shell integration. Use the same shared registry for every deployment without changing its Website preset; keep consumer-specific runners and module resolution in the consumer repository. Verify menu navigation on authenticated application routes with the KetJS document runtime and every placed island client available. A static shell fixture cannot prove fragment navigation: it has placeholder content and follows native links as full document loads. Navigation responses carry replaceable slots and omit `AppShell`; the outer SSR chrome remains mounted.
 
@@ -526,7 +537,7 @@ per provider and native detail links. Empty queries never enumerate records. Sea
 to 200 characters. Search is server rendered and works without JavaScript.
 
 `searchFilterRuleLabel` is shared by server and island labels. Group intervals are localized, including
-Day/Week/Month/Quarter/Year. KetTable errors use the consumer's localized `loadError`, never raw server
+Day/Week/Month/Quarter/Year. FaifoTable errors use the consumer's localized `loadError`, never raw server
 exception messages. Legacy sidebar search hooks are retired; global search uses AppTopbar.
 Current menu filtering is the separate AppNavigation.tools Search contract.
 
@@ -539,7 +550,7 @@ floating/plain through their public adapter; other consumers keep the defaults.
 `AppTopbar.search.mode="link"` leads directly to a search workspace and emits no
 native dialog/template/noscript subtree; `dialog` remains the default. `ListPage`
 accepts `busy` and `dimmed`: an island owns delay, stale reads and disposal; the
-pattern owns `aria-busy` and `--kv-opacity-pending`. `Peek.closeControl` accepts a
+pattern owns `aria-busy` and `--faifo-opacity-pending`. `Peek.closeControl` accepts a
 public client trigger while keeping the summary non-modal. `ConfirmDialog` accepts
 `mode="client"`; its cancel command is handled by the client modal owner.
 
@@ -579,9 +590,9 @@ scroll locally, preserving legible diagram text instead of shrinking it to fit.
 All ecosystem Mermaid diagrams use the DS runtime's `createMermaidTheme` with
 `readMermaidPalette`, plus the shared `configureMermaidLoader`/interaction lifetime.
 The host supplies a pinned, lazy Mermaid bundle; DS owns theme and rendering policy.
-The interface font (`--kv-font-sans`) at 13px, 1.25px connectors, 6px node corners and resolved semantic DS colors form
-the common style in both themes. Use `kv-accent`, `kv-positive`, `kv-warning` and
-`kv-danger` classes to convey state. Notes use the warning surface; diagram families
+The interface font (`--faifo-font-sans`) at 13px, 1.25px connectors, 6px node corners and resolved semantic DS colors form
+the common style in both themes. Use `faifo-accent`, `faifo-positive`, `faifo-warning` and
+`faifo-danger` classes to convey state. Notes use the warning surface; diagram families
 share explicit text, surface, border, connector and chart colors. Theme changes
 rerender SVGs. Configuration/style directives in content cannot override this
 standard. Rendering uses Mermaid's base theme with strict security and disabled

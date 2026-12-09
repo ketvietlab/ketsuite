@@ -82,12 +82,12 @@ test('tax ListPage keeps command controls, computation columns, account relation
       createHref: '/admin/accounting/taxes/new?lang=vi&returnTo=%2Fadmin%2Faccounting%2Ftaxes',
       rowHref: (row) =>
         `/admin/accounting/taxes/new?lang=vi&returnTo=%2Fadmin%2Faccounting%2Ftaxes&edit=${String(row.id)}`,
-      summary: { total: 5, sale: 3, purchase: 2, included: 1 },
+      summary: { total: 5, sale: 3, purchase: 2 },
     }),
   )
 
-  assert.match(html, /data-ui="ket-table"/)
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
+  assert.match(html, /data-ui="faifo-table"/)
+  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="faifo-table"'))
   assert.match(html, /data-ui="list-page"/)
   assert.match(html, /href="\/admin\/accounting\/taxes\/new\?lang=vi&amp;returnTo=/)
   assert.match(html, /data-ui="chrome-search"[\s\S]*?name="q"[\s\S]*?value="VAT"/)
@@ -96,7 +96,7 @@ test('tax ListPage keeps command controls, computation columns, account relation
   assert.match(html, /data-col="computation"[\s\S]*?Phần trăm/)
   assert.match(html, /data-col="amount"[\s\S]*?10%/)
   assert.match(html, /data-col="account"[\s\S]*?33311/)
-  assert.match(html, /data-col="included"[\s\S]*?data-tone="positive"[\s\S]*?Có/)
+  assert.doesNotMatch(html, /data-col="included"/)
   assert.doesNotMatch(html, /id="tax-create-form"|data-ui="form-page"|mail\.chatter/)
 })
 
@@ -131,7 +131,6 @@ test('tax create FormPage preserves validation, every business field and account
           label: 'Tài khoản thuế',
           control: <div data-island="backend.relation-select" data-selected="tax-account" />,
         },
-        { name: 'priceInclude', label: 'Đã gồm trong giá', type: 'checkbox', value: true },
         {
           name: 'includeBaseAmount',
           label: 'Ảnh hưởng cơ sở tính thuế',
@@ -152,7 +151,7 @@ test('tax create FormPage preserves validation, every business field and account
   assert.match(html, /name="amountType"[\s\S]*?value="fixed"[^>]*selected/)
   assert.match(html, /name="amount"[^>]*value="1250"/)
   assert.match(html, /data-island="backend\.relation-select"[^>]*data-selected="tax-account"/)
-  assert.match(html, /name="priceInclude"[^>]*checked/)
+  assert.doesNotMatch(html, /name="priceInclude"/)
   assert.match(html, /name="includeBaseAmount"[^>]*checked/)
   assert.match(html, /name="sequence"[^>]*value="25"/)
   assert.match(html, /form="tax-create-form"[\s\S]*?Tạo/)

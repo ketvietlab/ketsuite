@@ -9,7 +9,7 @@ import {
   Status,
   Surface,
   TextField,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import type { ResourceRecord } from '../resources.ts'
 import type { Commands, StudioContext } from '../types.ts'

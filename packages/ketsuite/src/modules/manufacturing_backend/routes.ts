@@ -17,7 +17,6 @@ import { readForm, seeOther } from '../backend/forms.ts'
 import { adminPage, choices, inLocale, resultErrors } from '../backend/screen.ts'
 import type { AnyRow } from '../backend/screen.ts'
 import {
-  bomCreateModal,
   bomsListScreen,
   orderCreateScreen,
   orderScreen,
@@ -31,12 +30,14 @@ import {
 } from './screens/index.ts'
 import type { WorkCenterFormValues, WorkCenterQueueRow } from './screens/index.ts'
 import { operatorSkillsScreen } from './screens/operator-skills.tsx'
+import { makeToOrderScreen } from './screens/make-to-order.tsx'
 import { qualityTemplateScreen, qualityTemplatesListScreen } from './screens/quality-templates.tsx'
 import type { QualityTemplateCriterion, QualityTemplateRecord } from './screens/quality-templates.tsx'
 import type { OperatorSkillRow } from './screens/operator-skills.tsx'
 import { bomContext } from './record/bom-context.ts'
 import { bomRecordCommand } from './record/bom-command.ts'
-import { bomPageRoute } from './record/bom-routes.ts'
+import { bomNewRoute, bomPageRoute } from './record/bom-routes.ts'
+import { formatNumber } from '../../ui/number-format.ts'
 
 const crossSite = (req: Parameters<Route>[1]): boolean => {
   const origin = req.headers.origin as string | undefined
@@ -49,6 +50,11 @@ const crossSite = (req: Parameters<Route>[1]): boolean => {
 }
 
 const options = (rows: AnyRow[], empty = false) => choices(rows, empty)
+/** The lines a record of use dropped (`removed`) or added on the order, with their product. */
+const changedLines = (report: AnyRow, kind: 'removed' | 'added'): AnyRow[] => {
+  const changes = report.changes as AnyRow | null | undefined
+  return Array.isArray(changes?.[kind]) ? (changes[kind] as AnyRow[]) : []
+}
 const optionsKeeping = (rows: AnyRow[], value: string | undefined) => {
   const listed = options(rows)
   return value && !listed.some((option) => option.value === value)
@@ -69,7 +75,6 @@ const common = async (ctx: ServeContext, url: URL, req: Parameters<Route>[1]) =>
 
 type CommonData = Awaited<ReturnType<typeof common>>
 type ProductionFormValues = Record<string, string>
-type BomFormValues = Record<string, string>
 
 const productionFields = (
   _: Translator,
@@ -82,19 +87,36 @@ const productionFields = (
     value: values.name,
     required: true,
   },
+  // M11: the product alone is enough. Its BOM in use starts the lines when it has one; without one
+  // the order starts empty and its lines are added as it is made.
+  {
+    name: 'productId',
+    label: _('manufacturing_backend.field.product'),
+    type: 'select',
+    value: values.productId,
+    options: [
+      { value: '', label: _('manufacturing_backend.orders.productFromBom') },
+      ...data.variants
+        .filter((row) => row.active !== false)
+        .map((row) => ({ value: String(row.id), label: String(row.displayName ?? row.name ?? row.id) })),
+    ],
+    help: _('manufacturing_backend.orders.productHelp'),
+  },
   {
     name: 'bomId',
     label: _('manufacturing_backend.field.bom'),
     type: 'select',
     value: values.bomId,
     // An order is made from the version in use; drafts and versions in review make nothing yet.
-    options: optionsKeeping(
-      data.boms
-        .filter((row) => row.state === 'active')
-        .map((row) => ({ ...row, code: row.familyCode ?? row.code })),
-      values.bomId,
-    ),
-    required: true,
+    options: [
+      { value: '', label: _('manufacturing_backend.orders.bomInUse') },
+      ...optionsKeeping(
+        data.boms
+          .filter((row) => row.state === 'active')
+          .map((row) => ({ ...row, code: row.familyCode ?? row.code })),
+        values.bomId,
+      ),
+    ],
   },
   {
     name: 'productQty',
@@ -156,6 +178,7 @@ const productionFields = (
 const productionValues = (form: ProductionFormValues): ProductionFormValues => ({
   id: form.id ?? '',
   name: form.name ?? '',
+  productId: form.productId ?? '',
   bomId: form.bomId ?? '',
   productQty: form.productQty || '1',
   productUomId: form.productUomId ?? '',
@@ -164,131 +187,6 @@ const productionValues = (form: ProductionFormValues): ProductionFormValues => (
   destinationLocationId: form.destinationLocationId ?? '',
   scheduledStart: form.scheduledStart || new Date().toISOString(),
 })
-
-const bomValues = (form: BomFormValues): BomFormValues => ({
-  id: form.id ?? '',
-  code: form.code ?? '',
-  productId: form.productId ?? '',
-  productQty: form.productQty || '1',
-  productUomId: form.productUomId ?? '',
-  componentId: form.componentId ?? '',
-  componentQty: form.componentQty || '1',
-  componentUomId: form.componentUomId ?? '',
-  operationName: form.operationName ?? '',
-  workCenterId: form.workCenterId ?? '',
-  durationExpected: form.durationExpected || '0',
-})
-
-const bomFields = (_: Translator, data: CommonData, values: BomFormValues = {}): FormField[] => [
-  {
-    name: 'code',
-    label: _('manufacturing_backend.field.code'),
-    value: values.code,
-  },
-  {
-    name: 'productId',
-    label: _('manufacturing_backend.field.product'),
-    type: 'select',
-    value: values.productId,
-    options: optionsKeeping(data.variants, values.productId),
-    required: true,
-  },
-  {
-    name: 'productQty',
-    label: _('manufacturing_backend.field.quantity'),
-    type: 'decimal',
-    value: values.productQty || 1,
-    required: true,
-  },
-  {
-    name: 'productUomId',
-    label: _('manufacturing_backend.field.uom'),
-    type: 'select',
-    value: values.productUomId,
-    options: optionsKeeping(data.units, values.productUomId),
-    required: true,
-  },
-  {
-    name: 'componentId',
-    label: _('manufacturing_backend.field.component'),
-    type: 'select',
-    value: values.componentId,
-    options: optionsKeeping(data.variants, values.componentId),
-    required: true,
-  },
-  {
-    name: 'componentQty',
-    label: _('manufacturing_backend.field.quantity'),
-    type: 'decimal',
-    value: values.componentQty || 1,
-    required: true,
-  },
-  {
-    name: 'componentUomId',
-    label: _('manufacturing_backend.field.uom'),
-    type: 'select',
-    value: values.componentUomId,
-    options: optionsKeeping(data.units, values.componentUomId),
-    required: true,
-  },
-  {
-    name: 'operationName',
-    label: _('manufacturing_backend.field.operation'),
-    value: values.operationName,
-  },
-  {
-    name: 'workCenterId',
-    label: _('manufacturing_backend.field.workCenter'),
-    type: 'select',
-    value: values.workCenterId,
-    options: [{ value: '', label: '—' }, ...optionsKeeping(data.workCenters, values.workCenterId)],
-  },
-  {
-    name: 'durationExpected',
-    label: _('manufacturing_backend.field.duration'),
-    type: 'number',
-    value: values.durationExpected || 0,
-  },
-]
-
-const saveBom = async (ctx: ServeContext, url: URL, req: Parameters<Route>[1], values: BomFormValues) => {
-  const id = values.id || crypto.randomUUID()
-  const operations = values.operationName
-    ? [
-        {
-          id: `${id}:operation:1`,
-          name: values.operationName,
-          workCenterId: values.workCenterId,
-          durationExpected: Number(values.durationExpected || 0),
-        },
-      ]
-    : []
-  return ctx.call(
-    'manufacturing.saveBom',
-    {
-      id,
-      draft: true,
-      code: values.code || null,
-      productId: values.productId,
-      productQty: values.productQty || '1',
-      productUomId: values.productUomId,
-      lines: values.componentId
-        ? [
-            {
-              id: `${id}:line:1`,
-              productId: values.componentId,
-              productQty: values.componentQty || '1',
-              productUomId: values.componentUomId,
-              operationId: operations[0]?.id ?? null,
-            },
-          ]
-        : [],
-      operations,
-    },
-    url,
-    req,
-  )
-}
 
 /** Every manufacturing list shares one set of functions; see `search-functions.ts`. */
 const manufacturingSearchFunctions = {
@@ -309,19 +207,11 @@ const manufacturingGroupLabel = (_: Translator, key: string, value: unknown): st
   return key === 'state' && _.resolves(version) ? _(version) : raw
 }
 
-const bomsPage = async (
-  ctx: ServeContext,
-  url: URL,
-  req: Parameters<Route>[1],
-  data: CommonData,
-  values?: BomFormValues,
-  errors: readonly string[] = [],
-) =>
+const bomsPage = async (ctx: ServeContext, url: URL, req: Parameters<Route>[1], data: CommonData) =>
   adminPage(ctx, url, req, {
     title: 'manufacturing_backend.boms.title',
     active: '/admin/manufacturing/boms',
     body: async (_: Translator, frame: Frame) => {
-      const collection = inLocale(url, '/admin/manufacturing/boms')
       const productsById = new Map(
         data.variants.map((row) => [String(row.id), String(row.templateName ?? row.name ?? row.id)]),
       )
@@ -343,24 +233,16 @@ const bomsPage = async (
         labels: { searchPlaceholder: _('manufacturing_backend.boms.title') },
         groupLabel: (key, value) => manufacturingGroupLabel(_, key, value),
       })
-      const list = bomsListScreen(
+      // Making one is the BOM page in create mode; only a reader who may save sees the way in.
+      const mayCreate = await ctx.allows('manufacturing.saveBom', url, req)
+      return bomsListScreen(
         _,
         {
-          createHref: inLocale(url, '/admin/manufacturing/boms?create=1'),
+          createHref: mayCreate ? inLocale(url, '/admin/manufacturing/boms/new') : null,
           rows: search.rows,
           ...(search.groups ? { table: { groups: search.groups } } : {}),
         },
         search.frame,
-      )
-      if (url.searchParams.get('create') !== '1' && !errors.length) return list
-      return modalWorkspace(
-        list,
-        bomCreateModal(_, {
-          fields: bomFields(_, data, values),
-          action: inLocale(url, '/admin/manufacturing/boms/new'),
-          cancelHref: collection,
-          errors,
-        }),
       )
     },
   })
@@ -484,6 +366,9 @@ const saveProduction = async (
     'manufacturing.saveProduction',
     {
       ...values,
+      // Blank means the product's BOM in use, if any; the server never reads '' as a BOM.
+      bomId: values.bomId || undefined,
+      productId: values.productId || undefined,
       id: values.id || crypto.randomUUID(),
     },
     url,
@@ -530,11 +415,7 @@ export type ManufacturingOrderOptions = {
 /** A reading in the reader's own decimals, with its unit. */
 const shownReading = (_: Translator, value: unknown, unit: unknown) => {
   const number = Number(value)
-  const shown = Number.isFinite(number)
-    ? new Intl.NumberFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 6 }).format(
-        number,
-      )
-    : String(value ?? '')
+  const shown = Number.isFinite(number) ? formatNumber(_.locale, number, 6) : String(value ?? '')
   return unit ? `${shown} ${String(unit)}` : shown
 }
 
@@ -703,11 +584,69 @@ const qualityTemplateRoute =
 
 const typed = (value: unknown) => value != null && value !== ''
 
+/**
+ * A draft's materials as its grid leaves them (M11), or null when the grid changed nothing: its rows
+ * with their changes, the rows added after them, in the order shown. A row keeps its unit while it
+ * keeps its product; one given another product is in that product's own unit.
+ */
+const postedPlan = (value: unknown, rows: AnyRow[]): AnyRow[] | null => {
+  let posted: {
+    added?: Array<{ id: string; index: number; values: AnyRow }>
+    updated?: Array<{ id: string; values: AnyRow }>
+    removed?: string[]
+    order?: string[] | null
+  }
+  try {
+    posted = JSON.parse(String(value || '{}'))
+  } catch {
+    return null
+  }
+  const added = [...(posted.added ?? [])].sort((a, b) => a.index - b.index)
+  const removed = new Set((posted.removed ?? []).map(String))
+  const changes = new Map((posted.updated ?? []).map((change) => [String(change.id), change.values]))
+  if (!added.length && !changes.size && !removed.size && !posted.order?.length) return null
+  const lines = [
+    ...rows
+      .filter((row) => !removed.has(String(row.id)))
+      .map((row) => {
+        const change = changes.get(String(row.id)) ?? {}
+        const productId = typed(change.productId) ? String(change.productId) : String(row.productId)
+        return {
+          id: String(row.id),
+          productId,
+          quantity: change.quantity !== undefined ? change.quantity : row.quantity,
+          ...(productId === String(row.productId) && row.uomId ? { uomId: String(row.uomId) } : {}),
+        }
+      }),
+    ...added
+      .filter((row) => !removed.has(String(row.id)))
+      .map((row) => ({ id: String(row.id), productId: row.values.productId, quantity: row.values.quantity })),
+  ]
+  const order = posted.order
+  if (order?.length) lines.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  return lines.map(({ id: _id, ...line }) => ({
+    ...line,
+    productId: typed(line.productId) ? String(line.productId) : '',
+    quantity: line.quantity == null ? '' : String(line.quantity),
+  }))
+}
+
 /** A component's pieces as the use grid takes them: editable only where it is counted in pieces. */
 const piecesOf = (fact: AnyRow | undefined) => ({
   enabled: fact?.enabled === true,
   value: fact?.enabled === true && fact.pieces != null ? String(fact.pieces) : null,
 })
+
+/** The admin page a link asked to return to, or null for anything else (another site, a script). */
+const returnPath = (url: URL): string | null => {
+  const raw = url.searchParams.get('returnTo')
+  if (!raw?.startsWith('/admin/') || raw.startsWith('//') || raw.includes('\\')) return null
+  // Checked again once resolved: dot segments (also percent-encoded ones) must not climb out of the admin.
+  const target = new URL(raw, 'http://ket.local')
+  return target.origin === 'http://ket.local' && target.pathname.startsWith('/admin/')
+    ? `${target.pathname}${target.search}`
+    : null
+}
 
 export const orderRoute =
   (options: ManufacturingOrderOptions = {}) =>
@@ -716,19 +655,63 @@ export const orderRoute =
     if (crossSite(req)) return text('Forbidden', { status: 403 })
     const _ = ctx.translate(ctx.localeOf(url, req))
     let result: unknown = { ok: true }
+    // A refused draft keeps what its materials grid held, to be corrected rather than typed again.
+    let planCarry: unknown = null
     let row = (await ctx.call('manufacturing.getProduction', { id: params.id }, url, req)) as AnyRow | null
     if (!row) return text('not found', { status: 404 })
+    // Opened from another page, such as the sale that opened it (M11): its Back returns there, and
+    // the order's own forms keep it. Only a path on this site's admin is followed.
+    const back = returnPath(url)
+    const own = new URL(
+      inLocale(url, `/admin/manufacturing/orders/${encodeURIComponent(String(row.id))}`),
+      'http://ket.local',
+    )
+    if (back) own.searchParams.set('returnTo', back)
+    const self = `${own.pathname}${own.search}`
     if (req.method === 'POST') {
       const form = await readForm(req)
       const workOrderId = url.searchParams.get('workOrderId')
       const workOrderVersion = Number(url.searchParams.get('workOrderVersion'))
+      // A draft's own form saves when submitted without a button; confirming is a button's choice.
+      const plan =
+        row.state === 'draft' ? postedPlan(form.plan, (row.plan as AnyRow[] | undefined) ?? []) : null
       if (form.action === 'confirm')
         result = await ctx.call(
           'manufacturing.confirmProduction',
-          { id: row.id, version: Number(row.version) },
+          {
+            id: row.id,
+            version: Number(row.version),
+            // What the order is made of, when its grid changed it (M11).
+            ...(plan ? { plan } : {}),
+            updateBom: Boolean(form.updateBom) && form.updateBom !== 'false',
+          },
           url,
           req,
         )
+      else if (form.action === 'plan' || (form.action === undefined && form.planForm))
+        result = plan
+          ? await ctx.call(
+              'manufacturing.saveProduction',
+              {
+                id: row.id,
+                version: Number(row.version),
+                name: row.name,
+                bomId: row.bomId ?? null,
+                productId: row.productId,
+                productQty: row.productQty,
+                productUomId: row.productUomId,
+                sourceLocationId: row.sourceLocationId,
+                productionLocationId: row.productionLocationId,
+                destinationLocationId: row.destinationLocationId,
+                scheduledStart: row.scheduledStart,
+                scheduledFinish: row.scheduledFinish ?? null,
+                origin: row.origin ?? null,
+                plan,
+              },
+              url,
+              req,
+            )
+          : { ok: true }
       else if (form.action === 'start')
         result = await ctx.call(
           'manufacturing.startProduction',
@@ -823,25 +806,66 @@ export const orderRoute =
           req,
         )
       else if (form.action === 'consume') {
-        // The grid posts its changes; each changed row is a component's new total.
-        let posted: { updated?: Array<{ id: string; values: AnyRow }> } = {}
+        // The grid posts its changes; each changed row is a component's new total. A row is a
+        // component by its product, so a row given another product drops the old line for the new one.
+        let posted: {
+          added?: Array<{ id: string; values: AnyRow }>
+          updated?: Array<{ id: string; values: AnyRow }>
+          removed?: string[]
+        } = {}
         try {
           posted = JSON.parse(String(form.components || '{}'))
         } catch {}
+        const removed = (posted.removed ?? []).map(String)
         // Pieces typed on a component counted in pieces travel beside it for the server to convert.
-        const components = (posted.updated ?? [])
-          .filter((change) => change.values.consumed !== undefined || typed(change.values.pieces))
-          .map((change) => ({
-            productId: change.id,
-            ...(change.values.consumed !== undefined ? { consumed: String(change.values.consumed) } : {}),
-            ...(typed(change.values.pieces) ? { pieces: String(change.values.pieces) } : {}),
-          }))
+        const use = (values: AnyRow) => ({
+          ...(values.consumed !== undefined && values.consumed !== null
+            ? { consumed: String(values.consumed) }
+            : {}),
+          ...(typed(values.pieces) ? { pieces: String(values.pieces) } : {}),
+        })
+        const components: AnyRow[] = []
+        // Before anything is recorded on an order whose lines are free, the page shows what the BOM
+        // asks as each line's use (M12): a line left as shown is recorded as shown.
+        const lines = (await ctx.allows('manufacturing.getConsumption', url, req))
+          ? ((await ctx.call('manufacturing.getConsumption', { id: row.id }, url, req)) as AnyRow)
+          : null
+        // The grid posts only the fields a row changed, so a prefilled row whose product or note
+        // changed but whose figure did not still uses the figure it shows: its line's BOM need.
+        const shown = new Map<string, string>()
+        if (lines?.prefill === true) {
+          const touched = new Set([...removed, ...(posted.updated ?? []).map((change) => change.id)])
+          for (const line of (lines.components as AnyRow[] | undefined) ?? [])
+            if (Number(line.need) > 0) {
+              shown.set(String(line.productId), String(line.need))
+              if (!touched.has(String(line.productId)))
+                components.push({ productId: String(line.productId), consumed: String(line.need) })
+            }
+        }
+        const figure = (values: AnyRow) =>
+          (values.consumed !== undefined && values.consumed !== null) || typed(values.pieces)
+        const usage = (id: string, values: AnyRow) =>
+          figure(values) ? use(values) : shown.has(id) ? { consumed: shown.get(id) } : null
+        for (const change of posted.updated ?? []) {
+          const swapped = typed(change.values.productId) && String(change.values.productId) !== change.id
+          const used = usage(change.id, change.values)
+          if (swapped) {
+            removed.push(change.id)
+            components.push({ productId: String(change.values.productId), ...(used ?? {}) })
+          } else if (used) components.push({ productId: change.id, ...used })
+        }
+        for (const change of posted.added ?? [])
+          if (typed(change.values.productId))
+            components.push({ productId: String(change.values.productId), ...use(change.values) })
         result = await ctx.call(
           'manufacturing.consumeProduction',
           {
             id: row.id,
             components,
+            ...(removed.length ? { removed } : {}),
             confirmOveruse: Boolean(form.confirmOveruse) && form.confirmOveruse !== 'false',
+            // Who on the floor reported the figures; sales must say (M11).
+            ...(typed(form.reportedBy) ? { reportedBy: String(form.reportedBy) } : {}),
           },
           url,
           req,
@@ -871,11 +895,19 @@ export const orderRoute =
           req,
         )
       else return text('unknown action', { status: 400 })
-      if ((result as AnyRow).ok)
-        return seeOther(inLocale(url, `/admin/manufacturing/orders/${encodeURIComponent(String(row.id))}`))
+      if ((result as AnyRow).ok) return seeOther(self)
+      if (plan)
+        try {
+          planCarry = JSON.parse(String(form.plan))
+        } catch {}
       // These refusals say what is wrong in words; the posted field name adds nothing.
       for (const error of ((result as AnyRow).errors as AnyRow[] | undefined) ?? [])
-        if (['components', 'weight', 'reason', 'quantity', 'ph', 'sensory'].includes(String(error.field)))
+        if (
+          ['components', 'weight', 'reason', 'quantity', 'ph', 'sensory', 'updateBom'].includes(
+            String(error.field),
+          ) ||
+          String(error.field ?? '').startsWith('plan.')
+        )
           delete error.field
       row = (await ctx.call('manufacturing.getProduction', { id: params.id }, url, req)) as AnyRow
     } else if (req.method !== 'GET') return text('GET or POST', { status: 405 })
@@ -898,13 +930,43 @@ export const orderRoute =
           ).map((variant) => [String(variant.id), String(variant.displayName ?? variant.name)]),
         )
       : new Map<string, string>()
-    const recording =
+    // The server says whether this reader records this order's use, and for sales or as the floor:
+    // a salesperson records on the orders of their own sales only (M11).
+    const recordingOptions =
       ['confirmed', 'in_progress'].includes(String(row.state)) &&
-      (await ctx.allows('manufacturing.consumeProduction', url, req))
-    const consumption = recording
-      ? (((await ctx.call('manufacturing.getConsumption', { id: row.id }, url, req)) as AnyRow)
-          .components as AnyRow[])
+      (await ctx.allows('manufacturing.consumeProduction', url, req)) &&
+      (await ctx.allows('manufacturing.recordingOptions', url, req))
+        ? ((await ctx.call('manufacturing.recordingOptions', { id: row.id }, url, req)) as AnyRow)
+        : null
+    const recording = recordingOptions?.record === true
+    const reports = (await ctx.allows('manufacturing.listConsumptionReports', url, req))
+      ? ((await ctx.call(
+          'manufacturing.listConsumptionReports',
+          { productionId: row.id },
+          url,
+          req,
+        )) as AnyRow[])
       : []
+    const workLinks = await ctx.allows('manufacturing.getWorkOrder', url, req)
+    // Sales reading the order it records for may not run it: only what the reader holds is offered.
+    const may = {
+      confirm: await ctx.allows('manufacturing.confirmProduction', url, req),
+      start: await ctx.allows('manufacturing.startProduction', url, req),
+      complete: await ctx.allows('manufacturing.completeProduction', url, req),
+      cancel: await ctx.allows('manufacturing.cancelProduction', url, req),
+      work: await ctx.allows('manufacturing.startWorkOrder', url, req),
+    }
+    // The order's lines, whether they are fixed (Q18) and whether its page starts them from the BOM
+    // (M12): read with the lines, so a reader who records use needs no BOM of their own (Q20).
+    const lineRead = recording
+      ? ((await ctx.call('manufacturing.getConsumption', { id: row.id }, url, req)) as AnyRow)
+      : null
+    const consumption = (lineRead?.components as AnyRow[] | undefined) ?? []
+    const searchProducts = recording && (await ctx.allows('product.listVariants', url, req))
+    // A line added to an order may be counted in pieces too, so the column shows on an empty order.
+    const countsPieces = Boolean(
+      recording && options.countPieces && (await ctx.allows(options.countPieces, url, req)),
+    )
     // Pieces are a way of entering use, never a stored figure of the grid's own.
     const pieceFacts =
       consumption.length && options.countPieces && (await ctx.allows(options.countPieces, url, req))
@@ -932,9 +994,11 @@ export const orderRoute =
         ? ((await ctx.call('manufacturing.getProductionCost', { id: row.id }, url, req)) as AnyRow)
         : null
     const open = ['confirmed', 'in_progress'].includes(String(row.state))
-    const bom = open
-      ? ((await ctx.call('manufacturing.getBom', { id: row.bomId }, url, req)) as AnyRow | null)
-      : null
+    // BOMs stay with those who read them: sales recording use reads the policy with the lines (Q20).
+    const bom =
+      open && row.bomId && (await ctx.allows('manufacturing.getBom', url, req))
+        ? ((await ctx.call('manufacturing.getBom', { id: row.bomId }, url, req)) as AnyRow | null)
+        : null
     const floorManage = open && (await ctx.allows('manufacturing.scrapProduction', url, req))
     const checks = (
       (await ctx.allows('manufacturing.listQualityChecks', url, req))
@@ -968,20 +1032,63 @@ export const orderRoute =
       record: open && (await ctx.allows('manufacturing.recordOutput', url, req)),
       close: open && (await ctx.allows('manufacturing.completeProduction', url, req)),
     }
+    // A draft's materials, for a reader who may save or confirm it (M11).
+    const draft = row.state === 'draft'
+    const savesPlan = draft && (await ctx.allows('manufacturing.saveProduction', url, req))
+    const planRows = draft && (may.confirm || savesPlan) ? ((row.plan as AnyRow[] | undefined) ?? []) : null
+    // What the order makes is read in the reader's words where they may read products and units (Q23).
+    const readsProducts = await ctx.allows('product.listVariants', url, req)
+    const readsUnits = await ctx.allows('uom.listUnits', url, req)
     const [componentNames, unitNames] =
-      consumption.length || output.record || output.close || row.closedShort || cost
+      readsProducts ||
+      readsUnits ||
+      consumption.length ||
+      reports.length ||
+      output.record ||
+      output.close ||
+      row.closedShort ||
+      cost
         ? await Promise.all([
-            consumption.length
+            readsProducts || consumption.length || reports.length
               ? (ctx.call(
                   'product.listVariants',
-                  { ids: consumption.map((entry) => entry.productId) },
+                  {
+                    ids: [
+                      ...new Set([
+                        ...(readsProducts ? [String(row.productId)] : []),
+                        ...(planRows ?? []).map((line) => String(line.productId)),
+                        ...consumption.map((entry) => String(entry.productId)),
+                        ...reports.flatMap((report) =>
+                          [
+                            ...((report.lines as AnyRow[] | undefined) ?? []),
+                            ...changedLines(report, 'removed'),
+                            ...changedLines(report, 'added'),
+                          ].map((line) => String(line.productId)),
+                        ),
+                      ]),
+                    ],
+                  },
                   url,
                   req,
                 ) as Promise<AnyRow[]>)
               : Promise.resolve([] as AnyRow[]),
-            ctx.call('uom.listUnits', {}, url, req) as Promise<AnyRow[]>,
+            readsUnits ||
+            consumption.length ||
+            reports.length ||
+            output.record ||
+            output.close ||
+            row.closedShort ||
+            cost
+              ? (ctx.call('uom.listUnits', {}, url, req) as Promise<AnyRow[]>)
+              : Promise.resolve([] as AnyRow[]),
           ])
         : [[], []]
+    const updatesBom =
+      planRows !== null &&
+      Boolean(row.bomId) &&
+      may.confirm &&
+      (await ctx.allows('manufacturing.saveBom', url, req))
+    const searchesPlan = planRows !== null && readsProducts
     const nameOf = (rows: AnyRow[], id: unknown, field = 'name') =>
       String(rows.find((entry) => entry.id === id)?.[field] ?? id)
     return adminPage(ctx, url, req, {
@@ -994,7 +1101,7 @@ export const orderRoute =
           frame,
           row!,
           resultErrors(result, _, 'manufacturing_backend.error.invalid'),
-          inLocale(url, `/admin/manufacturing/orders/${encodeURIComponent(String(row!.id))}`),
+          self,
           shortages.map((entry) =>
             _('manufacturing_backend.orders.shortItem', {
               product: names.get(String(entry.productId)) ?? String(entry.productId),
@@ -1010,6 +1117,11 @@ export const orderRoute =
             need: String(entry.need),
             consumed: String(entry.consumed),
             returned: String(entry.returned ?? '0'),
+            extra: entry.extra === true,
+            used:
+              entry.recorded === true ||
+              [entry.consumed, entry.returned, entry.scrapped].some((value) => Number(value ?? 0) > 1e-9),
+            short: String(entry.short ?? '0'),
             ...(pieceFacts ? { pieces: piecesOf(pieceFacts.get(String(entry.productId))) } : {}),
           })),
           { ...output, unit: nameOf(unitNames, row!.productUomId) },
@@ -1025,13 +1137,74 @@ export const orderRoute =
               }
             : null,
           {
-            warning: bom?.consumption === 'warning',
+            what: {
+              product: nameOf(componentNames, row!.productId, 'displayName'),
+              unit: nameOf(unitNames, row!.productUomId),
+              scheduled: row!.scheduledStart ? String(row!.scheduledStart) : null,
+            },
+            ...(planRows
+              ? {
+                  plan: {
+                    rows: planRows.map((line) => ({
+                      id: String(line.id),
+                      productId: String(line.productId),
+                      product: nameOf(componentNames, line.productId, 'displayName'),
+                      quantity: String(line.quantity),
+                      unit: nameOf(unitNames, line.uomId),
+                    })),
+                    saved: row!.planSaved === true,
+                    bom: Boolean(row!.bomId),
+                    updateBom: updatesBom,
+                    searchProducts: searchesPlan,
+                    save: savesPlan,
+                    carry: planCarry,
+                  },
+                }
+              : {}),
+            warning: (lineRead ? lineRead.policy : bom?.consumption) === 'warning',
+            fixedLines: lineRead?.fixed === true,
+            prefill: lineRead?.prefill === true,
             weigh:
               Number(bom?.unitWeight ?? 0) > 0
                 ? { unitWeight: String(bom!.unitWeight), tolerance: String(bom!.weightTolerance ?? 0) }
                 : null,
             product: { id: String(row!.productId), name: String(productName ?? row!.productId) },
             manage: floorManage,
+            recordUse: recording,
+            searchProducts,
+            countPieces: countsPieces,
+            forSale: recordingOptions?.forSale === true,
+            reporters: ((recordingOptions?.reporters as AnyRow[] | undefined) ?? []).map((person) => ({
+              id: String(person.id),
+              name: String(person.name),
+            })),
+            workLinks,
+            may,
+            back,
+            reports: reports.map((report) => ({
+              id: String(report.id),
+              pickingId: report.pickingId == null ? null : String(report.pickingId),
+              recordedAt: String(report.recordedAt),
+              recordedBy: (report.recordedBy as AnyRow | null)?.name
+                ? String((report.recordedBy as AnyRow).name)
+                : '',
+              reportedBy: (report.reportedBy as AnyRow | null)?.name
+                ? String((report.reportedBy as AnyRow).name)
+                : '',
+              forSale: report.forSale === true,
+              lines: ((report.lines as AnyRow[] | undefined) ?? []).map((line) => ({
+                product: nameOf(componentNames, line.productId, 'displayName'),
+                quantity: String(line.quantity),
+                unit: nameOf(unitNames, line.uomId),
+                pieces: line.pieces == null ? null : String(line.pieces),
+              })),
+              removed: changedLines(report, 'removed').map((line) =>
+                nameOf(componentNames, line.productId, 'displayName'),
+              ),
+              added: changedLines(report, 'added').map((line) =>
+                nameOf(componentNames, line.productId, 'displayName'),
+              ),
+            })),
           },
           {
             check: mayCheck,
@@ -1091,12 +1264,15 @@ export const routes: Record<string, RouteEntry> = {
         ]
         return seeOther(encodeListState({ ...state, filters }, base))
       }
-      const [data, rows] = await Promise.all([
-        common(ctx, url, req),
+      // Sales reads the list too (Q20): only what names the orders' products is read, not the BOMs,
+      // work centers and locations that planning an order needs.
+      const [variants, rows, plans] = await Promise.all([
+        optionalRead<AnyRow[]>(ctx, 'product.listVariants', {}, url, req, []),
         ctx.call('manufacturing.productionQueue', {}, url, req) as Promise<AnyRow[]>,
+        ctx.allows('manufacturing.saveProduction', url, req),
       ])
       const productsById = new Map(
-        data.variants.map((row) => [String(row.id), String(row.templateName ?? row.name ?? row.id)]),
+        variants.map((row) => [String(row.id), String(row.templateName ?? row.name ?? row.id)]),
       )
       return adminPage(ctx, url, req, {
         title: 'manufacturing_backend.orders.title',
@@ -1135,7 +1311,7 @@ export const routes: Record<string, RouteEntry> = {
             {
               rows: search.rows,
               ...(search.groups ? { table: { groups: search.groups } } : {}),
-              createHref: inLocale(url, '/admin/manufacturing/new'),
+              createHref: plans ? inLocale(url, '/admin/manufacturing/new') : null,
             },
             search.frame,
           )
@@ -1168,6 +1344,76 @@ export const routes: Record<string, RouteEntry> = {
     },
 
   '/admin/manufacturing/orders/{id}': orderRoute(),
+
+  // M11: the products a sale drafts an order for without a BOM, behind the settings gear.
+  '/admin/manufacturing/make-to-order':
+    (ctx: ServeContext): Route =>
+    async (url, req) => {
+      if (crossSite(req)) return text('Forbidden', { status: 403 })
+      if (req.method !== 'GET' && req.method !== 'POST') return text('GET or POST', { status: 405 })
+      const here = inLocale(url, '/admin/manufacturing/make-to-order')
+      const configure = await ctx.allows('manufacturing.saveMakeToOrder', url, req)
+      let result: unknown = { ok: true }
+      if (req.method === 'POST') {
+        if (!configure) return text('Forbidden', { status: 403 })
+        const form = await readForm(req)
+        // The grid posts its changes: a row is its product, so only added and removed rows count.
+        let posted: { added?: Array<{ values: AnyRow }>; removed?: string[] } = {}
+        try {
+          posted = JSON.parse(String(form.products || '{}'))
+        } catch {}
+        result = await ctx.call(
+          'manufacturing.saveMakeToOrder',
+          {
+            added: (posted.added ?? [])
+              .map((change) => String(change.values.productId ?? ''))
+              .filter(Boolean),
+            removed: (posted.removed ?? []).map(String),
+          },
+          url,
+          req,
+        )
+        if ((result as AnyRow).ok === true) return seeOther(`${here}${here.includes('?') ? '&' : '?'}saved=1`)
+        for (const error of ((result as AnyRow).errors as AnyRow[] | undefined) ?? [])
+          if (error.field === 'added' || error.field === 'removed') delete error.field
+      }
+      const listed = (await ctx.call('manufacturing.listMakeToOrder', {}, url, req)) as AnyRow[]
+      const names = listed.length
+        ? new Map(
+            (
+              (await ctx.call(
+                'product.listVariants',
+                { ids: listed.map((row) => row.productId) },
+                url,
+                req,
+              )) as AnyRow[]
+            ).map((variant) => [String(variant.id), String(variant.displayName ?? variant.name)]),
+          )
+        : new Map<string, string>()
+      const searchProducts = configure && (await ctx.allows('product.listVariants', url, req))
+      return adminPage(ctx, url, req, {
+        title: 'manufacturing_backend.makeToOrder.title',
+        active: '/admin/manufacturing/make-to-order',
+        body: (_, frame) =>
+          makeToOrderScreen(
+            _,
+            frame,
+            {
+              rows: listed
+                .map((row) => ({
+                  productId: String(row.productId),
+                  product: names.get(String(row.productId)) ?? String(row.productId),
+                }))
+                .sort((a, b) => a.product.localeCompare(b.product)),
+              configure,
+              searchProducts,
+            },
+            here,
+            resultErrors(result, _, 'manufacturing_backend.error.invalid'),
+            url.searchParams.get('saved') === '1',
+          ),
+      })
+    },
 
   '/admin/manufacturing/skills':
     (ctx: ServeContext): Route =>
@@ -1546,7 +1792,7 @@ export const routes: Record<string, RouteEntry> = {
           )) as AnyRow | null)
         : null
       const bom =
-        order && may.output
+        order && may.output && order.bomId
           ? ((await ctx.call('manufacturing.getBom', { id: order.bomId }, url, req)) as AnyRow | null)
           : null
       const unit =
@@ -1584,55 +1830,15 @@ export const routes: Record<string, RouteEntry> = {
   '/admin/manufacturing/boms':
     (ctx: ServeContext): Route =>
     async (url, req) => {
-      if (crossSite(req)) return text('Forbidden', { status: 403 })
-      const data = await common(ctx, url, req)
-      if (req.method === 'POST') {
-        const values = bomValues(await readForm(req))
-        const result = await saveBom(ctx, url, req, values)
-        if ((result as AnyRow).ok)
-          return seeOther(
-            inLocale(url, `/admin/manufacturing/boms/${encodeURIComponent(String((result as AnyRow).id))}`),
-          )
-        const _ = ctx.translate(ctx.localeOf(url, req))
-        return bomsPage(
-          ctx,
-          url,
-          req,
-          data,
-          values,
-          resultErrors(result, _, 'manufacturing_backend.error.invalid'),
-        )
-      } else if (req.method !== 'GET') return text('GET or POST', { status: 405 })
-      return bomsPage(ctx, url, req, data)
+      if (req.method !== 'GET') return text('GET', { status: 405 })
+      return bomsPage(ctx, url, req, await common(ctx, url, req))
     },
 
   '/admin/manufacturing/boms/record-command': bomRecordCommand,
   '/admin/manufacturing/boms/{id}/context': bomContext,
   '/admin/manufacturing/boms/{id}': bomPageRoute,
 
-  '/admin/manufacturing/boms/new':
-    (ctx: ServeContext): Route =>
-    async (url, req) => {
-      if (crossSite(req)) return text('Forbidden', { status: 403 })
-      if (req.method === 'GET') return seeOther(inLocale(url, '/admin/manufacturing/boms?create=1'))
-      if (req.method !== 'POST') return text('GET or POST', { status: 405 })
-      const data = await common(ctx, url, req)
-      const values = bomValues(await readForm(req))
-      const result = await saveBom(ctx, url, req, values)
-      if ((result as AnyRow).ok)
-        return seeOther(
-          inLocale(url, `/admin/manufacturing/boms/${encodeURIComponent(String((result as AnyRow).id))}`),
-        )
-      const _ = ctx.translate(ctx.localeOf(url, req))
-      return bomsPage(
-        ctx,
-        url,
-        req,
-        data,
-        values,
-        resultErrors(result, _, 'manufacturing_backend.error.invalid'),
-      )
-    },
+  '/admin/manufacturing/boms/new': bomNewRoute,
 
   '/admin/manufacturing/work-centers':
     (ctx: ServeContext): Route =>

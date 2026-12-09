@@ -183,6 +183,64 @@ test('pos-e2e: real HTTP session carries a register sale through stock and accou
   assert.equal(denied.status, 401)
 })
 
+test('pos-e2e: a draft order changes its buyer and who the invoice is issued to, until payment starts', async (t) => {
+  const { e2e, call } = await bootPos(t)
+  await call('pos.createOrder', {
+    id: 'draft',
+    uuid: 'offline-draft',
+    sessionId: 'session-1',
+    partnerId: 'customer',
+  })
+  await call('pos.addLine', {
+    id: 'draft-line',
+    orderId: 'draft',
+    productId: 'chair',
+    productUomId: 'unit',
+    qty: '1',
+  })
+  const page = async (lang = '') =>
+    (await e2e.client.get(`/admin/pos/orders/draft${lang}`, { headers: { accept: 'text/html' } })).text()
+  const form = /value="buyer"/
+  assert.match(await page(), form)
+  assert.match(await page('?lang=en'), /Buyer &amp; invoice|Buyer & invoice/)
+  const order = async () => (await call<Row>('pos.getOrder', { id: 'draft' })).value
+
+  await e2e.client.form('/admin/pos/orders/draft', {
+    action: 'buyer',
+    partnerId: 'customer',
+    invoiceTo: 'person',
+  })
+  assert.equal((await order()).invoiceToOrganisation, false)
+  await e2e.client.form('/admin/pos/orders/draft', {
+    action: 'buyer',
+    partnerId: 'customer',
+    invoiceTo: 'organisation',
+  })
+  assert.equal((await order()).invoiceToOrganisation, true)
+  // The customer has no business tax code, so the order still takes the standard tax.
+  assert.equal((await order()).organisationBuyer, false)
+  await e2e.client.form('/admin/pos/orders/draft', { action: 'buyer', partnerId: '', invoiceTo: '' })
+  assert.deepEqual(
+    [(await order()).partnerId ?? null, (await order()).invoiceToOrganisation ?? null],
+    [null, null],
+  )
+
+  // Once a payment is taken the section goes and the buyer stays.
+  await call('pos.addPayment', {
+    id: 'draft-cash',
+    orderId: 'draft',
+    paymentMethodId: 'cash-method',
+    amount: '1000',
+  })
+  assert.doesNotMatch(await page(), form)
+  await e2e.client.form('/admin/pos/orders/draft', {
+    action: 'buyer',
+    partnerId: 'customer',
+    invoiceTo: 'person',
+  })
+  assert.equal((await order()).partnerId ?? null, null)
+})
+
 test('pos-e2e: the search-filter bar drives the order list the way the URL names it', async (t) => {
   const { e2e, call } = await bootPos(t)
   await call('pos.createOrder', {
@@ -230,6 +288,6 @@ test('pos-e2e: the search-filter bar drives the order list the way the URL names
   assert.match(both, /data-row="order-draft"/)
 
   const grouped = await (await e2e.client.get(`${orders}&group=state`)).text()
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
+  assert.match(grouped, /data-ui="ft-group-toggle"/)
+  assert.doesNotMatch(grouped, /data-ui="ft-row"/)
 })

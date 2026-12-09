@@ -2,7 +2,7 @@ import { defineFn } from '@ketvietlab/ketjs'
 import type { FnSpec, Row } from '@ketvietlab/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { canAssignCase, canEditCase, caseDetail, duplicateCases } from '../operations.ts'
-import { CRM_RECORD_MODAL_LABELS } from '../record-modal-labels.ts'
+import { CRM_RECORD_LABELS } from '../record-labels.ts'
 import { caseReadEffects } from './shared.ts'
 
 export const caseModalContextFunctions: Record<string, FnSpec> = {
@@ -131,7 +131,7 @@ export const caseModalContextFunctions: Record<string, FnSpec> = {
         }
       }
       const lang = args.locale === 'en' ? 'en' : 'vi'
-      const messages: Record<string, string> = { ...CRM_RECORD_MODAL_LABELS[lang] }
+      const messages: Record<string, string> = { ...CRM_RECORD_LABELS[lang] }
       for (const [key, value] of Object.entries(ctx.manifest.messages?.[lang] ?? {})) {
         if (['crm.', 'crm_backend.', 'backend.relation.'].some((prefix) => key.startsWith(prefix)))
           messages[key] =

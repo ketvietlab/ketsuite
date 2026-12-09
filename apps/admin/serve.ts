@@ -14,7 +14,6 @@ import {
   compose,
   sqliteAdapter,
   migrateOne,
-  registerFunctions,
   callFn,
   translator,
   PSEUDO_LOCALE,
@@ -80,7 +79,6 @@ const manifest = compose(mods, { companies: true })
 const db = sqliteAdapter()
 await db.open()
 await migrateOne(db, manifest)
-registerFunctions(mods)
 
 for (const [id, path, title, published] of [
   ['home', '/', 'Trang chủ', true],
@@ -105,16 +103,23 @@ for (const [id, path, title, published] of [
 const localeOf = (url: URL) => url.searchParams.get('lang') ?? 'vi'
 const LOCALES = ['vi', 'en', PSEUDO_LOCALE]
 
-/** One wrapper for every page, in the same cascade order as the backend module. */
-const STYLES = html`<link rel="stylesheet" href="/design/tokens.css">
-  <link rel="stylesheet" href="/design/foundation.css">
-  <link rel="stylesheet" href="/design/lists.css">
-  <link rel="stylesheet" href="/design/responsive.css">
-  <link rel="stylesheet" href="/design/auth.css">
-  <link rel="stylesheet" href="/design/controls.css">
-  <link rel="stylesheet" href="/design/record.css">
-  <link rel="stylesheet" href="/design/forms.css">
-  <link rel="stylesheet" href="/design/content.css">`
+/**
+ * The backend module's own stylesheets, as composition declares them: the design
+ * system's styles first, then the backend layer in its cascade order. Reading them
+ * from the manifest, rather than listing files here, is what keeps the catalogue on
+ * the same stylesheets a deployment serves when a helper moves into the DS.
+ */
+const STYLES = html`${each(
+  manifest.styles.filter((style) => style.by === backend.name).map((style) => style.href),
+  (href) => href,
+  (href) => html`<link rel="stylesheet" href=${href}>`,
+)}`
+
+/** Every composed module's assets, served where its stylesheet hrefs point. */
+const MODULE_ASSETS = Object.entries(manifest.assets).map(([owner, dir]) => ({
+  prefix: `/_ket/asset/${owner}/`,
+  dir: decodeURIComponent(dir),
+}))
 
 const route =
   (build: (t: ReturnType<typeof translator>, url: URL) => Promise<TemplateResult> | TemplateResult) =>
@@ -122,7 +127,13 @@ const route =
     const locale = localeOf(url)
     const t = translator(manifest, locale, { fallback: 'vi' })
     return page({
-      body: document({ lang: locale, title: 'KetSuite', head: STYLES, body: await build(t, url) }),
+      body: document({
+        lang: locale,
+        title: 'KetSuite',
+        head: STYLES,
+        // The root the DS selectors are scoped to, in the presentation the backend shell uses.
+        body: html`<div data-faifo-design data-presentation="grouped" data-density="compact">${await build(t, url)}</div>`,
+      }),
     })
   }
 
@@ -130,7 +141,7 @@ const app = await createKetServer({
   resolveScope: () => DEMO_SCOPE,
   manifest,
   adapter: db,
-  assets: { prefix: '/design/', dir: DESIGN },
+  assets: [{ prefix: '/design/', dir: DESIGN }, ...MODULE_ASSETS],
   routes: {
     // The index is markup like every other screen: the locale list is data going
     // through holes, not a join() producing a string nobody escapes.

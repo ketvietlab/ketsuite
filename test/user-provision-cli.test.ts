@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
 const cli = fileURLToPath(new URL('./cli.js', import.meta.resolve('@ketvietlab/ketjs')))
-const ketsuiteWorkspace = fileURLToPath(new URL('../ket.workspace.js', import.meta.url))
+const faifosuiteWorkspace = fileURLToPath(new URL('../ket.workspace.js', import.meta.url))
 
 const runCli = async (
   args: string[],
@@ -42,7 +42,7 @@ test('provision CLI: KetSuite reads the admin password only from stdin and refus
   const dir = await mkdtemp(join(tmpdir(), 'ket-user-provision-'))
   try {
     const secret = 'correct horse battery staple'
-    const args = ['provision', 'user.provisionAdmin', '--workspace', ketsuiteWorkspace, '--input', '-']
+    const args = ['provision', 'user.provisionAdmin', '--workspace', faifosuiteWorkspace, '--input', '-']
     assert.equal(
       args.some((arg) => arg.includes(secret)),
       false,

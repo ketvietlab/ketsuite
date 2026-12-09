@@ -1,6 +1,6 @@
 /* Responsive and print composition for the backend shell and list views. */
 
-@layer ket.app {
+@layer faifo.app {
   /* ── Responsive composition ───────────────────────────────────────────── */
 
   @media (max-width: 74.9375rem) {

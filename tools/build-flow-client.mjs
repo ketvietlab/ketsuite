@@ -87,11 +87,11 @@ export async function buildFlowClient() {
     logLevel: 'warning',
   })
   for (const [specifier, filename] of [
-    ['index.tsx', 'date-picker.mjs'],
+    ['index.js', 'date-picker.mjs'],
     ['runtime.js', 'date-picker-runtime.mjs'],
   ]) {
     await esbuild.build({
-      entryPoints: [join(ROOT, 'packages/design-system/src/forms/date-time', specifier)],
+      entryPoints: [join(ROOT, 'node_modules/faifo-design/dist/forms/date-time', specifier)],
       outfile: join(vendor, filename),
       bundle: true,
       format: 'esm',
@@ -130,8 +130,8 @@ export async function buildFlowClient() {
       {
         name: 'flow-shared-browser-boundaries',
         setup(build) {
-          build.onResolve({ filter: /^@ketvietlab\/design-system\/help\/runtime$/ }, () => ({
-            path: join(ROOT, 'packages/design-system/src/runtime/help.js'),
+          build.onResolve({ filter: /^faifo-design\/help\/runtime$/ }, () => ({
+            path: join(ROOT, 'node_modules/faifo-design/dist/runtime/help.js'),
           }))
           build.onResolve({ filter: /^@ketvietlab\/flow-client(?:\/.*)?$/ }, (args) => {
             let name = args.path.split('/').slice(2).join('/') || 'workspace.mjs'

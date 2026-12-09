@@ -44,8 +44,8 @@ import {
   Tag,
   Text,
   WorkspacePage,
-} from '@ketvietlab/design-system'
-import type { FieldProps, NavigationItemData, Tone } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps, NavigationItemData, Tone } from 'faifo-design'
 import type { IncomingMessage } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { customerName, customers } from './demo-backend.ts'
@@ -555,6 +555,7 @@ export function createDemoRoutes<Base extends DemoBasePath = '/demo'>(
                 listFunction: 'demo.listCustomers',
                 searchInDropdown: true,
                 saveFunction: 'demo.createCustomer',
+                removeFunction: 'demo.removeCustomer',
                 fields: [{ name: 'name', label: 'Tên khách hàng', required: true }],
               },
               labels: {
@@ -1427,7 +1428,7 @@ export function createDemoRoutes<Base extends DemoBasePath = '/demo'>(
           title: 'An Việt · Bán hàng',
           head: html`<link rel="stylesheet" href="/design-system/styles.css"><link rel="stylesheet" href=${`${basePath}/styles.css`}><script src="/design-system/atlas/island-runtime.mjs"></script><script type="module" src=${`${basePath}/client.js`}></script>`,
           body: (
-            <div data-kv-design-system data-theme={theme} data-presentation="grouped" data-demo-app>
+            <div data-faifo-design data-theme={theme} data-presentation="grouped" data-demo-app>
               <AppShell
                 applications={{
                   ...placeholderApplications(q.get('app') ?? 'sales', locale),
@@ -1439,6 +1440,7 @@ export function createDemoRoutes<Base extends DemoBasePath = '/demo'>(
                   items: placeholderApplications('sales', locale).items.map((item) => ({
                     ...item,
                     href: href({ app: item.id }),
+                    sameTab: true,
                   })),
                 }}
                 location={

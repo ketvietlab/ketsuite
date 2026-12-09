@@ -1,7 +1,7 @@
 # @ketvietlab/ketspec
 
 **Spec** is an API reference and try-it console for OpenAPI 3.0 and 3.1
-documents, rendered with the Két design system. It reads the documents KetJS
+documents, rendered with Faifo Design. It reads the documents KetJS
 produces (`httpOpenApiDocument`) and any other OpenAPI 3 description, and shows
 the same reference in English and Vietnamese, in light and dark themes, from a
 phone to a wide desktop.
@@ -29,7 +29,7 @@ const html = renderSpecPage({
   locale: 'vi',
   assets: {
     script: '/spec/ketspec.mjs',                    // @ketvietlab/ketspec/browser
-    designSystemStyles: '/spec/design-system.css',  // @ketvietlab/design-system/styles.css
+    designSystemStyles: '/spec/design-system.css',  // faifo-design/styles.css
     styles: '/spec/ketspec.css',                    // @ketvietlab/ketspec/styles.css
     logo: '/spec/logo-light.svg',                   // @ketvietlab/ketspec/assets/logo-light.svg
     logoDark: '/spec/logo-dark.svg',

@@ -1,4 +1,4 @@
-import { recordModalHref, recordModalClosedHref } from '../../../ui/record-modal.tsx'
+import { recordModalHref, recordModalClosedHref } from '../../../ui/record-islands.tsx'
 import {
   Badge,
   CardGrid,
@@ -11,16 +11,22 @@ import {
   Notice,
   Peek,
   PeekLayout,
+  Section,
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { addCalendarDays } from '../calendar.ts'
 import { ROOM_STATUSES, WorkspaceScreen, statusTone } from './shared.tsx'
 import type { Frame, RoomRow, TemplateResult, Translator } from './shared.tsx'
 import { hospitalityScopedHref } from './scoped-href.ts'
+import type { RoomGuestAllocation } from '../functions/room-guest-context.ts'
 
 export type RoomBoardData = {
+  guestContext?: {
+    allocations: Array<RoomGuestAllocation & { href?: string; action?: 'move' | 'review' | 'view' }>
+    partial: boolean
+  }
   property: { id: string; name: string; inspectionRequired: boolean; timezone: string } | null
   rows: Array<RoomRow & { arrivingAt?: string | null }>
   priority?: { count: number; first: { code: string; time: string } | null }
@@ -156,7 +162,7 @@ export const housekeepingRoomsScreen = (
                       {
                         id: 'block',
                         label: _(`hospitality_core.roomOperations.${selected.block.kind}`),
-                        value: `${selected.block.reason} · ${selected.block.dateFrom} → ${addCalendarDays(selected.block.dateTo, -1)}${selected.block.plannedBackAt ? ` · ${selected.block.plannedBackAt}` : ''}`,
+                        value: `${selected.block.reason} · ${selected.block.dateFrom} → ${addCalendarDays(selected.block.dateTo, -1)}${selected.block.plannedBackAt ? ` · ${time(selected.block.plannedBackAt)}` : ''}`,
                       },
                     ]
                   : []),
@@ -166,6 +172,52 @@ export const housekeepingRoomsScreen = (
               <Text variant="bodySm" tone="muted">
                 {t('inspection')}
               </Text>
+            ) : null,
+            data.guestContext?.allocations.length || data.guestContext?.partial ? (
+              <Section
+                title={t('guestContext')}
+                body={
+                  <Stack
+                    items={[
+                      ...(data.guestContext?.allocations ?? []).map((item) => (
+                        <Stack
+                          items={[
+                            <Text variant="bodySm">
+                              {`${t(item.kind === 'occupied' ? 'inHouseGuest' : 'heldGuest')} · ${item.code}`}
+                            </Text>,
+                            <Text variant="bodySm">{item.guestName ?? t('guestUnavailable')}</Text>,
+                            <Text variant="bodySm" tone="muted">
+                              {`${time(item.checkIn)} → ${time(item.checkOut)}${item.expectedArrivalTime ? ` · ${t('expectedArrival')} ${item.expectedArrivalTime}` : ''}`}
+                            </Text>,
+                            item.href ? (
+                              <LinkButton
+                                href={item.href}
+                                label={t(
+                                  item.action === 'move'
+                                    ? 'moveGuest'
+                                    : item.action === 'review'
+                                      ? 'reviewHeldGuest'
+                                      : 'viewGuestRecord',
+                                )}
+                              />
+                            ) : null,
+                          ]}
+                        />
+                      )),
+                      data.guestContext?.partial ? (
+                        <Notice
+                          tone="warning"
+                          title={t('guestContextPartialTitle')}
+                          message={t('guestContextPartial')}
+                        />
+                      ) : null,
+                      <Text variant="bodySm" tone="muted">
+                        {t('guestBlockGuidance')}
+                      </Text>,
+                    ]}
+                  />
+                }
+              />
             ) : null,
           ]}
         />

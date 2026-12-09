@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import {
-  callFn,
-  compose,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-  tableNameFor,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, tableNameFor } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
@@ -23,7 +16,6 @@ const boot = async (t: TestContext) => {
   await adapter.open()
   t.after(() => adapter.close())
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call(adapter, 'website.saveSite', {
     id: 'care',
     name: 'Care',

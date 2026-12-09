@@ -8,6 +8,7 @@ import type { CleaningTaskPageData } from '../records/cleaning-task-page.tsx'
 import { localDateTime } from './request-shared.tsx'
 import { hospitalityAdminPage } from './hospitality-admin-page.tsx'
 import { hospitalityRecordBack, hospitalityScopedHref } from './scoped-href.ts'
+import { readHospitalityQueueNeighbor } from '../functions/queue-neighbor.ts'
 
 export const cleaningTaskWorkspaceRequest =
   (ctx: ServeContext): Route =>
@@ -58,6 +59,14 @@ export const cleaningTaskWorkspaceRequest =
     const envelope: { data: CleaningTaskPageData; messages: Record<string, string> } = {
       data: {
         record,
+        queue: await readHospitalityQueueNeighbor(
+          ctx,
+          url,
+          req,
+          'cleaningTask',
+          String(record.id),
+          'workspace',
+        ),
         locale,
         can,
         commandKey: randomUUID(),

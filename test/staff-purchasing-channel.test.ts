@@ -33,6 +33,16 @@ const boot = async (t: TestContext) => {
     userId: 'purchaser',
     companyId: 'acme',
   })
+  // Whoever drafts an order cannot approve it, so a second person gives the approvals.
+  await fixture('user.createUser', {
+    id: 'approver',
+    login: 'approver',
+    password: 'correct horse battery',
+    name: 'Approver',
+    defaultCompanyId: 'acme',
+    superuser: true,
+  })
+  await fixture('user.grantCompany', { id: 'approver:acme', userId: 'approver', companyId: 'acme' })
   for (const [id, name, role] of [
     ['vendor-a', 'An Phát', 'supplier'],
     ['vendor-b', 'Bình An', 'supplier'],
@@ -489,9 +499,20 @@ test('staff purchasing channel completes all fourteen operations with one review
   })
   assert.equal(staleConfirmation.status, 409)
 
-  const approve = await e2e.client.request(`/api/staff/v1/purchasing/orders/${id}/approve`, {
+  const ownApproval = await e2e.client.request(`/api/staff/v1/purchasing/orders/${id}/approve`, {
     method: 'POST',
-    headers: mutationHeaders(csrf, 'purchase-approve-reviewed-1', String(confirmed.data.version)),
+    headers: mutationHeaders(csrf, 'purchase-approve-own-1', String(confirmed.data.version)),
+    body: JSON.stringify({ expectedVersion: confirmed.data.version }),
+  })
+  assert.equal(ownApproval.status, 409, 'the person who drafted the order cannot approve it')
+
+  const approver = e2e.client.anonymous()
+  await approver.login({ login: 'approver', password: 'correct horse battery' })
+  const approverCsrf = (await approver.json<Envelope<{ csrfToken: string }>>('/api/staff/v1/bootstrap')).data
+    .csrfToken
+  const approve = await approver.request(`/api/staff/v1/purchasing/orders/${id}/approve`, {
+    method: 'POST',
+    headers: mutationHeaders(approverCsrf, 'purchase-approve-reviewed-1', String(confirmed.data.version)),
     body: JSON.stringify({ expectedVersion: confirmed.data.version }),
   })
   assert.equal(approve.status, 200)

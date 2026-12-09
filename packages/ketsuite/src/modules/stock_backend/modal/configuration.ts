@@ -7,9 +7,21 @@ export type ConfigurationField = {
   defaultValue?: string
   choices?: readonly string[]
   choiceLabel?: string
-  lookup?: 'locations' | 'warehouses' | 'products' | 'units' | 'routes' | 'pickingTypes' | 'people'
+  lookup?:
+    | 'locations'
+    | 'warehouses'
+    | 'products'
+    | 'units'
+    | 'routes'
+    | 'pickingTypes'
+    | 'people'
+    | 'branches'
   /** Several values, picked in the design system's relation picker and saved as a list. */
   multiple?: boolean
+  /** One value picked in the design system's relation picker (a searchable combobox) instead of a select. */
+  picker?: boolean
+  /** With `picker`: the label of the first option, which empties the field. */
+  none?: string
   type?: 'text' | 'textarea' | 'number' | 'decimal' | 'date'
   help?: string
   /** What an emptied number posts (null clears it); without it an empty number is left out. */
@@ -35,6 +47,15 @@ export const stockConfigurations: Record<string, Configuration> = {
     fields: [
       { name: 'name', label: 'warehouse.field.name', required: true },
       { name: 'code', label: 'warehouse.field.code', required: true },
+      // D-16: the branch the warehouse ships and collects money for; orders shipped from it use that branch's fund.
+      {
+        name: 'branchId',
+        label: 'warehouse.field.branchId',
+        lookup: 'branches',
+        picker: true,
+        none: 'warehouse.field.branchNone',
+        help: 'warehouse.branchIdHelp',
+      },
       {
         name: 'receptionSteps',
         label: 'field.receptionSteps',

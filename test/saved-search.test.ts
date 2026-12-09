@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 
 const manifest = compose([backend], { headless: true, companies: true })
@@ -9,7 +9,6 @@ test('saved search: state is actor-owned, strips navigation state and has one de
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions([backend])
   const call = (name: string, args: Record<string, unknown>, actor: string | null) =>
     callFn(name, args, { adapter: db, manifest, actor })
   const source = {

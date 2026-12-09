@@ -4,11 +4,11 @@
  * the canvas behind it the page colour in both schemes, and keeps the
  * runtime's mount points out of the shell's layout.
  */
-@layer ket.app {
+@layer faifo.app {
   html,
   body {
     margin: 0;
-    background: var(--kv-page-bg);
+    background: var(--faifo-page-bg);
   }
 
   /*
@@ -25,7 +25,7 @@
   /* A reference reads as a document: its content stops at the reading width and is
      centred in the main column, while the location bar keeps the full column. */
   [data-ketspec] [data-spec-region="main"] {
-    max-inline-size: var(--kv-reading-width);
+    max-inline-size: var(--faifo-reading-width);
     margin-inline: auto;
   }
 }

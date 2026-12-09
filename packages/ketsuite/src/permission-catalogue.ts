@@ -9,6 +9,7 @@ import { permissions as activity_backend } from './permission-catalogue/activity
 import { permissions as address } from './permission-catalogue/address.ts'
 import { permissions as address_backend } from './permission-catalogue/address_backend.ts'
 import { permissions as attendance } from './permission-catalogue/attendance.ts'
+import { permissions as attendance_backend } from './permission-catalogue/attendance_backend.ts'
 import { permissions as backend } from './permission-catalogue/backend.ts'
 import { permissions as business_report_staff_channel } from './permission-catalogue/business_report_staff_channel.ts'
 import { permissions as calendar } from './permission-catalogue/calendar.ts'
@@ -20,6 +21,8 @@ import { permissions as crm_backend } from './permission-catalogue/crm_backend.t
 import { permissions as crm_sale } from './permission-catalogue/crm_sale.ts'
 import { permissions as crm_staff_channel } from './permission-catalogue/crm_staff_channel.ts'
 import { permissions as crm_website } from './permission-catalogue/crm_website.ts'
+import { permissions as expense } from './permission-catalogue/expense.ts'
+import { permissions as expense_backend } from './permission-catalogue/expense_backend.ts'
 import { permissions as flow } from './permission-catalogue/flow.ts'
 import { permissions as flow_staff_channel } from './permission-catalogue/flow_staff_channel.ts'
 import { permissions as flow_backend } from './permission-catalogue/flow_backend.ts'
@@ -42,6 +45,7 @@ import { permissions as mail_transport } from './permission-catalogue/mail_trans
 import { permissions as mail_transport_backend } from './permission-catalogue/mail_transport_backend.ts'
 import { permissions as manufacturing } from './permission-catalogue/manufacturing.ts'
 import { permissions as manufacturing_backend } from './permission-catalogue/manufacturing_backend.ts'
+import { permissions as manufacturing_staff_channel } from './permission-catalogue/manufacturing_staff_channel.ts'
 import { permissions as oauth } from './permission-catalogue/oauth.ts'
 import { permissions as oauth_backend } from './permission-catalogue/oauth_backend.ts'
 import { permissions as partner } from './permission-catalogue/partner.ts'
@@ -61,6 +65,7 @@ import { permissions as purchase_backend } from './permission-catalogue/purchase
 import { permissions as purchase_staff_channel } from './permission-catalogue/purchase_staff_channel.ts'
 import { permissions as quality } from './permission-catalogue/quality.ts'
 import { permissions as quality_staff_channel } from './permission-catalogue/quality_staff_channel.ts'
+import { permissions as report } from './permission-catalogue/report.ts'
 import { permissions as sale_template } from './permission-catalogue/sale_template.ts'
 import { permissions as sale } from './permission-catalogue/sale.ts'
 import { permissions as sale_backend } from './permission-catalogue/sale_backend.ts'
@@ -90,7 +95,7 @@ import type { CatalogueSource } from './permission-catalogue/source.ts'
  * Each module's declarations live in `permission-catalogue/<module>.ts`, so a
  * branch that changes one module's functions edits that module's file and no
  * other: this one only changes when a module joins or leaves the catalogue.
- * The order below is the order of `ketsuitePermissionModuleNames`.
+ * The order below is the order of `faifosuitePermissionModuleNames`.
  */
 const sources = {
   account,
@@ -101,6 +106,7 @@ const sources = {
   address,
   address_backend,
   attendance,
+  attendance_backend,
   backend,
   business_report_staff_channel,
   calendar,
@@ -112,6 +118,8 @@ const sources = {
   crm_sale,
   crm_staff_channel,
   crm_website,
+  expense,
+  expense_backend,
   flow,
   flow_staff_channel,
   flow_backend,
@@ -134,6 +142,7 @@ const sources = {
   mail_transport_backend,
   manufacturing,
   manufacturing_backend,
+  manufacturing_staff_channel,
   oauth,
   oauth_backend,
   partner,
@@ -153,6 +162,7 @@ const sources = {
   purchase_staff_channel,
   quality,
   quality_staff_channel,
+  report,
   sale,
   sale_template,
   sale_template_backend,
@@ -180,7 +190,7 @@ const sources = {
 } satisfies Record<string, CatalogueSource>
 
 /** Exact Wave 2 declarations for public KetSuite modules in production product deployments. */
-export const ketsuitePermissionModules = Object.fromEntries(
+export const faifosuitePermissionModules = Object.fromEntries(
   (Object.entries(sources) as [string, CatalogueSource][]).map(([module, source]) => [
     module,
     {
@@ -224,4 +234,15 @@ export const ketsuitePermissionModules = Object.fromEntries(
   ]),
 ) as Record<string, ModulePermissionsDef>
 
-export const ketsuitePermissionModuleNames = Object.freeze(Object.keys(sources))
+export const faifosuitePermissionModuleNames = Object.freeze(Object.keys(sources))
+
+/**
+ * @deprecated Renamed to `faifosuitePermissionModules` in the FaifoSuite rename (docs/rename/faifosuite-plan.md, G1a).
+ * The old name stays for consumers of the published package until the aliases go in G8.
+ */
+export const ketsuitePermissionModules = faifosuitePermissionModules
+/**
+ * @deprecated Renamed to `faifosuitePermissionModuleNames` in the FaifoSuite rename (docs/rename/faifosuite-plan.md, G1a).
+ * The old name stays for consumers of the published package until the aliases go in G8.
+ */
+export const ketsuitePermissionModuleNames = faifosuitePermissionModuleNames

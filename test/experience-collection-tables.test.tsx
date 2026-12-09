@@ -22,7 +22,7 @@ const ordered = (html: string, parts: string[]) => {
   }
 }
 
-test('experience collection frames put Create and collection actions beside the title, then filters and KetTable', () => {
+test('experience collection frames put Create and collection actions beside the title, then filters and FaifoTable', () => {
   for (const Frame of [LoyaltyFrame, HospitalityFrame, BillingFrame]) {
     const html = renderToString(
       Frame({
@@ -49,7 +49,7 @@ test('experience collection frames put Create and collection actions beside the 
       'href="/export?lang=vi"',
       '</header>',
       'data-ui="list-page-controls"',
-      'data-ui="ket-table"',
+      'data-ui="faifo-table"',
     ])
     assert.doesNotMatch(
       html.slice(html.indexOf('data-ui="list-page-toolbar"')),
@@ -65,7 +65,7 @@ test('experience collection frames put Create and collection actions beside the 
   }
 })
 
-test('POS orders preserve decimal display and record links in KetTable cells', () => {
+test('POS orders preserve decimal display and record links in FaifoTable cells', () => {
   const html = renderToString(
     ordersScreen(translate, {}, [
       {
@@ -78,7 +78,7 @@ test('POS orders preserve decimal display and record links in KetTable cells', (
       },
     ]),
   )
-  assert.match(html, /data-ui="ket-table"/)
+  assert.match(html, /data-ui="faifo-table"/)
   assert.match(html, /href="\/admin\/pos\/orders\/order1"/)
   assert.match(html, /1,234\.56/)
   assert.match(html, /Guest/)

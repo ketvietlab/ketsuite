@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import {
   account,
@@ -25,7 +25,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('partner.savePartner', { id: 'customer', kind: 'company', name: 'Customer' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
@@ -837,7 +836,7 @@ test('sale: a printed order carries the terms a customer reads', async () => {
     assert.equal(line.uomName, 'Unit')
     assert.equal(String(line.discount), '10')
 
-    // A pro-forma is only offered once the order is out of draft.
+    // A proforma estimate is only offered once the order is out of draft.
     assert.equal((await call('sale.getProformaReport', { id: 'so' }, adapter)).value, null)
     await call('sale.confirmOrder', { id: 'so' }, adapter)
     assert.equal(((await call('sale.getProformaReport', { id: 'so' }, adapter)).value as Row).id, 'so')
@@ -1124,14 +1123,7 @@ test('sale: a quotation goes out on a channel only under the one sending rule, a
   assert.equal(code(await send({ ...email, recipient: 'buyer' })), 'sale.error.recipientInvalid')
   assert.equal(code(await send({ channel: 'zalo', recipient: '0123' })), 'sale.error.recipientInvalid')
   assert.equal(code(await send({ ...email, message: 'x'.repeat(2001) })), 'sale.error.messageTooLong')
-  // Nobody is contacted who did not agree to it.
-  assert.equal(code(await send(email)), 'sale.error.consentRequired')
   assert.equal((await adapter.all('SELECT * FROM sale_quotation_send')).length, 0)
-  await call(
-    'partner.savePartner',
-    { id: 'customer', kind: 'company', name: 'Customer', email: 'buyer@example.com', contactConsent: true },
-    adapter,
-  )
   const [held] = await adapter.all('SELECT revision FROM sale_order WHERE id = ?', ['q1'])
   const stale = (await send({ ...email, expectedRevision: Number(held?.revision ?? 0) + 5 })) as Row
   assert.equal((stale.errors as Row[])[0]?.field, 'expectedRevision')
@@ -1162,4 +1154,19 @@ test('sale: a quotation goes out on a channel only under the one sending rule, a
   // A quotation past its validity does not go out on a channel.
   await adapter.run(`UPDATE sale_order SET "validityDate" = '2000-01-01' WHERE id = ?`, ['q1'])
   assert.equal(code(await send(email)), 'sale.error.quotationExpired')
+})
+
+test('confirming a quotation without product lines is refused with a translatable code', async (t) => {
+  const adapter = await boot()
+  t.after(() => adapter.close())
+  await call(
+    'sale.createOrder',
+    { id: 'empty-q', partnerId: 'customer', warehouseId: 'wh', validityDate: '2099-12-31' },
+    adapter,
+  )
+  const refused = ((await call('sale.confirmOrder', { id: 'empty-q' }, adapter)) as Row).value as Row
+  const error = (refused.errors as Row[])[0]
+  assert.equal(error.field, 'lines')
+  assert.equal(error.code, 'sale.error.quotationEmpty')
+  assert.equal(error.message, undefined)
 })

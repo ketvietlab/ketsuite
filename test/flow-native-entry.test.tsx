@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import type { MenuNode } from '@ketvietlab/ketjs'
-import { AppSwitcher } from '@ketvietlab/design-system'
+import { AppSwitcher } from 'faifo-design'
 import { suiteApplications, suiteMainMenu } from '../packages/ketsuite/src/ui/application-switcher.ts'
 import { createFlowWorkspaceModule } from '../packages/ketsuite/src/modules/flow_workspace/index.ts'
 
@@ -16,7 +16,7 @@ const entry = (id: string, path: string | null, children: MenuNode[] = []): Menu
   children,
 })
 
-test('native Flow app uses the permitted destination once, with a native new-tab link', () => {
+test('native Flow app loads its own shell in the current tab', () => {
   const menu = [entry('hr', '/admin/hr'), entry('flow', '/flow/my-work')]
   const apps = suiteApplications(menu, (key) => key)
   assert.equal(apps.items.find((item) => item.id === 'flow')?.href, '/flow/my-work')
@@ -25,7 +25,10 @@ test('native Flow app uses the permitted destination once, with a native new-tab
     ['hr'],
   )
   const markup = renderToString(<AppSwitcher {...apps} />)
-  assert.match(markup, /href="\/flow\/my-work" target="_blank" rel="noopener noreferrer"/)
+  const link = markup.match(/<a data-ui="app-switcher-item" data-app-id="flow"[^>]*>/)?.[0] ?? ''
+  assert.match(link, /href="\/flow\/my-work"/)
+  assert.match(link, /data-ket-reload=""/)
+  assert.doesNotMatch(link, /\s(?:target|rel|aria-disabled)=/)
   assert.doesNotMatch(markup, /aria-disabled="true"[^>]*data-app-id="flow"/)
   const module = createFlowWorkspaceModule()
   assert.equal(module.menus?.flow.needs, 'flow.workspace.bootstrap')
@@ -36,6 +39,10 @@ test('missing permission supplies no Flow link, and the legacy admin menu remain
   for (const menu of [[], [legacy]]) {
     const apps = suiteApplications(menu, (key) => key)
     assert.equal(apps.items.find((item) => item.id === 'flow')?.href, undefined)
+    const markup = renderToString(<AppSwitcher {...apps} />)
+    const flow = markup.match(/<a data-ui="app-switcher-item" data-app-id="flow"[^>]*>/)?.[0] ?? ''
+    assert.match(flow, /aria-disabled="true"/)
+    assert.doesNotMatch(flow, /\s(?:href|data-ket-reload)=/)
   }
   assert.deepEqual(suiteMainMenu([legacy]), [legacy])
 })

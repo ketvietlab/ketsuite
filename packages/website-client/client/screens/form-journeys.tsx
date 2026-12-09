@@ -10,7 +10,7 @@ import {
   Notice,
   LinkButton,
   Status,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import { destinationStatus, formatDate, formatTime, newId, noticeStatus } from './format.ts'
 import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'

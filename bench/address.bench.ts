@@ -3,14 +3,7 @@
 // included in request latency samples.
 
 import { performance } from 'node:perf_hooks'
-import {
-  callFn,
-  compose,
-  planMigration,
-  registerFunctions,
-  renderSql,
-  schemaFromManifest,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { address, partner } from '@ketvietlab/ketsuite'
@@ -51,7 +44,6 @@ try {
   for (const tableName of Object.keys(schema.tables))
     await adapter.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
   for (const sql of renderSql(planMigration(null, schema), adapter)) await adapter.exec(sql)
-  registerFunctions(modules)
 
   const importStarted = performance.now()
   const installed = await call('address.installCatalog', { countryCode: 'VN' })

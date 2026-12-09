@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Phiếu hủy hàng là gì
@@ -12,10 +12,10 @@ Phiếu hủy hàng ghi lại hàng phải bỏ đi: hư hỏng, hết hạn, kh
 
 \`\`\`mermaid
 flowchart TB
-  N["Phiếu nháp"] --> Q("Xác nhận hủy?"):::kv-decision
-  Q -->|"Đủ hàng chưa giữ"| D["Đã hủy: hàng tới Hàng hủy, Nợ 632 / Có 156"]:::kv-warning
+  N["Phiếu nháp"] --> Q("Xác nhận hủy?"):::faifo-decision
+  Q -->|"Đủ hàng chưa giữ"| D["Đã hủy: hàng tới Hàng hủy, Nợ 632 / Có 156"]:::faifo-warning
   Q -->|"Không đủ"| N
-  D -->|"Hoàn tác, có lý do"| R["Đã hoàn tác: hàng về kho theo giá lúc hủy"]:::kv-positive
+  D -->|"Hoàn tác, có lý do"| R["Đã hoàn tác: hàng về kho theo giá lúc hủy"]:::faifo-positive
 \`\`\`
 
 ## Lập từ phiếu kho hoặc từ lô
@@ -23,7 +23,7 @@ flowchart TB
 - Trên trang lô, **Hủy hàng** hủy ngay phần kho đang giữ của lô. Bỏ trống số lượng là hủy hết. Lô đã hết hạn gợi ý lý do **Hết hạn**, lô bị cách ly gợi ý **Không đạt kiểm nghiệm**. Lịch sử lô ghi lại số phiếu, số lượng và lý do.
 
 ## Cần bổ sung
-Đánh dấu **Cần bổ sung** thì khi xác nhận, quy tắc bổ sung của mặt hàng ở kho đó đặt lại đúng số đã hủy, ví dụ một phiếu nhập nháp gửi nhà cung cấp. Mặt hàng chưa có quy tắc ở kho thì không xác nhận được.
+Đánh dấu **Cần bổ sung** thì khi xác nhận, quy tắc bổ sung của mặt hàng ở kho đó đặt lại đúng số đã hủy, ví dụ một dòng trong yêu cầu báo giá gửi nhà cung cấp. Mặt hàng chưa có quy tắc ở kho thì không xác nhận được.
 
 ## Hoàn tác
 Hủy nhầm thì quản lý kho hoặc chủ doanh nghiệp bấm **Hoàn tác** và nhập lý do. Hàng về lại đúng vị trí đã lấy, theo giá trị lúc hủy, kèm bút toán đảo Nợ 156 / Có 632. Phần đã đặt bổ sung vẫn giữ nguyên. Phiếu nháp bỏ đi thì bấm **Bỏ phiếu**.`,
@@ -37,10 +37,10 @@ A scrap order records goods that must be thrown away: damaged, expired, failed t
 
 \`\`\`mermaid
 flowchart TB
-  N["Draft"] --> Q("Validate?"):::kv-decision
-  Q -->|"Enough unreserved goods"| D["Done: goods to Scrap, Dr 632 / Cr 156"]:::kv-warning
+  N["Draft"] --> Q("Validate?"):::faifo-decision
+  Q -->|"Enough unreserved goods"| D["Done: goods to Scrap, Dr 632 / Cr 156"]:::faifo-warning
   Q -->|"Not enough"| N
-  D -->|"Undo, with a reason"| R["Undone: goods return at the value they left at"]:::kv-positive
+  D -->|"Undo, with a reason"| R["Undone: goods return at the value they left at"]:::faifo-positive
 \`\`\`
 
 ## From a transfer or a lot
@@ -48,7 +48,7 @@ flowchart TB
 - On a lot's page, **Scrap** scraps what a warehouse holds of the lot at once. Leave the quantity empty to scrap all of it. An expired lot suggests **Expired**; a quarantined lot suggests **Failed quality test**. The lot history keeps the order number, quantity and reason.
 
 ## Replenish
-Tick **Replenish** and validating asks the product's reorder rule in that warehouse to order the scrapped quantity again, for example as a draft receipt from the supplier. A product with no rule in the warehouse cannot be validated this way.
+Tick **Replenish** and validating asks the product's reorder rule in that warehouse to order the scrapped quantity again, for example as a line on a request for quotation to the supplier. A product with no rule in the warehouse cannot be validated this way.
 
 ## Undo
 If goods were scrapped by mistake, a stock manager or the owner selects **Undo** and gives a reason. The goods return to where they left, at the value they left at, with the reverse entry Dr 156 / Cr 632. What the rule ordered stays ordered. To drop a draft, select **Cancel order**.`,

@@ -1,10 +1,6 @@
-import {
-  KET_GRID_NO_CHANGES,
-  type KetGridIslandConfig,
-  type KetGridIslandColumn,
-} from '@ketvietlab/design-system'
-import type { RecordModalContext } from '../../../ui/client/record-modal.tsx'
-import { ketGridLocale } from '../../sale_backend/modal/line-grid-labels.ts'
+import { FAIFO_GRID_NO_CHANGES, type FaifoGridIslandConfig, type FaifoGridIslandColumn } from 'faifo-design'
+import type { RecordContext } from '../../../ui/client/record-runtime.tsx'
+import { ketGridLocale } from '../../sale_backend/screens/order/line-grid-labels.ts'
 import type { PricelistData } from './view.tsx'
 type Row = Record<string, unknown>
 const scopeFlags = (scope: string) => ({
@@ -24,7 +20,7 @@ const methodFlags = (method: string) => ({
   basePricelistId: null,
 })
 export function postedRules(form: FormData, saved: Row[]): Row[] {
-  const draft = JSON.parse(String(form.get('items') || KET_GRID_NO_CHANGES)) as {
+  const draft = JSON.parse(String(form.get('items') || FAIFO_GRID_NO_CHANGES)) as {
     updated?: { id: string; values: Row }[]
     added?: { id: string; values: Row }[]
     removed?: string[]
@@ -45,7 +41,7 @@ export function postedRules(form: FormData, saved: Row[]): Row[] {
     ),
   }))
 }
-export function rulesGrid(c: RecordModalContext<PricelistData>): KetGridIslandConfig {
+export function rulesGrid(c: RecordContext<PricelistData>): FaifoGridIslandConfig {
   const t = (key: string) => c.t('pricing_backend.' + key)
   const options = (group: string) =>
     c.data.choices[group]?.map((row) => ({
@@ -56,7 +52,7 @@ export function rulesGrid(c: RecordModalContext<PricelistData>): KetGridIslandCo
     values.map((value) => ({ value, label: t(group + '.' + value) }))
   const scopes = ['3_global', '2_product_category', '1_product', '0_product_variant']
   const methods = ['fixed', 'percentage', 'formula']
-  const columns: KetGridIslandColumn[] = [
+  const columns: FaifoGridIslandColumn[] = [
     {
       key: 'appliedOn',
       label: t('field.appliedOn'),
@@ -67,7 +63,7 @@ export function rulesGrid(c: RecordModalContext<PricelistData>): KetGridIslandCo
       resets: ['productId', 'templateId', 'categoryId', 'targetId', 'uomId'],
     },
     ...(['products', 'templates', 'categories'] as const).map(
-      (group, index): KetGridIslandColumn => ({
+      (group, index): FaifoGridIslandColumn => ({
         key: ['productId', 'templateId', 'categoryId'][index]!,
         label: t('field.' + ['productId', 'templateId', 'categoryId'][index]),
         type: 'combobox',
@@ -205,7 +201,7 @@ export function rulesGrid(c: RecordModalContext<PricelistData>): KetGridIslandCo
     rows: c.data.items.map(row),
     name: 'items',
     form: 'pricing-settings-form',
-    carry: c.draft('items', KET_GRID_NO_CHANGES),
+    carry: c.draft('items', FAIFO_GRID_NO_CHANGES),
     readOnly: c.busy || !c.data.save || !c.data.saveItem,
     removable: true,
     visibleRows: 6,

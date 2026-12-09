@@ -7,7 +7,6 @@ import {
   defineModule,
   from,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { Ctx } from '@ketvietlab/ketjs'
@@ -49,7 +48,6 @@ const boot = async () => {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions([shop])
   return { adapter, manifest, scope: { company: 'c1' } }
 }
 

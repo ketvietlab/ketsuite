@@ -1,3 +1,5 @@
+import { hasPropertyScope } from './functions/command.ts'
+import { propertyReadScope } from './functions/property-read-scope.ts'
 import { ROOM_NIGHT_READS, captureRoomNights, roomNightPlan } from './functions/audit-room-nights.ts'
 import { GUARANTEE_READS } from './functions/guarantee-source.ts'
 import { asc, defineFn, defineJob, desc, eq, from, inArray, lte } from '@ketvietlab/ketjs'
@@ -524,7 +526,7 @@ export const nightAuditFunctions: Record<string, FnSpec> = {
     agent: true,
     handler: async (ctx, args) => {
       const property = await one(ctx, 'hospitality_core.Property', args.propertyId)
-      if (!property)
+      if (!property || !hasPropertyScope(ctx, property))
         return {
           propertyId: args.propertyId,
           auditDate: args.auditDate,
@@ -569,12 +571,17 @@ export const nightAuditFunctions: Record<string, FnSpec> = {
   listNightAudits: defineFn({
     input: { propertyId: 'id?', limit: 'int?' },
     output: runOutput,
-    effects: [...GUARANTEE_READS, ...ROOM_NIGHT_READS, 'read:hospitality_core.NightAuditRun'],
+    effects: [
+      'read:hospitality_core.Property',
+      ...GUARANTEE_READS,
+      ...ROOM_NIGHT_READS,
+      'read:hospitality_core.NightAuditRun',
+    ],
     agent: true,
     handler: async (ctx, args) => {
       const A = ctx.table('hospitality_core.NightAuditRun')
       let query = from(A).orderBy(desc(A.auditDate), desc(A.requestedAt), desc(A.id))
-      if (args.propertyId) query = query.where(eq(A.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, A.propertyId, args.propertyId))
       return (await ctx.db.all(query)).slice(0, Math.min(Math.max(Number(args.limit ?? 30), 1), 100))
     },
   }),

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { DESKTOP, evidence, expect, fitsWidth, MOBILE, signIn, test } from './support.js'
+import { DESKTOP, evidence, expect, fitsWidth, MOBILE, post, signIn, test } from './support.js'
 
 test.use({ viewport: DESKTOP, locale: 'vi-VN' })
 
@@ -14,9 +14,16 @@ test('groups units by family, reference unit first, with the status counts', asy
   await signIn(page, 'admin', UNITS)
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn vị tính' })).toBeVisible()
   const status = page.getByRole('navigation', { name: 'Trạng thái' })
-  await expect(status.getByRole('link', { name: 'Đang dùng 6' })).toBeVisible()
-  await expect(status.getByRole('link', { name: 'Lưu trữ 1' })).toBeVisible()
-  await expect(status.getByRole('link', { name: 'Tất cả 7' })).toBeVisible()
+  // Other specs add units to the shared company, so the counts are read, not fixed: they must
+  // agree with each other and with the rows listed, and cover the units this spec relies on.
+  const countOf = async (label: RegExp) =>
+    Number((await status.getByRole('link', { name: label }).innerText()).replace(/\D+/gu, ''))
+  await expect.poll(() => countOf(/^Đang dùng/u)).toBeGreaterThanOrEqual(6)
+  const active = await countOf(/^Đang dùng/u)
+  const archived = await countOf(/^Lưu trữ/u)
+  expect(archived).toBeGreaterThanOrEqual(1)
+  await expect(status.getByRole('link', { name: `Tất cả ${active + archived}`, exact: true })).toBeVisible()
+  await expect(units(page).getByRole('row').filter({ hasText: 'Đang dùng' })).toHaveCount(active)
 
   await expect(unit(page, 'Hộp 6 cái')).toContainText('1 Hộp 6 cái = 6 Cái')
   await expect(unit(page, 'g')).toContainText('1 g = 0,001 kg')
@@ -103,25 +110,28 @@ test('a name runs to 20 characters, on the form and at the server', async ({ pag
   const name = page.getByRole('dialog').getByRole('textbox', { name: 'Tên đơn vị' })
   await name.fill('Thùng hai mươi bốn chai nhựa')
   await expect(name).toHaveValue('Thùng hai mươi bốn c')
-  const answer = await page.request.post(COMMAND, {
-    data: { name: 'Thùng hai mươi bốn chai nhựa', active: true },
-  })
-  const body = (await answer.json()) as { value: { ok: boolean; errors: { field: string; code: string }[] } }
+  const answer = await post(page, COMMAND, { name: 'Thùng hai mươi bốn chai nhựa', active: true })
+  const body = answer.body as { value: { ok: boolean; errors: { field: string; code: string }[] } }
   expect(body.value.ok).toBe(false)
   expect(body.value.errors.map((error) => [error.field, error.code])).toEqual([['name', 'nameLength']])
 })
 
-test('a unit in use keeps its name and conversion; the server refuses a change', async ({ page }) => {
+test('a unit in use keeps its name and conversion; the server refuses a change', async ({ page, ui }) => {
+  ui.allow(/^409 POST \/admin\/product\/uoms\/command$/u, 'the change is refused on purpose')
   await signIn(page, 'admin', `${UNITS}?record=product.uom%3Apack-4`)
   const dialog = page.getByRole('dialog', { name: 'Sửa đơn vị tính' })
   await expect(dialog).toContainText('Đơn vị đã được dùng')
   await expect(dialog.getByRole('textbox', { name: 'Tên đơn vị' })).toBeDisabled()
   await expect(dialog.getByRole('combobox', { name: 'Đơn vị tham chiếu' })).toBeDisabled()
   await expect(dialog.getByRole('textbox', { name: 'Số lượng' })).toBeDisabled()
-  const answer = await page.request.post(COMMAND, {
-    data: { id: 'pack-4', name: 'Lốc 6 cái', referenceId: 'unit', factor: '6', active: true },
+  const answer = await post(page, COMMAND, {
+    id: 'pack-4',
+    name: 'Lốc 6 cái',
+    referenceId: 'unit',
+    factor: '6',
+    active: true,
   })
-  expect(answer.status()).toBe(409)
+  expect(answer.status).toBe(409)
   await page.reload()
   await expect(unit(page, 'Lốc 4 cái Đã khoá quy đổi')).toContainText('1 Lốc 4 cái = 4 Cái')
 })

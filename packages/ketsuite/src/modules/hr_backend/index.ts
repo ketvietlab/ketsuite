@@ -1,8 +1,8 @@
 import { defineModule } from '@ketvietlab/ketjs'
-import { routes } from './routes.ts'
+import { rosterRouteWith, routes } from './routes.ts'
 import { searchFilterFunctions } from './search-functions.ts'
 
-export default defineModule({
+const hrBackend = defineModule({
   name: 'hr_backend',
   version: '0.1.0',
   depends: ['hr', 'backend'],
@@ -193,3 +193,15 @@ export type {
   LeavesListScreenOptions,
   RosterScreenOptions,
 } from './screens/index.ts'
+
+export default hrBackend
+
+export function hrBackendWithRosterAccessCheck() {
+  return {
+    ...hrBackend,
+    routes: {
+      ...hrBackend.routes,
+      '/admin/hr/roster': rosterRouteWith(true),
+    },
+  }
+}

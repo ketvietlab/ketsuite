@@ -1,4 +1,5 @@
 import { auditActorNames } from './audit-actors.ts'
+import { noticeLocations } from './notice-location.ts'
 import { desc, defineFn, eq, from } from '@ketvietlab/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 export const noticeRecordFunctions = {
@@ -9,6 +10,7 @@ export const noticeRecordFunctions = {
       'read:hospitality_core.StayNotice',
       'read:hospitality_core.Property',
       'read:hospitality_core.Stay',
+      'read:hospitality_core.Room',
       'read:hospitality_core.OperationalChange',
       'read:user.User',
     ],
@@ -16,7 +18,7 @@ export const noticeRecordFunctions = {
       const notice = await readRecord(ctx, 'hospitality_core.StayNotice', args.id)
       const property = notice ? await readRecord(ctx, 'hospitality_core.Property', notice.propertyId) : null
       if (!notice || !property || !hasPropertyScope(ctx, property)) return { record: null }
-      const stay = await readRecord(ctx, 'hospitality_core.Stay', notice.stayId)
+      const [location] = await noticeLocations(ctx, [notice])
       const H = ctx.table('hospitality_core.OperationalChange')
       const history = await ctx.db.all(
         from(H)
@@ -51,7 +53,8 @@ export const noticeRecordFunctions = {
           ...Object.fromEntries(fields.map((key) => [key, notice[key] ?? null])),
           timezone: property.timezone,
           name: notice.guestName,
-          stayCode: stay?.code ?? notice.stayId,
+          stayCode: location.stay?.code ?? null,
+          roomCode: location.room?.code ?? null,
           channel: notice.submissionChannel ?? 'online',
           evidenceRef: notice.receiptRef ?? '',
           history: history.map((row) => ({

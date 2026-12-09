@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { company, partner, user, verifyPassword } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 
@@ -11,7 +11,6 @@ const boot = async () => {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = <T = Record<string, unknown>>(name: string, input: Record<string, unknown>, actor?: string) =>
     callFn(name, input, {
       adapter,

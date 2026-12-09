@@ -4,11 +4,12 @@ import { test } from 'node:test'
 import {
   consumeRecordCommandDrafts,
   consumeRecordDialogDrafts,
+  recordCommandDraftFields,
   recordDraftCheckedValues,
   recordDraftHasChanges,
   resetRecordDraftFields,
   settleRecordDraftBaselines,
-} from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+} from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 const draft = () => ({
   values: { shipmentIds: 'a', shipmentIdsMore: 'keep', reason: 'Keep my reason' },
@@ -99,12 +100,50 @@ test('a record read again drops baselines no capture holds, so a saved field is 
 })
 
 test('every read of a record settles its baselines in the same batch as the new data', () => {
-  const runtime = readFileSync('packages/ketsuite/src/ui/client/record-modal.tsx', 'utf8')
+  const runtime = readFileSync('packages/ketsuite/src/ui/client/record-runtime.tsx', 'utf8')
+  // `adopt` hands the read to `adoptRecordContext`, which owns the batch: the new envelope and the settled
+  // baselines land together.
   const adopt = runtime.slice(runtime.indexOf('const adopt = '), runtime.indexOf('const load = async'))
-  assert.match(adopt, /batch\(\(\) => \{\s*envelope\.set\(next\)/u)
-  assert.match(adopt, /recordDrafts\.set\(settleRecordDraftBaselines\(recordDrafts\(\)\)\)/u)
-  assert.match(adopt, /dialogDrafts\.set\(settleRecordDraftBaselines\(dialogDrafts\(\)\)\)/u)
+  assert.match(
+    adopt,
+    /adoptRecordContext\(\{ envelope, recordDrafts, dialogDrafts \}, next, consumeDrafts\)/u,
+  )
+  const adoption = runtime.slice(
+    runtime.indexOf('export const adoptRecordContext'),
+    runtime.indexOf('const UPLOAD_PARTS'),
+  )
+  assert.match(adoption, /batch\(\(\) => \{[\s\S]*state\.envelope\.set\(next\)/u)
+  assert.match(
+    adoption,
+    /state\.recordDrafts\.set\(settleRecordDraftBaselines\(state\.recordDrafts\.peek\(\)\)\)/u,
+  )
+  assert.match(
+    adoption,
+    /state\.dialogDrafts\.set\(settleRecordDraftBaselines\(state\.dialogDrafts\.peek\(\)\)\)/u,
+  )
   const load = runtime.slice(runtime.indexOf('const load = async'), runtime.indexOf('const layers = '))
   assert.doesNotMatch(load, /envelope\.set\(/u, 'load replaces the record only through adopt')
   assert.equal(load.match(/adopt\(/gu)?.length, 2, 'the cached and the fresh read both adopt')
+})
+
+test('a command names the record fields it consumes as a list or from its submitted context', () => {
+  type Data = { rows: { id: string; key: string }[] }
+  const context = (id: string) =>
+    ({ data: { rows: [{ id: 'r1', key: 'a,b' }] }, dialog: { name: 'edit', params: { id } } }) as never
+  assert.equal(recordCommandDraftFields<Data>({}, context('r1')), undefined)
+  assert.deepEqual(recordCommandDraftFields<Data>({ clearRecordDrafts: ['note'] }, context('r1')), ['note'])
+  const byRow = {
+    clearRecordDrafts: (c: { data: Data; dialog?: { params: { id?: string } } }) =>
+      c.data.rows.filter((row) => row.id === c.dialog?.params.id).map((row) => `price.${row.key}`),
+  } as never
+  assert.deepEqual(recordCommandDraftFields<Data>(byRow, context('r1')), ['price.a,b'])
+  assert.deepEqual(recordCommandDraftFields<Data>(byRow, context('gone')), [])
+  // The runtime resolves the declaration once, from the context the command was submitted with.
+  const runtime = readFileSync('packages/ketsuite/src/ui/client/record-runtime.tsx', 'utf8')
+  const consume = runtime.slice(
+    runtime.indexOf('const consumeSubmittedDrafts'),
+    runtime.indexOf('// A quiet refresh'),
+  )
+  assert.match(consume, /const consumed = recordCommandDraftFields\(command, context\)/u)
+  assert.doesNotMatch(consume, /command\.clearRecordDrafts/u)
 })

@@ -1,7 +1,7 @@
 import {
   WorkspacePage as DesignSystemWorkspacePage,
   type WorkspacePageProps as DesignSystemWorkspacePageProps,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Frame } from './layout.tsx'
 
