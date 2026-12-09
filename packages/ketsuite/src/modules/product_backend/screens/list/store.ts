@@ -1,7 +1,7 @@
 // The product list's store: the query in the URL, the answer read for it, the selection and
 // the dialog that asks before a bulk archive or delete. The three islands (controls, results,
 // footer) draw from it and share it by the island key; nothing here is module state.
-import { batch, effect, signal } from '@ketvietlab/ketjs-view'
+import { batch, signal } from '@ketvietlab/ketjs-view'
 import {
   createSearchFilterView,
   rememberRowAnchor,
@@ -212,27 +212,6 @@ export const createListStore = (props: ProductListProps, release: () => void) =>
       },
       { signal: active },
     )
-    // The table writes a row box's `checked` as an attribute, which no longer drives a box the
-    // user has ticked. When a new query or a back step clears the selection the rows may stay in
-    // place, so their boxes are set from the store here: a box never shows a row as chosen that
-    // the bulk bar does not count.
-    const syncBoxes = () => {
-      const chosen = new Set(selection().ids)
-      for (const box of run.root?.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]') ?? []) {
-        const id = box.closest<HTMLElement>('[data-ui="ft-row"]')?.dataset['row']
-        if (id !== undefined && box.checked !== chosen.has(id)) box.checked = chosen.has(id)
-      }
-      for (const all of run.root?.querySelectorAll<HTMLInputElement>('[data-ui="ft-select-all"]') ?? []) {
-        if (!chosen.size) all.checked = false
-      }
-    }
-    const stopSync = effect(() => {
-      selection()
-      result()
-      queueMicrotask(syncBoxes)
-      requestAnimationFrame(syncBoxes)
-    })
-    active.addEventListener('abort', stopSync, { once: true })
     void load()
   }
 

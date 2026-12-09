@@ -1,6 +1,6 @@
 {
   "name": "@ketvietlab/flow-client",
-  "version": "0.1.45",
+  "version": "0.1.46",
   "description": "MIT Flow core client and extension contracts for KetSuite deployments.",
   "type": "module",
   "license": "MIT",
@@ -76,8 +76,8 @@
     "atlas": "node atlas/server.mjs"
   },
   "dependencies": {
-    "faifo-design": "0.5.4",
-    "@ketvietlab/flow-ui": "0.1.45",
+    "faifo-design": "0.5.5",
+    "@ketvietlab/flow-ui": "0.1.46",
     "@ketvietlab/ketjs-view": "1.0.0-rc.2",
     "@ketvietlab/ketjs": "1.0.0-rc.2"
   },
