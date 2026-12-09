@@ -1,6 +1,7 @@
 import { warningFunctions } from '../warning/warnings-functions.ts'
 import { collectionFunctions } from '../collection/collections-functions.ts'
 import { customerFunctions } from '../customer/customers-functions.ts'
+import { paymentMethodFunctions } from '../payment-method/functions.ts'
 import { tagFunctions } from '../tag/tags-functions.ts'
 import { teamFunctions } from '../team/teams-functions.ts'
 import { filterFunctions } from '../order/filters-functions.ts'
@@ -45,6 +46,7 @@ export const functions = assembleSaleFunctions([
   warningFunctions,
   customerFunctions,
   tagFunctions,
+  paymentMethodFunctions,
   teamFunctions,
   filterFunctions,
   analysisFunctions,

@@ -8,6 +8,7 @@ import { lineMessages } from './line/messages.ts'
 import { orderMessages } from './order/messages.ts'
 import { pricingMessages } from './pricing/messages.ts'
 import { reportMessages } from './report/messages.ts'
+import { paymentMethodMessages } from './payment-method/messages.ts'
 import { tagMessages } from './tag/messages.ts'
 import { teamMessages } from './team/messages.ts'
 import { warningMessages } from './warning/messages.ts'
@@ -26,6 +27,7 @@ export const messages: Record<string, Record<string, Message>> = {
     ...orderMessages.vi,
     ...pricingMessages.vi,
     ...reportMessages.vi,
+    ...paymentMethodMessages.vi,
     ...tagMessages.vi,
     ...teamMessages.vi,
     ...warningMessages.vi,
@@ -57,6 +59,7 @@ export const messages: Record<string, Record<string, Message>> = {
     ...orderMessages.en,
     ...pricingMessages.en,
     ...reportMessages.en,
+    ...paymentMethodMessages.en,
     ...tagMessages.en,
     ...teamMessages.en,
     ...warningMessages.en,

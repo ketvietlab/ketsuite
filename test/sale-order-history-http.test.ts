@@ -21,6 +21,8 @@ async function booked(t: TestContext) {
     type: 'bank',
     defaultAccountId: 'bank',
   })
+  await r.save('account.saveDefaults', { receivableAccountId: 'receivable' })
+  await r.save('sale.savePaymentMethod', { method: 'transfer', journalId: 'bank' })
   const events = async (id = 'order') =>
     ((await r.call('sale.listOrderEvents', { id })) as unknown as Row[]).map((row) => [
       row.action,
@@ -54,16 +56,14 @@ test('D7 every order command leaves one event naming who ran it, newest first', 
   await r.save('sale.collectDeposit', {
     id: 'dep-1',
     orderId: 'order',
-    journalId: 'bank',
-    receivableAccountId: 'receivable',
+    method: 'transfer',
     amount: '100',
   })
   // The same receipt again is one deposit and one event.
   await r.save('sale.collectDeposit', {
     id: 'dep-1',
     orderId: 'order',
-    journalId: 'bank',
-    receivableAccountId: 'receivable',
+    method: 'transfer',
     amount: '100',
   })
   // Setting the deposit off changes no order row; it is recorded once all the same.

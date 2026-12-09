@@ -772,6 +772,8 @@ const seed = async () => {
     type: 'bank',
     defaultAccountId: 'acc-112',
   })
+  // T-43: transfers post to that journal; the receivable account is the company's default.
+  await call('sale.savePaymentMethod', { method: 'transfer', journalId: 'journal-bank' })
   await call('pricing.savePricelist', { id: 'vip', name: 'Bảng giá VIP', sequence: 50 })
   await call('pricing.savePricelistItem', {
     id: 'vip-percent',

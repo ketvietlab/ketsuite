@@ -125,6 +125,12 @@ export const models: Record<string, ModelDef> = {
     fields: { id: 'id', name: 'text', nameKey: 'text', active: 'bool', revisionId: 'text' },
     indexes: { name_key: { fields: ['companyId', 'nameKey'], unique: true } },
   },
+  /** Which cash or bank journal each fixed payment method posts to; accounting's, one row per method. */
+  PaymentMethod: {
+    scope: 'company',
+    fields: { id: 'id', method: 'text', journalId: 'ref:account.Journal', revisionId: 'text' },
+    indexes: { method: { fields: ['companyId', 'method'], unique: true } },
+  },
   OrderTag: {
     scope: 'company',
     fields: { id: 'id', orderId: 'ref:sale.Order', tagId: 'ref:sale.Tag', sequence: 'int' },

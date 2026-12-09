@@ -8,6 +8,7 @@ import { benefitCommands } from './benefit-dialogs.tsx'
 import { copyCommand } from './copy-dialog.tsx'
 import { discountCommand } from './discount-dialog.tsx'
 import { depositAmountForm, depositPercentForm, orderCreateForm } from './form.ts'
+import { invoiceGridQuantities } from './invoice-input.ts'
 import { catalogueDraftInput } from './lines.tsx'
 import { postedLineGrid } from './line-grid.tsx'
 import { input, t } from './shared.tsx'
@@ -33,9 +34,13 @@ const depositCommand = (key: 'percent' | 'amount', form: typeof depositPercentFo
     id: c.data.draftId,
     orderId: c.id,
     [key]: String(data.get('value') ?? ''),
-    ...input(data, ['journalId', 'receivableAccountId', 'date', 'memo']),
+    ...input(data, ['method', 'date', 'memo']),
   }),
-  issueField: (field) => (field === 'percent' || field === 'amount' ? 'value' : field),
+  issueField: (field) => {
+    if (field === 'percent' || field === 'amount') return 'value'
+    if (field === 'journalId' || field === 'destinationAccountId') return 'method'
+    return field
+  },
   after: 'reload',
 })
 
@@ -191,12 +196,15 @@ export const commands: Commands = {
     confirm: (c) => t(c, 'modal.confirmCancel'),
   },
   bill: {
-    fn: 'sale.createInvoice',
+    fn: 'sale.createOrderInvoice',
     input: (form, c) => ({
       id: c.data.draftId,
       orderId: c.id,
-      ...input(form, ['journalId', 'revenueAccountId', 'receivableAccountId', 'taxAccountId', 'invoiceDate']),
+      expectedRevision: revision(c),
+      quantities: invoiceGridQuantities(String(form.get('quantities') ?? '')),
+      ...input(form, ['invoiceDate']),
     }),
+    issueField: (field) => (field === 'taxAccountId' ? 'accounting' : field),
     after: 'reload',
   },
   deposit: depositCommand('percent', depositPercentForm),

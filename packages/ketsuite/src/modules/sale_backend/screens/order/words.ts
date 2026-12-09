@@ -97,6 +97,17 @@ export const orderWords = {
     'deposit.notInvoiceHint':
       'Phiếu thu ghi vào tài khoản phải thu của khách. Hoá đơn lập khi giao hàng, rồi trừ tiền cọc vào hoá đơn.',
     'field.depositJournal': 'Sổ thu tiền',
+    'field.depositMethod': 'Phương thức',
+    'deposit.method.cash': 'Tiền mặt',
+    'deposit.method.transfer': 'Chuyển khoản',
+    'deposit.method.cod': 'COD',
+    'deposit.method.card': 'Thẻ',
+    'deposit.unconfigured': 'Chưa thu được bằng {method}',
+    'deposit.unconfiguredSale':
+      'Kế toán chưa cấu hình phương thức này. Chọn phương thức khác hoặc nhờ kế toán cấu hình trước.',
+    'deposit.unconfiguredAccounting':
+      'Phương thức này chưa có sổ nhật ký và tài khoản. Cấu hình để sale thu được.',
+    'deposit.openMethods': 'Xem cấu hình',
     'field.depositDate': 'Ngày thu',
     'field.memo': 'Ghi chú',
     'field.deposit': 'Khoản đặt cọc',
@@ -259,7 +270,12 @@ export const orderWords = {
     'state.cancel': 'Đã huỷ',
     'invoiceStatus.upselling': 'Cơ hội bán thêm',
     'invoicePreview.title': 'Số lượng lập hoá đơn',
-    'invoicePreview.quantity': 'Lập hoá đơn lần này',
+    'invoicePreview.ordered': 'Đã đặt',
+    'invoicePreview.billed': 'Đã lập HĐ',
+    'invoicePreview.quantity': 'Lập đợt này',
+    'invoicePreview.open': 'Còn lại',
+    'invoicePreview.accountingTitle': 'Sổ nhật ký và tài khoản do kế toán cấu hình',
+    'invoicePreview.accountingHint': 'Tiền đặt cọc của đơn tự trừ vào hoá đơn khi ghi sổ.',
     'invoicePreview.extraTitle': 'Có hàng giao vượt số đặt',
     'invoicePreview.extraHint':
       'Hàng xuất hoá đơn theo số giao tính cả phần giao vượt. Kiểm tra trước khi tạo hoá đơn nháp.',
@@ -368,6 +384,17 @@ export const orderWords = {
     'deposit.notInvoiceHint':
       "The receipt goes to the customer's receivable account. The invoice is made on delivery; then the deposit is set off against it.",
     'field.depositJournal': 'Received into',
+    'field.depositMethod': 'Method',
+    'deposit.method.cash': 'Cash',
+    'deposit.method.transfer': 'Bank transfer',
+    'deposit.method.cod': 'COD',
+    'deposit.method.card': 'Card',
+    'deposit.unconfigured': 'Cannot collect by {method} yet',
+    'deposit.unconfiguredSale':
+      'Accounting has not set up this method. Choose another method or ask accounting to set it up first.',
+    'deposit.unconfiguredAccounting':
+      'This method has no journal or account yet. Set it up so sellers can collect.',
+    'deposit.openMethods': 'Open setup',
     'field.depositDate': 'Received on',
     'field.memo': 'Note',
     'field.deposit': 'Deposit',
@@ -532,7 +559,12 @@ export const orderWords = {
     'state.cancel': 'Cancelled',
     'invoiceStatus.upselling': 'Upselling Opportunity',
     'invoicePreview.title': 'Invoice quantities',
+    'invoicePreview.ordered': 'Ordered',
+    'invoicePreview.billed': 'Invoiced',
     'invoicePreview.quantity': 'Invoice now',
+    'invoicePreview.open': 'Remaining',
+    'invoicePreview.accountingTitle': 'Accounting sets the journal and accounts',
+    'invoicePreview.accountingHint': 'The order deposit is applied automatically when the invoice is posted.',
     'invoicePreview.extraTitle': 'Some items exceed the ordered quantity',
     'invoicePreview.extraHint':
       'Delivery-based invoicing includes overdelivered quantities. Review before creating the draft invoice.',

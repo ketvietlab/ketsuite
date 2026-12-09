@@ -1,8 +1,10 @@
 import { defineFn, from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { reconcileFunction, registerPaymentHandler } from '../../account/functions/payments.ts'
+import { AccountingCommandRefused } from '../../account/transaction-stages.ts'
 import { compareDecimals, minorText, moneyMinor, percentOfMinor, scaleOf } from '../../account/money.ts'
 import { ours } from '../shared/scope.ts'
+import { resolvePaymentMethod } from '../payment-method/methods.ts'
 import { authorityRefusal, externalOrder, invalid, now } from '../functions/shared.ts'
 
 /**
@@ -84,8 +86,10 @@ const heldMinor = (deposits: Row[], scale: number) =>
 
 /**
  * Collect a deposit on a sent quotation or a confirmed order: a percent of its total or an amount,
- * received into a bank or cash journal against a receivable account, never more than the order's
- * total less the deposits already taken. Retrying with the same id returns the same receipt.
+ * received by one of the four payment methods, never more than the order's total less the
+ * deposits already taken. The journal and the receivable account come from accounting's setup of
+ * the method (sale.PaymentMethod and the company's default receivable account), never from the
+ * request. Retrying with the same id returns the same receipt.
  */
 export async function collectDepositHandler(ctx: Ctx, args: Row) {
   if ((await ours(ctx, 'sale.BranchFund')).some((fund) => fund.active !== false))
@@ -115,14 +119,16 @@ export async function collectDepositHandler(ctx: Ctx, args: Row) {
     const held = heldMinor(await depositsOf(ctx, String(order.id)), scale)
     if (held + amount > total) return invalid(byPercent ? 'percent' : 'amount', 'sale.error.deposit.exceeds')
   }
+  const target = await resolvePaymentMethod(ctx, args.method)
+  if (!target.ok) return invalid('method', `sale.error.paymentMethod.${target.reason}`)
   const result = (await registerPaymentHandler(ctx, {
     id: args.id,
     name: String(args.id),
     paymentType: 'inbound',
     partnerType: 'customer',
     partnerId: order.partnerId,
-    journalId: args.journalId,
-    destinationAccountId: args.receivableAccountId,
+    journalId: target.journalId,
+    destinationAccountId: target.receivableAccountId,
     amount: minorText(amount, scale),
     ...(args.date ? { date: args.date } : {}),
     memo: args.memo ?? null,
@@ -190,6 +196,29 @@ export async function applyDepositHandler(ctx: Ctx, args: Row) {
   return result.ok === true ? { ok: true, id, amount: minorText(amount, scale) } : result
 }
 
+/** Apply credit from this order while the posting transaction still owns the invoice. */
+export async function applyDepositsOnPosting(ctx: Ctx, orderId: string, invoiceId: unknown) {
+  const [invoice] = await ours(ctx, 'account.Move', { id: invoiceId })
+  if (invoice?.moveType !== 'out_invoice' || invoice.state !== 'posted') return
+  const [order] = await ours(ctx, 'sale.Order', { id: orderId })
+  if (!order || externalOrder(order)) return
+  const [debit] = await ours(ctx, 'account.MoveLine', { id: counterpart(invoiceId) })
+  if (!debit || compareDecimals(debit.amountResidual, '0') <= 0) return
+  for (const deposit of await depositsOf(ctx, orderId)) {
+    if (
+      deposit.state !== 'paid' ||
+      deposit.receivableAccountId !== debit.accountId ||
+      deposit.currency !== invoice.currency ||
+      compareDecimals(deposit.unapplied, '0') <= 0
+    )
+      continue
+    const [current] = await ours(ctx, 'account.MoveLine', { id: debit.id })
+    if (!current || compareDecimals(current.amountResidual, '0') <= 0) break
+    const result = await applyDepositHandler(ctx, { orderId, paymentId: deposit.id, invoiceId })
+    if (result.ok !== true) throw new AccountingCommandRefused(result)
+  }
+}
+
 const PAYMENT_EFFECTS = [
   'read:sale.Order',
   'read:sale.OrderDeposit',
@@ -211,8 +240,7 @@ export const depositsFunctions: Record<string, FnSpec> = {
       orderId: 'id',
       amount: 'decimal?',
       percent: 'decimal?',
-      journalId: 'id',
-      receivableAccountId: 'id',
+      method: 'text',
       date: 'datetime?',
       memo: 'text?',
     },
@@ -220,6 +248,8 @@ export const depositsFunctions: Record<string, FnSpec> = {
     effects: [
       ...PAYMENT_EFFECTS,
       'read:sale.BranchFund',
+      'read:sale.PaymentMethod',
+      'read:account.Defaults',
       'read:account.PeriodPolicy',
       'read:company.Company',
       'write:account.Payment',

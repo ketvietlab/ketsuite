@@ -50,8 +50,7 @@ export const orderCreateForm = defineFormSchema<OrderCreateValues>({
 export type DepositValues = {
   id: string
   orderId: string
-  journalId: string
-  receivableAccountId: string
+  method: string
   date?: string
   memo?: string
   percent?: string
@@ -62,8 +61,7 @@ export type DepositValues = {
 const depositFields = {
   id: { type: 'text', required: true },
   orderId: { type: 'text', required: true },
-  journalId: { type: 'text', required: true },
-  receivableAccountId: { type: 'text', required: true },
+  method: { type: 'text', required: true },
   date: { type: 'text' },
   memo: { type: 'text' },
 } as const

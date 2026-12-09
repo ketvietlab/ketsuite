@@ -251,8 +251,8 @@ test('D9 an accountant collects a deposit on a confirmed order into the bank', a
   await card.getByRole('button', { name: 'Thu đặt cọc', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Thu đặt cọc' })
   await dialog.getByLabel('Giá trị').fill('50')
-  await pick(dialog, 'Sổ thu tiền', 'Ngân hàng')
-  await pick(dialog, 'Tài khoản phải thu', 'Phải thu của khách hàng')
+  // The method is the only choice: accounting bound transfers to the bank journal.
+  await dialog.getByLabel('Phương thức').selectOption('transfer')
   await dialog.getByRole('button', { name: 'Thu đặt cọc', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   // Half of 300.000 ₫, not yet taken off an invoice.

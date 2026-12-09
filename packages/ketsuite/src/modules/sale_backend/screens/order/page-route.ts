@@ -9,6 +9,7 @@ import { orderPageScreen } from './shell.tsx'
 import { saleRecordBack } from '../../record/routes.ts'
 import { crossSite, redirect } from './guard.ts'
 import { orderPath } from './href.ts'
+import { invoiceGridQuantities } from './invoice-input.ts'
 
 const callIfInstalled = async (
   ctx: ServeContext,
@@ -95,14 +96,11 @@ export const orderDetailRoute = (ctx: ServeContext): Route => {
       })
     else if (form.action === 'invoice')
       result = await ctx.call(
-        'sale.createInvoice',
+        'sale.createOrderInvoice',
         {
           id: randomUUID(),
           orderId: params.id,
-          journalId: form.journalId ?? '',
-          revenueAccountId: form.revenueAccountId ?? '',
-          receivableAccountId: form.receivableAccountId ?? '',
-          ...optional(form, 'taxAccountId'),
+          quantities: invoiceGridQuantities(form.quantities ?? ''),
           ...optional(form, 'invoiceDate'),
         },
         url,

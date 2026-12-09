@@ -11,6 +11,8 @@ export const permissions = {
     'cancel',
     'credit',
     'configure',
+    'deposit',
+    'payment-methods',
     'cost',
     'confirm',
     'fulfillment-sync',
@@ -81,8 +83,13 @@ export const permissions = {
     confirmOrder: ['approve', 'confirm', 'sale.domain-policy'],
     countOrders: ['read', 'view'],
     createInvoice: ['approve', 'invoice', 'sale.domain-policy'],
-    // A deposit is a customer receipt, set off against the invoice later (D9): the accountant's, like invoicing.
-    collectDeposit: ['approve', 'invoice', 'sale.domain-policy'],
+    createOrderInvoice: ['operate', ['quote-operate', 'invoice'], 'sale.domain-policy'],
+    // A deposit is a customer receipt (D9). Taking it is the seller's job and needs no accounting
+    // right: the journal and accounts come from the method accounting configured.
+    collectDeposit: ['operate', 'deposit'],
+    listPaymentMethods: ['read', ['deposit', 'payment-methods']],
+    listPaymentMethodSetup: ['read', 'payment-methods'],
+    savePaymentMethod: ['configure', 'payment-methods', 'sale.configuration-audit'],
     applyDeposit: ['approve', 'invoice', 'sale.domain-policy'],
     createOrder: ['operate', 'quote-operate'],
     getLineCosts: ['sensitive', 'cost', 'sale.sensitive-data'],
