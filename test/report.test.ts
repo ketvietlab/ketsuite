@@ -15,7 +15,6 @@ import {
   defineTheme,
   diffManifests,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { KetError } from '@ketvietlab/ketjs'
@@ -158,7 +157,6 @@ test('report templates publish immutable versions and invalidate cache metadata'
   await adapter.open()
   try {
     await migrateOne(adapter, manifest)
-    registerFunctions(modules)
     const scope = { company: 'acme' }
     const call = (name: string, args: Record<string, unknown>) =>
       callFn(name, args, { adapter, manifest, scope })
@@ -196,7 +194,6 @@ test('every built-in report template saves as a draft and publishes from the tem
   await adapter.open()
   try {
     await migrateOne(adapter, manifest)
-    registerFunctions(modules)
     const call = (name: string, args: Record<string, unknown>) =>
       callFn(name, args, { adapter, manifest, scope: { company: 'acme' } })
     const shipped = [account, purchase, sale, stock].flatMap((module) =>
@@ -325,7 +322,6 @@ async function postedInvoice(moveType: 'out_invoice' | 'in_invoice') {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = (name: string, args: Record<string, unknown>) =>
     callFn(name, args, { adapter, manifest, scope })
 

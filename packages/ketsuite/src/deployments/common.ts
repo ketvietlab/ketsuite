@@ -91,7 +91,7 @@ export function productPermissions(
   modules: Record<string, ModulePermissionsDef>
   roleTemplates: typeof roleTemplates
 } {
-  const catalogue: Record<string, ModulePermissionsDef> = suite.ketsuitePermissionModules
+  const catalogue: Record<string, ModulePermissionsDef> = suite.faifosuitePermissionModules
   const names = [...new Set(modules.map(moduleName))].sort()
   return {
     requireCoverage: true,
@@ -134,6 +134,7 @@ export function productPermissions(
 export const productServe = (openStore: OpenStore = sqliteStore) =>
   ({
     openStore,
+    securityHeaders: suite.backendSecurityHeaders,
     sessions: { anonymous: { company: 'default' } },
     resolveAnonymousScope: websiteAnonymousScope,
     resolveSession: suite.resolveUserSession,

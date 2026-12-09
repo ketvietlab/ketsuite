@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 // C24 (K24/K30): a transfer opens one way, as a page like the sales order (owner 25-10-2026). Its
-// products and its picked lines are KetGrids saved at once; its conversation is the page's rail.
+// products are one FaifoGrid saved at once, each row taking what was picked of it; its conversation is the
+// page's rail.
 
 const transferPath = '/admin/stock/transfers/transfer-review'
 
@@ -36,7 +37,14 @@ for (const viewport of [
       await page.goto(`${transferPath}?lang=${locale}`)
       await expect(record(page).getByRole('heading', { level: 1 })).toHaveText('WH/OUT/REVIEW')
       await expect(row(grid(page, vi ? 'Sản phẩm' : 'Products'), 'STOCK-JACKET')).toBeVisible()
-      await expect(grid(page, vi ? 'Đã lấy hàng' : 'Picked')).toBeVisible()
+      // One grid: a delivery's row reads what was shipped of it, beside its demand.
+      await expect(
+        grid(page, vi ? 'Sản phẩm' : 'Products').getByRole('columnheader', {
+          name: vi ? 'Thực xuất' : 'Shipped',
+          exact: true,
+        }),
+      ).toBeVisible()
+      await expect(grid(page, vi ? 'Đã lấy hàng' : 'Picked')).toHaveCount(0)
       // The conversation is the page's rail, not a dialog.
       await expect(page.getByRole('dialog')).toHaveCount(0)
       await expect(
@@ -68,7 +76,7 @@ test('the list and its create button open the page; Back returns to the list', a
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await record(page).getByRole('textbox', { name: 'Tham chiếu' }).fill('WH/INT/E2E')
   // Relation fields are the design system's pickers, the warehouse's own names in Vietnamese.
-  await record(page).getByRole('button', { name: 'Loại hoạt động', exact: true }).click()
+  await record(page).getByRole('combobox', { name: 'Loại hoạt động', exact: true }).click()
   // Each operation type names its warehouse under it.
   await page.getByRole('option', { name: /^Điều chuyển nội bộ\s*Kho trung tâm/ }).click()
   await record(page).getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -102,20 +110,18 @@ test('adds a product in the grid, reserves, picks in the grid and completes', as
   await record(page).getByRole('button', { name: 'Giữ hàng' }).click()
   await expect(state).toContainText('Sẵn sàng')
 
-  // Reserving fills the picked grid with a line per move. The new jacket goes out one short: its
-  // quantity is typed in its cell; both lines are ticked as picked.
-  const picked = grid(page, 'Đã lấy hàng')
-  await expect(picked.getByRole('row')).toHaveCount(3)
-  const added = row(picked, 'STOCK-JACKET')
-  await added.getByRole('gridcell').nth(1).click()
+  // Held, each product's row takes what was picked of it, after its product, unit and demand. The new
+  // jacket goes out one short: its quantity is typed in its cell; both rows are ticked as picked.
+  const added = row(products, 'STOCK-JACKET')
+  await added.getByRole('gridcell').nth(3).click()
   await page.keyboard.type('1')
   await page.keyboard.press('Enter')
   for (const index of [1, 2])
-    await picked.getByRole('row').nth(index).getByRole('checkbox', { name: 'Đã lấy hàng' }).click()
-  await expect(picked.getByRole('checkbox', { name: 'Đã lấy hàng', checked: true })).toHaveCount(2)
-  await record(page).getByRole('button', { name: 'Lưu dòng' }).click()
-  await expect(picked.locator('[data-unsaved="true"]')).toHaveCount(0)
-  await expect(added.getByRole('gridcell').nth(1)).toHaveText('1')
+    await products.getByRole('row').nth(index).getByRole('checkbox', { name: 'Đã lấy' }).click()
+  await expect(products.getByRole('checkbox', { name: 'Đã lấy', checked: true })).toHaveCount(2)
+  await record(page).getByRole('button', { name: 'Lưu sản phẩm' }).click()
+  await expect(products.locator('[data-unsaved="true"]')).toHaveCount(0)
+  await expect(added.getByRole('gridcell').nth(3)).toHaveText('1')
 
   // Completing one short asks what becomes of the rest.
   await record(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()

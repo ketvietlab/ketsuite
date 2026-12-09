@@ -6,7 +6,7 @@ import {
   Button,
   EmptyState,
   FormattedMoney,
-  KetTable,
+  FaifoTable,
   LinkButton,
   ListChrome,
   Menu,
@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
   rowAnchorHref,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import type { PagedStore } from '../../../ui/client/paged-collection-store.ts'
 import {
@@ -290,9 +290,9 @@ export const folioBookResults = (props: FolioBookProps) => {
       phase = props.allowed ? store.phase() : 'denied',
       failed = FAILED.includes(phase)
     // A phone stacks each row into the folio, its state, room and what it owes; the total and the invoice stay on
-    // the folio's page (`tertiary`, KetTable stack contract).
+    // the folio's page (`tertiary`, FaifoTable stack contract).
     const table = (
-      <KetTable
+      <FaifoTable
         maxBlockSize={maxBlockSize()}
         columns={[
           {

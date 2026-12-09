@@ -9,6 +9,11 @@ import type { Ctx, Row } from '@ketvietlab/ketjs'
  * that has no translator, and `{name}` placeholders are filled from `params`.
  */
 export const REFUSALS = {
+  documentTaxSelectionMissing:
+    'This legacy document lacks per-line tax selections. Recreate its draft with verified taxes before editing lines.',
+  taxPriceModeRequired:
+    'choose the company tax price mode before creating a document; legacy taxes use different modes',
+  taxPriceModeInvalid: 'choose included or excluded for the company tax price mode',
   moveMissing: 'journal entry does not exist',
   moveDraftOnly: 'only a draft entry can be posted',
   movePostedOnly: 'only a posted entry can be reversed',
@@ -26,6 +31,18 @@ export const REFUSALS = {
   reversalNoLines: 'the entry has no journal items to reverse',
   reversalIdReused: 'a different reversal already uses this id',
   moveAlreadyReversed: 'the entry already has a different reversal',
+  assetConcurrent: 'The asset changed; reload and retry.',
+  assetMissing: 'The asset does not exist.',
+  assetBasisInvalid: 'Depreciation exceeds the remaining basis.',
+  assetScheduleConflict: 'Resolve legacy draft schedule entries before preparing a grouped period.',
+  assetPeriodJournal: 'All asset categories in a period must use the same journal.',
+  assetPeriodChanged: 'The period schedule or assets changed; prepare the depreciation batch again.',
+  assetPeriodOrder: 'Post earlier depreciation months before this month.',
+  assetPeriodReverseOrder: 'Reverse later depreciation periods before this period.',
+  assetPeriodPosted: 'The period is posted; reverse its entry before preparing it again.',
+  assetBatchReused: 'The batch identifier is already used by another run.',
+  assetPeriodAccounts: 'Check the asset categories’ accounts and journal.',
+  assetPeriodOwned: 'Depreciation lines are managed by the monthly batch; prepare it again to change them.',
   moveSourceOwned: 'the entry belongs to another module; correct it from that document',
   lineDraftOnly: 'lines can only be added to a draft entry',
   lineIdTaken: 'a different journal item already uses this id',
@@ -63,6 +80,8 @@ export const REFUSALS = {
   taxAccountRoot: 'this tax posts to an account under {roots}',
   taxAccountRootFormat: 'tax account branches are a list of account codes',
   taxDirectionMismatch: 'tax "{name}" does not match the invoice direction',
+  organisationTaxSame: 'the tax for organisations must differ from the sales tax',
+  organisationTaxNeedsTax: 'a tax for organisations needs a sales tax',
   taxOutOfEffect: 'tax "{name}" is not in effect on {date}',
   taxEffectRange: 'a tax cannot stop applying before it starts',
   taxPostingAccountMissing: 'tax "{name}" needs a valid posting account',

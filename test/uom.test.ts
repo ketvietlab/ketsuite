@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { compareQty, convertQty, isZero, product, roundTo, uom } from '@ketvietlab/ketsuite'
 
@@ -10,7 +10,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions([uom, product])
   return adapter
 }
 

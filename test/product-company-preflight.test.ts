@@ -8,9 +8,9 @@ import {
   catalogueIdentityResolver,
   inspectCatalogueCompanyIdentities,
   projectCatalogueCompanyRows,
-} from '../packages/ketsuite/src/modules/product/company-migration.ts'
+} from '../packages/ketsuite/src/modules/product/company/migration.ts'
 import { createCommerceTestDeployment } from './commerce-test-deployment.ts'
-import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company-catalogue.ts'
+import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company/catalogue.ts'
 
 test('Commerce preflight reads inactive and unreferenced catalogue rows without changing business data or schema', async (t) => {
   const commerce = createCommerceDeployment(async (config) => {

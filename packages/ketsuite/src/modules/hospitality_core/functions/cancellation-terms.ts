@@ -27,6 +27,8 @@ export const cancellationTerms = async (
   return {
     cancellationPolicyId: policy?.id,
     cancellationPolicyType: policy?.type,
+    cancellationPolicyName: policy?.name,
+    cancellationPolicyDescription: policy?.description,
     cancellationFeeRule: policy?.feeRule ?? 'percentage',
     freeCancellationHours: policy ? Number(policy.freeCancellationHours ?? 0) : undefined,
     penaltyPercent: policy ? String(policy.penaltyPercent ?? '0') : undefined,

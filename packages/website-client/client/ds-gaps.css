@@ -3,7 +3,7 @@
  * which the layout rules forbid. Each rule names its gap; delete it once the DS fix lands in ketjs
  * and the override is bumped. Do not add app layout here.
  */
-@layer ket.app {
+@layer faifo.app {
   /*
    * GAP ds-resource-list-meta: `resource-list-item` always uses `auto 1fr auto`, sized for the
    * selection checkbox. Without selection the link takes the `auto` track and `meta` the `1fr`
@@ -19,7 +19,7 @@
    * Give every head the control height of the current density.
    */
   [data-ui="surface-head"] {
-    min-height: var(--kv-control-height);
+    min-height: var(--faifo-control-height);
   }
 
   /*
@@ -39,16 +39,16 @@
    * card gap, so in a Grid of fields one input ends 8px from the next field's label. Use the gaps
    * the DS gives its own `form-grid`. Same specificity as the grouped rule; this file loads later.
    */
-  [data-kv-design-system] [data-ui="app-main"] [data-ui="grid"]:has(> [data-ui="field"]) {
-    gap: var(--kv-gap-form-row) var(--kv-gap-field-group);
+  [data-faifo-design] [data-ui="app-main"] [data-ui="grid"]:has(> [data-ui="field"]) {
+    gap: var(--faifo-gap-form-row) var(--faifo-gap-field-group);
   }
 
   /*
    * GAP ds-search-bar-type: SearchBar sets no font size, so its label and input inherit body text
-   * (15px) while its own compact button is 12px and every other field control is `--kv-text-sm`.
+   * (15px) while its own compact button is 12px and every other field control is `--faifo-text-sm`.
    */
   [data-ui="search-bar"] > :is(label, input) {
-    font-size: var(--kv-text-sm);
+    font-size: var(--faifo-text-sm);
   }
 
   /*
@@ -112,7 +112,7 @@
   /*
    * GAP ds-data-table-header-priority: at 42rem an operational ListPage hides `secondary` cells.
    * DataTable defaults every cell to secondary but gives its `th` no priority, so the headers stay
-   * over missing cells. Keep the cells until DataTable marks its headers like KetTable does. The same
+   * over missing cells. Keep the cells until DataTable marks its headers like FaifoTable does. The same
    * rule drops the table's 38rem minimum, which with every column kept breaks titles letter by letter;
    * keep the minimum so the table scrolls, as a DataTable does everywhere else. (`responsive: 'stack'`
    * is no way out: the DataTable pattern's row and cell heights outrank the stack rules and rows overlap.)
@@ -145,7 +145,7 @@
     }
 
     [data-ui="list-page"][data-variant="operational"] [data-ui="table"] [data-ui="row-link"] {
-      padding-inline: var(--kv-space-2);
+      padding-inline: var(--faifo-space-2);
     }
   }
 }
@@ -221,7 +221,7 @@
 .website-workspace:has(.website-builder-workspace) [data-ui="board-page-header"] {
   display: flex;
   align-items: center;
-  gap: var(--kv-space-2);
+  gap: var(--faifo-space-2);
   min-height: 3.5rem;
 }
 .website-workspace:has(.website-builder-workspace) [data-ui="board-page-heading"] {
@@ -229,7 +229,7 @@
   flex: 1;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--kv-space-2);
+  gap: var(--faifo-space-2);
   min-width: 0;
 }
 .website-workspace:has(.website-builder-workspace) [data-ui="board-page-title-row"] {
@@ -284,15 +284,15 @@
 
 @media (max-width: 48rem) {
   .website-workspace:has(.website-builder-workspace) [data-ui="board-page-header"] {
-    --kv-touch-target: 2.25rem;
-    --kv-control-height-compact: 2.25rem;
-    row-gap: var(--kv-space-1);
+    --faifo-touch-target: 2.25rem;
+    --faifo-control-height-compact: 2.25rem;
+    row-gap: var(--faifo-space-1);
   }
   .website-workspace:has(.website-builder-workspace) [data-ui="board-page-meta"] [data-ui="action"] {
-    padding-inline: var(--kv-space-1);
+    padding-inline: var(--faifo-space-1);
   }
   .website-workspace:has(.website-builder-workspace) [data-ui="board-page-status"] [data-ui="badge"] {
-    font-size: var(--kv-text-xs);
+    font-size: var(--faifo-text-xs);
     padding-block: 0;
   }
 }
@@ -300,43 +300,43 @@
 /* GAP ds-livedoc-controls: the public KétSuite editor exports legacy controls without its host's
    base form/button styling and a document-height option. Standalone hosts need token-based controls,
    hidden-toolbar support and a taller article canvas until upstream owns them. */
-[data-kv-design-system]
+[data-faifo-design]
   [data-ui="flow-editor"]
   :is([data-ui="flow-editor-mark"], [data-ui="form-control"], [data-action]) {
   font: inherit;
-  color: var(--kv-text-main);
-  background: var(--kv-interactive-bg);
-  border: 1px solid var(--kv-border-default);
-  border-radius: var(--kv-radius-md);
+  color: var(--faifo-text-main);
+  background: var(--faifo-interactive-bg);
+  border: 1px solid var(--faifo-border-default);
+  border-radius: var(--faifo-radius-md);
   min-height: 2rem;
-  padding: var(--kv-space-1) var(--kv-space-2);
+  padding: var(--faifo-space-1) var(--faifo-space-2);
 }
-[data-kv-design-system] [data-ui="flow-editor"] [aria-pressed="true"] {
-  background: var(--kv-accent-subtle);
-  color: var(--kv-accent);
-  border-color: var(--kv-accent-border);
+[data-faifo-design] [data-ui="flow-editor"] [aria-pressed="true"] {
+  background: var(--faifo-accent-subtle);
+  color: var(--faifo-accent);
+  border-color: var(--faifo-accent-border);
 }
 @media (max-width: 48rem) {
-  [data-kv-design-system]
+  [data-faifo-design]
     [data-ui="flow-editor"]
     :is([data-ui="flow-editor-mark"], [data-ui="form-control"], [data-action]) {
     min-height: 2.75rem;
   }
 }
 
-[data-kv-design-system] [data-ui="flow-editor"] [role="toolbar"][hidden] {
+[data-faifo-design] [data-ui="flow-editor"] [role="toolbar"][hidden] {
   display: none;
 }
 
-[data-kv-design-system] .website-post-form [data-ui="flow-editor-content"] {
+[data-faifo-design] .website-post-form [data-ui="flow-editor-content"] {
   min-height: clamp(28rem, 55vh, 40rem);
 }
 /* The article column is already capped by RecordPage; the editor fills it like the title above. */
-[data-kv-design-system] .website-post-form [data-ui="flow-editor"] {
+[data-faifo-design] .website-post-form [data-ui="flow-editor"] {
   max-inline-size: none;
 }
 @media (max-width: 48rem) {
-  [data-kv-design-system] .website-post-form [data-ui="flow-editor-content"] {
+  [data-faifo-design] .website-post-form [data-ui="flow-editor-content"] {
     min-height: 22rem;
   }
 }

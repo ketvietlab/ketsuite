@@ -1,5 +1,5 @@
 import type { Translator } from '@ketvietlab/ketjs'
-import { Link } from '@ketvietlab/design-system'
+import { Link, RecordPage, Surface } from 'faifo-design'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   badge,
@@ -8,7 +8,6 @@ import {
   emptyState,
   formatMoney,
   FormCluster,
-  FormPage,
   icon,
   inline,
   Notice,
@@ -16,11 +15,13 @@ import {
   Section,
   shell,
   stack,
-  Surface,
 } from '../../../ui/index.ts'
-import type { FormField, Frame } from '../../../ui/index.ts'
+import type { Frame } from '../../../ui/index.ts'
 import { addDecimals } from '../../account/money.ts'
 import { labelOf, moveTitle } from './shared.tsx'
+import { HELP } from '../../product_backend/screens/help-words.ts'
+import { billMatchSection, type BillMatchSectionOptions } from './bill-match.tsx'
+import { VendorBillHelp } from './vendor-bill-help.tsx'
 
 export type MoveDetailRow = Record<string, unknown>
 
@@ -32,6 +33,12 @@ export type MoveDetailRejection = {
 
 export type MoveDetailScreenOptions = {
   move: MoveDetailRow
+  linesGrid?: JSXChild
+  partnerBalance?: MoveDetailRow
+  taxes?: MoveDetailRow[]
+  canPost?: boolean
+  canCancel?: boolean
+  canReverse?: boolean
   lines: MoveDetailRow[]
   frame: Frame
   accountOptions: Array<{ value: string; label: string }>
@@ -39,6 +46,9 @@ export type MoveDetailScreenOptions = {
   collaboration: JSXChild
   /** The transfer a stock-owned entry came from, when the viewer may open it. */
   stockSource?: { name: string; href: string }
+  /** How a vendor bill compares with its purchase orders, when Purchasing is composed and readable. */
+  billLineEditor?: string
+  billMatch?: BillMatchSectionOptions
   printActions?: JSXChild
   rejected?: MoveDetailRejection
   lineId: string
@@ -58,31 +68,36 @@ export const moveDetailScreen = (_: Translator, options: MoveDetailScreenOptions
   const accountLabels = new Map(accountOptions.map((option) => [option.value, option.label]))
   const residual = lines.reduce((total, line) => addDecimals(total, line.amountResidual ?? '0'), '0')
   const title = moveTitle(_, move)
+  const depreciation = move.sourceModule === 'account.asset'
   const showsPaymentState = move.moveType !== 'entry'
   const expectedRevision = String(move.revision ?? 0)
   const actionForms: JSXChild[] = draft
     ? [
-        <RecordForm
-          scope="account-move"
-          action={options.action}
-          submit={_('account_backend.action.post')}
-          submitVariant="primary"
-          layout="inline"
-          hidden={{ action: 'post', expectedRevision }}
-          fields={[]}
-        />,
-        <RecordForm
-          scope="account-move"
-          action={options.action}
-          submit={_('account_backend.action.cancel')}
-          submitVariant="destructive"
-          layout="inline"
-          hidden={{ action: 'cancel', expectedRevision }}
-          fields={[]}
-        />,
+        options.canPost ? (
+          <RecordForm
+            scope="account-move"
+            action={options.action}
+            submit={_('account_backend.action.post')}
+            submitVariant="primary"
+            layout="inline"
+            hidden={{ action: 'post', expectedRevision }}
+            fields={[]}
+          />
+        ) : null,
+        !depreciation && options.canCancel ? (
+          <RecordForm
+            scope="account-move"
+            action={options.action}
+            submit={_('account_backend.action.cancel')}
+            submitVariant="destructive"
+            layout="inline"
+            hidden={{ action: 'cancel', expectedRevision }}
+            fields={[]}
+          />
+        ) : null,
       ]
     : // An entry another module posted is undone by that module's own document, not here.
-      move.state === 'posted' && !move.sourceModule
+      move.state === 'posted' && options.canReverse && (!move.sourceModule || depreciation)
       ? [
           <RecordForm
             scope="account-move"
@@ -90,7 +105,10 @@ export const moveDetailScreen = (_: Translator, options: MoveDetailScreenOptions
             submit={_('account_backend.action.reverse')}
             submitVariant="destructive"
             layout="inline"
-            hidden={{ action: 'reverse', reversalId: options.reversalId }}
+            hidden={{
+              action: 'reverse',
+              reversalId: depreciation ? String(move.reversedById || options.reversalId) : options.reversalId,
+            }}
             fields={[]}
           />,
         ]
@@ -140,53 +158,86 @@ export const moveDetailScreen = (_: Translator, options: MoveDetailScreenOptions
         ],
       })
     : emptyState(_('account_backend.empty'), _('account_backend.emptyHint'), { icon: icon('banknote') })
-  const value = (name: string, fallback: string | number = '') => options.rejected?.values[name] ?? fallback
-  const lineFields: FormField[] = [
-    {
-      name: 'name',
-      label: _('account_backend.field.name'),
-      required: true,
-      value: value('name'),
-      error: options.rejected?.fields.name,
-    },
-    {
-      name: 'accountId',
-      label: _('account_backend.field.accountId'),
-      type: 'select',
-      options: accountOptions,
-      required: true,
-      value: value('accountId'),
-      error: options.rejected?.fields.accountId,
-    },
-    {
-      name: 'partnerId',
-      label: _('account_backend.field.partnerId'),
-      value: value('partnerId'),
-      error: options.rejected?.fields.partnerId,
-    },
-    {
-      name: 'debit',
-      label: _('account_backend.field.debit'),
-      type: 'decimal',
-      value: value('debit', 0),
-      error: options.rejected?.fields.debit,
-    },
-    {
-      name: 'credit',
-      label: _('account_backend.field.credit'),
-      type: 'decimal',
-      value: value('credit', 0),
-      error: options.rejected?.fields.credit,
-    },
-  ]
-
-  return shell(
-    _,
-    title,
-    <FormPage
+  const byTax = new Map<string, string>()
+  if (Array.isArray(move.taxBreakdown)) {
+    for (const fact of move.taxBreakdown as MoveDetailRow[]) {
+      const label = fact.amountType === 'percent' ? `${fact.rate}%` : String(fact.name)
+      byTax.set(label, addDecimals(byTax.get(label) ?? '0', fact.amount ?? '0'))
+    }
+  } else {
+    // Legacy/source documents have no rate snapshot: use their saved tax labels, never today's rate.
+    for (const line of lines) {
+      if (!String(line.id).startsWith(`${move.id}:tax`)) continue
+      const label = String(line.name)
+      byTax.set(
+        label,
+        addDecimals(byTax.get(label) ?? '0', addDecimals(line.debit ?? '0', line.credit ?? '0')),
+      )
+    }
+  }
+  const totals =
+    move.moveType === 'entry'
+      ? null
+      : dataTable(_, {
+          rows: [
+            { id: 'untaxed', label: _('account_backend.document.untaxed'), amount: move.amountUntaxed },
+            ...[...byTax].map(([label, amount], i) => ({ id: `tax-${i}`, label, amount })),
+            { id: 'total', label: _('account_backend.document.total'), amount: move.amountTotal },
+          ],
+          id: (row) => row.id,
+          columns: [
+            { key: 'label', label: _('account_backend.document.taxTotals'), cell: (row) => row.label },
+            {
+              key: 'amount',
+              label: _('account_backend.document.amount'),
+              cell: (row) => formatMoney(_, row.amount, move.currency),
+              align: 'end',
+            },
+          ],
+        })
+  const partnerBalance = options.partnerBalance
+    ? dataTable(_, {
+        rows: [
+          {
+            id: 'receivable',
+            label: _('account_backend.document.receivable'),
+            amount: options.partnerBalance.receivable,
+          },
+          {
+            id: 'overdueReceivable',
+            label: _('account_backend.document.overdueReceivable'),
+            amount: options.partnerBalance.overdueReceivable,
+          },
+          {
+            id: 'payable',
+            label: _('account_backend.document.payable'),
+            amount: options.partnerBalance.payable,
+          },
+          {
+            id: 'overduePayable',
+            label: _('account_backend.document.overduePayable'),
+            amount: options.partnerBalance.overduePayable,
+          },
+        ],
+        id: (row) => row.id,
+        columns: [
+          { key: 'label', label: _('account_backend.field.partnerId'), cell: (row) => row.label },
+          {
+            key: 'amount',
+            label: _('account_backend.document.amount'),
+            cell: (row) => formatMoney(_, row.amount, move.currency),
+            align: 'end',
+          },
+        ],
+      })
+    : null
+  // A vendor bill or credit note carries the vendor bills guide; other entries have none yet.
+  const vendorBill = move.moveType === 'in_invoice' || move.moveType === 'in_refund'
+  const lang = _.locale === 'en' ? 'en' : 'vi'
+  const page = (
+    <RecordPage
       variant="operational"
-      frame={options.frame}
-      scope="account-move-detail-form-page"
+      scope="account-document-record-page"
       title={title}
       status={inline([
         badge(labelOf(_, 'moveState', move.state), stateTone(move.state), String(move.state)),
@@ -208,10 +259,12 @@ export const moveDetailScreen = (_: Translator, options: MoveDetailScreenOptions
           `${_('account_backend.field.amountTotal')}: ${formatMoney(_, move.amountTotal, move.currency)}`,
           'info',
         ),
-        badge(
-          `${_('account_backend.field.residual')}: ${formatMoney(_, residual, move.currency)}`,
-          residual ? 'warning' : 'neutral',
-        ),
+        !draft
+          ? badge(
+              `${_('account_backend.field.residual')}: ${formatMoney(_, residual, move.currency)}`,
+              residual ? 'warning' : 'neutral',
+            )
+          : null,
         badge(`${_('account_backend.field.moveType')}: ${labelOf(_, 'moveType', move.moveType)}`, 'neutral'),
       ])}
       body={stack(
@@ -234,36 +287,100 @@ export const moveDetailScreen = (_: Translator, options: MoveDetailScreenOptions
               }
             />
           ) : null,
-          <Section title={_('account_backend.lines.title')} body={table} />,
-          draft ? (
-            <Section
-              title={_('account_backend.lines.add')}
+          options.billLineEditor ? (
+            <Link label={_('account_backend.billGrid.edit')} href={options.billLineEditor} />
+          ) : null,
+          options.billMatch && options.billMatch.match.status !== 'none'
+            ? billMatchSection(_, options.billMatch)
+            : null,
+          options.linesGrid ? (
+            <Surface
+              title={_('account_backend.lines.title')}
               body={
-                <Surface
-                  padding="compact"
-                  body={
-                    <RecordForm
-                      id="account-move-line-form"
-                      scope="account-move"
-                      action={options.action}
-                      submit={_('account_backend.action.addLine')}
-                      submitVariant="secondary"
-                      hidden={{ action: 'add-line', lineId: options.lineId }}
-                      fields={lineFields}
-                      errors={options.rejected?.messages}
-                    />
+                <RecordForm
+                  id="account-document-lines"
+                  scope="account-document-lines"
+                  action={options.action}
+                  submit={_('account_backend.document.save')}
+                  submitVariant="primary"
+                  unsavedPrompt={_('account_backend.document.unsaved')}
+                  initialDraft={Boolean(options.rejected?.values.lines)}
+                  hidden={{
+                    action: 'save-lines',
+                    expectedRevision:
+                      options.rejected?.values.action === 'save-lines'
+                        ? (options.rejected.values.expectedRevision ?? expectedRevision)
+                        : expectedRevision,
+                  }}
+                  fields={[
+                    {
+                      name: 'lines',
+                      label: _('account_backend.lines.title'),
+                      control: options.linesGrid,
+                      standaloneControl: true,
+                      span: 'full',
+                      error: options.rejected?.fields.lines,
+                    },
+                  ]}
+                  errors={
+                    options.rejected?.values.action === 'save-lines' ? options.rejected.messages : undefined
                   }
                 />
               }
             />
           ) : null,
+          options.rejected?.values.action === 'save-lines' &&
+          Object.keys(options.rejected.fields).some((key) => key.startsWith('lines.'))
+            ? dataTable(_, {
+                rows: Object.entries(options.rejected.fields)
+                  .filter(([key]) => key.startsWith('lines.'))
+                  .map(([field, message]) => ({ field, message })),
+                id: (row) => row.field,
+                columns: [
+                  {
+                    key: 'field',
+                    label: _('account_backend.document.row'),
+                    cell: (row) =>
+                      /^\d+$/.test(row.field.split('.')[1] ?? '')
+                        ? String(Number(row.field.split('.')[1]) + 1)
+                        : '—',
+                  },
+                  { key: 'message', label: _('account_backend.move.refused'), cell: (row) => row.message },
+                ],
+              })
+            : null,
+          totals,
+          <Section
+            title={_(draft ? 'account_backend.document.preview' : 'account_backend.document.posted')}
+            body={table}
+          />,
         ],
         'loose',
       )}
-      aside={options.collaboration}
+      aside={stack([partnerBalance, options.collaboration], 'loose')}
       asideLabel={_('account_backend.move.collaboration')}
       slots={{ header: 'account.move-header', body: 'account.move-body' }}
-    />,
-    { ...options.frame, topbar: false, titled: false },
+    />
+  )
+
+  return shell(
+    _,
+    title,
+    vendorBill ? (
+      <>
+        {page}
+        <VendorBillHelp lang={lang} />
+      </>
+    ) : (
+      page
+    ),
+    {
+      ...options.frame,
+      topbar: false,
+      titled: false,
+      ...(vendorBill && options.frame.applications
+        ? { applications: { ...options.frame.applications, helpLabel: HELP[lang].trigger } }
+        : {}),
+    },
   )
 }

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { json, text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 export const inventoryCountContext =
   (ctx: ServeContext): Route =>
   async (url, req, params) => {
@@ -37,7 +37,7 @@ export const inventoryCountContext =
               key.startsWith('backend.relation.'),
           ),
         ),
-        ...USER_RECORD_MODAL_LABELS[lang],
+        ...USER_RECORD_LABELS[lang],
       },
     })
   }

@@ -1,3 +1,4 @@
+import { propertyReadScope } from './functions/property-read-scope.ts'
 import { randomUUID } from 'node:crypto'
 import { claimVersion, hasPropertyScope, readRecord, runCommand } from './functions/command.ts'
 import { and, asc, defineFn, eq, from, gt, gte, inArray, lte, not, or } from '@ketvietlab/ketjs'
@@ -524,12 +525,16 @@ export const inventory: Record<string, FnSpec> = {
   listRatePlans: defineFn({
     input: { propertyId: 'id?', roomTypeId: 'id?', active: 'bool?' },
     output: planOutput,
-    effects: ['read:hospitality_core.RatePlan', 'read:hospitality_core.RoomType'],
+    effects: [
+      'read:hospitality_core.Property',
+      'read:hospitality_core.RatePlan',
+      'read:hospitality_core.RoomType',
+    ],
     agent: true,
     handler: async (ctx: Ctx, args) => {
       const Plan = ctx.table('hospitality_core.RatePlan')
       let query = from(Plan).orderBy(asc(Plan.rateType), asc(Plan.name)).preload('roomType')
-      if (args.propertyId) query = query.where(eq(Plan.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, Plan.propertyId, args.propertyId))
       if (args.roomTypeId) query = query.where(eq(Plan.roomTypeId, args.roomTypeId))
       if (args.active !== undefined) query = query.where(eq(Plan.active, args.active))
       return ctx.db.all(query)
@@ -589,7 +594,8 @@ export const inventory: Record<string, FnSpec> = {
           : null
         const active = args.active ?? existing?.active ?? true
         const isDefault = args.isDefault ?? existing?.isDefault ?? false
-        const mealPlan = cleanText(args.mealPlan) || undefined
+        const mealPlan =
+          args.mealPlan === undefined ? (existing?.mealPlan ?? null) : cleanText(args.mealPlan) || null
         const errors: InventoryIssue[] = []
         if (!property) errors.push(issue('propertyId', 'property_missing'))
         else if (!hasPropertyScope(ctx, property)) errors.push(issue('propertyId', 'property_scope'))
@@ -687,6 +693,7 @@ export const inventory: Record<string, FnSpec> = {
       persisted: 'bool',
     },
     effects: [
+      'read:hospitality_core.Property',
       'read:hospitality_core.RoomType',
       'read:hospitality_core.Room',
       'read:hospitality_core.AvailabilityLedger',
@@ -695,6 +702,8 @@ export const inventory: Record<string, FnSpec> = {
     agent: true,
     handler: async (ctx: Ctx, args) => {
       const roomType = await record(ctx, 'hospitality_core.RoomType', args.roomTypeId)
+      const property = await readRecord(ctx, 'hospitality_core.Property', args.propertyId)
+      if (!property || !hasPropertyScope(ctx, property)) return []
       const range = dateRange(args.from, args.to)
       if (!roomType || roomType.propertyId !== args.propertyId || range.errors.length) return []
       const Ledger = ctx.table('hospitality_core.AvailabilityLedger')
@@ -952,12 +961,12 @@ export const inventory: Record<string, FnSpec> = {
       aggregateId: 'text?',
       createdAt: 'datetime',
     },
-    effects: ['read:hospitality_core.InventoryChange'],
+    effects: ['read:hospitality_core.Property', 'read:hospitality_core.InventoryChange'],
     agent: true,
     handler: async (ctx: Ctx, args) => {
       const Change = ctx.table('hospitality_core.InventoryChange')
       let query = from(Change)
-        .where(eq(Change.propertyId, args.propertyId))
+        .where(await propertyReadScope(ctx, Change.propertyId, args.propertyId))
         .orderBy(asc(Change.createdAt), asc(Change.id))
       if (args.afterAt && args.afterId)
         query = query.where(

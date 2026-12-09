@@ -9,7 +9,7 @@ import {
   Section,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { randomUUID } from 'node:crypto'
 import type { Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
@@ -36,6 +36,7 @@ export type RoomOperationsRecord = {
     id: string
     action: string
     actorId: string | null
+    actorName?: string | null
     occurredAt: string
     details: Record<string, unknown>
   }>
@@ -52,6 +53,13 @@ export function roomOperationsWorkbench(
   const room = data.room!,
     property = data.property!,
     t = (key: string) => _(`hospitality_core.roomOperations.${key}`)
+  const locale = _.locale === 'en' ? 'en' : 'vi'
+  const time = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: property.timezone,
+    }).format(new Date(value))
   const base = new URL(url)
   base.searchParams.delete('dialog')
   base.searchParams.delete('kind')
@@ -79,7 +87,7 @@ export function roomOperationsWorkbench(
           <Stack
             items={[
               <Badge label={t(block.kind)} />,
-              <Text variant="bodySm">{`${block.dateFrom} → ${block.dateTo} · ${block.reason}${block.plannedBackAt ? ` · ${block.plannedBackAt}` : ''}`}</Text>,
+              <Text variant="bodySm">{`${block.dateFrom} → ${addCalendarDays(block.dateTo, -1)} · ${block.reason}${block.plannedBackAt ? ` · ${time(block.plannedBackAt)}` : ''}`}</Text>,
               capabilities.reopenRoom ? <LinkButton href={at('reopen')} label={t('reopen')} /> : null,
             ]}
           />
@@ -120,6 +128,7 @@ export function roomOperationsWorkbench(
       <Dialog
         id="hospitality-room-block"
         title={t('block')}
+        unsavedPrompt={t('unsaved')}
         closeHref={action}
         closeLabel={t('cancel')}
         body={
@@ -144,6 +153,7 @@ export function roomOperationsWorkbench(
                 action={action}
                 method="post"
                 errors={errors}
+                initialDraft={Boolean(attempted)}
                 submitLabel={t('block')}
                 submitVariant="primary"
                 hidden={{
@@ -158,9 +168,10 @@ export function roomOperationsWorkbench(
                     ? [
                         {
                           id: 'block-until',
+                          layout: 'inline' as const,
                           name: 'until',
                           type: 'date' as const,
-                          locale: url.searchParams.get('lang') === 'en' ? ('en' as const) : ('vi' as const),
+                          locale: _.locale === 'en' ? ('en' as const) : ('vi' as const),
                           label: t('until'),
                           value: attempted?.until ?? today,
                           min: today,
@@ -170,6 +181,7 @@ export function roomOperationsWorkbench(
                     : [
                         {
                           id: 'block-back',
+                          layout: 'inline' as const,
                           name: 'backLocal',
                           type: 'time' as const,
                           label: t('back'),
@@ -179,6 +191,7 @@ export function roomOperationsWorkbench(
                       ]),
                   {
                     id: 'block-reason',
+                    layout: 'inline',
                     name: 'reason',
                     type: 'textarea',
                     label: t('reason'),
@@ -197,6 +210,7 @@ export function roomOperationsWorkbench(
       <Dialog
         id="hospitality-room-inspection-failed"
         title={t('fail')}
+        unsavedPrompt={t('unsaved')}
         closeHref={action}
         closeLabel={t('cancel')}
         body={
@@ -204,11 +218,13 @@ export function roomOperationsWorkbench(
             action={action}
             method="post"
             errors={errors}
+            initialDraft={Boolean(attempted)}
             submitLabel={t('fail')}
             hidden={{ ...hidden, operation: 'inspect-room', passed: '0' }}
             fields={[
               {
                 id: 'inspection-reason',
+                layout: 'inline',
                 name: 'reason',
                 type: 'textarea',
                 label: t('reason'),
@@ -276,7 +292,7 @@ export function roomOperationsWorkbench(
         body={
           <Stack
             items={data.history.map((row) => (
-              <Text variant="bodySm">{`${row.occurredAt} · ${t(`event.${row.action}`)}${row.actorId ? ` · ${row.actorId}` : ''}`}</Text>
+              <Text variant="bodySm">{`${time(row.occurredAt)} · ${t(`event.${row.action}`)}${row.actorId ? ` · ${row.actorName ?? row.actorId}` : ''}`}</Text>
             ))}
           />
         }

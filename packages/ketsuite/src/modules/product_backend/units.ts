@@ -1,8 +1,9 @@
-// Units of measure (Sản phẩm › Đơn vị tính): the rows its list reads and its record shows.
-// A unit is a reference unit or counts `relativeFactor` of another (there are no categories);
-// its family is the reference unit at the top of that chain. Shared by the paged read
-// (`product_backend.searchUnits`) and the record modal's read (`product_backend.unitContext`).
+// Units of measure, the domain side: the rows, their usage and the filtered page. A unit is a
+// reference unit or counts `relativeFactor` of another (there are no categories); its family is
+// the reference unit at the top of that chain. The Units screen (screens/units/) reads them for
+// its list and its record modal, and the catalogue search reads them too, so they stay here.
 import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { fold } from '../product/search/text-fold.ts'
 
 export type UnitUsage = Record<string, { products: number; packagings: number }>
 
@@ -49,15 +50,6 @@ export type UnitAnswer = {
 }
 
 export const UNIT_PAGE_SIZE = 50
-/** A unit's name is short: documents print it beside every quantity. */
-export const UNIT_NAME_MAX = 20
-export const UNIT_LIST_PATH = '/admin/product/uoms'
-/** Where the unit's record modal saves (units/routes.ts). */
-export const UNIT_COMMAND_PATH = '/admin/product/uoms/command'
-
-import { fold } from '../product/text-fold.ts'
-
-export { fold }
 
 /**
  * How many products use each unit: as their own unit (active products only, the ones a
@@ -146,108 +138,6 @@ export const unitAnswer = (
     isEmpty: rows.length === 0,
   }
 }
-
-export type UnitChoice = { value: string; label: string }
-
-/** What the unit's record modal shows and edits; `null` when there is no such unit. */
-export type UnitModalData = {
-  lang: 'vi' | 'en'
-  editable: boolean
-  record: { id: string; name: string; referenceId: string; factor: string; active: boolean }
-  /**
-   * Units this one may count in: reference units only, one level as the catalogue keeps it,
-   * and none for a unit others count in. A unit kept from a deeper tree keeps its own.
-   */
-  references: UnitChoice[]
-  /** `inUse`: on a product, a packaging, stock or a document, so its name and conversion stay. */
-  usage: { products: number; packagings: number; locked: boolean; inUse: boolean }
-  /** The units that count in this one, archived ones marked. */
-  derived: string[]
-  /** How many of the family's reference unit one of this unit holds, for a unit that is not one. */
-  conversion: { quantity: number; root: string } | null
-}
-
-/** The record modal's data for unit `id`, or for a new unit when `id` is absent. */
-export const unitModalData = (
-  units: readonly Row[],
-  usage: UnitUsage,
-  id: string | null,
-  options: { lang: 'vi' | 'en'; editable: boolean },
-): UnitModalData | null => {
-  const rows = unitRowsOf(units, usage)
-  const unit = id === null ? null : rows.find((row) => row.id === id)
-  if (id !== null && !unit) return null
-  const number = new Intl.NumberFormat(options.lang === 'en' ? 'en-GB' : 'vi-VN', {
-    maximumFractionDigits: 3,
-  })
-  // A unit's chain is its parent path: a unit whose chain passes through this one counts in it.
-  const chainOf = new Map(units.map((row) => [String(row.id), String(row.parentPath ?? '').split('/')]))
-  const counted = Boolean(unit && rows.some((row) => row.referenceId === unit.id))
-  const references = rows
-    .filter(
-      (row) =>
-        row.id === unit?.referenceId ||
-        (row.active &&
-          row.referenceId === null &&
-          !counted &&
-          (!unit || !(chainOf.get(row.id) ?? [row.id]).includes(unit.id))),
-    )
-    .map((row) => ({
-      value: row.id,
-      label: row.referenceId ? `${row.name} · ${number.format(row.rootQuantity)} ${row.family}` : row.name,
-    }))
-  const archived = options.lang === 'en' ? 'archived' : 'lưu trữ'
-  return {
-    lang: options.lang,
-    editable: options.editable,
-    record: unit
-      ? {
-          id: unit.id,
-          name: unit.name,
-          referenceId: unit.referenceId ?? '',
-          factor: unit.factor === null ? '' : String(Number(unit.factor)),
-          active: unit.active,
-        }
-      : { id: '', name: '', referenceId: '', factor: '', active: true },
-    references,
-    usage: unit
-      ? {
-          products: unit.products,
-          packagings: unit.packagings,
-          locked: unit.locked,
-          inUse: unit.locked || unit.products > 0 || unit.packagings > 0,
-        }
-      : { products: 0, packagings: 0, locked: false, inUse: false },
-    derived: unit
-      ? rows
-          .filter((row) => row.referenceId === unit.id)
-          .map((row) => (row.active ? row.name : `${row.name} (${archived})`))
-      : [],
-    conversion: unit?.referenceId ? { quantity: unit.rootQuantity, root: unit.family } : null,
-  }
-}
-
-/**
- * A typed quantity as a decimal string, or `null` when it is not a number above 0. A
- * Vietnamese reader groups thousands with dots and writes decimals with a comma ("1.000",
- * "0,5"); an English one the other way round. A dot or comma not followed by exactly three
- * digits is a decimal point either way, which is how "1.5" and "0,125" are meant.
- */
-export const parseQuantity = (typed: string, lang: 'vi' | 'en'): string | null => {
-  const text = typed.replace(/\s/gu, '')
-  const [group, point] = lang === 'en' ? [',', '.'] : ['.', ',']
-  const grouped = lang === 'en' ? /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/u : /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/u
-  const plain = grouped.test(text)
-    ? text.split(group).join('').replace(point, '.')
-    : /^\d+([.,]\d+)?$/u.test(text)
-      ? text.replace(',', '.')
-      : null
-  return plain !== null && Number(plain) > 0 ? plain : null
-}
-
-/** A stored quantity as the reader types it: "0,5" in Vietnamese, "0.5" in English, no grouping. */
-export const typedQuantity = (stored: string, lang: 'vi' | 'en'): string =>
-  lang === 'en' ? stored : stored.replace('.', ',')
 
 /** Shared by the unit collection and the catalogue search. */
 export async function readUnits(ctx: Ctx, input: Parameters<typeof unitAnswer>[1]) {

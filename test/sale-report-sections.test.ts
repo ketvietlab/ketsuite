@@ -4,7 +4,7 @@ import type { Row } from '@ketvietlab/ketjs'
 import { compileReportTemplate, renderReportHtml, type ReportNode } from '@ketvietlab/ketjs/pdf'
 import { REPORT_FILTERS } from '../packages/ketsuite/src/modules/report/routes.ts'
 import sale from '../packages/ketsuite/src/modules/sale/index.ts'
-import { reports } from '../packages/ketsuite/src/modules/sale/reports.ts'
+import { reports } from '../packages/ketsuite/src/modules/sale/report/reports.ts'
 import { setup } from './fixtures/sale/commerce.ts'
 
 async function seeded(t: Parameters<typeof setup>[0]) {
@@ -62,10 +62,18 @@ test('D25 reports preserve sequence, optional tags and escaped structural text w
   const blocks = data.blocks as Row[]
   assert.deepEqual(
     blocks.map((block) => block.kind),
-    ['section', 'lines', 'note', 'lines', 'section', 'lines', 'section'],
+    ['section', 'lines', 'note', 'lines', 'subtotal', 'section', 'lines', 'subtotal', 'section'],
   )
   assert.equal(blocks[0]!.optional, true)
-  assert.equal(blocks[4]!.optional, false)
+  assert.equal(blocks[5]!.optional, false)
+  // The optional section's rows sit at quantity 0 (D25): its subtotal and the order ignore them.
+  assert.deepEqual(
+    blocks.filter((block) => block.kind === 'subtotal').map((block) => [block.name, Number(block.amount)]),
+    [
+      ['Thiết bị <b>tùy chọn</b>', 0],
+      ['Dịch vụ chính', 50],
+    ],
+  )
   assert.equal(data.amountTotal, '50')
   assert.ok(!JSON.stringify(data).includes('unitCost'))
   for (const locale of ['vi', 'en'] as const) {
@@ -93,7 +101,7 @@ test('D25 reports preserve sequence, optional tags and escaped structural text w
   }
 })
 
-test('D25 confirmed sales orders and pro-formas retain optional zero rows and the same section layout', async (t) => {
+test('D25 confirmed sales orders and proforma estimates retain optional zero rows and the same section layout', async (t) => {
   const r = await seeded(t)
   await r.save('sale.confirmOrder', { id: 'order' })
   for (const [fn, report] of [

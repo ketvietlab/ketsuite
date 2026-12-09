@@ -36,7 +36,7 @@ translate.locale = 'vi'
 translate.has = (key) => key in messages
 translate.resolves = translate.has
 
-test('draft move FormPage keeps record facts, versioned actions, line editor values and one-third collaboration rail', () => {
+test('draft move RecordPage keeps record facts, versioned actions, grid save revision, errors and collaboration rail', () => {
   const html = renderToString(
     moveDetailScreen(translate, {
       move: {
@@ -69,6 +69,9 @@ test('draft move FormPage keeps record facts, versioned actions, line editor val
         },
       ],
       frame: {},
+      canPost: true,
+      canCancel: true,
+      canReverse: true,
       accountOptions: [
         { value: 'bank', label: '112 · Tiền gửi' },
         { value: 'revenue', label: '511 · Doanh thu' },
@@ -85,13 +88,15 @@ test('draft move FormPage keeps record facts, versioned actions, line editor val
           In chứng từ
         </a>
       ),
+      linesGrid: <div data-ui="faifo-grid-island" />,
       lineId: 'line-retry-1',
       reversalId: 'reversal-unused',
       rejected: {
         messages: ['Mỗi dòng chỉ được ghi một bên'],
         fields: { debit: 'Mỗi dòng chỉ được ghi một bên' },
         values: {
-          action: 'add-line',
+          action: 'save-lines',
+          expectedRevision: '3',
           lineId: 'line-retry-1',
           name: 'Giá trị nhập dở',
           accountId: 'missing-account',
@@ -103,23 +108,22 @@ test('draft move FormPage keeps record facts, versioned actions, line editor val
     }),
   )
 
-  assert.match(html, /data-ui="form-page" data-scope="account-move-detail-form-page" data-has-aside="true"/)
-  assert.match(html, /data-ui="form-page-aside"[\s\S]*?mail\.chatter[\s\S]*?activity\.record/)
+  assert.match(html, /data-ui="record-page" data-scope="account-document-record-page" data-has-aside="true"/)
+  assert.match(html, /data-ui="record-page-aside"[\s\S]*?mail\.chatter[\s\S]*?activity\.record/)
   assert.match(html, /Điều chỉnh cuối kỳ/)
   assert.match(html, /Tổng tiền:[\s\S]*?5\.000\.000/)
   assert.match(html, /name="action" value="post"[\s\S]*?name="expectedRevision" value="3"/)
   assert.match(html, /name="action" value="cancel"[\s\S]*?name="expectedRevision" value="3"/)
   assert.match(html, /data-print="move"[\s\S]*?In chứng từ/)
   assert.match(html, /112 · Tiền gửi/)
-  assert.match(html, /id="account-move-line-form"/)
-  assert.match(html, /name="lineId" value="line-retry-1"/)
-  assert.match(html, /name="name"[^>]*value="Giá trị nhập dở"/)
-  assert.match(html, /<option value="missing-account" selected="true">/)
-  assert.match(html, /name="debit"[^>]*value="10"[^>]*aria-invalid="true"/)
+  assert.match(html, /id="account-document-lines"/)
+  assert.match(html, /name="action" value="save-lines"/)
+  assert.match(html, /data-ui="faifo-grid-island"/)
+  assert.match(html, /data-ui="form-errors" role="alert"/)
   assert.doesNotMatch(html, /account_backend\.paymentState|data-ui="record-workspace"|data-ui="record-aside"/)
 })
 
-test('posted invoice FormPage keeps payment lifecycle, stable reversal and hides draft line editing', () => {
+test('posted invoice RecordPage keeps payment lifecycle, stable reversal and hides draft line editing', () => {
   const html = renderToString(
     moveDetailScreen(translate, {
       move: {
@@ -135,6 +139,9 @@ test('posted invoice FormPage keeps payment lifecycle, stable reversal and hides
       },
       lines: [],
       frame: {},
+      canPost: true,
+      canCancel: true,
+      canReverse: true,
       accountOptions: [],
       action: '/admin/accounting/customer-invoices/invoice-1?lang=vi',
       collaboration: <div data-island="mail.chatter" />,
@@ -148,6 +155,8 @@ test('posted invoice FormPage keeps payment lifecycle, stable reversal and hides
   assert.match(html, /Đã thanh toán/)
   assert.match(html, /name="action" value="reverse"/)
   assert.match(html, /name="reversalId" value="reversal-retry-1"/)
-  assert.doesNotMatch(html, /id="account-move-line-form"|name="action" value="post"/)
+  assert.doesNotMatch(html, /id="account-document-lines"|name="action" value="post"/)
   assert.doesNotMatch(html, /data-ui="record-workspace"/)
+  // The vendor bills guide is for vendor bills only.
+  assert.doesNotMatch(html, /account-vendor-bill-help/)
 })

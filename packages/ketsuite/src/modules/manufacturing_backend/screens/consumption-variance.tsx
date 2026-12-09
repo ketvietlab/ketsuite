@@ -11,6 +11,7 @@ import {
   shell,
 } from '../../../ui/index.ts'
 import type { Column, DataTable, Frame } from '../../../ui/index.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 
 export type ConsumptionVarianceRow = {
   id: string
@@ -29,8 +30,7 @@ export type ConsumptionVarianceRow = {
   href: string
 }
 
-const number = (_: Translator, value: number) =>
-  new Intl.NumberFormat(_.locale === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 6 }).format(value)
+const number = (_: Translator, value: number) => formatNumber(_.locale, value, 6)
 
 export const consumptionVarianceColumns = (_: Translator): Array<Column<ConsumptionVarianceRow>> => [
   {

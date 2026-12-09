@@ -4,28 +4,19 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { hookEnvironment, INVENTORY_INPUTS, planChecks } from '../tools/precommit.mjs'
+import { hookEnvironment, planChecks } from '../tools/precommit.mjs'
 
-const every = ['formatting', 'lint', 'terminology', 'design-system inventory', 'design-system governance']
+const every = ['formatting', 'lint', 'terminology']
 const names = (checks: ReturnType<typeof planChecks>) => checks.map((check) => check.name)
 const present = () => true
 
-test('a design-system change runs every check, and Biome sees only files that still exist', () => {
-  const kept = 'packages/design-system/src/primitives/button/index.tsx'
-  const removed = 'packages/design-system/src/primitives/button/legacy.css'
+test('a source change runs every check, and Biome sees only files that still exist', () => {
+  const kept = 'packages/ketsuite/src/ui/client/activity.css'
+  const removed = 'packages/ketsuite/src/ui/client/retired.css'
   const checks = planChecks([kept, removed], { exists: (path) => path === kept })
   assert.deepEqual(names(checks), every)
   assert.deepEqual(checks[0]?.args, ['format', '--no-errors-on-unmatched', kept])
   assert.deepEqual(checks[1]?.args, ['lint', '--no-errors-on-unmatched', kept])
-})
-
-test('a source change outside the inventory inputs skips the inventory', () => {
-  assert.deepEqual(names(planChecks(['apps/admin/serve.ts'], { exists: present })), [
-    'formatting',
-    'lint',
-    'terminology',
-    'design-system governance',
-  ])
 })
 
 test('documentation reaches formatting, lint and terminology only', () => {
@@ -36,17 +27,8 @@ test('documentation reaches formatting, lint and terminology only', () => {
   ])
 })
 
-test('module and test changes reach the inventory, which counts their consumers and evidence', () => {
-  for (const path of ['packages/ketsuite/src/modules/crm/models.ts', 'test/crm-pipeline.test.ts'])
-    assert.ok(names(planChecks([path], { exists: present })).includes('design-system inventory'), path)
-})
-
-test('a deletion still runs the audits that read the deleted path', () => {
-  assert.deepEqual(names(planChecks(['test/retired.test.ts'], { exists: () => false })), [
-    'terminology',
-    'design-system inventory',
-    'design-system governance',
-  ])
+test('a deletion still runs the audit that reads the deleted path', () => {
+  assert.deepEqual(names(planChecks(['test/retired.test.ts'], { exists: () => false })), ['terminology'])
 })
 
 test('--all checks the whole tree, and no change checks nothing', () => {
@@ -55,10 +37,6 @@ test('--all checks the whole tree, and no change checks nothing', () => {
   assert.deepEqual(all[0]?.args, ['format'])
   assert.deepEqual(all[1]?.args, ['lint'])
   assert.deepEqual(planChecks([]), [])
-})
-
-test('every inventory input is a path in this tree', () => {
-  for (const input of INVENTORY_INPUTS) assert.ok(existsSync(input), input)
 })
 
 test('the public hook runs this file, the same one the Két Việt hook runs', () => {

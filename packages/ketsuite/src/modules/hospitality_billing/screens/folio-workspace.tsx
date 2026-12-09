@@ -1,17 +1,17 @@
-import type { FieldProps } from '@ketvietlab/design-system'
+import type { FieldProps } from 'faifo-design'
 import { randomUUID } from 'node:crypto'
 import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import {
   ActionGroup,
   Dialog,
   EmptyState,
-  KetTable,
+  FaifoTable,
   LinkButton,
   Notice,
   RecordForm,
   Section,
   Stack,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { DefinitionList, formatMoney } from '../../../ui/index.ts'
 import { compareDecimals } from '../../account/money.ts'
 import { hospitalityScopedHref } from '../../hospitality_core/screens/scoped-href.ts'
@@ -142,7 +142,7 @@ export async function loadFolioFinancialWorkspace(
               />
             ) : null,
             payments.length ? (
-              <KetTable
+              <FaifoTable
                 labels={{
                   region: t('title'),
                   selectAll: _('backend.table.selectAll'),

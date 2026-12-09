@@ -5,15 +5,15 @@ import {
   templateDialogs,
   templateCommands,
   templateActions,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/template-dialogs.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/template-dialogs.tsx'
 import {
   templateGrid,
   postedTemplateLines,
   templateDefinition,
   type Data,
 } from '../packages/ketsuite/src/modules/sale_template_backend/record/view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 const order = () =>
   ({
     id: 'order',
@@ -32,7 +32,7 @@ const order = () =>
     t: (key: string) => key,
     fieldError: () => null,
     draft: (_name: string, value: string) => value,
-  }) as unknown as RecordModalContext<SaleOrderModalData>
+  }) as unknown as RecordContext<SaleOrderModalData>
 test('D29 native section dialogs block parent drafts and overwrite/replace use shared confirmation', () => {
   const c = order()
   for (const name of ['saveTemplateSection', 'addTemplateSection']) {
@@ -56,7 +56,7 @@ test('D29 saving a section as a template opens its dialog over the tab open now,
     ...order(),
     tab: 'lines',
     href: (tab: string) => `/admin/sales/quotations/order?tab=${tab}&lang=en`,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const rendered = renderToString(<div>{templateActions(c)}</div>).replaceAll('&amp;', '&')
   assert.match(
     rendered,
@@ -78,7 +78,7 @@ test('D29 section grid excludes nested sections, optional products and prices; g
     },
     t: (key: string) => key,
     draft: (_key: string, value: string) => value,
-  } as unknown as RecordModalContext<Data>
+  } as unknown as RecordContext<Data>
   const grid = templateGrid(c)
   assert.ok(!grid.newRows!.some((item) => item.row.displayType === 'section'))
   assert.ok(!grid.columns.some((item) => ['optional', 'priceUnit', 'discount'].includes(item.key)))
@@ -122,11 +122,55 @@ test('D29 template kind is a reactive native record control and removes quotatio
     draftChecked: (_key: string, _value: string, fallback: boolean) => fallback,
     fieldError: () => null,
     state: () => 'section',
-  } as unknown as RecordModalContext<Data>
+  } as unknown as RecordContext<Data>
   const rendered = renderToString(html`${templateDefinition.body!(c)}`)
   assert.match(rendered, /data-record-state="kind"/)
   assert.doesNotMatch(rendered, /name="(validityDays|requireSignature|requirePayment|notes)"/)
   assert.ok(!templateGrid(c).newRows!.some((row) => row.row.displayType === 'section'))
+})
+
+test('D29 a quotation template keeps signature and payment off its form while the portal waits (#1672)', () => {
+  const c = {
+    kind: 'sale.template',
+    id: 'quote',
+    creating: false,
+    busy: false,
+    data: {
+      record: {
+        id: 'quote',
+        kind: 'quotation',
+        revision: 2,
+        lines: [],
+        teamIds: [],
+        active: true,
+        requireSignature: true,
+        requirePayment: true,
+        prepaymentPercent: '30',
+      },
+      products: [],
+      units: [],
+      teams: [],
+      save: true,
+      lang: 'en',
+    },
+    t: (key: string) => key,
+    draft: (_key: string, value: string) => value,
+    draftChecked: (_key: string, _value: string, fallback: boolean) => fallback,
+    fieldError: () => null,
+  } as unknown as RecordContext<Data>
+  const rendered = renderToString(html`${templateDefinition.body!(c)}`)
+  assert.match(rendered, /name="validityDays"/)
+  assert.match(rendered, /name="notes"/)
+  assert.doesNotMatch(rendered, /name="(requireSignature|requirePayment|prepaymentPercent)"/)
+  const form = new FormData()
+  form.set('name', 'Standard quote')
+  form.set('requireSignature', '1')
+  form.set('prepaymentPercent', '50')
+  const input = templateDefinition.commands!.save!.input(form, c, {}) as Record<string, unknown>
+  // Left out, so the saved template keeps its stored requirements.
+  for (const key of ['requireSignature', 'requirePayment', 'prepaymentPercent'])
+    assert.equal(key in input, false, key)
+  assert.equal(input.kind, 'quotation')
 })
 
 test('D29 archive commands follow their own grant independently of template editing', () => {
@@ -137,7 +181,7 @@ test('D29 archive commands follow their own grant independently of template edit
     recordChanged: false,
     data: { record: { active: true }, save: true, lifecycle: false, lang: 'en' },
     t: (key: string) => key,
-  } as unknown as RecordModalContext<Data>
+  } as unknown as RecordContext<Data>
   assert.doesNotMatch(
     renderToString(html`${templateDefinition.pageActions!(c)}`),
     /name="__command" value="lifecycle"/,

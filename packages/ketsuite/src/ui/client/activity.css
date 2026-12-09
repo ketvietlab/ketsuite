@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   [data-ui="activity-record"] {
     display: grid;
     min-inline-size: 0;
@@ -219,9 +219,14 @@
     color: var(--admin-danger);
   }
   [data-ui="activity-indicator-icon"] {
+    display: inline-flex;
     inline-size: 0.875rem;
     block-size: 0.875rem;
     flex: 0 0 auto;
+  }
+  [data-ui="activity-indicator-icon"] > [data-ui="icon"] {
+    width: 100%;
+    height: 100%;
   }
   [data-ui="activity-indicator-count"] {
     min-inline-size: 0.75rem;

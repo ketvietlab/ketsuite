@@ -10,7 +10,7 @@ const moduleFile = (path) => resolve(root, '.build/packages/ketsuite/src/modules
 const cases = [
   [
     'attribute multi policy',
-    'product/attribute-policy.js',
+    'product/attribute/policy.js',
     "next.displayType === 'multi' && next.createVariant !== 'no_variant'",
     'false',
     'product-attribute-policy-http',
@@ -18,7 +18,7 @@ const cases = [
   ],
   [
     'used attribute policy',
-    'product/attribute-policy.js',
+    'product/attribute/policy.js',
     'current && (next.createVariant !== current.createVariant || next.active === false)',
     'false',
     'product-attribute-policy-http',
@@ -26,7 +26,7 @@ const cases = [
   ],
   [
     'used value removal',
-    'product/attribute-draft.js',
+    'product/attribute/draft.js',
     "(await tx.db.select('product.TemplateAttributeValue', { valueId: value.id })).length > 0",
     'false',
     'product-attribute-policy-http',
@@ -34,7 +34,7 @@ const cases = [
   ],
   [
     'used value reassignment',
-    'product/functions/attributes.js',
+    'product/attribute/functions.js',
     'existing.attributeId !== args.attributeId &&',
     'false &&',
     'product-attribute-policy-http',
@@ -42,7 +42,7 @@ const cases = [
   ],
   [
     'variant ceiling',
-    'product/variant-policy.js',
+    'product/variant/policy.js',
     'VARIANT_LIMIT = 50',
     'VARIANT_LIMIT = 256',
     'product-attribute-policy-http',
@@ -50,7 +50,7 @@ const cases = [
   ],
   [
     'default attribute extra',
-    'product/configure-attributes.js',
+    'product/attribute/configure.js',
     'own.find((row) => row.id === value.valueId)?.defaultPriceExtra ||',
     '',
     'product-attribute-policy-http',
@@ -58,7 +58,7 @@ const cases = [
   ],
   [
     'company attribute uniqueness',
-    'product/company-catalogue.js',
+    'product/company/catalogue.js',
     "name_key: ['nameKey', 'companyId']",
     "name_key: ['nameKey']",
     'product-attribute-policy-http',
@@ -66,7 +66,7 @@ const cases = [
   ],
   [
     'archived attribute attachment',
-    'product/variant-setup.js',
+    'product/variant/setup.js',
     'attribute.active === false && !heldLineIds.has(line.attributeId)',
     'false',
     'product-attribute-policy-http',
@@ -74,7 +74,7 @@ const cases = [
   ],
   [
     'GS1 validation',
-    'product/barcodes.js',
+    'product/identity/barcodes.js',
     'if (code && !validGtin(code))',
     'if (false)',
     'product-barcodes-http',
@@ -82,7 +82,7 @@ const cases = [
   ],
   [
     'legacy cross-model collisions',
-    'product/barcodes.js',
+    'product/identity/barcodes.js',
     "['product.ProductUom', 'packaging'],",
     '',
     'product-barcodes-http',

@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-  tableNameFor,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, tableNameFor } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { createCommerceDeployment } from '@ketvietlab/ketsuite/deployment'
 
@@ -18,7 +11,6 @@ async function boot() {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(deployment.modules)
   const call = async (name: string, input: Row, company = scope.company) =>
     (
       await callFn(name, input, {

@@ -11,22 +11,22 @@ import {
   Section,
   Stack,
   Surface,
-} from '@ketvietlab/design-system'
-import type { FieldProps, RelationSelectConfig, RelationSelectLabels } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps, RelationSelectConfig, RelationSelectLabels } from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
-  type RecordModalDefinition,
-  type RecordModalContext,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordDefinition,
+  type RecordContext,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordCloseTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   RecordActionForm,
   RecordDialogTrigger,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 import { PromotionHelp } from '../screens/help.tsx'
 type Row = Record<string, unknown>
@@ -40,7 +40,7 @@ export type Data = {
   cardHref: string | null
   lang: 'vi' | 'en'
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, key: string) => c.t('sale_promotion_backend.' + key)
 const chosen = (c: Context, key: string, fallback: string) =>
@@ -249,9 +249,9 @@ export function programInput(form: FormData, c: Context) {
       .filter(Boolean)
   return { ...(c.creating ? {} : { id: c.id, expectedRevision: Number(c.data.record.revision) }), values }
 }
-export const promotionDefinition: RecordModalDefinition<Data> = {
+export const promotionDefinition: RecordDefinition<Data> = {
   kind: 'sale.promotion',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id) => `/admin/sales/promotions/${encodeURIComponent(id)}/context?lang=${lang()}`,
     query: ['company', 'branch'],
@@ -317,7 +317,7 @@ export const promotionDefinition: RecordModalDefinition<Data> = {
               />,
             ]
           : []),
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           id={formId}
           command="save"
@@ -342,7 +342,7 @@ export const promotionDefinition: RecordModalDefinition<Data> = {
     coupons: {
       title: (c) => t(c, 'generate'),
       view: (c) => (
-        <RecordModalForm
+        <RecordFieldForm
           kind={c.kind}
           command="coupons"
           fields={

@@ -3,7 +3,7 @@ import { dependencyEffects, lockPricing, validateActive } from '../dependency-po
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { invalid } from '../validation.ts'
-import { categoryFailure, lockCategories, requireActiveCategory } from '../../product/category-policy.ts'
+import { categoryFailure, lockCategories, requireActiveCategory } from '../../product/category/policy.ts'
 
 export async function savePricelistHandler(ctx: Ctx, args: Row) {
   try {

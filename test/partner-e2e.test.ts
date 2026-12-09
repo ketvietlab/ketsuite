@@ -158,17 +158,17 @@ test('partner-e2e: directory, defaults, roles and accounting bridge cross real H
   )
   assert.match(partnerList, /data-island="backend\.search-filter"/)
   assert.match(partnerList, /data-ui="search-filter"[\s\S]*?data-ui="search-filter-toggle"/)
-  assert.match(partnerList, /data-ui="kt-select-all"/)
-  // KetTable's visible row checkbox only toggles client selection state — it
-  // mirrors into `data-ui="kt-select-persisted"`'s hidden, form-associated
+  assert.match(partnerList, /data-ui="ft-select-all"/)
+  // FaifoTable's visible row checkbox only toggles client selection state — it
+  // mirrors into `data-ui="ft-select-persisted"`'s hidden, form-associated
   // inputs (see `interactions/ket-table/index.tsx`), so selecting rows and
   // submitting the bulk form needs the island hydrated, unlike ketsuite's
   // old `table.tsx` checkboxes which carried `form=` directly. That flow is
   // covered by the design-system-level "operational tables expose sort,
   // selection, grouping and row navigation" test, and by a live browser
   // check, not by this SSR-only fetch.
-  assert.match(partnerList, /data-ui="kt-row-select"[^>]*aria-label="Chọn dòng: Công ty Minh An"/)
-  assert.match(partnerList, /data-ui="kt-select-persisted"/)
+  assert.match(partnerList, /data-ui="ft-row-select"[^>]*aria-label="Chọn dòng: Công ty Minh An"/)
+  assert.match(partnerList, /data-ui="ft-select-persisted"/)
   // Since the collection controls moved into ListPage, bulk actions share the
   // identity band with Create rather than sitting in a strip under the toolbar.
   assert.match(
@@ -177,8 +177,8 @@ test('partner-e2e: directory, defaults, roles and accounting bridge cross real H
   )
   assert.match(
     partnerList,
-    /data-ui="kt-row-link"[^>]*href="\/admin\/partner\/partners\/customer"/,
-    "the partner name cell links to its record, via KetTable's row-href template",
+    /data-ui="ft-row-link"[^>]*href="\/admin\/partner\/partners\/customer"/,
+    "the partner name cell links to its record, via FaifoTable's row-href template",
   )
   // The old customers/suppliers/archived tab strip is gone — `search-filter`'s
   // filter menu and facet chips (checked above) are the one surface now.

@@ -24,8 +24,8 @@ export default defineConfig({
       description: 'Developer guides for the KetJS framework and the KetSuite application.',
       favicon: '/favicon.svg',
       logo: {
-        light: './src/assets/ketsuite-logo-light.png',
-        dark: './src/assets/ketsuite-logo-dark.png',
+        light: './src/assets/faifosuite-logo-light.png',
+        dark: './src/assets/faifosuite-logo-dark.png',
         alt: 'KetSuite — Extensible Open ERP',
         replacesTitle: true,
       },
@@ -45,7 +45,7 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/ketvietlab/ketjs/edit/develop/docs/src/content/docs/',
       },
-      customCss: ['./src/styles/ketsuite.css'],
+      customCss: ['./src/styles/faifosuite.css'],
       sidebar: [
         {
           label: 'Start here',

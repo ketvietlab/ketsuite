@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { asc, defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, inArray, isTimezone } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { safeOidcUrl } from './protocol.ts'
 
@@ -239,18 +239,27 @@ const externalIdentity = async (ctx: Ctx, providerId: unknown, issuer: unknown, 
 }
 
 /**
- * An account this provider created belongs to the provider: each sign-in refreshes its name and
- * verified email. Administrator-created accounts linked to the provider keep their own values.
+ * An account this provider created belongs to the provider: a sign-in refreshes its verified email,
+ * and its name when the provider's name changed since the last sign-in (`seen`, the identity's
+ * `displayName` before this sign-in). A name the person edited in KetSuite therefore stays until it
+ * changes at the provider. Administrator-created accounts linked to the provider keep their own values.
  */
-const providerProfile = async (tx: Ctx, provider: Row, userId: string, a: Row): Promise<Row> => {
+const providerProfile = async (
+  tx: Ctx,
+  provider: Row,
+  userId: string,
+  a: Row,
+  seen: unknown,
+): Promise<Row> => {
   if (provider.autoProvision !== true || !userId.startsWith(`oauth:${provider.code}:`)) return {}
   const U = tx.table('user.User')
   const user = await tx.db.one(from(U).where(eq(U.id, userId)))
   if (!user) return {}
   const name = String(a.displayName ?? '').trim()
   const email = a.emailVerified === true ? String(a.email ?? '').trim() : ''
+  const renamed = name !== '' && name !== String(seen ?? '').trim()
   return {
-    ...(name && name !== user.name ? { name } : {}),
+    ...(renamed && name !== user.name ? { name } : {}),
     ...(email && email !== user.email ? { email } : {}),
   }
 }
@@ -266,6 +275,27 @@ const safeIdentityRows = (rows: Row[]): Row[] =>
     }
   })
 
+/** A `locale` claim (`vi-VN`, `en`) as one of the deployment's message languages, or null. */
+const claimLanguage = (ctx: Ctx, locale: string | null | undefined): string | null => {
+  const tag = String(locale ?? '')
+    .trim()
+    .toLowerCase()
+  if (!tag) return null
+  const languages = Object.keys(ctx.manifest.messages ?? {})
+  const base = tag.split(/[-_]/u)[0]
+  return (
+    languages.find((code) => code.toLowerCase() === tag) ??
+    languages.find((code) => code.toLowerCase() === base) ??
+    null
+  )
+}
+
+/** A `zoneinfo` claim the runtime knows as an IANA time zone, or null. */
+const claimTimezone = (zone: string | null | undefined): string | null => {
+  const value = String(zone ?? '').trim()
+  return value && isTimezone(value) ? value : null
+}
+
 const provisionLogin = async (
   ctx: Ctx,
   provider: Row,
@@ -276,6 +306,8 @@ const provisionLogin = async (
     emailVerified?: boolean
     displayName?: string | null
     preferredUsername?: string | null
+    locale?: string | null
+    zoneinfo?: string | null
   },
 ) => {
   if (provider.autoProvision !== true) return invalid([issue('subject', 'oauth.error.identityUnlinked')])
@@ -298,6 +330,8 @@ const provisionLogin = async (
   const preferredOwner = preferred ? await ctx.db.one(from(U).where(eq(U.login, preferred))) : null
   const fallbackLogin = `${provider.code}.${userId.split(':').at(-1)}`
   const login = preferred && !preferredOwner ? preferred : fallbackLogin
+  const lang = claimLanguage(ctx, input.locale)
+  const timezone = claimTimezone(input.zoneinfo)
   const at = nowIso()
   try {
     return await ctx.tx(async (tx) => {
@@ -310,7 +344,8 @@ const provisionLogin = async (
         partnerId: null,
         name: String(input.displayName || input.preferredUsername || input.email || `${provider.name} user`),
         email: input.email || null,
-        lang: null,
+        lang,
+        timezone,
         defaultCompanyId: provider.defaultCompanyId,
         defaultBranchId: root.id,
         accessKind: 'internal',
@@ -333,7 +368,8 @@ const provisionLogin = async (
               input.displayName || input.preferredUsername || input.email || `${provider.name} user`,
             ),
             email: input.email || null,
-            lang: null,
+            lang,
+            timezone,
             defaultCompanyId: provider.defaultCompanyId,
             defaultBranchId: root.id,
             accessKind: 'internal',
@@ -371,6 +407,7 @@ const provisionLogin = async (
         email: input.email || null,
         displayName: input.displayName || null,
         preferredUsername: input.preferredUsername || null,
+        emailVerified: typeof input.emailVerified === 'boolean' ? input.emailVerified : null,
         lastLoginAt: at,
         createdAt: at,
         updatedAt: at,
@@ -789,6 +826,8 @@ export const functions: Record<string, FnSpec> = {
       emailVerified: 'bool?',
       displayName: 'text?',
       preferredUsername: 'text?',
+      locale: 'text?',
+      zoneinfo: 'text?',
     },
     output: {
       ok: 'bool',
@@ -847,6 +886,7 @@ export const functions: Record<string, FnSpec> = {
             email: a.email || null,
             displayName: a.displayName || null,
             preferredUsername: a.preferredUsername || null,
+            emailVerified: typeof a.emailVerified === 'boolean' ? a.emailVerified : null,
             lastLoginAt: at,
             createdAt: at,
             updatedAt: at,
@@ -864,6 +904,8 @@ export const functions: Record<string, FnSpec> = {
           emailVerified: a.emailVerified === true,
           displayName: a.displayName ? String(a.displayName) : null,
           preferredUsername: a.preferredUsername ? String(a.preferredUsername) : null,
+          locale: a.locale ? String(a.locale) : null,
+          zoneinfo: a.zoneinfo ? String(a.zoneinfo) : null,
         })
         if (provisioned.ok !== true || !('userId' in provisioned) || !provisioned.userId) return provisioned
         userId = String(provisioned.userId)
@@ -876,6 +918,7 @@ export const functions: Record<string, FnSpec> = {
         const session = await liveSession(tx, userId)
         if (!session) return invalid([issue('userId', 'oauth.error.userUnavailable')])
         const at = nowIso()
+        const seen = identity?.displayName ?? null
         if (identity)
           await tx.db.update(
             'oauth.ExternalIdentity',
@@ -884,6 +927,8 @@ export const functions: Record<string, FnSpec> = {
               email: a.email || identity.email || null,
               displayName: a.displayName || identity.displayName || null,
               preferredUsername: a.preferredUsername || identity.preferredUsername || null,
+              emailVerified:
+                typeof a.emailVerified === 'boolean' ? a.emailVerified : (identity.emailVerified ?? null),
               lastLoginAt: at,
               updatedAt: at,
             },
@@ -891,7 +936,7 @@ export const functions: Record<string, FnSpec> = {
         await tx.db.update(
           'user.User',
           { id: userId },
-          { ...(await providerProfile(tx, provider, userId, a)), lastLoginAt: at },
+          { ...(await providerProfile(tx, provider, userId, a, seen)), lastLoginAt: at },
         )
         await audit(tx, String(a.mode) === 'link' ? 'oauth.identity.link' : 'oauth.login.success', userId, {
           provider: provider.code,

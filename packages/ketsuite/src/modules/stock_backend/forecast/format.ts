@@ -1,6 +1,7 @@
+import { formatNumber } from '../../../ui/number-format.ts'
+
 /** Quantities and civil days on the forecast screens, as the reader writes them. */
-export const quantityText = (lang: string, value: number) =>
-  new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 3 }).format(value)
+export const quantityText = (lang: string, value: number) => formatNumber(lang, value, 3)
 
 export const dayText = (lang: string, day: string) =>
   day

@@ -2,15 +2,7 @@ import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  callFn,
-  compose,
-  migrateOne,
-  missingMessages,
-  registerFunctions,
-  sqliteAdapter,
-  translator,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, missingMessages, sqliteAdapter, translator } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -18,7 +10,7 @@ import backend from '@ketvietlab/ketsuite/backend'
 
 const modules = [address, partner, company, storage, backend, uom, product, hospitalityCore]
 const manifest = compose(modules, { headless: true, companies: true })
-const ACME = { company: 'acme', branches: null }
+const ACME: { company: string; branches: string[] | null } = { company: 'acme', branches: null }
 const GLOBEX = { company: 'globex', branches: null }
 
 const imageReceipts = new WeakMap<Adapter, Map<string, Record<string, unknown>>>()
@@ -106,7 +98,6 @@ async function boot(): Promise<Adapter> {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   // Catalogue fixtures require the company and its central branch.
   await call(
     'partner.savePartner',
@@ -1042,6 +1033,73 @@ test('hospitality core: amenities preserve property and room scopes', async () =
     )
     assert.equal((first.value as Row).id, 'hotel-pool')
     assert.equal((retry.value as Row).id, 'hotel-pool', 'an idempotent retry returns the existing assignment')
+    const create = {
+      id: 'desk',
+      code: 'DESK',
+      name: 'Desk',
+      scope: 'room',
+      notes: 'By the window',
+      roomTypeIds: ['standard'],
+      requestKey: 'desk-create-receipt',
+    }
+    const write = async (input: Record<string, unknown>) =>
+      (await call('hospitality_core.saveAmenity', input, adapter)).value as Row
+    assert.equal((await write(create)).ok, true)
+    const read = async () =>
+      ((await call('hospitality_core.getAmenityRecord', { id: 'desk' }, adapter)).value as Row).record as Row
+    const created = await read()
+    assert.equal(created.notes, 'By the window')
+    assert.deepEqual(created.roomTypeIds, ['standard'])
+    assert.equal((await write(create)).ok, true)
+    assert.equal((await read()).version, created.version)
+    await write({ id: 'lamp', code: 'LAMP', name: 'Lamp', scope: 'room' })
+    const lamp = async () =>
+      ((await call('hospitality_core.getAmenityRecord', { id: 'lamp' }, adapter)).value as Row).record as Row
+    const lampVersion = Number((await lamp()).version)
+    await call(
+      'hospitality_core.saveRoomType',
+      { id: 'standard', propertyId: 'hotel', code: 'STD', name: 'Standard', amenityIds: ['desk', 'lamp'] },
+      adapter,
+    )
+    assert.equal(
+      Number((await lamp()).version),
+      lampVersion + 1,
+      'room type assignments advance the amenity draft version',
+    )
+    await call(
+      'hospitality_core.saveRoomType',
+      { id: 'standard', propertyId: 'hotel', code: 'STD', name: 'Standard', amenityIds: ['desk'] },
+      adapter,
+    )
+    assert.equal(Number((await lamp()).version), lampVersion + 2)
+    const legacy = {
+      id: 'desk',
+      code: 'DESK',
+      name: 'Desk renamed',
+      scope: 'room',
+      expectedVersion: created.version,
+    }
+    assert.equal((await write(legacy)).ok, true)
+    const preserved = await read()
+    assert.equal(preserved.notes, 'By the window')
+    assert.deepEqual(preserved.roomTypeIds, ['standard'])
+    assert.equal(
+      (await write({ ...legacy, scope: 'property', expectedVersion: preserved.version })).ok,
+      false,
+    )
+    assert.equal((await read()).scope, 'room')
+    assert.equal(
+      (await write({ ...legacy, scope: 'property', roomTypeIds: [], expectedVersion: preserved.version })).ok,
+      false,
+      'changing scope cannot implicitly clear hidden form fields',
+    )
+    assert.deepEqual((await read()).roomTypeIds, ['standard'])
+    assert.equal(
+      (await write({ ...legacy, notes: '', roomTypeIds: [], expectedVersion: preserved.version })).ok,
+      true,
+    )
+    assert.equal((await read()).notes, null)
+    assert.deepEqual((await read()).roomTypeIds, [])
   } finally {
     await adapter.close()
   }
@@ -1255,6 +1313,18 @@ test('hospitality inventory: default rate plans price bookings and remain unique
       { id: '101', propertyId: 'hotel', roomTypeId: 'deluxe', code: '101', name: '101' },
       adapter,
     )
+    await call(
+      'hospitality_core.saveCancellationPolicy',
+      {
+        id: 'flex-policy',
+        code: 'FLEX-POLICY',
+        name: 'Original flexible policy',
+        type: 'flexible',
+        freeCancellationHours: 24,
+        penaltyPercent: '10',
+      },
+      adapter,
+    )
     const saved = await call(
       'hospitality_core.saveRatePlan',
       {
@@ -1267,6 +1337,7 @@ test('hospitality inventory: default rate plans price bookings and remain unique
         amount: '250',
         isDefault: true,
         mealPlan: 'BB',
+        cancellationPolicyId: 'flex-policy',
         minStay: 2,
       },
       adapter,
@@ -1329,6 +1400,96 @@ test('hospitality inventory: default rate plans price bookings and remain unique
       .value as Row
     assert.equal(Number(reservation.rate), 250)
     assert.equal(Number(reservation.amountTotal), 500)
+    const reservedContract = (
+      await adapter.all('SELECT * FROM hospitality_core_reservation WHERE id = ?', ['two-nights'])
+    )[0]!
+    assert.equal(reservedContract.freeCancellationHours, 24)
+    assert.equal(Number(reservedContract.penaltyPercent), 10)
+    const edited = await call(
+      'hospitality_core.saveRatePlan',
+      {
+        id: 'flex',
+        propertyId: 'hotel',
+        roomTypeId: 'deluxe',
+        code: 'FLEX',
+        name: 'Edited rate for new bookings',
+        rateType: 'nightly',
+        amount: '300',
+        isDefault: true,
+        minStay: 2,
+        active: false,
+      },
+      adapter,
+    )
+    assert.equal((edited.value as Row).ok, true)
+    const plan = (await call('hospitality_core.getRateRecord', { id: 'flex' }, adapter)).value as {
+      record: Row
+    }
+    assert.equal(plan.record.mealPlan, 'BB', 'older callers omitting meal plan preserve the selected package')
+    assert.equal(plan.record.active, false)
+    await call(
+      'hospitality_core.saveCancellationPolicy',
+      {
+        id: 'flex-policy',
+        code: 'FLEX-POLICY',
+        name: 'Updated policy',
+        type: 'flexible',
+        freeCancellationHours: 48,
+        penaltyPercent: '20',
+      },
+      adapter,
+    )
+    const held = (
+      await adapter.all('SELECT * FROM hospitality_core_reservation WHERE id = ?', ['two-nights'])
+    )[0]!
+    for (const key of [
+      'rate',
+      'amountTotal',
+      'cancellationPolicyType',
+      'cancellationFeeRule',
+      'freeCancellationHours',
+      'penaltyPercent',
+    ])
+      assert.equal(held[key], reservedContract[key], `catalogue edit does not change booked ${key}`)
+    const unavailable = await call(
+      'hospitality_core.createReservation',
+      {
+        id: 'inactive-plan',
+        propertyId: 'hotel',
+        roomTypeId: 'deluxe',
+        ratePlanId: 'flex',
+        partnerId: 'guest',
+        checkIn: `${day(4)}T07:00:00.000Z`,
+        checkOut: `${day(6)}T05:00:00.000Z`,
+      },
+      adapter,
+    )
+    assert.equal((unavailable.value as Row).ok, false)
+    assert.ok(
+      ((unavailable.value as Row).errors as Row[]).some((error) => error.code === 'rate_plan_invalid'),
+    )
+    const cleared = await call(
+      'hospitality_core.saveRatePlan',
+      {
+        id: 'flex',
+        propertyId: 'hotel',
+        roomTypeId: 'deluxe',
+        code: 'FLEX',
+        name: 'Edited rate for new bookings',
+        rateType: 'nightly',
+        amount: '300',
+        isDefault: true,
+        minStay: 2,
+        active: false,
+        mealPlan: '',
+      },
+      adapter,
+    )
+    assert.equal((cleared.value as Row).ok, true)
+    const clearedPlan = (await call('hospitality_core.getRateRecord', { id: 'flex' }, adapter)).value as {
+      record: Row
+    }
+    assert.equal(clearedPlan.record.mealPlan, null, 'an explicit blank clears the package')
   } finally {
     await adapter.close()
   }
@@ -1519,6 +1680,74 @@ test('hospitality reservations: front desk amends a direct booking atomically', 
       adapter,
     )
 
+    const beforeReview = (await call('hospitality_core.getReservation', { id: 'amend-me' }, adapter))
+      .value as Row
+    const reviewInput = {
+      id: 'amend-me',
+      expectedVersion: Number(beforeReview.version),
+      partnerId: 'guest-b',
+      roomTypeId: 'deluxe',
+      checkIn: '2026-10-02T07:00:00.000Z',
+      checkOut: '2026-10-04T05:00:00.000Z',
+      adults: 2,
+      children: 1,
+      rate: '200',
+      reason: 'Guest requested new dates',
+    }
+    const preview = async (input = {}, scope = ACME) =>
+      (
+        await call(
+          'hospitality_core.previewReservationAmendment',
+          { ...reviewInput, ...input },
+          adapter,
+          scope,
+        )
+      ).value as Row
+    const reviewed = await preview()
+    assert.equal(reviewed.ok, true)
+    assert.equal((reviewed.review as Row).amountTotal, '400')
+    assert.equal((reviewed.review as Row).difference, '300')
+    assert.equal((reviewed.review as Row).guest, 'Guest B')
+    assert.equal((await preview({ reason: ' ' })).ok, false)
+    assert.equal((await preview({ expectedVersion: 999 })).ok, false)
+    assert.equal((await preview({}, GLOBEX)).ok, false)
+    assert.equal(
+      (await preview({}, { company: 'acme', branches: ['other-branch'] } as typeof ACME)).ok,
+      false,
+    )
+    // The only standard room is held by this same reservation: no extra room is needed.
+    assert.equal(
+      (
+        await preview({
+          roomTypeId: 'standard',
+          checkIn: beforeReview.checkIn,
+          checkOut: beforeReview.checkOut,
+        })
+      ).ok,
+      true,
+    )
+    assert.deepEqual(
+      (await call('hospitality_core.getReservation', { id: 'amend-me' }, adapter)).value,
+      beforeReview,
+      'review writes nothing',
+    )
+    const stalePrice = await call(
+      'hospitality_core.amendReservation',
+      {
+        ...reviewInput,
+        expectedAmountTotal: '399',
+        at: '2026-09-20T00:00:00.000Z',
+      },
+      adapter,
+    )
+    assert.equal((stalePrice.value as Row).ok, false)
+    assert.equal(((stalePrice.value as Row).errors as Row[])[0]!.code, 'amendment_review_changed')
+    assert.deepEqual(
+      (await call('hospitality_core.getReservation', { id: 'amend-me' }, adapter)).value,
+      beforeReview,
+    )
+    await call('hospitality_core.holdRoom', { stayId: 'amend-me:stay', roomId: 'standard-room' }, adapter)
+
     const amended = await call(
       'hospitality_core.amendReservation',
       {
@@ -1530,11 +1759,21 @@ test('hospitality reservations: front desk amends a direct booking atomically', 
         adults: 2,
         children: 1,
         rate: '200',
+        expectedAmountTotal: '400',
+        reason: 'Guest requested new dates',
         at: '2026-09-20T00:00:00.000Z',
       },
       adapter,
     )
     assert.deepEqual(amended.value, { ok: true, id: 'amend-me', errors: [], amountTotal: '400' })
+    const holds = await adapter.all('SELECT state FROM hospitality_core_room_assignment WHERE "stayId" = ?', [
+      'amend-me:stay',
+    ])
+    assert.ok(holds.length > 0)
+    assert.ok(
+      holds.every((hold) => hold.state === 'closed'),
+      'date/type changes release the room hold',
+    )
 
     const reservation = (await call('hospitality_core.getReservation', { id: 'amend-me' }, adapter))
       .value as Row
@@ -1698,6 +1937,32 @@ test('hospitality stays: front desk adjusts an in-house departure atomically', a
       adapter,
     )
     assert.equal((created.value as Row).ok, true)
+    // The type has a spare room, but 101 is held for the following guest.
+    await call(
+      'hospitality_core.saveRoom',
+      { id: '102', propertyId: 'hotel', roomTypeId: 'standard', code: '102', name: '102' },
+      adapter,
+    )
+    const nextBooking = await call(
+      'hospitality_core.createReservation',
+      {
+        id: 'next-guest',
+        propertyId: 'hotel',
+        roomTypeId: 'standard',
+        partnerId: 'guest',
+        checkIn: '2026-10-02T07:00:00.000Z',
+        checkOut: '2026-10-03T05:00:00.000Z',
+        rate: '100',
+      },
+      adapter,
+    )
+    assert.equal((nextBooking.value as Row).ok, true)
+    const nextHold = await call(
+      'hospitality_core.holdRoom',
+      { stayId: 'next-guest:stay', roomId: '101' },
+      adapter,
+    )
+    assert.equal((nextHold.value as Row).ok, true)
     const checkedIn = await call(
       'hospitality_core.checkIn',
       {
@@ -1732,11 +1997,71 @@ test('hospitality stays: front desk adjusts an in-house departure atomically', a
       adapter,
     )
 
+    const readState = async () =>
+      Promise.all(
+        [
+          'hospitality_core_stay',
+          'hospitality_core_reservation',
+          'hospitality_core_folio',
+          'hospitality_core_charge',
+          'hospitality_core_availability_ledger',
+        ].map((table) => adapter.all(`SELECT * FROM ${table} ORDER BY id`)),
+      )
+    const originalState = await readState()
+    const expectedVersion = Number(
+      ((await call('hospitality_core.getStay', { id: 'in-house:stay' }, adapter)).value as Row).version,
+    )
+    const previewInput = {
+      stayId: 'in-house:stay',
+      expectedVersion,
+      checkOut: '2026-10-03T05:00:00.000Z',
+      reason: 'Guest extends stay',
+    }
+    const preview = async (extra = {}, scope = ACME) =>
+      (await call('hospitality_core.previewStayDeparture', { ...previewInput, ...extra }, adapter, scope))
+        .value as Row
+    const blockedReview = await preview()
+    assert.equal(blockedReview.ok, false)
+    assert.ok((blockedReview.errors as Row[]).some((e) => e.code === 'departure_room_conflict'))
+    const blockedWrite = await call(
+      'hospitality_core.adjustStayDeparture',
+      { ...previewInput, at: '2026-10-01T08:00:00.000Z' },
+      adapter,
+    )
+    assert.equal((blockedWrite.value as Row).ok, false)
+    assert.deepEqual(
+      await readState(),
+      originalState,
+      'conflicting physical-room extension rolls back all writes',
+    )
+    const cancelledNext = await call(
+      'hospitality_core.cancelReservation',
+      { id: 'next-guest', reason: 'Guest cancelled', expectedCancellationFee: '0' },
+      adapter,
+    )
+    assert.equal((cancelledNext.value as Row).ok, true)
+    const beforeReview = await readState()
+    assert.equal((await preview({ reason: ' ' })).ok, false)
+    assert.equal((await preview({ expectedVersion: 999 })).ok, false)
+    assert.equal((await preview({}, GLOBEX)).ok, false)
+    assert.equal((await preview({}, { company: 'acme', branches: ['other-branch'] })).ok, false)
+    const reviewed = await preview()
+    assert.equal(reviewed.ok, true)
+    assert.equal((reviewed.review as Row).amountTotal, '200')
+    assert.equal((reviewed.review as Row).difference, '100')
+    assert.deepEqual(await readState(), beforeReview, 'preview never writes')
+    const wrongTotal = await call(
+      'hospitality_core.adjustStayDeparture',
+      { ...previewInput, expectedAmountTotal: '199', at: '2026-10-01T08:00:00.000Z' },
+      adapter,
+    )
+    assert.equal((wrongTotal.value as Row).ok, false)
+    assert.deepEqual(await readState(), beforeReview)
     const extended = await call(
       'hospitality_core.adjustStayDeparture',
       {
-        stayId: 'in-house:stay',
-        checkOut: '2026-10-03T05:00:00.000Z',
+        ...previewInput,
+        expectedAmountTotal: '200',
         at: '2026-10-01T08:00:00.000Z',
       },
       adapter,
@@ -1824,6 +2149,19 @@ test('hospitality stays: front desk adjusts an in-house departure atomically', a
       adapter,
     )
     assert.equal((blocker.value as Row).ok, true)
+    const secondBlocker = await call(
+      'hospitality_core.createReservation',
+      {
+        id: 'blocks-second-room',
+        propertyId: 'hotel',
+        roomTypeId: 'standard',
+        partnerId: 'guest',
+        checkIn: '2026-10-02T07:00:00.000Z',
+        checkOut: '2026-10-04T05:00:00.000Z',
+      },
+      adapter,
+    )
+    assert.equal((secondBlocker.value as Row).ok, true)
     const rejected = await call(
       'hospitality_core.adjustStayDeparture',
       {
@@ -1958,6 +2296,52 @@ test('hospitality stays: early departure requires adjustment and retains unrelat
       ),
       425,
     )
+    const currentStay = (await call('hospitality_core.getStay', { id: 'early-departure:stay' }, adapter))
+      .value as Row
+    const guarded = {
+      stayId: currentStay.id,
+      expectedVersion: currentStay.version,
+      checkOut: '2026-10-02T05:00:00Z',
+      reason: 'Try shortening over a closed night',
+    }
+    for (const lock of ['closed', 'closing']) {
+      await adapter.run(
+        'UPDATE hospitality_core_property SET "businessDate" = ?, "closingDate" = ? WHERE id = ?',
+        [lock === 'closed' ? '2026-10-03' : '2026-10-01', lock === 'closing' ? '2026-10-01' : null, 'hotel'],
+      )
+      const before = await adapter.all('SELECT * FROM hospitality_core_charge ORDER BY id')
+      for (const fn of ['previewStayDeparture', 'adjustStayDeparture']) {
+        const result = (await call(`hospitality_core.${fn}`, guarded, adapter)).value as Row
+        assert.equal(result.ok, false, `${lock}: ${JSON.stringify(result)}`)
+        assert.equal((result.errors as Row[])[0]?.code, 'business_date_locked')
+      }
+      assert.deepEqual(await adapter.all('SELECT * FROM hospitality_core_charge ORDER BY id'), before)
+    }
+    await adapter.run(
+      `UPDATE hospitality_core_property SET "businessDate" = '2026-10-01', "closingDate" = NULL WHERE id = 'hotel'`,
+    )
+    // Imported audit snapshots are also authoritative if a legacy property's businessDate is absent.
+    await adapter.run(
+      `INSERT INTO hospitality_core_night_audit_run (id, "companyId", "propertyId", "auditDate", state, "inHouseCount", "servicePosted", "rentPosted", "existingCount", "noShowPosted", "totalAmount", attempt, "requestedAt") VALUES ('prior-audit', 'acme', 'hotel', '2026-10-02', 'completed', 1, 0, 0, 0, 0, '100', 1, '2026-10-03T00:00:00Z')`,
+    )
+    for (const day of ['2026-10-01', '2026-10-02']) {
+      await adapter.run(
+        `INSERT INTO hospitality_core_room_night_snapshot (id, "companyId", "propertyId", "reservationId", "stayId", "auditDate", "nightAuditRunId", amount, currency, kind, "capturedAt") VALUES (?, 'acme', 'hotel', 'early-departure', 'early-departure:stay', ?, 'prior-audit', '100', 'VND', 'occupied', '2026-10-03T00:00:00Z')`,
+        [day, day],
+      )
+    }
+    const earned = await adapter.all('SELECT * FROM hospitality_core_room_night_snapshot ORDER BY id')
+    for (const fn of ['previewStayDeparture', 'adjustStayDeparture']) {
+      const refused = (await call(`hospitality_core.${fn}`, guarded, adapter)).value as Row
+      assert.equal(refused.ok, false, JSON.stringify(refused))
+      assert.equal((refused.errors as Row[])[0]?.code, 'business_date_locked')
+    }
+    assert.deepEqual(
+      await adapter.all('SELECT * FROM hospitality_core_room_night_snapshot ORDER BY id'),
+      earned,
+    )
+    // Continue with only the first night earned: departure on October 2 is then valid.
+    await adapter.run(`DELETE FROM hospitality_core_room_night_snapshot WHERE id = '2026-10-02'`)
     const adjusted = (
       await call(
         'hospitality_core.adjustStayDeparture',
@@ -2446,3 +2830,373 @@ test('hospitality rooms: a room kept for an arriving guest is theirs, and is let
     await adapter.close()
   }
 })
+
+test('hospitality amendment: hourly review excludes its own interval and refuses overlapping or channel bookings', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-01T00:00:00Z') })
+  const adapter = await boot()
+  try {
+    await property(adapter)
+    await adapter.run(
+      `UPDATE hospitality_core_property SET lifecycle = 'active', "allowHourly" = 1 WHERE id = ?`,
+      ['hotel'],
+    )
+    await call(
+      'hospitality_core.saveRoomType',
+      {
+        id: 'hour-type',
+        propertyId: 'hotel',
+        code: 'HOUR',
+        name: 'Hourly',
+        baseRate: '100',
+        allowHourly: true,
+      },
+      adapter,
+    )
+    await call(
+      'hospitality_core.saveRoom',
+      { id: 'hour-room', propertyId: 'hotel', roomTypeId: 'hour-type', code: 'H01', name: 'H01' },
+      adapter,
+    )
+    await call('partner.savePartner', { id: 'hour-guest', kind: 'person', name: 'Hourly guest' }, adapter)
+    for (const [id, start, end] of [
+      ['hour-first', '07', '09'],
+      ['hour-next', '11', '13'],
+    ]) {
+      const made = await call(
+        'hospitality_core.createReservation',
+        {
+          id,
+          propertyId: 'hotel',
+          roomTypeId: 'hour-type',
+          partnerId: 'hour-guest',
+          bookingType: 'hourly',
+          checkIn: `2026-10-01T${start}:00:00.000Z`,
+          checkOut: `2026-10-01T${end}:00:00.000Z`,
+          rate: '100',
+        },
+        adapter,
+      )
+      assert.equal((made.value as Row).ok, true, JSON.stringify(made.value))
+    }
+    const input = {
+      id: 'hour-first',
+      expectedVersion: 1,
+      partnerId: 'hour-guest',
+      roomTypeId: 'hour-type',
+      checkIn: '2026-10-01T07:00:00.000Z',
+      checkOut: '2026-10-01T10:00:00.000Z',
+      adults: 1,
+      children: 0,
+      rate: '100',
+      reason: 'Guest requests one more hour',
+    }
+    const read = (await call('hospitality_core.previewReservationAmendment', input, adapter)).value as Row
+    assert.equal(read.ok, true, JSON.stringify(read))
+    assert.equal((read.review as Row).amountTotal, '300')
+    const overlap = { ...input, checkOut: '2026-10-01T12:00:00.000Z' }
+    for (const fn of ['hospitality_core.previewReservationAmendment', 'hospitality_core.amendReservation']) {
+      const refused = (await call(fn, overlap, adapter)).value as Row
+      assert.equal(refused.ok, false)
+      assert.ok((refused.errors as Row[]).some((error) => error.code === 'no_availability_hourly'))
+    }
+    const saved = (
+      await call('hospitality_core.amendReservation', { ...input, expectedAmountTotal: '300' }, adapter)
+    ).value as Row
+    assert.equal(saved.ok, true)
+    assert.equal(saved.amountTotal, '300')
+    await adapter.run(`UPDATE hospitality_core_room SET status = 'available' WHERE id = ?`, ['hour-room'])
+    const arrival = (
+      await call(
+        'hospitality_core.checkIn',
+        {
+          stayId: 'hour-first:stay',
+          roomId: 'hour-room',
+          at: '2026-10-01T07:00:00.000Z',
+          guests: [
+            {
+              fullName: 'Hourly guest',
+              type: 'passport',
+              number: 'HOUR1234',
+              birth: '1990-01-01',
+              gender: 'female',
+              nationality: 'VN',
+            },
+          ],
+        },
+        adapter,
+      )
+    ).value as Row
+    assert.equal(arrival.ok, true, JSON.stringify(arrival))
+    const inHouse = (await call('hospitality_core.getStay', { id: 'hour-first:stay' }, adapter)).value as Row
+    const departure = {
+      stayId: 'hour-first:stay',
+      expectedVersion: Number(inHouse.version),
+      checkOut: '2026-10-01T12:00:00.000Z',
+      reason: 'Guest requests extension',
+    }
+    for (const fn of ['hospitality_core.previewStayDeparture', 'hospitality_core.adjustStayDeparture']) {
+      const refused = (await call(fn, departure, adapter)).value as Row
+      assert.equal(refused.ok, false)
+      assert.ok((refused.errors as Row[]).some((error) => error.code === 'no_availability_hourly'))
+    }
+    // Website multiroom orders use one reservation per room; each remains channel-owned.
+    await adapter.run(
+      `UPDATE hospitality_core_reservation SET provider = 'website', "groupKey" = 'web-group' WHERE id IN (?, ?)`,
+      ['hour-first', 'hour-next'],
+    )
+    for (const fn of ['hospitality_core.previewReservationAmendment', 'hospitality_core.amendReservation']) {
+      const refused = (await call(fn, { ...input, id: 'hour-next', expectedVersion: 1 }, adapter))
+        .value as Row
+      assert.equal(refused.ok, false)
+      assert.ok((refused.errors as Row[]).some((error) => error.code === 'reservation_external_readonly'))
+    }
+  } finally {
+    await adapter.close()
+  }
+})
+
+for (const bookingType of ['weekly', 'monthly']) {
+  for (const billingMode of ['upfront', 'recurring']) {
+    test(`hospitality departure finance: ${bookingType} ${billingMode} preserves posted charges and billing cadence`, async (t) => {
+      t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-10-01T07:00:00Z') })
+      const adapter = await boot()
+      try {
+        await property(adapter)
+        await adapter.run(
+          `UPDATE hospitality_core_property SET lifecycle = 'active', "allowWeekly" = 1, "allowMonthly" = 1, "businessDate" = '2026-10-01' WHERE id = 'hotel'`,
+        )
+        await call(
+          'hospitality_core.saveRoomType',
+          {
+            id: 'long',
+            propertyId: 'hotel',
+            code: 'LONG',
+            name: 'Long stay',
+            baseRate: '300',
+            allowWeekly: true,
+            allowMonthly: true,
+          },
+          adapter,
+        )
+        await call(
+          'hospitality_core.saveRoom',
+          { id: '101', propertyId: 'hotel', roomTypeId: 'long', code: '101', name: '101' },
+          adapter,
+        )
+        await adapter.run(`UPDATE hospitality_core_room SET status = 'available' WHERE id = '101'`)
+        await call('partner.savePartner', { id: 'guest', kind: 'person', name: 'Synthetic guest' }, adapter)
+        const days = bookingType === 'weekly' ? 7 : 30
+        const departure = (periods: number) =>
+          new Date(Date.UTC(2026, 9, 1 + days * periods, 5)).toISOString()
+        const booked = (
+          await call(
+            'hospitality_core.createReservation',
+            {
+              id: 'long',
+              propertyId: 'hotel',
+              roomTypeId: 'long',
+              partnerId: 'guest',
+              bookingType,
+              billingMode,
+              checkIn: '2026-10-01T07:00:00Z',
+              checkOut: departure(2),
+              rate: '300',
+            },
+            adapter,
+          )
+        ).value as Row
+        assert.equal(booked.ok, true, JSON.stringify(booked))
+        const arrived = (
+          await call(
+            'hospitality_core.checkIn',
+            {
+              stayId: 'long:stay',
+              roomId: '101',
+              at: '2026-10-01T07:00:00Z',
+              guests: [
+                {
+                  fullName: 'Synthetic guest',
+                  type: 'passport',
+                  number: 'TEST1234',
+                  birth: '1990-01-01',
+                  gender: 'female',
+                  nationality: 'VN',
+                },
+              ],
+            },
+            adapter,
+          )
+        ).value as Row
+        assert.equal(arrived.ok, true, JSON.stringify(arrived))
+        await call(
+          'hospitality_core.addCharge',
+          {
+            id: 'service',
+            folioId: 'long:folio',
+            stayId: 'long:stay',
+            description: 'Breakfast',
+            type: 'service',
+            quantity: '1',
+            unitPrice: '25',
+          },
+          adapter,
+        )
+        const charges = await adapter.all('SELECT * FROM hospitality_core_charge ORDER BY id')
+        const initial = (await call('hospitality_core.getStay', { id: 'long:stay' }, adapter)).value as Row
+        const recorded = billingMode === 'upfront' ? '600' : '300'
+        for (const periods of [3, 1, 2]) {
+          const stay = (await call('hospitality_core.getStay', { id: 'long:stay' }, adapter)).value as Row
+          const input = {
+            stayId: stay.id,
+            expectedVersion: stay.version,
+            checkOut: departure(periods),
+            reason: 'Agreed new departure',
+          }
+          const preview = (await call('hospitality_core.previewStayDeparture', input, adapter)).value as Row
+          assert.equal(preview.ok, true, JSON.stringify(preview))
+          const review = preview.review as Row
+          assert.equal(review.billingMode, billingMode)
+          assert.equal(Number(review.amountTotal), periods * 300)
+          assert.equal(
+            Number(review.folioAmountAfter),
+            (billingMode === 'upfront' ? periods * 300 : 300) + 25,
+          )
+          if (periods === 3) assert.equal(review.roomAmountRecorded, recorded)
+          const saved = (
+            await call(
+              'hospitality_core.adjustStayDeparture',
+              {
+                ...input,
+                expectedAmountTotal: review.amountTotal,
+                expectedFolioVersion: review.folioVersion,
+              },
+              adapter,
+            )
+          ).value as Row
+          assert.equal(saved.ok, true, JSON.stringify(saved))
+          const after = (await call('hospitality_core.getStay', { id: 'long:stay' }, adapter)).value as Row
+          assert.equal(
+            after.nextBillDate,
+            initial.nextBillDate,
+            'changing departure must not restart or rewind recurring billing',
+          )
+          const folio = (await call('hospitality_core.getFolio', { id: 'long:folio' }, adapter)).value as Row
+          assert.equal(folio.amountTotal, review.folioAmountAfter)
+          if (billingMode === 'recurring')
+            assert.deepEqual(
+              await adapter.all('SELECT * FROM hospitality_core_charge ORDER BY id'),
+              charges,
+              'scheduled changes do not rewrite or duplicate posted rent or services',
+            )
+          const due = (
+            await call(
+              'hospitality_core.previewNightAudit',
+              { propertyId: 'hotel', auditDate: departure(1).slice(0, 10) },
+              adapter,
+            )
+          ).value as Row
+          assert.equal(
+            due.rentDue,
+            billingMode === 'recurring' && periods > 1 ? 1 : 0,
+            'a period beginning on departure is not billed',
+          )
+        }
+        const stay = (await call('hospitality_core.getStay', { id: 'long:stay' }, adapter)).value as Row
+        const workspace = (await call('hospitality_core.getReservationWorkspace', { id: 'long' }, adapter))
+          .value as Row
+        const history = ((workspace.record as Row).history as Row).rows as Row[]
+        assert.ok(
+          history.some(
+            (item) => item.action === 'adjustStayDeparture' && item.reason === 'Agreed new departure',
+          ),
+        )
+        assert.ok(
+          history.every((item) => !('details' in item)),
+          'history exposes only the permitted reason',
+        )
+        const input = {
+          stayId: stay.id,
+          expectedVersion: stay.version,
+          checkOut: departure(3),
+          reason: 'Review before another charge',
+        }
+        const quote = (await call('hospitality_core.previewStayDeparture', input, adapter)).value as Row
+        const review = quote.review as Row
+        await call(
+          'hospitality_core.addCharge',
+          {
+            id: 'late-service',
+            folioId: 'long:folio',
+            stayId: stay.id,
+            description: 'Late breakfast',
+            type: 'service',
+            quantity: '1',
+            unitPrice: '5',
+          },
+          adapter,
+        )
+        const beforeStale = await adapter.all('SELECT * FROM hospitality_core_stay')
+        const stale = (
+          await call(
+            'hospitality_core.adjustStayDeparture',
+            { ...input, expectedAmountTotal: review.amountTotal, expectedFolioVersion: review.folioVersion },
+            adapter,
+          )
+        ).value as Row
+        assert.equal(stale.ok, false)
+        assert.equal((stale.errors as Row[])[0]?.code, 'amendment_review_changed')
+        assert.deepEqual(await adapter.all('SELECT * FROM hospitality_core_stay'), beforeStale)
+        if (billingMode === 'recurring') {
+          // A previously recorded future rent period cannot be silently erased by a backdated schedule edit.
+          await call(
+            'hospitality_core.addCharge',
+            {
+              id: 'next-rent',
+              folioId: 'long:folio',
+              stayId: stay.id,
+              description: 'Next rent period',
+              type: 'room',
+              quantity: '1',
+              unitPrice: '300',
+              occurredAt: departure(1),
+              sourceKey: `rent:${stay.id}:${departure(1).slice(0, 10)}`,
+            },
+            adapter,
+          )
+          await adapter.run('UPDATE hospitality_core_charge SET "serviceDate" = ? WHERE id = ?', [
+            departure(1).slice(0, 10),
+            'next-rent',
+          ])
+          for (const fn of ['previewStayDeparture', 'adjustStayDeparture']) {
+            const refused = (
+              await call(`hospitality_core.${fn}`, { ...input, checkOut: departure(1) }, adapter)
+            ).value as Row
+            assert.equal(refused.ok, false, JSON.stringify(refused))
+            assert.equal((refused.errors as Row[])[0]?.code, 'departure_rent_recorded')
+          }
+        }
+        await adapter.run(`UPDATE hospitality_core_folio SET state = 'closed' WHERE id = 'long:folio'`)
+        const before = await adapter.all('SELECT * FROM hospitality_core_stay')
+        for (const fn of ['previewStayDeparture', 'adjustStayDeparture']) {
+          const refused = (
+            await call(
+              `hospitality_core.${fn}`,
+              {
+                stayId: stay.id,
+                expectedVersion: stay.version,
+                checkOut: departure(3),
+                reason: 'Cannot change a closed bill',
+              },
+              adapter,
+            )
+          ).value as Row
+          assert.equal(refused.ok, false, JSON.stringify(refused))
+          assert.equal((refused.errors as Row[])[0]?.code, 'folio_not_open')
+        }
+        assert.deepEqual(await adapter.all('SELECT * FROM hospitality_core_stay'), before)
+      } finally {
+        await adapter.close()
+      }
+    })
+  }
+}

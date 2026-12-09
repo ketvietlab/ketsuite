@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineModule, migrateOne, registerFunctions } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { address, company, partner, user } from '@ketvietlab/ketsuite'
@@ -131,7 +131,6 @@ test('user permission PostgreSQL: concurrent scope and template mutations conver
     created = true
     await Promise.all([first.open(), second.open()])
     await migrateOne(first, manifest)
-    registerFunctions(modules)
     await call(first, 'partner.savePartner', {
       id: 'company-a:partner',
       kind: 'company',

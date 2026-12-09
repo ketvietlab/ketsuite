@@ -16,7 +16,7 @@ import {
   Notice,
   LinkButton,
   Field,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { CommandButton } from '../ui.tsx'
 import { walkLayout, safeImage } from '../renderer.tsx'

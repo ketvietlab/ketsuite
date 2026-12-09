@@ -27,13 +27,13 @@ const cases = [
   ],
   [
     'policy permission',
-    'product_backend/modal/product-workspace-context.js',
+    'product_backend/screens/template/context.js',
     'invoicePolicy: invoicePolicy?.invoicePolicy ?? null',
     "invoicePolicy: invoicePolicy?.invoicePolicy ?? 'order'",
   ],
   [
     'revenue permission',
-    'product_backend/modal/product-workspace-context.js',
+    'product_backend/screens/template/context.js',
     'revenue: money ? sales.revenue : null',
     'revenue: sales.revenue',
   ],

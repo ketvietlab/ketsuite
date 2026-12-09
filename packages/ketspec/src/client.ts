@@ -13,7 +13,7 @@ import {
   renderToStaticString,
   signal,
 } from '@ketvietlab/ketjs-view'
-import { attachClientModalInteractions } from '@ketvietlab/design-system'
+import { attachClientModalInteractions } from 'faifo-design'
 import { specTranslator } from './messages.ts'
 import { findOperation, readSpec, type SpecModel, type SpecOperation } from './model.ts'
 import {
@@ -52,7 +52,7 @@ import {
 } from './views.tsx'
 
 export type MountSpecOptions = {
-  /** The application root: an element carrying `data-kv-design-system`. */
+  /** The application root: an element carrying `data-faifo-design`. */
   root: HTMLElement
   /** An OpenAPI document already in the page. Takes precedence over `specUrl`. */
   document?: unknown

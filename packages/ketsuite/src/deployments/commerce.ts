@@ -1,7 +1,7 @@
 import { defineDeployment, sqliteStore } from '@ketvietlab/ketjs'
 import type { OpenStore } from '@ketvietlab/ketjs'
 import * as suite from '../index.ts'
-import { companyCatalogueModules } from '../modules/product/company-catalogue.ts'
+import { companyCatalogueModules } from '../modules/product/company/catalogue.ts'
 import { commerceRoleTemplates } from '../role-templates.ts'
 import {
   commonBusinessModules,
@@ -18,7 +18,12 @@ const modules = companyCatalogueModules([
     m.name === 'product_media'
       ? suite.productMediaWithWebsiteCatalog()
       : m.name === 'product_backend'
-        ? suite.productBackendWith({ combinedInventoryTracking: true, variantPackagings: true })
+        ? suite.productBackendWith({
+            combinedInventoryTracking: true,
+            variantPackagings: true,
+            // Each variant's line shows its bill of materials and whether a sale makes it to order.
+            variantManufacturing: true,
+          })
         : m.name === 'stock'
           ? // A completed delivery counts on its sales order at once (K2).
             suite.moduleWithSaleDeliveries(
@@ -33,7 +38,10 @@ const modules = companyCatalogueModules([
             )
           : m.name === 'sale'
             ? suite.withSaleProductions(suite.saleWithLoyalty())
-            : m,
+            : m.name === 'product'
+              ? // The page's one save also writes each variant's "Made to order" switch.
+                suite.productWithMakeToOrder(m)
+              : m,
   ),
   suite.websiteCatalog,
   suite.pricing,
@@ -41,8 +49,21 @@ const modules = companyCatalogueModules([
   suite.saleTemplatesWithLoyalty(),
   suite.saleTemplatesBackend,
   suite.pricingBackend,
-  // A cancelled or reversed sales invoice gives the order its quantity back (D10).
-  suite.moduleWithSaleInvoices(suite.account, ['cancelMove', 'reverseMove']),
+  // A cancelled or reversed sales invoice gives the order its quantity back (D10); a vendor bill
+  // is compared with its purchase orders before it is posted (#1737).
+  suite.moduleWithPurchaseBillMatching(
+    suite.moduleWithSaleInvoices(suite.account, [
+      'postMove',
+      'cancelMove',
+      'reverseMove',
+      'undoBankReconciliation',
+    ]),
+  ),
+  // `/reports/{report}/{id}`: the Print command on quotations and sales orders (#2322).
+  suite.report,
+  // What a branch spends, paid from its fund, a bank, an employee or an advance (#1966).
+  suite.expense,
+  suite.expenseBackend,
   suite.businessReportStaffChannel,
   suite.quality,
   suite.qualityStaffChannel,
@@ -59,6 +80,7 @@ const modules = companyCatalogueModules([
   suite.accountBackend,
   suite.manufacturing,
   suite.manufacturingBackend,
+  suite.manufacturingStaffChannel,
 ])
 
 /** Commerce: selling, the counter, purchasing, stock, manufacturing and accounting. */

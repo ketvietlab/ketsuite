@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Row } from '@ketvietlab/ketjs'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import { KET_GRID_NO_CHANGES } from '@ketvietlab/design-system'
+import { FAIFO_GRID_NO_CHANGES } from 'faifo-design'
 import { landedCostDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/landed-cost-view.tsx'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 import { postedCostLines } from '../packages/ketsuite/src/modules/stock_backend/modal/landed-cost-lines.ts'
@@ -18,7 +18,7 @@ test('K64 the cost grid posts the whole list of costs in its order, or nothing w
     { id: 'lc:2', name: 'Duty', splitMethod: 'value', amount: '50000' },
   ]
   assert.equal(postedCostLines(held, ''), undefined)
-  assert.equal(postedCostLines(held, KET_GRID_NO_CHANGES), undefined)
+  assert.equal(postedCostLines(held, FAIFO_GRID_NO_CHANGES), undefined)
   assert.equal(postedCostLines(held, 'not json'), undefined)
   const posted = JSON.stringify({
     added: [{ id: 'row-3', index: 0, values: { name: 'Handling', splitMethod: 'equal', amount: 1500.5 } }],
@@ -112,7 +112,7 @@ test('K64 a draft offers its form and grid to drafters, Post to whoever may post
   assert.match(body, /backend\.relation-select[\s\S]*landed-cost-vendorId/)
   assert.match(body, /landed-cost-pickingIds/)
   assert.match(body, /&quot;multiple&quot;:true|"multiple":true/)
-  // Costs are entered in one grid (DS: editable rows are a KetGrid), posted with the form.
+  // Costs are entered in one grid (DS: editable rows are a FaifoGrid), posted with the form.
   assert.match(body, /backend\.ket-grid/)
   assert.match(body, /stock-landed-cost-form/)
   for (const label of ['quantity', 'value', 'equal'])
@@ -152,7 +152,7 @@ test('K64 the save sends the receipts chosen and the costs, and a refused cell s
   form.set('vendorId', 'carrier')
   form.set('date', '')
   form.set('pickingIds', 'r1,r2')
-  form.set('lines', KET_GRID_NO_CHANGES)
+  form.set('lines', FAIFO_GRID_NO_CHANGES)
   const save = landedCostDefinition.commands!.save!
   assert.deepEqual(save.input(form, c, {} as never), {
     id: 'lc',

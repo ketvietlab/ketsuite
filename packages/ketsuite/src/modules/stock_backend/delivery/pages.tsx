@@ -1,7 +1,7 @@
 import { encodeListState, text, parseListState } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
 import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { EmptyState, LinkButton } from '@ketvietlab/design-system'
+import { EmptyState, LinkButton } from 'faifo-design'
 import {
   CardGrid,
   ListPage,
@@ -14,7 +14,7 @@ import {
 } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { formatMoney } from '../../../ui/money-format.ts'
-import { recordModalCreateHref } from '../../../ui/record-modal.tsx'
+import { recordModalCreateHref } from '../../../ui/record-islands.tsx'
 import { adminPage } from '../../backend/screen.ts'
 import { optionalRead } from '../../backend/optional-read.ts'
 import { DeliveryHelp, type DeliveryScreen } from './help.tsx'
@@ -256,6 +256,7 @@ export const deliveryListRoute =
             : list === 'shipments' && (await may('stock.handOverShipments'))
               ? {
                   fn: 'stock.handOverShipments',
+                  confirmHref: scoped(url, '/admin/stock/shipments/handover'),
                   label: _('stock_backend.shipment.handOverSelected'),
                   done: _('stock_backend.shipment.handedOver'),
                 }

@@ -28,7 +28,7 @@ test('a section saved as a template is added to another quotation at that order�
   await page.locator('[data-ui="record-page"]').getByRole('button', { name: 'Thêm nhóm hàng mẫu' }).click()
   const add = page.getByRole('dialog', { name: 'Thêm nhóm hàng mẫu' })
   await expect(add).toBeVisible()
-  await add.getByRole('button', { name: /Nhóm hàng mẫu/ }).click()
+  await add.getByRole('combobox', { name: /Nhóm hàng mẫu/ }).click()
   await page.getByRole('option', { name: /Bộ chăm sóc tối/ }).click()
   await add.getByRole('button', { name: 'Áp dụng' }).click()
   await expect(add).toBeHidden()

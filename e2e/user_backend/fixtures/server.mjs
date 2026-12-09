@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { ketsuite } from '../../../.build/apps/ketsuite/deployment.js'
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
@@ -37,7 +37,6 @@ const company = async (id, code, name) => {
 const seed = async () => {
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await company('default', 'KET', 'Két Việt')
   await company('north', 'KBAC', 'Két Bắc')
   await call('user.createUser', {
@@ -80,7 +79,7 @@ const child = spawn(
     '--workspace',
     '.build/ket.workspace.js',
     '--port',
-    '4173',
+    process.env.E2E_PORT ?? '4173',
   ],
   {
     cwd: root,

@@ -273,3 +273,45 @@ test('C24 a lot the picked grid names is created when the page completes the rec
     [['SR-3001', '2031-01-30T17:00:00.000Z']],
   )
 })
+
+test('K30 receipt lot links preserve context and require lot-page permission, not edit permission', async (t) => {
+  const r = await seed(t)
+  assert.equal((await r.prepare({ name: 'LINKED-LOT' })).ok, true)
+  const query = 'lang=en&company=acme&branch=root%3Aacme'
+  const context = async (client: typeof r.app.client) => {
+    const response = await client.request(`/admin/stock/transfer/receipt/context?${query}`)
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  assert.deepEqual((await context(r.app.client)).lotLinks, {})
+  assert.equal((await r.complete()).ok, true)
+  const [lot] = await r.lots()
+  const owner = await context(r.app.client)
+  const href = owner.lotLinks[String(lot!.id)]
+  assert.equal(href, `/admin/stock/lots/${encodeURIComponent(String(lot!.id))}?${query}`)
+  assert.equal((await r.app.client.request(href)).status, 200)
+  await r.fixture('user.saveRole', { id: 'lot-reader', name: 'Transfer reader' })
+  await r.fixture('user.createUser', {
+    id: 'lot-reader',
+    login: 'lot-reader',
+    password: 'test-password',
+    name: 'Reader',
+    defaultCompanyId: 'acme',
+  })
+  await r.fixture('user.grantCompany', { id: 'lot-reader-company', userId: 'lot-reader', companyId: 'acme' })
+  await r.fixture('user.assignRole', { id: 'lot-reader-role', userId: 'lot-reader', roleId: 'lot-reader' })
+  await r.fixture('user.grantFunction', {
+    id: 'read-transfer',
+    roleId: 'lot-reader',
+    fnKey: 'stock.getPicking',
+  })
+  const reader = r.app.client.anonymous()
+  await reader.login({ login: 'lot-reader', password: 'test-password' })
+  const denied = await context(reader)
+  assert.deepEqual(denied.lotLinks, {})
+  assert.equal(denied.record.moves[0].lines[0].receiptLotNumber, 'LINKED-LOT')
+  await r.fixture('user.grantFunction', { id: 'read-lots', roleId: 'lot-reader', fnKey: 'stock.listLots' })
+  const allowed = await context(reader)
+  assert.equal(allowed.permissions.savePickingLines, false)
+  assert.equal(allowed.lotLinks[String(lot!.id)], href)
+})

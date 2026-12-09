@@ -16,7 +16,7 @@ source root, not necessarily its package directory.
 | Repository layout | Module source root |
 | --- | --- |
 | Public KetJS repository | `packages/ketsuite/src/modules/<module>/` |
-| Private KetSuite deployment layout | `apps/ketsuite/modules/<module>/src/` |
+| Private KetSuite deployment layout | `apps/faifosuite/modules/<module>/src/` |
 
 Do not add another `src/` inside a public module or remove the private module's `src/`. The public
 build emits the package source tree, while the private deployment build copies each emitted module
@@ -241,12 +241,11 @@ Since KetJS 0.6, composition refuses what earlier versions let through:
 - **Effects stay inside the module graph.** An effect may name the module itself, every module its
   `depends` reach transitively, and the modules it lists in `optional`. Use `optional` for a soft
   integration, where the other module builds on this one or only some deployments install it, and
-  let the handler decide at run time whether the integration is there. KetJS warns about any other
-  effect until 1.0, when it refuses it; KetSuite already treats the warning as a failure.
+  let the handler decide at run time whether the integration is there. KetJS 1.0 rejects any effect
+  outside that graph.
 - **Dry runs are opt-in.** Set `dryRun: true` only on a function whose handler is safe to preview.
-- **Handlers are bound when a manifest is composed.** `registerFunctions` no longer changes which
-  handler runs. To replace a handler in a test, compose a manifest from the patched module and call
-  with that manifest.
+- **Handlers are bound when a manifest is composed.** To replace a handler in a test, compose a
+  manifest from the patched module and call with that manifest.
 
 `test/ketjs-deployment-contract.test.ts` composes every packaged deployment the way the runtime boots
 it and fails on any contract error or warning. Run it after adding a module, function, job or
@@ -274,10 +273,10 @@ export const permissions = {
 
 When a module's functions change, change only that module's file. Parallel branches then touch
 different files instead of one shared catalogue. `permission-catalogue.ts` only imports each file
-and lists it in `sources`; the order there is the order of `ketsuitePermissionModuleNames`. It
+and lists it in `sources`; the order there is the order of `faifosuitePermissionModuleNames`. It
 changes only when a module joins or leaves the catalogue: a new module adds its file, one import
 and one `sources` entry. A deployment that composes a module missing from the catalogue fails
-`requireCoverage`, and `test/ketsuite-permission-catalogue.test.ts` rejects entries written inline in
+`requireCoverage`, and `test/faifosuite-permission-catalogue.test.ts` rejects entries written inline in
 `sources` and module files that are not listed. Capability labels shared by every module live in
 `permission-catalogue/capability-labels.ts`.
 

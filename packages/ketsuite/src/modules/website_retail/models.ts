@@ -33,6 +33,8 @@ export const models: Record<string, ModelDef> = {
       productId: 'ref:product.Product',
       active: 'bool',
       position: 'int',
+      /** Set by staff while the site cannot supply it; stock is not counted, since sales may go below zero. */
+      soldOut: 'bool?',
     },
     indexes: {
       site_product: { fields: ['companyId', 'siteId', 'productId'], unique: true },
@@ -55,6 +57,23 @@ export const models: Record<string, ModelDef> = {
       customerEmail: 'text?',
       customerPhone: 'text?',
       note: 'text?',
+      /** Who the order is for: the account's partner, or one made for a guest at checkout. */
+      partnerId: 'ref:partner.Partner?',
+      deliveryStreet: 'text?',
+      /** The ward of the country's current address catalog; its parents give the province. */
+      deliveryWardId: 'ref:address.Division?',
+      receiverName: 'text?',
+      receiverPhone: 'text?',
+      /** The shopper's own words for when they want it; a wish for staff to read, not a promise. */
+      deliveryTime: 'text?',
+      /** 'cod' today: Sales collects it on delivery ("Thu tiền", COD). */
+      paymentMethod: 'text?',
+      /** A guest's proof that they placed this order, kept only as a digest. */
+      receiptDigest: 'text?',
+      /** The loyalty reward the shopper chose for this cart, applied to the order at checkout. */
+      loyaltyProgramId: 'ref:loyalty.Program?',
+      loyaltyRewardId: 'ref:loyalty.Reward?',
+      loyaltyPoints: 'decimal?',
       orderId: 'ref:sale.Order?',
       orderName: 'text?',
       submittedAt: 'datetime?',
@@ -62,6 +81,7 @@ export const models: Record<string, ModelDef> = {
     },
     indexes: {
       token: { fields: ['companyId', 'tokenDigest'], unique: true },
+      order_name: { fields: ['companyId', 'orderName'] },
       site_status: { fields: ['companyId', 'siteId', 'status', 'updatedAt'] },
       account_status: { fields: ['companyId', 'accountId', 'status', 'updatedAt'] },
     },
@@ -75,6 +95,10 @@ export const models: Record<string, ModelDef> = {
       name: 'text',
       quantity: 'decimal',
       unitPrice: 'decimal',
+      /** The shopper's note for this line, such as how ripe or how it should be cut. */
+      note: 'text?',
+      /** When the line was first added; a cart lists its lines in that order. */
+      addedAt: 'datetime?',
     },
     indexes: { cart_product: { fields: ['companyId', 'cartId', 'productId'], unique: true } },
   },

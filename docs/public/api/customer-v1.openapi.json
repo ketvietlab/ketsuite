@@ -262,6 +262,314 @@
         "x-ket-idempotent": false
       }
     },
+    "/auth/phone/check": {
+      "post": {
+        "operationId": "customer.auth.phone.check",
+        "summary": "Say what a phone number signs in with: its password, or a code that opens an account.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                },
+                "required": ["phone"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
+    "/auth/otp/request": {
+      "post": {
+        "operationId": "customer.auth.otp.request",
+        "summary": "Send a one-time code to a phone number, to sign in or to open an account.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                },
+                "required": ["phone"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
+    "/auth/session/otp/verify": {
+      "post": {
+        "operationId": "customer.auth.session.otp.verify",
+        "summary": "Answer a code: an account signs in with a session, a new number is told to finish.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                },
+                "required": ["phone", "code"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
+    "/auth/token/otp/verify": {
+      "post": {
+        "operationId": "customer.auth.token.otp.verify",
+        "summary": "Answer a code: an account signs in with tokens, a new number is told to finish.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                },
+                "required": ["phone", "code"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
+    "/auth/session/otp/complete": {
+      "post": {
+        "operationId": "customer.auth.session.otp.complete",
+        "summary": "Open the account a verified phone number asked for, signed in with a session.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "verificationToken": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": ["verificationToken", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
+    "/auth/token/otp/complete": {
+      "post": {
+        "operationId": "customer.auth.token.otp.complete",
+        "summary": "Open the account a verified phone number asked for, signed in with tokens.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "verificationToken": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": ["verificationToken", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": null,
+        "x-ket-auth": "public",
+        "x-ket-idempotent": false
+      }
+    },
     "/auth/token/refresh": {
       "post": {
         "operationId": "customer.auth.token.refresh",
@@ -1214,7 +1522,7 @@
     "/retail/cart/lines": {
       "put": {
         "operationId": "customer.retail.cart.lines.set",
-        "summary": "Set one product to an absolute quantity; zero removes it.",
+        "summary": "Set one product variant to an absolute quantity, and optionally its note; zero removes it. To add, send the sum.",
         "security": [
           {},
           {
@@ -1237,6 +1545,10 @@
                   },
                   "quantity": {
                     "type": "string"
+                  },
+                  "note": {
+                    "type": ["string", "null"],
+                    "maxLength": 500
                   }
                 },
                 "required": ["productId", "quantity"]
@@ -1310,10 +1622,167 @@
         "x-ket-idempotent": false
       }
     },
-    "/retail/checkout": {
+    "/retail/cart/sync": {
       "post": {
-        "operationId": "customer.retail.checkout",
-        "summary": "Turn the claimed cart into a sales order.",
+        "operationId": "customer.retail.cart.sync",
+        "summary": "Write many lines at once, each at an absolute quantity; products no longer on sale or sold out are skipped and named with the reason (productUnavailable or productSoldOut). With replace, the cart becomes exactly the list.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "productId": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": ["string", "null"],
+                          "maxLength": 500
+                        }
+                      },
+                      "required": ["productId", "quantity"]
+                    }
+                  },
+                  "replace": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["lines"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.cart",
+          "action": "write"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/cart/clear": {
+      "post": {
+        "operationId": "customer.retail.cart.clear",
+        "summary": "Remove every line and the chosen reward; the cart and its token stay.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.cart",
+          "action": "write"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/cart/loyalty": {
+      "get": {
+        "operationId": "customer.retail.cart.loyalty.get",
+        "summary": "The rewards the signed-in shopper can redeem on this cart, with the points each may use.",
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.cart",
+          "action": "read"
+        },
+        "x-ket-auth": "customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/cart/loyalty/apply": {
+      "post": {
+        "operationId": "customer.retail.cart.loyalty.apply",
+        "summary": "Choose the reward this cart’s order takes; points are reserved when the order is placed.",
         "security": [
           {
             "bearer": []
@@ -1330,16 +1799,210 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "customerName": {
+                  "programId": {
                     "type": "string"
                   },
-                  "customerPhone": {
+                  "rewardId": {
                     "type": "string"
                   },
-                  "note": {
+                  "points": {
                     "type": "string"
                   }
+                },
+                "required": ["programId", "rewardId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
                 }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.cart",
+          "action": "write"
+        },
+        "x-ket-auth": "customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/cart/loyalty/remove": {
+      "post": {
+        "operationId": "customer.retail.cart.loyalty.remove",
+        "summary": "Drop the reward chosen for this cart.",
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.cart",
+          "action": "write"
+        },
+        "x-ket-auth": "customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/address-wards": {
+      "get": {
+        "operationId": "customer.retail.addressWards",
+        "summary": "Wards of the current address catalogue matching q, accents optional, best match first.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.storefront",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/checkout": {
+      "post": {
+        "operationId": "customer.retail.checkout",
+        "summary": "Turn the cart into a sales order, signed in or as a guest, for cash on delivery. A guest gets a receipt proof to read the order again.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "customerName": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "customerPhone": {
+                    "type": "string",
+                    "maxLength": 50
+                  },
+                  "customerEmail": {
+                    "type": ["string", "null"],
+                    "maxLength": 254
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "wardId": {
+                    "type": ["string", "null"]
+                  },
+                  "receiverName": {
+                    "type": ["string", "null"],
+                    "maxLength": 200
+                  },
+                  "receiverPhone": {
+                    "type": ["string", "null"],
+                    "maxLength": 50
+                  },
+                  "deliveryTime": {
+                    "type": ["string", "null"],
+                    "maxLength": 200
+                  },
+                  "paymentMethod": {
+                    "type": "string",
+                    "enum": ["cod"]
+                  },
+                  "note": {
+                    "type": ["string", "null"],
+                    "maxLength": 5000
+                  }
+                },
+                "required": ["customerName", "customerPhone", "address"]
               }
             }
           }
@@ -1367,8 +2030,58 @@
           "key": "website_retail.orders",
           "action": "create"
         },
-        "x-ket-auth": "customer",
+        "x-ket-auth": "optional-customer",
         "x-ket-idempotent": true
+      }
+    },
+    "/retail/receipts/{name}": {
+      "get": {
+        "operationId": "customer.retail.receipts.get",
+        "summary": "A guest’s order, by its number, with the receipt proof its checkout returned in X-Order-Receipt.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.orders",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
       }
     },
     "/retail/orders": {
@@ -1454,6 +2167,438 @@
           "action": "read"
         },
         "x-ket-auth": "customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/site": {
+      "get": {
+        "operationId": "customer.retail.catalog.site",
+        "summary": "The store behind this site: name, contact lines, the phone to ring now, and links.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/categories": {
+      "get": {
+        "operationId": "customer.retail.catalog.categories.list",
+        "summary": "The site’s aisles as a tree.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/categories/{slug}": {
+      "get": {
+        "operationId": "customer.retail.catalog.categories.get",
+        "summary": "One aisle by slug, with its trail, children and the tags its products carry.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/tags": {
+      "get": {
+        "operationId": "customer.retail.catalog.tags.list",
+        "summary": "The tags the site shows; `shop=true` keeps those offered as shop-page filters.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/tags/{slug}": {
+      "get": {
+        "operationId": "customer.retail.catalog.tags.get",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/products": {
+      "get": {
+        "operationId": "customer.retail.catalog.products.list",
+        "summary": "Products of the site, filtered by `category`, `tags` (comma list, all must match), `q`, `featured`, `minPrice`/`maxPrice`, ordered by `sort` and paged by `limit` with either `cursor` or the `offset` of a numbered page; `meta.total` counts every match.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/products/{slug}": {
+      "get": {
+        "operationId": "customer.retail.catalog.products.get",
+        "summary": "One product by slug: variants with list and site price, images, unit and the code the site prints.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
+        "x-ket-idempotent": false
+      }
+    },
+    "/retail/catalog/slugs": {
+      "get": {
+        "operationId": "customer.retail.catalog.slugs",
+        "summary": "Every product, category and tag slug the site serves, in pages of up to 5,000, for a sitemap.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "customerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "error": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-ket-capability": {
+          "key": "website_retail.catalog",
+          "action": "read"
+        },
+        "x-ket-auth": "optional-customer",
         "x-ket-idempotent": false
       }
     }

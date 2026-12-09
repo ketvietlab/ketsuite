@@ -1,3 +1,5 @@
+import { branchFundBalance } from '../../sale/collection/funds.ts'
+import { fundOf } from '../../sale/collection/collections.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { functions as accountFunctions, insertDraftMove } from '../../account/functions.ts'
@@ -14,6 +16,9 @@ import {
 } from './helpers.ts'
 
 async function sessionCashMinor(ctx: Ctx, session: Row, scale: number): Promise<bigint> {
+  const config = (await ctx.db.select('pos.Config', { id: session.configId }))[0]
+  if (config?.branchFundId)
+    return moneyMinor((await branchFundBalance(ctx, await fundOf(ctx, config.branchFundId))).balance, scale)
   let expected = moneyMinor(session.cashRegisterBalanceStart, scale)
   const orders = await ctx.db.select('pos.Order', { sessionId: session.id })
   for (const order of orders)
@@ -468,6 +473,11 @@ export const sessionsFunctions: Record<string, FnSpec> = {
       'read:pos.Payment',
       'read:pos.PaymentMethod',
       'read:pos.CashMovement',
+      'read:pos.Config',
+      'read:sale.BranchFund',
+      'read:account.Journal',
+      'read:account.Move',
+      'read:account.MoveLine',
       'read:company.Company',
     ],
     agent: true,
@@ -540,6 +550,11 @@ export const sessionsFunctions: Record<string, FnSpec> = {
       'read:pos.Payment',
       'read:pos.PaymentMethod',
       'read:pos.CashMovement',
+      'read:pos.Config',
+      'read:sale.BranchFund',
+      'read:account.Journal',
+      'read:account.Move',
+      'read:account.MoveLine',
       'write:pos.Order',
       'read:company.Company',
       'write:pos.AuditEvent',

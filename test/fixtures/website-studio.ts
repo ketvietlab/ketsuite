@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import type { Row, OpenStorage } from '@ketvietlab/ketjs'
+import type { KetModule, ModulePermissionsDef, Row, OpenStorage } from '@ketvietlab/ketjs'
 import { createTestDeployment } from '@ketvietlab/ketjs/testing'
 import { websiteBackendWith } from '@ketvietlab/ketsuite'
 import type { StudioOptions } from '@ketvietlab/ketsuite'
@@ -13,6 +13,10 @@ export async function bootWebsiteStudio(
     openStorage?: OpenStorage
     studio?: StudioOptions
     deployment?: 'commerce'
+    /** Modules a test adds to the deployment, such as a fake delivery channel. */
+    modules?: KetModule[]
+    /** Permission classification for those modules. */
+    permissions?: Record<string, ModulePermissionsDef>
   } = {},
 ) {
   const { studio } = options
@@ -20,11 +24,24 @@ export async function bootWebsiteStudio(
   const app = await createTestDeployment(
     {
       ...deployment,
-      ...(studio
+      ...(studio || options.modules
         ? {
-            modules: deployment.modules.map((m) =>
-              typeof m === 'object' && m.name === 'website_backend' ? websiteBackendWith(studio) : m,
-            ),
+            modules: [
+              ...deployment.modules.map((m) =>
+                studio && typeof m === 'object' && m.name === 'website_backend'
+                  ? websiteBackendWith(studio)
+                  : m,
+              ),
+              ...(options.modules ?? []),
+            ],
+          }
+        : {}),
+      ...(options.permissions
+        ? {
+            permissions: {
+              ...deployment.permissions,
+              modules: { ...deployment.permissions?.modules, ...options.permissions },
+            },
           }
         : {}),
       ...(options.openStorage ? { serve: { ...deployment.serve, openStorage: options.openStorage } } : {}),

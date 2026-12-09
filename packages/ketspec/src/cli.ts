@@ -60,7 +60,7 @@ const build = () => {
 
   const bundle = join(here, 'browser/ketspec.mjs')
   if (!existsSync(bundle)) fail('the browser bundle is missing; build the package first')
-  const designSystemStyles = fileURLToPath(import.meta.resolve('@ketvietlab/design-system/styles.css'))
+  const designSystemStyles = fileURLToPath(import.meta.resolve('faifo-design/styles.css'))
 
   const assets = join(options.out, 'assets')
   mkdirSync(assets, { recursive: true })

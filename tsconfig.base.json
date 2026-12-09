@@ -29,15 +29,6 @@
       "@ketvietlab/flow-client/catalog-contract.mjs": [
         "./packages/flow-client/client/catalog-contract.d.mts"
       ],
-      "@ketvietlab/design-system": ["./packages/design-system/src/index.ts"],
-      "@ketvietlab/design-system/contract": ["./packages/design-system/src/contract/index.ts"],
-      "@ketvietlab/design-system/catalogue": ["./packages/design-system/src/catalogue/index.tsx"],
-      "@ketvietlab/design-system/runtime": ["./packages/design-system/src/runtime/index.js"],
-      "@ketvietlab/design-system/help/runtime": ["./packages/design-system/src/runtime/help.js"],
-      "@ketvietlab/design-system/date-picker": ["./packages/design-system/src/forms/date-time/index.tsx"],
-      "@ketvietlab/design-system/date-picker/runtime": [
-        "./packages/design-system/src/forms/date-time/runtime.js"
-      ],
       "@ketvietlab/ketspec": ["./packages/ketspec/src/index.ts"],
       "@ketvietlab/website-client": ["./packages/website-client/client/index.ts"],
       "@ketvietlab/ketsuite": ["./packages/ketsuite/src/index.ts"],
@@ -48,7 +39,16 @@
       "@ketvietlab/ketsuite/backend": ["./packages/ketsuite/src/modules/backend/index.ts"],
       "@ketvietlab/ketsuite/livedoc": ["./packages/ketsuite/src/ui/client/live-doc-view.tsx"],
       "@ketvietlab/ketsuite/livedoc/render": ["./packages/ketsuite/src/ui/client/live-doc-shell.tsx"],
-      "@ketvietlab/ketsuite/ui/icons": ["./packages/ketsuite/src/ui/icons.ts"]
+      "@ketvietlab/ketsuite/ui/icons": ["./packages/ketsuite/src/ui/icons.ts"],
+      "faifosuite": ["./packages/ketsuite/src/index.ts"],
+      "faifosuite/flow/server": ["./packages/ketsuite/src/modules/flow/server.ts"],
+      "faifosuite/deployment": ["./packages/ketsuite/src/deployment.ts"],
+      "faifosuite/ui": ["./packages/ketsuite/src/ui/index.ts"],
+      "faifosuite/ui/application-switcher": ["./packages/ketsuite/src/ui/application-switcher.ts"],
+      "faifosuite/backend": ["./packages/ketsuite/src/modules/backend/index.ts"],
+      "faifosuite/livedoc": ["./packages/ketsuite/src/ui/client/live-doc-view.tsx"],
+      "faifosuite/livedoc/render": ["./packages/ketsuite/src/ui/client/live-doc-shell.tsx"],
+      "faifosuite/ui/icons": ["./packages/ketsuite/src/ui/icons.ts"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "@ketvietlab/ketjs-view"

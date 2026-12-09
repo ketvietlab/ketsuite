@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import { stockConfigurationDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/configuration-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 type Row = Record<string, unknown>
 const lot = stockConfigurationDefinition('lot')
 /** The markup without the view's hydration markers, so text sits next to its tag. */
 const html = (node: unknown) => renderToString(<>{node}</>).replace(/<!--k\[?-->/g, '')
 
-const context = (data: Row): RecordModalContext<never> =>
+const context = (data: Row): RecordContext<never> =>
   ({
     kind: lot.kind,
     id: 'A',
@@ -36,7 +36,7 @@ const context = (data: Row): RecordModalContext<never> =>
     state: (_name: string, value = '') => value,
     href: () => '',
     outcome: () => null,
-  }) as unknown as RecordModalContext<never>
+  }) as unknown as RecordContext<never>
 
 const trace = [
   {

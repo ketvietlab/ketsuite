@@ -8,7 +8,6 @@ import {
   eq,
   from,
   planMigration,
-  registerFunctions,
   renderSql,
   schemaFromManifest,
   sqliteAdapter,
@@ -231,14 +230,12 @@ test('idempotency: a record survives a restart because it lives in the log', asy
   await adapter.open()
   for (const sql of renderSql(planMigration(null, schemaFromManifest(manifest)), adapter))
     await adapter.exec(sql)
-  registerFunctions(mods)
 
   const args = { id: 'p1', title: 'Áo', priceCents: 5000, slug: 'ao' }
   const first = await callFn('catalog.createProduct', args, { adapter, manifest, idempotencyKey: 'k1' })
   assert.equal(first.replayed, undefined)
 
   // Simulate a process restart: fresh registry, nothing kept in memory.
-  registerFunctions(mods)
   const second = await callFn('catalog.createProduct', args, { adapter, manifest, idempotencyKey: 'k1' })
   assert.equal(second.replayed, true, 'the record must come back from the database, not from a Map')
   assert.equal((await adapter.all('SELECT * FROM catalog_product', [])).length, 1)
@@ -291,7 +288,6 @@ test('idempotency: a key claimed but not finished is reported, not silently re-r
     },
   })
   const pendingManifest = compose([...mods, pending], { companies: true })
-  registerFunctions([...mods, pending])
   const first = callFn(
     'pending.hold',
     { id: 'p2' },

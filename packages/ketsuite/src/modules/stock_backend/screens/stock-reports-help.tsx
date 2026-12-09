@@ -1,17 +1,17 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import type { StockReport } from '../reports/shared.ts'
 
 const fifoVi = `\`\`\`mermaid
 flowchart TB
-  I["Phiếu nhập hoặc chuyển đến: thêm một lớp mới"]:::kv-positive --> L["Các lớp của vị trí, cũ nhất trước"]
-  L --> O["Phiếu xuất hoặc chuyển đi: lấy từ lớp cũ nhất"]:::kv-warning
+  I["Phiếu nhập hoặc chuyển đến: thêm một lớp mới"]:::faifo-positive --> L["Các lớp của vị trí, cũ nhất trước"]
+  L --> O["Phiếu xuất hoặc chuyển đi: lấy từ lớp cũ nhất"]:::faifo-warning
   O --> R["Phần còn lại của các lớp = tồn của vị trí"]
 \`\`\``
 const fifoEn = `\`\`\`mermaid
 flowchart TB
-  I["Receipt or transfer in: adds a new layer"]:::kv-positive --> L["The location's layers, oldest first"]
-  L --> O["Delivery or transfer out: takes from the oldest layer"]:::kv-warning
+  I["Receipt or transfer in: adds a new layer"]:::faifo-positive --> L["The location's layers, oldest first"]
+  L --> O["Delivery or transfer out: takes from the oldest layer"]:::faifo-warning
   O --> R["What the layers leave = what the location holds"]
 \`\`\``
 

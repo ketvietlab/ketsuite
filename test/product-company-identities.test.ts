@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compose, schemaFromManifest } from '@ketvietlab/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
-import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company-catalogue.ts'
+import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company/catalogue.ts'
 import {
   catalogueIdentityResolver,
   companyCatalogueModels,
   planCatalogueCompanyIdentities,
-} from '../packages/ketsuite/src/modules/product/company-identities.ts'
+} from '../packages/ketsuite/src/modules/product/company/identities.ts'
 
 const modules = commerce.modules.map((module) => {
   assert.notEqual(typeof module, 'string', 'public Commerce uses resolved module objects')

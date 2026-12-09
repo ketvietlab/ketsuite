@@ -12,7 +12,7 @@ import {
   stack,
 } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
-import { Menu } from '@ketvietlab/design-system'
+import { Menu } from 'faifo-design'
 import { scheduledCell } from '../scheduled.ts'
 import { OverviewHelp } from './overview-help.tsx'
 

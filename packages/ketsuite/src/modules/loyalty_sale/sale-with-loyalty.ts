@@ -3,9 +3,9 @@ import { quotationWithBenefits } from './quotation-writer.ts'
 import sale from '../sale/index.ts'
 import { functions } from './functions/index.ts'
 import { confirmSaleWithLoyalty, cancelSaleWithLoyalty } from './order-lifecycle.ts'
-import { quotationMutations, quotationMutationOrderId } from '../sale/quotation-mutations.ts'
+import { quotationMutations, quotationMutationOrderId } from '../sale/line/quotation-mutations.ts'
 import type { FnSpec } from '@ketvietlab/ketjs'
-import { withOrderHistory } from '../sale/order-history.ts'
+import { withOrderHistory } from '../sale/order/order-history.ts'
 
 /** Commerce uses the same atomic workflow for native Sale and adapter endpoints. */
 export function saleWithLoyalty() {

@@ -129,7 +129,7 @@ authentication and authorization; it is not a shortcut for backend code.
 
 ## Screens use the component kit
 
-The public `@ketvietlab/design-system` package is the source of truth for tokens, shared primitives,
+The public `faifo-design` package is the source of truth for tokens, shared primitives,
 application shell, page and record layouts, and reusable patterns. Import new shared UI directly from
 that package. Existing screens may import compatibility components from `@ketvietlab/ketsuite/ui`, or
 backend framing and helpers from `@ketvietlab/ketsuite/backend`, while they migrate. The compatibility
@@ -153,7 +153,7 @@ a module-local query-string convention.
 ### Visual composition
 
 Typography, spacing, component selection and surface/border rules live only in
-[Két Design System](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system).
+[Faifo Design](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design).
 The public catalogue at `http://127.0.0.1:4100/surfaces` demonstrates the components.
 
 ### Theme preference
@@ -170,7 +170,7 @@ runtime fall back to `prefers-color-scheme` whenever no explicit selection exist
 
 ### Screen composition
 
-Use [Két Design System](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system)
+Use [Faifo Design](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design)
 for collection, record-modal, typography, spacing and surface rules. The supported
 component APIs are documented in [Design system](../design-system/).
 
@@ -284,10 +284,32 @@ palette slot rather than a colour: the client reads `--admin-chart-N` off the do
 when it mounts, so `tokens.css` stays the only place a chart hue is named and a
 colour-scheme change is re-read rather than baked in.
 
-The same rule applies to server-rendered tables. Use `formatMoney(_, value, currency)` for business
-amounts and `formatDateTime(_.locale, instant, options)` for instants. Both reuse immutable Intl
-formatters; constructing `Intl.NumberFormat` or `Intl.DateTimeFormat` inside a column `cell` callback
-makes formatter setup scale with the row count.
+The same rule applies to server-rendered tables and to client views. Use
+`formatMoney(_, value, currency)` for business amounts, `formatNumber(locale, value, digits)` for a
+quantity, rate or count, and `formatDateTime(locale, value, options)` for a date or an instant
+(`ui/date-format.ts`, re-exported by `ui/format.ts` and `@ketvietlab/ketsuite/backend`). It imports
+nothing, so a page bundle calls it as a server screen does; `qps` reads as English and no locale as
+Vietnamese, and a string value is read as `new Date(value)` reads it. All three reuse immutable Intl
+formatters; constructing `Intl.NumberFormat` or `Intl.DateTimeFormat` inside a
+column `cell` callback makes formatter setup scale with the row count.
+
+No module builds its own `Intl.NumberFormat`: a second formatter drifts from the first in its locale
+tag, its currency symbol and its rounding. `formatMoney` and `formatNumber` live in
+`ui/money-format.ts` and `ui/number-format.ts`, import no server code, and are what a record view
+or a list island calls too (`formatMoney({ locale: c.data.lang }, value, currency)`).
+
+| Need | Call |
+| --- | --- |
+| A total, a price, a balance | `formatMoney(_, value, currency)`: the currency's own decimals, one symbol per currency in every language (`₫`, `$`) |
+| An amount finer than its currency (a unit cost) | `formatMoney(_, value, currency, { maximumFractionDigits: 6 })`: reads as stored |
+| A caption under a figure | `formatMoney(_, value, currency, { compact: true })` |
+| A quantity, a conversion factor, a percentage's number | `formatNumber(locale, value, digits)`: at most `digits` decimals, never padded |
+| A number the reader types | the design system's `formatLocaleNumber` / `parseLocaleNumber` |
+
+The caller decides what an absent value reads as (a dash, zero, nothing) before it formats.
+`test/money-format.test.ts` fails when a file under `modules/` or `ui/` constructs
+`Intl.NumberFormat`; a formatter neither helper covers (a signed percentage) is listed there with
+its reason.
 
 Pair the canvas with `Chart`, whose legend carries the same numbers as real text. A
 canvas has no text in it, so a reader without the bundle, a screen reader, and a printed
@@ -322,7 +344,7 @@ export default defineModule({
 
 Composition namespaces the asset URL by module and loads dependency styles first, so `backend` provides
 the baseline before `example_backend` applies its scoped adjustments. Keep module rules inside
-`@layer ket.app`, scope them to a module-owned root or state, and consume semantic tokens. Add a rule to
+`@layer faifo.app`, scope them to a module-owned root or state, and consume semantic tokens. Add a rule to
 the shared backend styles only when the corresponding component is genuinely reusable through
 `@ketvietlab/ketsuite/ui`.
 
@@ -332,13 +354,13 @@ Publish a joint when another module has a legitimate structural contribution to 
 typed props in the owner, and let dependent modules provide fills. Do not create an empty joint for a
 hypothetical extension or use CSS selectors as an extension API.
 
-Product Template records publish `product_backend:template.tabs` and
-`product_backend:template.panel` as one coordinated extension boundary. A contributing module renders
-its tab through the first joint and renders content through the second only when its own tab is active.
-Both joints receive `templateId`, `activeTab`, `locale`, and `querySuffix`; extensions must preserve the
-locale suffix in their links and must use the shared `data-ui="tab"` contract. The Product screen keeps
-the tabs inside the design-system `Tabs` navigation and owns the record page around the contributed
-panel.
+A client record page cannot render a joint's markup, so its joints are filled with one island
+placement each. The Product template page reads `product_backend:template.recordTabs` for a card of
+another module (given `{ templateId, locale }`), `product_backend:template.media` for image tooling
+under its pictures (`{ templateId }`) and `product_backend:template.collaboration` for its rail; the
+context names the fills the viewer may use and the view places them with `recordIsland`. The
+server-page joints `template.tabs` and `template.panel` were removed with the server-rendered product
+page.
 
 Cover shared components with contract tests and a representative rendered screen. Generated visual
 artifacts may be used locally for inspection, but they are not source documentation and should not be
@@ -354,12 +376,12 @@ measurement. On compact screens the design system's full-screen dialog contract 
 that mobile viewport height is never retained as the desktop minimum. Explicit `fixedHeight`
 workflow overrides retain their compatibility behaviour. Nested dialogs size independently.
 
-`RecordModalDialog.actions(context)` renders a nested dialog's own fixed footer. Use
-`RecordModalForm` with a stable `id` and footer buttons with the HTML `form` attribute,
+`RecordDialog.actions(context)` renders a nested dialog's own fixed footer. Use
+`RecordFieldForm` with a stable `id` and footer buttons with the HTML `form` attribute,
 just as for the main record's `actions`. The runtime continues to own validation,
 submitting, busy state, layer-scoped drafts, focus and close confirmation. `hidden`
 allows a form to supply non-visible command inputs without rebuilding its markup.
-The form and trigger helpers are also exported from the browser `record-modal-client` entry.
+The form and trigger helpers are also exported from the browser `record-client` entry.
 
 A modal may use `context.route(id, creating)` for a read-only, same-origin JSON context
 route instead of `context.fn`. That route returns `{ data, messages }` and composes

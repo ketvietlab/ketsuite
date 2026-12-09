@@ -1,3 +1,4 @@
+import { propertyReadScope } from './property-read-scope.ts'
 import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
@@ -44,6 +45,7 @@ export const listRoomTypesHandler: FnSpec['handler'] = async (ctx: Ctx, args) =>
   const T = ctx.table('hospitality_core.RoomType')
   let query = from(T).orderBy(asc(T.name)).preload('rooms', 'beds')
   if (args.propertyId) query = query.where(eq(T.propertyId, args.propertyId))
+  query = query.where(await propertyReadScope(ctx, T.propertyId, args.propertyId))
   if (args.includeArchived !== true) query = query.where(eq(T.active, true))
   return ctx.db.all(query)
 }
@@ -76,7 +78,12 @@ export const listRoomTypesFunction = defineFn({
     rooms: 'json?',
     beds: 'json?',
   },
-  effects: ['read:hospitality_core.RoomType', 'read:hospitality_core.Room', 'read:hospitality_core.Bed'],
+  effects: [
+    'read:hospitality_core.Property',
+    'read:hospitality_core.RoomType',
+    'read:hospitality_core.Room',
+    'read:hospitality_core.Bed',
+  ],
   agent: true,
   handler: listRoomTypesHandler,
 })

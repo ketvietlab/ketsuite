@@ -1,6 +1,6 @@
 import type { IslandProps } from '@ketvietlab/ketjs-view'
 import type { Row } from '@ketvietlab/ketjs'
-import type { SearchFilterConfig, KetTableLabels } from '@ketvietlab/design-system'
+import type { SearchFilterConfig, FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../ui/client/paged-collection-store.ts'
 
 export const VALUATION_PATH = '/admin/stock/valuation'
@@ -32,7 +32,7 @@ export type ValuationProps = IslandProps & {
   query: ValuationQuery
   source: string
   search: SearchFilterConfig
-  labels: KetTableLabels & Record<string, string>
+  labels: FaifoTableLabels & Record<string, string>
 }
 export function valuationQuery(url: URL, pageSize?: number): ValuationQuery {
   const clean = new URL(VALUATION_PATH, url)

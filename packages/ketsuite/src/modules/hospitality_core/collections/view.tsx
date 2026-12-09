@@ -6,7 +6,7 @@ import {
   Badge,
   Button,
   EmptyState,
-  KetTable,
+  FaifoTable,
   LinkButton,
   Link,
   ListChrome,
@@ -19,23 +19,37 @@ import {
   restoreRowAnchor,
   rowAnchorHref,
   takeRowAnchor,
-} from '@ketvietlab/design-system'
-import { recordModalHref } from '../../../ui/record-modal.tsx'
+} from 'faifo-design'
+import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import type {
   CollectionBrowser,
-  CollectionPage,
-  CollectionQuery,
+  CollectionPage as BaseCollectionPage,
+  CollectionQuery as BaseCollectionQuery,
   PagedAnswer,
   PagedCollectionStore,
   PagedQuery,
   PagedStore,
 } from '../../../ui/client/paged-collection-store.ts'
 
+type CollectionQuery = BaseCollectionQuery & { roomCatalogue?: true; assignee?: string | null }
+type RoomFilterChoice = { id: string; name: string; active: boolean }
+type CollectionPage = Omit<BaseCollectionPage, 'query'> & {
+  query: CollectionQuery
+  filterOptions?: {
+    propertyId: string | null
+    roomTypes: RoomFilterChoice[]
+    floors: RoomFilterChoice[]
+    assignees?: RoomFilterChoice[]
+  }
+}
+
 export type Column = {
   key: string
   label: string
   field: string
+  secondaryField?: string
+  secondaryKind?: 'beds'
   kind?: 'text' | 'money' | 'date' | 'number' | 'state'
   sortable?: boolean
   hrefField?: string
@@ -59,6 +73,8 @@ export type HospitalityCollectionProps = {
   recordKind?: string
   recordPath: string
   createHref: string | null
+  roomCatalogue?: true
+  cleaningQueue?: true
   query: CollectionQuery
   defaultSort: string
   defaultDirection?: 'asc' | 'desc'
@@ -98,6 +114,7 @@ const queryNames = [
   'property',
   'roomType',
   'floor',
+  'assignee',
   'from',
   'to',
   'page',
@@ -111,7 +128,7 @@ export function collectionQueryFromUrl(
   url: URL,
   props: Pick<
     HospitalityCollectionProps,
-    'defaultSort' | 'defaultDirection' | 'states' | 'columns' | 'sorts'
+    'defaultSort' | 'defaultDirection' | 'states' | 'columns' | 'sorts' | 'roomCatalogue' | 'cleaningQueue'
   >,
 ): CollectionQuery {
   const p = url.searchParams
@@ -140,6 +157,8 @@ export function collectionQueryFromUrl(
       p.get('to') && Number.isFinite(Date.parse(p.get('to')!)) ? new Date(p.get('to')!).toISOString() : null,
     page: positive(p.get('page'), 1),
     pageSize: Math.min(100, positive(p.get('pageSize'), 25)),
+    ...(props.roomCatalogue ? { roomCatalogue: true as const } : {}),
+    ...(props.cleaningQueue ? { assignee: p.get('assignee') || null } : {}),
   }
 }
 export function collectionHref(props: HospitalityCollectionProps, query: CollectionQuery): string {
@@ -153,6 +172,7 @@ export function collectionHref(props: HospitalityCollectionProps, query: Collect
     property: query.propertyId ?? '',
     roomType: query.roomTypeId ?? '',
     floor: query.floorId ?? '',
+    assignee: props.cleaningQueue ? (query.assignee ?? '') : '',
     from: query.from ?? '',
     to: query.to ?? '',
     page: query.page > 1 ? String(query.page) : '',
@@ -171,6 +191,16 @@ const range = (page: CollectionPage, props: HospitalityCollectionProps) => {
   return `${number(first)}–${number(first + page.rows.length - 1)} / ${number(page.total)}`
 }
 /** The browser half of a paged store: its location, connectivity, transport and history. */
+export function collectionReplacementHref(currentHref: string, href: string): string {
+  const current = new URL(currentHref)
+  const next = new URL(href, current)
+  if (next.origin !== current.origin || next.pathname !== current.pathname) return href
+  // A server-canonical query can arrive before navigation-complete. Keep the
+  // return row until the destination island has read it; user pushes clear it.
+  if (!next.hash && readRowAnchor(current, null)) next.hash = current.hash
+  return next.pathname + next.search + next.hash
+}
+
 export const collectionBrowser = (): CollectionBrowser | undefined =>
   typeof window === 'undefined'
     ? undefined
@@ -179,7 +209,8 @@ export const collectionBrowser = (): CollectionBrowser | undefined =>
         online: () => navigator.onLine,
         fetch: window.fetch.bind(window),
         push: (href: string) => history.pushState(history.state, '', href),
-        replace: (href: string) => history.replaceState(history.state, '', href),
+        replace: (href: string) =>
+          history.replaceState(history.state, '', collectionReplacementHref(location.href, href)),
       }
 /** One store per list key in the browser, shared by that list's islands; a server render makes its own. */
 export function sharedCollectionStore<S extends { dispose: () => void }>(key: string, create: () => S): S {
@@ -276,6 +307,47 @@ export const hospitalityCollectionControls = (props: HospitalityCollectionProps)
       count = ['failed', 'offline', 'denied'].includes(store.phase()) ? null : store.value()?.counts.state
     const at = (change: Partial<CollectionQuery>) => collectionHref(props, { ...query, page: 1, ...change })
     const property = props.properties.find((item) => item.id === query.propertyId)
+    const options = store.value()?.filterOptions
+    const filters = options?.propertyId === query.propertyId ? options : undefined
+    const propertyAt = (id: string | null) =>
+      at({
+        propertyId: id,
+        roomTypeId: null,
+        floorId: null,
+        ...(props.cleaningQueue ? { assignee: null } : {}),
+      })
+    const roomFilter = (kind: 'roomTypeId' | 'floorId', choices: RoomFilterChoice[]) => {
+      const selected = choices.find((item) => item.id === query[kind])
+      const label = words(props, kind === 'roomTypeId' ? 'roomType' : 'floor')
+      return (
+        <Menu
+          id={`${props.id}-${kind}`}
+          label={`${label}: ${selected?.name ?? (query[kind] ? words(props, 'unavailableSelection') : words(props, 'all'))}`}
+          selectionMode="single"
+          items={
+            query.propertyId
+              ? [
+                  {
+                    id: 'all',
+                    label: words(props, 'all'),
+                    href: at({ [kind]: null }),
+                    checked: !query[kind],
+                  },
+                  ...(!filters && store.phase() === 'loading'
+                    ? [{ id: 'loading', label: words(props, 'loading'), disabled: true }]
+                    : []),
+                  ...choices.map((item) => ({
+                    id: item.id,
+                    label: `${item.name}${item.active ? '' : ` · ${words(props, 'state.false')}`}`,
+                    href: at({ [kind]: item.id }),
+                    checked: query[kind] === item.id,
+                  })),
+                ]
+              : [{ id: 'property-required', label: words(props, 'chooseProperty'), disabled: true }]
+          }
+        />
+      )
+    }
     return (
       <ListChrome
         pager={collectionPager(props, store)}
@@ -301,18 +373,44 @@ export const hospitalityCollectionControls = (props: HospitalityCollectionProps)
                   {
                     id: 'all',
                     label: words(props, 'allProperties'),
-                    href: at({ propertyId: null }),
+                    href: propertyAt(null),
                     checked: !query.propertyId,
                   },
                   ...props.properties.map((item) => ({
                     id: item.id,
                     label: item.name,
-                    href: at({ propertyId: item.id }),
+                    href: propertyAt(item.id),
                     checked: query.propertyId === item.id,
                   })),
                 ]}
               />
             ) : undefined}
+            {props.roomCatalogue ? roomFilter('roomTypeId', filters?.roomTypes ?? []) : null}
+            {props.roomCatalogue ? roomFilter('floorId', filters?.floors ?? []) : null}
+            {props.cleaningQueue ? (
+              <Menu
+                id={`${props.id}-assignee`}
+                selectionMode="single"
+                label={`${words(props, 'cleaningStaff')}: ${query.assignee === 'unassigned' ? words(props, 'cleaningUnassigned') : (filters?.assignees?.find((item) => item.id === query.assignee)?.name ?? (query.assignee ? words(props, 'unavailableSelection') : words(props, 'all')))}`}
+                items={[
+                  {
+                    id: 'all',
+                    label: words(props, 'all'),
+                    href: at({ assignee: null }),
+                    checked: !query.assignee,
+                  },
+                  ...(!filters && store.phase() === 'loading'
+                    ? [{ id: 'loading', label: words(props, 'loading'), disabled: true }]
+                    : []),
+                  ...(filters?.assignees ?? []).map((item) => ({
+                    id: item.id,
+                    label: item.id === 'unassigned' ? words(props, 'cleaningUnassigned') : item.name,
+                    href: at({ assignee: item.id }),
+                    checked: query.assignee === item.id,
+                  })),
+                ]}
+              />
+            ) : null}
             {props.sorts ? (
               <Menu
                 id={`${props.id}-sort`}
@@ -337,7 +435,7 @@ export const hospitalityCollectionControls = (props: HospitalityCollectionProps)
           ...(count ? { count: count[state.id] ?? 0 } : {}),
         }))}
         facets={
-          query.q || query.state !== 'all' || query.propertyId
+          query.q || query.state !== 'all' || query.propertyId || query.roomTypeId || query.floorId
             ? [
                 {
                   id: 'clear',
@@ -500,7 +598,7 @@ export const hospitalityCollectionResults = (props: HospitalityCollectionProps) 
       phase = props.allowed ? store.phase() : 'denied',
       failed = ['failed', 'offline', 'denied'].includes(phase)
     const table = (
-      <KetTable
+      <FaifoTable
         maxBlockSize={maxBlockSize()}
         columns={props.columns.map((column) => ({
           key: column.key,
@@ -595,7 +693,11 @@ export const hospitalityCollectionResults = (props: HospitalityCollectionProps) 
       ) : (
         table
       )
-    return html`<div aria-busy=${phase === 'loading' || store.dimmed() ? 'true' : 'false'}><div role="status" aria-live="polite">${Text({ visuallyHidden: true, children: store.announcement() || (phase === 'loading' && !value ? words(props, 'loading') : '') })}</div>${Stack({ items: [failed ? failure : null, phase === 'denied' || (failed && !value) ? null : empty].filter((item) => item !== null) })}</div>`
+    const partial =
+      value && 'partial' in value && value.partial === true ? (
+        <Notice tone="warning" title={words(props, 'partialTitle')} message={words(props, 'partial')} />
+      ) : null
+    return html`<div aria-busy=${phase === 'loading' || store.dimmed() ? 'true' : 'false'}><div role="status" aria-live="polite">${Text({ visuallyHidden: true, children: store.announcement() || (phase === 'loading' && !value ? words(props, 'loading') : '') })}</div>${Stack({ items: [failed ? failure : null, phase === 'denied' || (failed && !value) ? null : partial, phase === 'denied' || (failed && !value) ? null : empty].filter((item) => item !== null) })}</div>`
   }
   return {
     view,
@@ -702,7 +804,7 @@ export function mountCollectionResults<Q extends PagedQuery, P extends PagedAnsw
         return
       }
       if (options.follow(event)) return
-      const link = target.closest<HTMLAnchorElement>('[data-ui="kt-row-link"]')
+      const link = target.closest<HTMLAnchorElement>('[data-ui="ft-row-link"]')
       if (
         link &&
         options.rememberRows &&
@@ -733,7 +835,7 @@ export function mountCollectionResults<Q extends PagedQuery, P extends PagedAnsw
     { signal: lifetime },
   )
   document.addEventListener(
-    'ket:records-changed',
+    'faifo:records-changed',
     (event) => {
       event.preventDefault()
       store.invalidate()
@@ -751,6 +853,7 @@ export const collectionCell = (
   row: Record<string, unknown>,
 ) => {
   const raw = field(row, column.field)
+  const calendarDate = column.kind === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(String(raw))
   const empty =
     (column.emptyField
       ? props.words[`empty.${column.key}.${String(field(row, column.emptyField))}`]
@@ -761,8 +864,10 @@ export const collectionCell = (
       : column.kind === 'date' && Number.isFinite(Date.parse(String(raw)))
         ? new Intl.DateTimeFormat(props.lang === 'en' ? 'en-GB' : 'vi-VN', {
             dateStyle: 'short',
-            timeStyle: 'short',
-            timeZone: String(field(row, 'property.timezone') ?? props.words.timezone ?? 'Asia/Ho_Chi_Minh'),
+            timeStyle: calendarDate ? undefined : 'short',
+            timeZone: calendarDate
+              ? 'UTC'
+              : String(field(row, 'property.timezone') ?? props.words.timezone ?? 'Asia/Ho_Chi_Minh'),
           }).format(new Date(String(raw)))
         : column.kind === 'money' || column.kind === 'number'
           ? collectionDecimal(raw, props.lang)
@@ -771,12 +876,42 @@ export const collectionCell = (
     column.hrefField && (!column.linkValues || column.linkValues.includes(String(raw)))
       ? collectionCellHref(props, query, row, column.hrefField)
       : null
-  return href ? (
+  const primary = href ? (
     <Link href={href} label={text} />
   ) : column.kind === 'state' ? (
     <Badge label={props.words[`state.${text}`] ?? text} tone={column.tones?.[String(raw)]} />
   ) : (
     <Text variant="bodySm">{text}</Text>
+  )
+  const secondaryValue = column.secondaryField ? field(row, column.secondaryField) : null
+  const secondary =
+    column.secondaryKind === 'beds'
+      ? Array.isArray(secondaryValue)
+        ? secondaryValue
+            .map((bed) => {
+              if (!bed || typeof bed !== 'object') return ''
+              const value = bed as { type?: unknown; quantity?: unknown }
+              const quantity = Number(value.quantity)
+              return Number.isSafeInteger(quantity) && quantity > 0
+                ? `${quantity.toLocaleString(props.lang === 'en' ? 'en' : 'vi')} ${props.words[`bed.${String(value.type)}`] ?? words(props, 'unavailableSelection')}`
+                : ''
+            })
+            .filter(Boolean)
+            .join(' · ')
+        : ''
+      : secondaryValue
+  return secondary == null || secondary === '' ? (
+    primary
+  ) : (
+    <Stack
+      gap="tight"
+      items={[
+        primary,
+        <Text variant="bodySm" tone="muted">
+          {String(secondary)}
+        </Text>,
+      ]}
+    />
   )
 }
 // One page has nowhere to go: no pager, as on the island books (the results still announce their range).

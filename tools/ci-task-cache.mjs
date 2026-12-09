@@ -13,6 +13,17 @@ export const tasks = {
   'unit-cache': ['--test', 'tools/ci-build-cache-key.test.mjs', 'tools/ci-task-cache.test.mjs'],
 }
 
+// The generated .types tree can list far more than Node's default 1 MB
+// maxBuffer, which makes spawnSync fail with ENOBUFS.
+const GIT_MAX_BUFFER = 256 * 1024 * 1024
+
+/** @param {string} root @param {string[]} args */
+function gitList(root, args) {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: GIT_MAX_BUFFER })
+    .split('\0')
+    .filter(Boolean)
+}
+
 /** @param {string} task */
 function command(task) {
   if (!Object.hasOwn(tasks, task)) throw new Error(`Task is not cacheable: ${task}`)
@@ -39,38 +50,27 @@ export function taskKey(
   runtime = { node: process.version, platform: process.platform, arch: process.arch },
 ) {
   const args = command(task)
-  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-    cwd: root,
-    encoding: 'utf8',
-  })
-    .split('\0')
-    .filter(Boolean)
+  const files = gitList(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
   // TypeScript can resolve generated declarations and JS. Include ignored
   // outputs too, while excluding installed third-party dependency trees.
   if (task === 'types') {
     files.push(
-      ...execFileSync(
-        'git',
-        [
-          'ls-files',
-          '-z',
-          '--others',
-          '--ignored',
-          '--exclude-standard',
-          '--',
-          'packages',
-          'apps',
-          'examples',
-          'test',
-          'tools',
-          'bench',
-          '.types',
-          ':(glob,exclude)**/node_modules/**',
-        ],
-        { cwd: root, encoding: 'utf8' },
-      )
-        .split('\0')
-        .filter(Boolean),
+      ...gitList(root, [
+        'ls-files',
+        '-z',
+        '--others',
+        '--ignored',
+        '--exclude-standard',
+        '--',
+        'packages',
+        'apps',
+        'examples',
+        'test',
+        'tools',
+        'bench',
+        '.types',
+        ':(glob,exclude)**/node_modules/**',
+      ]),
     )
   }
   const hash = createHash('sha256')

@@ -15,7 +15,7 @@ stay in your application.
 
 ```bash
 # Run from: your application root
-npm install @ketvietlab/flow-ui @ketvietlab/ketjs-view @ketvietlab/design-system
+npm install @ketvietlab/flow-ui @ketvietlab/ketjs-view faifo-design
 ```
 
 ```js
@@ -23,7 +23,7 @@ npm install @ketvietlab/flow-ui @ketvietlab/ketjs-view @ketvietlab/design-system
 import { createRoot, domHost, html } from '@ketvietlab/ketjs-view'
 import { FlowButton, FlowStatus } from '@ketvietlab/flow-ui'
 import { attachFlowUI } from '@ketvietlab/flow-ui/runtime'
-import '@ketvietlab/design-system/tokens.css'
+import 'faifo-design/tokens.css'
 import '@ketvietlab/flow-ui/styles.css'
 
 // container is an element carrying the data-flow-ui attribute.
@@ -44,7 +44,7 @@ Call `runtime.sync()` after every render so native controls and dialogs pick up 
 
 ## Design authority
 
-Visual rules and Flow compatibility live in [Két Design System](https://github.com/ketvietlab/ketjs/tree/develop/skills/ket-design-system).
+Visual rules and Flow compatibility live in [Faifo Design](https://github.com/ketvietlab/faifo-design/tree/develop/skills/faifo-design).
 
 ## Entry points
 

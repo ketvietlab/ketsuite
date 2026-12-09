@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setMaxListeners } from 'node:events'
 import * as view from '@ketvietlab/ketjs-view'
-import * as ds from '../packages/design-system/src/index.ts'
+import * as ds from 'faifo-design'
 import { createSalesRead } from '../packages/ketsuite/src/modules/crm_backend/sales/read.mjs'
 import { createSalesScreens } from '../packages/ketsuite/src/modules/crm_backend/sales/screens.mjs'
 import { adminSalesRoutes } from '../packages/ketsuite/src/modules/crm_backend/sales/routes.mjs'
@@ -87,7 +87,7 @@ test('CRM view-only navigation preserves the read identity and does not enter co
       before,
     )
   }
-  assert.ok('settings' in before)
+  assert.ok('settings' in before && before.settings)
   assert.equal(
     Object.hasOwn(before.settings, 'tab'),
     false,

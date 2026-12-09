@@ -12,7 +12,6 @@ import {
   Dialog,
   EmptyState,
   Field,
-  FileUpload,
   FormGrid,
   LinkButton,
   Notice,
@@ -20,9 +19,10 @@ import {
   Section,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CONTENT_IMAGE_CATEGORIES } from '../types.ts'
 import { hospitalityScopedHref } from './scoped-href.ts'
+import { NativeImageField } from '../../../ui/native-image-field.tsx'
 import type { PropertyWorkbench } from './property-workbench.tsx'
 import type { PropertyDetail } from './shared.tsx'
 
@@ -68,6 +68,7 @@ export function propertyGallery(
   const imageFields = (row?: Record<string, unknown>) => [
     {
       id: 'gallery-category',
+      layout: 'inline' as const,
       name: 'category',
       type: 'select' as const,
       label: t('category'),
@@ -77,6 +78,7 @@ export function propertyGallery(
     },
     {
       id: 'gallery-caption',
+      layout: 'inline' as const,
       name: 'caption',
       label: t('caption'),
       value: draft?.caption ?? String(row?.caption ?? ''),
@@ -98,8 +100,14 @@ export function propertyGallery(
         title={t('upload')}
         closeHref={action}
         closeLabel={t('cancel')}
+        unsavedPrompt={_('hospitality_core.form.discardDraft')}
         body={
-          <form action={upload.pathname + upload.search} method="post" enctype="multipart/form-data">
+          <form
+            action={upload.pathname + upload.search}
+            method="post"
+            enctype="multipart/form-data"
+            data-initial-draft={draft ? 'true' : undefined}
+          >
             <Stack
               items={[
                 errors.length ? (
@@ -112,12 +120,18 @@ export function propertyGallery(
                   value={String(property.version ?? 0)}
                   autocomplete="off"
                 />,
-                <input type="hidden" name="requestKey" value={randomUUID()} autocomplete="off" />,
-                <FileUpload
+                <input
+                  type="hidden"
+                  name="requestKey"
+                  value={draft?.requestKey ?? randomUUID()}
+                  autocomplete="off"
+                />,
+                <NativeImageField
                   id="gallery-upload-file"
                   name="file"
                   label={t('image')}
-                  accept="image/jpeg,image/png,image/webp"
+                  chooseLabel={t('chooseImage')}
+                  multipleError={t('oneImage')}
                   required
                   help={t('rules')}
                 />,
@@ -139,6 +153,7 @@ export function propertyGallery(
         title={t('edit')}
         closeHref={action}
         closeLabel={t('cancel')}
+        unsavedPrompt={_('hospitality_core.form.discardDraft')}
         body={
           <RecordForm
             action={href({ dialog: 'image-edit', image: String(selected.id) })}
@@ -146,6 +161,7 @@ export function propertyGallery(
             hidden={hidden('image-update', String(selected.id))}
             fields={imageFields(selected)}
             errors={errors}
+            initialDraft={!!draft}
             submitLabel={t('save')}
             cancelHref={action}
             cancelLabel={t('cancel')}

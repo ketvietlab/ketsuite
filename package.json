@@ -1,21 +1,23 @@
 {
-  "name": "ketsuite-monorepo",
+  "name": "faifosuite-monorepo",
   "private": true,
-  "version": "0.1.44",
+  "version": "0.1.45",
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "workspaces": [
     "packages/*"
   ],
+  "imports": {
+    "#faifo-design/*": "./.faifo-design-dist/*"
+  },
   "scripts": {
     "prepare": "test \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$PWD\" && git config core.hooksPath .githooks || true",
     "build": "node tools/build.mjs",
-    "build:design-system": "node tools/build-design-system.mjs",
     "build:watch": "tsx tools/watch-build.ts",
-    "check": "node tools/design-system-inventory.mjs && tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json",
     "test": "npm run build --silent && node --test --test-timeout=120000 --test-force-exit \".build/test/*.test.js\"",
     "test:built": "node --test --test-timeout=120000 --test-force-exit \".build/test/*.test.js\"",
     "test:browser": "npm run build --silent && npm run test:browser:built",
@@ -24,7 +26,7 @@
     "test:group:built": "node tools/ci-test-groups.mjs run",
     "test:groups": "node tools/ci-test-groups.mjs list",
     "test:permission-coverage": "npm run build --silent && npm run test:permission-coverage:built",
-    "test:permission-coverage:built": "node --test .build/test/permission-bundles.test.js .build/test/ketsuite-permission-catalogue.test.js",
+    "test:permission-coverage:built": "node --test .build/test/faifosuite-permission-catalogue.test.js",
     "bench": "npm run build --silent && node .build/bench/view.bench.js && node .build/bench/domain.bench.js && node .build/bench/collaboration.bench.js",
     "bench:i18n": "npm run build --silent && node .build/bench/i18n.bench.js",
     "bench:modules": "npm run build --silent && node .build/bench/module-path.bench.js",
@@ -67,15 +69,11 @@
     "format:check": "biome format",
     "lint": "biome lint",
     "precommit": "node tools/precommit.mjs",
-    "verify": "node tools/ci-task-cache.mjs run format && node tools/ci-task-cache.mjs run lint && npm run design:inventory:check && npm run design:governance:check && npm run design:release:check && npm run audit:terminology && npm run build && node .build/tools/zero-dep-audit.js && node .build/tools/ui-audit.js && npm run audit:staff-channel && npm run check:api && node tools/ci-task-cache.mjs run types && npm run test:built && node .build/tools/type-proof.js",
+    "verify": "node tools/ci-task-cache.mjs run format && node tools/ci-task-cache.mjs run lint && npm run audit:terminology && npm run build && node .build/tools/zero-dep-audit.js && node .build/tools/ui-audit.js && npm run audit:staff-channel && npm run check:api && node tools/ci-task-cache.mjs run types && npm run test:built && node .build/tools/type-proof.js",
     "design": "npm run build --silent && node .build/apps/admin/serve.js",
-    "design:inventory": "node tools/design-system-inventory.mjs",
-    "design:inventory:check": "node tools/design-system-inventory.mjs --check",
-    "design:governance:check": "node tools/design-system-governance.mjs",
-    "design:release:check": "node tools/design-system-inventory.mjs && node tools/design-system-release-audit.mjs",
     "design:system": "npm run build --silent && node .build/apps/design-system/serve.js",
     "test:design-system:browser": "npm run build --silent && node .build/tools/design-system-browser-e2e.js",
-    "test:ketspec": "tsx --test test/ketspec-model.test.ts test/ketspec-page.test.ts test/design-system-code-block.test.tsx",
+    "test:ketspec": "tsx --test test/ketspec-model.test.ts test/ketspec-page.test.ts",
     "test:ketspec:browser": "npm run build --silent && node .build/tools/ketspec-browser-e2e.js",
     "start": "npm run build --silent && node node_modules/@ketvietlab/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
     "start:pg": "npm run build --silent && DATABASE_URL=${DATABASE_URL:-postgres://dev:devpassword@127.0.0.1:5435/ketjs_dev} node node_modules/@ketvietlab/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
@@ -86,9 +84,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
-    "@ketvietlab/ketjs": "0.6.1",
-    "@ketvietlab/ketjs-postgres": "0.6.1",
-    "@ketvietlab/ketjs-view": "0.6.1",
+    "@ketvietlab/ketjs": "1.0.0-rc.2",
+    "@ketvietlab/ketjs-postgres": "1.0.0-rc.2",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
     "@types/node": "^26.2.0",
     "marked": "18.1.0",
     "mermaid": "12.1.0",

@@ -17,7 +17,7 @@ import {
 // hand meant the published enum could fall behind it, and now that the facade
 // refuses anything the enum omits, falling behind would turn a legitimate
 // filter into a 422.
-import { SALE_STATES } from '../sale/functions.ts'
+import { SALE_STATES } from '../sale/functions/index.ts'
 import { defaultWarehouseId } from '../stock/default-warehouse.ts'
 
 type Req = Parameters<Route>[1]

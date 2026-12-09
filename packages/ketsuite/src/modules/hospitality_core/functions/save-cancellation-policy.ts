@@ -1,44 +1,21 @@
-import { catalogueCommand } from './catalogue-shared.ts'
-import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
-import { resolveAddress, validateAddress } from '../../address/format.ts'
-import { addCalendarDays, dateKeyIn } from '../calendar.ts'
-import { appendContentChange } from '../content.ts'
-import { recordInventoryChange, syncLedgerCapacity } from '../inventory.ts'
+import { defineFn } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { CANCELLATION_POLICY_TYPES } from '../types.ts'
+import { recordPolicyChange } from './policy-history.ts'
 import {
-  ACCOMMODATION_TYPES,
-  AMENITY_SCOPES,
-  BED_TYPES,
-  CANCELLATION_POLICY_TYPES,
-  CONTACT_TYPES,
-  ROOM_STATUSES,
-  ROOM_VIEW_TYPES,
-} from '../types.ts'
-import {
+  catalogueCommand,
   catalogueTransaction,
-  followRoomCapacity,
   type Issue,
   issue,
-  success,
   failure,
   cleanCode,
   cleanText,
   normalized,
-  isClock,
-  isTimezone,
-  countryCodeOf,
-  propertyPresentation,
   isOneOf,
   record,
-  RoomStatusGuard,
-  LocationLifecycleGuard,
-  RoomLifecycleGuard,
-  lockActiveFlag,
   duplicate,
   save,
-  signalAmenityUsers,
   signalPolicyUsers,
-  writable,
   result,
 } from './catalogue-shared.ts'
 
@@ -66,14 +43,32 @@ export const saveCancellationPolicyHandler: FnSpec['handler'] = async (ctx: Ctx,
     errors.push(issue('code', 'unique'))
   if (errors.length) return failure(...errors)
   return catalogueTransaction(ctx, async (tx) => {
+    const before = await record(tx, 'hospitality_core.CancellationPolicy', args.id)
     const result = await save(
       tx,
       'hospitality_core.CancellationPolicy',
       args,
-      ['id', 'code', 'name', 'type', 'feeRule', 'description', 'freeCancellationHours', 'penaltyPercent'],
+      [
+        'id',
+        'code',
+        'name',
+        'type',
+        'feeRule',
+        'description',
+        'freeCancellationHours',
+        'penaltyPercent',
+        'active',
+      ],
       { active: true },
     )
-    if (result.ok) await signalPolicyUsers(tx, args.id)
+    if (result.ok) {
+      await recordPolicyChange(
+        tx,
+        before,
+        (await record(tx, 'hospitality_core.CancellationPolicy', args.id))!,
+      )
+      await signalPolicyUsers(tx, args.id)
+    }
     return result
   })
 }
@@ -90,6 +85,7 @@ export const saveCancellationPolicyFunction = defineFn({
     description: 'text?',
     freeCancellationHours: 'int?',
     penaltyPercent: 'decimal?',
+    active: 'bool?',
   },
   output: result,
   effects: [
@@ -99,6 +95,7 @@ export const saveCancellationPolicyFunction = defineFn({
     'read:hospitality_core.Property',
     'read:hospitality_core.RoomType',
     'write:hospitality_core.CancellationPolicy',
+    'write:hospitality_core.PolicyChange',
     'write:hospitality_core.ContentChange',
   ],
   idempotent: true,

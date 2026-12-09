@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { bootDeployment, callFn } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import { ketsuiteRoleTemplates } from '../packages/ketsuite/src/role-templates.ts'
+import { faifosuiteRoleTemplates } from '../packages/ketsuite/src/role-templates.ts'
 import {
   websiteCustomerMailRoleTemplates,
   websiteRoleTemplates,
@@ -35,7 +35,7 @@ const boot = async (t: { after: (fn: () => unknown) => void }) => {
 // The development composition carries every product's roles, and Website's because it composes Website,
 // its customer mail and its theme registry.
 const TEMPLATE_KEYS = [
-  ...Object.values(ketsuiteRoleTemplates),
+  ...Object.values(faifosuiteRoleTemplates),
   websiteRoleTemplates,
   websiteCustomerMailRoleTemplates,
   websiteThemeRoleTemplates,

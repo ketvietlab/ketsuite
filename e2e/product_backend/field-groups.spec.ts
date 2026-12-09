@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { DESKTOP, expect, fitsWidth, MOBILE, recordReady, settled, signIn, test } from './support.js'
+import { DESKTOP, expect, fitsWidth, MOBILE, post, recordReady, settled, signIn, test } from './support.js'
 
 // P17: the product page has three field groups. Each role edits its own group on the
 // same page and saves it with the one save; the others are shown, not editable, and
@@ -58,21 +58,46 @@ test('an accountant edits the cost and nothing of the general or stock fields', 
 
 test('the server refuses a general field changed by a role that holds only the stock setup', async ({
   page,
+  ui,
 }) => {
-  await signIn(page, 'stockkeeper', PRODUCT)
-  const read = await page.request.post('/_ket/fn/product.getTemplate', { data: { id: 'toner-groups' } })
-  const saved = await read.json()
-  const template = saved.value ?? saved
-  const answer = await page.request.post('/_ket/fn/product.saveRecord', {
-    data: {
+  ui.allow(/^403 POST \/_ket\/fn\/product\.saveRecord$/u, 'the general field is refused on purpose')
+  type Template = { name: string; type: string; revisionId: string; listPrice: string }
+  const read = async () => {
+    const answer = await post(page, '/_ket/fn/product.getTemplate', { id: 'toner-groups' })
+    expect(answer.status).toBe(200)
+    return (answer.body as { value?: Template }).value!
+  }
+  const done = (answer: { status: number; body: unknown }) => {
+    expect(answer.status).toBe(200)
+    expect((answer.body as { value?: { ok?: boolean } }).value?.ok).not.toBe(false)
+  }
+  const saveListPrice = async (listPrice: string) => {
+    const template = await read()
+    return post(page, '/_ket/fn/product.saveRecord', {
       id: 'toner-groups',
       name: template.name,
       type: template.type,
       expectedRevisionId: template.revisionId,
-      listPrice: '1',
-    },
-  })
-  expect(answer.status()).toBe(403)
+      listPrice,
+    })
+  }
+  await signIn(page, 'stockkeeper', PRODUCT)
+  const held = (await read()).listPrice
+  // Above the cost, so the page never warns of a price below it while the call is made.
+  const changed = String(Number(held) + 1000)
+  // The same save with the general field left as it is goes through: the refusal is about that field.
+  done(await saveListPrice(held))
+  expect((await saveListPrice(changed)).status).toBe(403)
+  expect((await read()).listPrice).toBe(held)
+  // Who holds the general group changes it with the same call (then puts it back).
+  await page.context().clearCookies()
+  await signIn(page, 'admin', PRODUCT)
+  try {
+    done(await saveListPrice(changed))
+    expect(Number((await read()).listPrice)).toBe(Number(changed))
+  } finally {
+    done(await saveListPrice(held))
+  }
 })
 
 test('an accountant signs in from the start and opens the product screens', async ({ page }) => {

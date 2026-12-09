@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Chi phí mua kho là gì
@@ -28,9 +28,9 @@ Chọn **Ghi sổ** (kế toán, chủ doanh nghiệp). Nếu đang sửa phiế
 \`\`\`mermaid
 flowchart TD
   A["Khoản chi phí"] --> B["Chia cho từng dòng hàng của phiếu nhập"]
-  B --> Q("Hàng của dòng còn tồn?"):::kv-decision
-  Q -- "Còn tồn" --> S["Nợ 156: giá vốn bình quân tăng"]:::kv-positive
-  Q -- "Đã xuất" --> C["Nợ 632: giá vốn hàng bán"]:::kv-warning
+  B --> Q("Hàng của dòng còn tồn?"):::faifo-decision
+  Q -- "Còn tồn" --> S["Nợ 156: giá vốn bình quân tăng"]:::faifo-positive
+  Q -- "Đã xuất" --> C["Nợ 632: giá vốn hàng bán"]:::faifo-warning
 \`\`\`
 
 Cả phiếu ghi Có 331 cho nhà cung cấp trong một bút toán sổ kho, hạch toán vào ngày phiếu được ghi sổ. Bảng **Phân bổ** cho thấy từng phiếu nhập, mặt hàng, khoản, số tiền, phần vào tồn kho và phần vào giá vốn. Thanh bên có ngày hạch toán và bút toán.
@@ -66,9 +66,9 @@ Select **Post** (accountant, owner). While you are editing, this saves and posts
 \`\`\`mermaid
 flowchart TD
   A["A cost"] --> B["Spread over the receipts' product lines"]
-  B --> Q("Is the line's stock still held?"):::kv-decision
-  Q -- "Held" --> S["Dr 156: average cost rises"]:::kv-positive
-  Q -- "Delivered" --> C["Dr 632: cost of goods sold"]:::kv-warning
+  B --> Q("Is the line's stock still held?"):::faifo-decision
+  Q -- "Held" --> S["Dr 156: average cost rises"]:::faifo-positive
+  Q -- "Delivered" --> C["Dr 632: cost of goods sold"]:::faifo-warning
 \`\`\`
 
 The whole cost is credited to 331 for the vendor in one stock-journal entry dated the day it is posted. The **Allocation** table shows each receipt, product, cost, amount, the part added to stock and the part added to cost of sales. The rail shows when it was posted and its entry.

@@ -1,7 +1,7 @@
 import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom, user } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 const modules = [address, partner, company, storage, backend, uom, product, user, hospitalityCore]
@@ -12,7 +12,6 @@ test('Hospitality cleaning assignment validates membership, due time, duplicates
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   const call = async (name: string, args: Record<string, unknown>, companyId = 'hotel') =>
     (await roomFixtureCall(name, args, { adapter, manifest, scope: { company: companyId, branches: null } }))
       .value as Record<string, unknown>

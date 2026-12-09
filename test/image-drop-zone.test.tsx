@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ImageDropZone } from '@ketvietlab/design-system'
+import { ImageDropZone } from 'faifo-design'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { RecordImageField } from '../packages/ketsuite/src/ui/client/record-modal-form.tsx'
+import { RecordImageField } from '../packages/ketsuite/src/ui/client/record-form.tsx'
 const labels = { empty: 'Left', upload: 'Upload', replace: 'Replace', remove: 'Remove', drop: 'Drop image' }
 test('image record field retains scoped upload and remove commands and preview', () => {
   const html = renderToString(

@@ -268,6 +268,14 @@ test("K46 a tracking code is the carrier's once; a delivery completed without it
   r.done(await r.make())
   r.done(await r.call('stock.bookShipment', { id: 'parcel', trackingCode: 'SAME-1' }))
   r.done(await r.make('walk', 'walk-in'))
+  await r.save('stock.saveShipment', {
+    id: 'walk',
+    recipientName: 'Walk-in recipient',
+    recipientPhone: '0901234567',
+    recipientProvince: '29',
+    recipientCommune: '70101063',
+    recipientStreet: '12 Test Street',
+  })
   const walk = await r.shipment('walk')
   assert.deepEqual([walk.cod, walk.saleOrder, walk.codLimit], ['0', null, '100000000'])
   assert.deepEqual(r.refusal(await r.call('stock.bookShipment', { id: 'walk', trackingCode: 'same-1' })), [
@@ -598,4 +606,101 @@ test('K49 the warehouse works parcels, every stock reader follows them, statemen
     'commerce.accountant': [true, false, false, false, true, true],
     'commerce.tenant-auditor': [true, false, false, false, true, false],
   })
+})
+
+test("K48 a delivery's page reads what its parcel would start with, then makes it as typed, booked at once when asked", async (t) => {
+  const r = await seed(t)
+  // GHN also takes a driver's advance, yet the company's way, the carrier collecting, comes first.
+  r.done(await r.call('stock.saveCarrier', { id: 'ghn', codModes: ['advance', 'carrier'] }))
+  // A second carrier collects nothing itself: a parcel going with it is collected by staff.
+  r.done(
+    await r.call('stock.saveCarrier', {
+      id: 'vtp',
+      code: 'VTP',
+      name: 'Viettel Post',
+      baseFee: '30000',
+      extraKgFee: '4000',
+      codFeeRate: '0',
+      codModes: ['staff'],
+    }),
+  )
+  const draft = (await r.call('stock.getShipmentDraft', { pickingId: 'order:delivery' })) as Row
+  assert.deepEqual(
+    [draft.carrierId, draft.codMode, draft.weight, draft.cod, draft.codLimit, draft.scale],
+    ['ghn', 'carrier', '1', '300000', '300000', 0],
+  )
+  assert.deepEqual(
+    [draft.recipientName, draft.recipientPhone, draft.recipientStreet],
+    ['Buyer', '+84901234567', '12 Test Street'],
+  )
+  assert.equal(typeof draft.recipientCommuneName, 'string')
+  // The default carrier first; each with how it would collect this parcel's cash.
+  assert.deepEqual(
+    (draft.carriers as Row[]).map((row) => [row.id, row.code, row.baseFee, row.codMode, row.isDefault]),
+    [
+      ['ghn', 'GHN', '20000', 'carrier', true],
+      ['vtp', 'VTP', '30000', 'staff', false],
+    ],
+  )
+  // A refused figure leaves no parcel behind.
+  assert.deepEqual(
+    r.refusal(await r.call('stock.createShipment', { id: 'bad', pickingId: 'order:delivery', weight: 'x' })),
+    ['weight', 'stock.error.shipmentWeightInvalid'],
+  )
+  assert.deepEqual(await r.call('stock.listShipments', { pickingId: 'order:delivery' }), [])
+  // Made as typed: its carrier, how that carrier collects, its weight, cash, note and recipient.
+  r.done(
+    await r.call('stock.createShipment', {
+      id: 'parcel',
+      pickingId: 'order:delivery',
+      carrierId: 'vtp',
+      weight: '2.5',
+      cod: '100000',
+      note: 'Gọi trước',
+      recipientName: 'Receiver',
+      recipientPhone: '0912345678',
+      recipientProvince: draft.recipientProvince,
+      recipientCommune: draft.recipientCommune,
+      recipientStreet: '34 Other Street',
+    }),
+  )
+  let parcel = await r.shipment()
+  assert.deepEqual(
+    [
+      parcel.state,
+      parcel.carrierId,
+      parcel.codMode,
+      parcel.weight,
+      parcel.cod,
+      parcel.note,
+      parcel.recipientName,
+      parcel.recipientStreet,
+    ],
+    ['draft', 'vtp', 'staff', '2.5', '100000', 'Gọi trước', 'Receiver', '34 Other Street'],
+  )
+  // Two kilograms begun after the first; staff collect, so the carrier charges nothing to collect.
+  assert.deepEqual(parcel.fees, { shipping: '38000', cod: '0', total: '38000' })
+  // A delivery with a live parcel takes no new one.
+  assert.equal(await r.call('stock.getShipmentDraft', { pickingId: 'order:delivery' }), null)
+  r.done(await r.call('stock.cancelShipment', { id: 'parcel', reason: 'Đổi hãng' }))
+  // Booked at once: the default carrier and cash, its tracking code given.
+  r.done(
+    await r.call('stock.createShipment', {
+      id: 'booked',
+      pickingId: 'order:delivery',
+      weight: '1.2',
+      book: true,
+    }),
+  )
+  parcel = await r.shipment('booked')
+  assert.deepEqual(
+    [parcel.state, parcel.carrierId, parcel.trackingCode, parcel.shippingFee, parcel.codFee],
+    ['booked', 'ghn', 'GHN203000001', '25000', '4500'],
+  )
+  // A retried create opens the same parcel.
+  r.done(await r.call('stock.createShipment', { id: 'booked', pickingId: 'order:delivery', book: true }))
+  assert.equal(
+    ((await r.call('stock.listShipments', { pickingId: 'order:delivery' })) as unknown as Row[]).length,
+    2,
+  )
 })

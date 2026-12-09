@@ -58,7 +58,7 @@ export const menus: Record<string, MenuDef> = {
     parent: 'admin.product',
     label: 'menu.attributes',
     path: '/admin/product/attributes',
-    needs: 'product.listAttributes',
+    needs: 'product_backend.searchAttributes',
     sequence: 40,
   },
   'product.uoms': {

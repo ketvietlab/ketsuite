@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { auditActorNames } from './audit-actors.ts'
 import { defineFn, eq, from, inArray, lt, gte, desc } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight, zonedDateTime } from '../calendar.ts'
@@ -218,6 +219,7 @@ export const roomOperationFunctions: Record<string, FnSpec> = {
       'read:hospitality_core.Property',
       'read:hospitality_core.RoomBlock',
       'read:hospitality_core.OperationalChange',
+      'read:user.User',
     ],
     handler: async (ctx, args) => {
       const target = await readRecord(ctx, 'hospitality_core.Room', args.id)
@@ -229,7 +231,10 @@ export const roomOperationFunctions: Record<string, FnSpec> = {
         return { room: null, property: null, blocks: [], history: [] }
       const [blocks, history] = await Promise.all([
         ctx.db.all(
-          from(B).where(eq(B.roomId, target.id), eq(B.state, 'active')).orderBy(desc(B.createdAt)).limit(30),
+          from(B)
+            .where(eq(B.roomId, target.id), eq(B.propertyId, property.id), eq(B.state, 'active'))
+            .orderBy(desc(B.createdAt))
+            .limit(30),
         ),
         ctx.db.all(
           from(H)
@@ -238,6 +243,7 @@ export const roomOperationFunctions: Record<string, FnSpec> = {
             .limit(50),
         ),
       ])
+      const actors = await auditActorNames(ctx, history)
       return {
         room: Object.fromEntries(
           ['id', 'code', 'name', 'status', 'active', 'version', 'propertyId', 'lastCleanedAt'].map((key) => [
@@ -259,11 +265,12 @@ export const roomOperationFunctions: Record<string, FnSpec> = {
             ]),
           ),
         ),
-        history: history.map((row) =>
-          Object.fromEntries(
+        history: history.map((row) => ({
+          ...Object.fromEntries(
             ['id', 'action', 'actorId', 'details', 'occurredAt'].map((key) => [key, row[key] ?? null]),
           ),
-        ),
+          actorName: actors.get(row.actorId) ?? null,
+        })),
       }
     },
   }),

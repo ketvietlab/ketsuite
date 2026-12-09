@@ -30,7 +30,7 @@ Directory import is an internal integration contract (`user.replaceDirectoryFact
 ```sh
 # Run from: /path/to/ketjs
 node --test \
-  .build/test/ui-record-modal.test.js \
+  .build/test/ui-record-runtime.test.js \
   .build/test/user-access-surfaces-view.test.js \
   .build/test/user-modal-access-view.test.js \
   .build/test/user-modal-messages.test.js \

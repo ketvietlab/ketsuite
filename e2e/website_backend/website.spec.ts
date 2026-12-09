@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+const PORT = Number(process.env.E2E_PORT ?? 4173)
+const ORIGIN = `http://127.0.0.1:${PORT}`
+
 const moduleDir = dirname(fileURLToPath(import.meta.url))
 const artifacts = join(moduleDir, 'artifacts')
 
@@ -28,7 +31,7 @@ test('hardens the public form boundary and unknown hosts', async ({ page }) => {
   const submit = () =>
     page.request.post('/website/forms/contact-form/submit', {
       headers: {
-        Origin: 'http://127.0.0.1:4173',
+        Origin: ORIGIN,
         'Idempotency-Key': 'website-e2e-contact-1',
       },
       data: {
@@ -55,7 +58,7 @@ test('hardens the public form boundary and unknown hosts', async ({ page }) => {
   const checkOut = new Date(Date.now() + 12 * 86_400_000).toISOString().slice(0, 10)
   const booking = await page.request.post('/website/hospitality/hospitality-site/booking', {
     headers: {
-      Origin: 'http://127.0.0.1:4173',
+      Origin: ORIGIN,
       'Idempotency-Key': 'website-e2e-booking-1',
     },
     data: {
@@ -74,7 +77,7 @@ test('hardens the public form boundary and unknown hosts', async ({ page }) => {
 })
 
 test('customer Channel API supports isolated browser and bearer sessions', async ({ page }) => {
-  const origin = 'http://127.0.0.1:4173'
+  const origin = ORIGIN
   const email = 'customer.e2e@example.test'
   const unsupportedBody = await page.request.post('/api/customer/v1/auth/token', {
     headers: { 'Content-Type': 'text/plain' },
@@ -222,7 +225,7 @@ test('captures the KTL storefronts', async ({ page }) => {
   await expect(page.locator('body')).toHaveClass(/hospitality-site/)
   await page.screenshot({ path: join(artifacts, 'storefront-hospitality-desktop.png'), fullPage: true })
 
-  await page.goto('http://localhost:4173/')
+  await page.goto(`http://localhost:${PORT}/`)
   await expect(page.getByRole('heading', { name: 'Useful things. Better made.' })).toBeVisible()
   await expect(page.locator('body')).toHaveClass(/retail-site/)
   await page.screenshot({ path: join(artifacts, 'storefront-retail-desktop.png'), fullPage: true })

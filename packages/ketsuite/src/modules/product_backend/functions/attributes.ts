@@ -1,23 +1,21 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { attributeSearchHref } from '../attribute-search-state.ts'
+import { ATTRIBUTE_READ_EFFECTS, searchAttributesHandler } from '../screens/attributes/read.ts'
 
-export function applyAttributeSearchFilterHandler(_ctx: Ctx, args: Row) {
-  return { href: attributeSearchHref(args) }
-}
 export const attributeFunctions = {
-  applyAttributeSearchFilter: defineFn({
-    input: {
-      query: 'text?',
-      returnTo: 'text?',
-      facets: 'json?',
-      filters: 'json?',
-      groupBy: 'json?',
-      favoriteId: 'text?',
-      customFilters: 'json?',
+  searchAttributes: defineFn({
+    input: { href: 'text?', pageSize: 'int?', q: 'text?', page: 'int?' },
+    output: {
+      query: 'json',
+      rows: 'json',
+      total: 'int',
+      page: 'int',
+      pages: 'int',
+      counts: 'json',
+      isEmpty: 'bool',
+      previous: 'text?',
+      next: 'text?',
     },
-    output: { href: 'text' },
-    effects: ['read:product.Attribute'],
-    handler: applyAttributeSearchFilterHandler,
+    effects: ATTRIBUTE_READ_EFFECTS,
+    handler: searchAttributesHandler,
   }),
 }

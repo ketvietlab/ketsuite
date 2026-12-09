@@ -34,7 +34,20 @@ export const DELIVERY_ACCOUNT_FIELDS = [
   'receivableAccountId',
   'carrierPayableAccountId',
 ] as const
-const SETTING_FIELDS = ['journalId', ...ACCOUNT_FIELDS, ...DELIVERY_ACCOUNT_FIELDS] as const
+// #2338: what an accepted lost or damaged claim posts to. Optional like the shipping accounts; accepting refuses without them.
+export const CLAIM_ACCOUNT_FIELDS = [
+  'claimClearingAccountId',
+  'claimReceivableAccountId',
+  'claimLossAccountId',
+  'claimGainAccountId',
+] as const
+const KEPT_FIELDS = [...DELIVERY_ACCOUNT_FIELDS, ...CLAIM_ACCOUNT_FIELDS] as const
+const SETTING_FIELDS = [
+  'journalId',
+  ...ACCOUNT_FIELDS,
+  ...DELIVERY_ACCOUNT_FIELDS,
+  ...CLAIM_ACCOUNT_FIELDS,
+] as const
 
 export async function getAccountingSettingHandler(ctx: Ctx) {
   const held = await accountingSettingOf(ctx)
@@ -49,8 +62,8 @@ export async function saveAccountingSettingHandler(ctx: Ctx, args: Row) {
   const values = Object.fromEntries(
     SETTING_FIELDS.map((field) => [
       field,
-      // A form without the shipping accounts keeps them.
-      (args[field] === undefined && (DELIVERY_ACCOUNT_FIELDS as readonly string[]).includes(field)
+      // A form without the shipping or claim accounts keeps them.
+      (args[field] === undefined && (KEPT_FIELDS as readonly string[]).includes(field)
         ? held?.[field]
         : String(args[field] ?? '').trim()) || null,
     ]),
@@ -63,7 +76,7 @@ export async function saveAccountingSettingHandler(ctx: Ctx, args: Row) {
     // Posting needs every account: a missing one would only surface when a transfer completes.
     for (const field of ACCOUNT_FIELDS) if (!values[field]) return refusal(field, 'valuationAccountMissing')
   }
-  for (const field of [...ACCOUNT_FIELDS, ...DELIVERY_ACCOUNT_FIELDS]) {
+  for (const field of [...ACCOUNT_FIELDS, ...KEPT_FIELDS]) {
     if (!values[field]) continue
     const account = ctx.manifest.models['account.Account']
       ? (await ctx.db.select('account.Account', { id: values[field] }))[0]
@@ -329,6 +342,10 @@ export const valuationFunctions: Record<string, FnSpec> = {
       carrierCodAccountId: 'text?',
       receivableAccountId: 'text?',
       carrierPayableAccountId: 'text?',
+      claimClearingAccountId: 'text?',
+      claimReceivableAccountId: 'text?',
+      claimLossAccountId: 'text?',
+      claimGainAccountId: 'text?',
     },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
     effects: [

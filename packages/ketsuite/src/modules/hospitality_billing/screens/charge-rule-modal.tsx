@@ -1,12 +1,12 @@
-import { ActivityTimeline, Badge, Button, Notice, Section, Stack } from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { createRecordModal, recordIsland } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
+import { ActivityTimeline, Badge, Button, Notice, Section, Stack } from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import { createRecordModal, recordIsland } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import {
   RecordCloseTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
+} from '../../../ui/client/record-form.tsx'
 import { HOSPITALITY_RECORD_LABELS } from '../../hospitality_core/records/config.ts'
 export type ChargeRuleModalData = {
   record: Record<string, unknown>
@@ -17,7 +17,7 @@ export type ChargeRuleModalData = {
   locale: 'vi' | 'en'
 }
 type Data = ChargeRuleModalData
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const t = (c: Context, key: string) => c.t(`hospitality_billing.ruleRecord.${key}`)
 // Set up once the saved rule answers the tax question: a tax, or no tax with its reason (`chargeRuleConfigured`).
 const configured = (record: Record<string, unknown>) =>
@@ -154,7 +154,7 @@ const input = (form: FormData, c: Context) => ({
   expectedVersion: c.data.record.version ?? 0,
   requestKey: c.data.commandKey,
 })
-export const chargeRuleModalDefinition: RecordModalDefinition<Data> = {
+export const chargeRuleModalDefinition: RecordDefinition<Data> = {
   kind: 'hospitality.billingRule',
   context: {
     route: (id, creating) => {
@@ -187,7 +187,7 @@ export const chargeRuleModalDefinition: RecordModalDefinition<Data> = {
       items: [
         Section({
           title: t(c, 'section'),
-          body: <RecordModalForm kind={c.kind} id={`${c.kind}-form`} fields={fields(c)} />,
+          body: <RecordFieldForm kind={c.kind} id={`${c.kind}-form`} fields={fields(c)} />,
         }),
         <Notice tone="info" title={t(c, 'hint')} message={t(c, 'hintBody')} />,
         // A rule decides the money on an invoice, so it keeps who changed it and to what.

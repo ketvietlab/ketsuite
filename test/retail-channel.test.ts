@@ -6,6 +6,12 @@ import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const scope: Scope = { company: 'default', companies: ['default'], branches: null }
 const REALM = 'site:default:retail'
+// The store in these tests has no address catalogue installed, so a checkout needs no ward.
+const DELIVERY = {
+  customerName: 'Lan Anh',
+  customerPhone: '0912 345 678',
+  address: '12 Lý Thái Tổ, Hoàn Kiếm',
+}
 
 type Envelope<T> = {
   data: T
@@ -200,7 +206,7 @@ test('retail channel: a guest cart survives sign-in and becomes a sales order', 
       token,
       cart: guestToken,
       key: 'retail-order-1',
-      body: JSON.stringify({ customerName: 'Lan Anh', note: 'Giao giờ hành chính' }),
+      body: JSON.stringify({ ...DELIVERY, note: 'Giao giờ hành chính' }),
     },
   )
   assert.equal(ordered.status, 201)
@@ -214,7 +220,7 @@ test('retail channel: a guest cart survives sign-in and becomes a sales order', 
     token,
     cart: guestToken,
     key: 'retail-order-1',
-    body: JSON.stringify({ customerName: 'Lan Anh', note: 'Giao giờ hành chính' }),
+    body: JSON.stringify({ ...DELIVERY, note: 'Giao giờ hành chính' }),
   })
   assert.equal(replay.body.data.id, ordered.body.data.id)
 
@@ -244,7 +250,8 @@ test('retail channel: a guest cart survives sign-in and becomes a sales order', 
   assert.equal(String(stored.amountTotal), '860000')
   assert.equal(stored.state, 'draft')
   assert.equal(stored.warehouseId, 'main')
-  assert.equal(stored.clientOrderRef, claimed.body.data.cart.id)
+  // Staff read where it came from; the cart keeps the link to the order it became.
+  assert.equal(stored.clientOrderRef, 'Web · Retail')
   assert.equal((stored.lines as Row[]).length, 2)
 })
 
@@ -325,7 +332,7 @@ test('retail channel: another shopper cannot read an order by guessing its id', 
     token: owner,
     cart,
     key: 'owner-order',
-    body: JSON.stringify({}),
+    body: JSON.stringify(DELIVERY),
   })
   assert.equal(ordered.status, 201)
 
@@ -362,7 +369,7 @@ test('retail channel: an unconfigured store browses and fills a cart but refuses
     token,
     cart,
     key: 'unconfigured-1',
-    body: JSON.stringify({}),
+    body: JSON.stringify(DELIVERY),
   })
   assert.equal(refused.status, 409)
   assert.equal(refused.body.error?.code, 'website_retail.orderingUnavailable')
@@ -402,7 +409,7 @@ test('retail channel: the facade guards the cart routes before the domain sees t
     method: 'POST',
     token,
     cart: started.body.data.cartToken,
-    body: JSON.stringify({}),
+    body: JSON.stringify(DELIVERY),
   })
   assert.equal(missingKey.status, 400)
   assert.equal(missingKey.body.error?.code, 'channel_api.idempotencyRequired')
@@ -433,7 +440,7 @@ test('retail channel: a shopper cannot place orders faster than the store allows
       token,
       cart,
       key: `order-${n}`,
-      body: JSON.stringify({}),
+      body: JSON.stringify(DELIVERY),
     })
   }
 
@@ -471,7 +478,7 @@ test('retail channel: one idempotency key cannot join two shoppers to one order'
       token,
       cart,
       key: 'a-key-both-shoppers-picked',
-      body: JSON.stringify({}),
+      body: JSON.stringify(DELIVERY),
     })
   }
 

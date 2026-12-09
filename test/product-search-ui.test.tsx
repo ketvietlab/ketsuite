@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { boot } from './fixtures/sale/commerce.ts'
-import { searchQuery, searchHref } from '../packages/ketsuite/src/modules/product_backend/search/shared.ts'
-import { searchHelp } from '../packages/ketsuite/src/modules/product_backend/search/help.tsx'
+import {
+  searchQuery,
+  searchHref,
+} from '../packages/ketsuite/src/modules/product_backend/screens/search/query.ts'
+import { searchHelp } from '../packages/ketsuite/src/modules/product_backend/screens/search/help.tsx'
 test('P57 canonical query preserves context but discards all list and modal state', () => {
   const query = searchQuery(
     new URL(

@@ -1,6 +1,10 @@
 import type { ModelDef } from '@ketvietlab/ketjs'
+import { collectionModels } from './collection/models.ts'
+import { orderPaymentModel } from './order-payment/model.ts'
 
 export const models: Record<string, ModelDef> = {
+  ...collectionModels,
+  OrderPayment: orderPaymentModel,
   OrderCopy: {
     scope: 'company',
     fields: { id: 'ref:sale.Order', sourceId: 'ref:sale.Order', sourceRevision: 'int', copiedAt: 'datetime' },
@@ -25,6 +29,10 @@ export const models: Record<string, ModelDef> = {
       pricelistId: 'ref:pricing.Pricelist?',
       paymentTermId: 'ref:account.PaymentTerm?',
       currency: 'text',
+      /** Server-owned policy at creation; null preserves legacy tax interpretation. */
+      taxPriceMode: 'text?',
+      /** TT99 C22: the invoice is issued in the organisation's name. Null follows the customer's mark. */
+      invoiceToOrganisation: 'bool?',
       invoiceStatus: 'text',
       amountUntaxed: 'decimal',
       amountTax: 'decimal',
@@ -119,6 +127,12 @@ export const models: Record<string, ModelDef> = {
     fields: { id: 'id', name: 'text', nameKey: 'text', active: 'bool', revisionId: 'text' },
     indexes: { name_key: { fields: ['companyId', 'nameKey'], unique: true } },
   },
+  /** Which cash or bank journal each fixed payment method posts to; accounting's, one row per method. */
+  PaymentMethod: {
+    scope: 'company',
+    fields: { id: 'id', method: 'text', journalId: 'ref:account.Journal', revisionId: 'text' },
+    indexes: { method: { fields: ['companyId', 'method'], unique: true } },
+  },
   OrderTag: {
     scope: 'company',
     fields: { id: 'id', orderId: 'ref:sale.Order', tagId: 'ref:sale.Tag', sequence: 'int' },
@@ -187,6 +201,9 @@ export const models: Record<string, ModelDef> = {
       priceUnit: 'decimal',
       // Null legacy values preserve the saved price; only explicit true permits repricing.
       priceAutomatic: 'bool?',
+      // True when the tax is the product's for this order's buyer (C22/C23): changing the buyer
+      // or the invoice choice retaxes it. False or null keeps the tax a person chose.
+      taxAutomatic: 'bool?',
       discount: 'decimal',
       taxId: 'ref:account.Tax?',
       taxIds: 'json?',

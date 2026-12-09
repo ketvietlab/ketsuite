@@ -5,6 +5,7 @@ export const permissions = {
   bundles: ['approve', 'configure', 'operate', 'view'],
   functions: {
     convert: ['operate', 'operate'],
+    createUnit: ['configure', 'configure', 'uom.configuration-audit'],
     listUnits: ['read', 'view'],
     lockUnit: ['approve', 'approve', 'uom.domain-policy'],
     savePrecision: ['configure', 'configure', 'uom.configuration-audit'],

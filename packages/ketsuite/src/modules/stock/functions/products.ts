@@ -1,14 +1,14 @@
-import { comboRefusal } from '../../product/combo-policy.ts'
+import { comboRefusal } from '../../product/combo/policy.ts'
 import { LotRefused, shelfLifeFields, shelfLifeInput, shelfLifePatch } from '../lot-policy.ts'
-import { BARCODE_EFFECTS, barcodeFailure, claimBarcode } from '../../product/barcodes.ts'
+import { BARCODE_EFFECTS, barcodeFailure, claimBarcode } from '../../product/identity/barcodes.ts'
 import {
   claimStockConfiguration,
   hasPhysicalStock,
   stockLocked,
   stockPositionEffects,
-} from '../../product/stock-policy.ts'
-import { changeTemplateState, lifecycleEffects } from '../../product/lifecycle.ts'
-import { productCodeFailure, productCodePatch } from '../../product/codes.ts'
+} from '../../product/record/stock-policy.ts'
+import { changeTemplateState, lifecycleEffects } from '../../product/record/lifecycle.ts'
+import { productCodeFailure, productCodePatch } from '../../product/identity/codes.ts'
 import { TRACKING } from '../types.ts'
 import { invalid, n, companyKey, InventoryRefused, claimInventoryRevision } from '../inventory-validation.ts'
 import { defineFn, KetError, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'

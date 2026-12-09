@@ -1,5 +1,5 @@
-import { resolveColumn } from '../packages/design-system/src/interactions/ket-grid/columns.ts'
-import { createGridModel } from '../packages/design-system/src/interactions/ket-grid/model.ts'
+import { resolveColumn } from '#faifo-design/interactions/faifo-grid/columns.js'
+import { createGridModel } from '#faifo-design/interactions/faifo-grid/model.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -7,14 +7,14 @@ import {
   solveGridValue,
   canSolveGridValue,
   type GridProduct,
-} from '../packages/design-system/src/interactions/ket-grid/calculations.ts'
-import { ketGridOptions } from '../packages/design-system/src/interactions/ket-grid/index.tsx'
+} from '#faifo-design/interactions/faifo-grid/calculations.js'
+import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
 import {
   postedLineGrid,
   saleLineGridConfig,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/line-grid.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
 
 const formula: GridProduct = {
   multiply: ['quantity', 'price'],
@@ -61,7 +61,7 @@ test('D26 remote option setters remain scoped to current product and never trust
         { headers: { 'content-type': 'application/json' } },
       ),
   )
-  const options = ketGridOptions({
+  const options = faifoGridOptions({
     label: 'Lines',
     rows: [],
     columns: [
@@ -119,7 +119,7 @@ test('D26 native grid gates margin data, keeps compact width and posts price wit
     },
     t: (key: string) => key,
     draft: (_key: string, fallback: string) => fallback,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const config = saleLineGridConfig(c)
   assert.equal(config.rows[0]!.unitCost, '60')
   assert.equal(config.rows[0]!.marginLocked, false)
@@ -159,7 +159,7 @@ test('D26 native grid gates margin data, keeps compact width and posts price wit
 })
 
 test('D26 a computed column with an explicit inverse writer is editable, undoable and posts only its target', () => {
-  const options = ketGridOptions({
+  const options = faifoGridOptions({
     label: 'Lines',
     rows: [row],
     columns: [
@@ -229,9 +229,9 @@ test('D14 a price typed by hand stays when the quantity changes; another product
     },
     t: (key: string) => key,
     draft: (_key: string, fallback: string) => fallback,
-  } as unknown as RecordModalContext<SaleOrderModalData>
+  } as unknown as RecordContext<SaleOrderModalData>
   const config = saleLineGridConfig(c)
-  const native = ketGridOptions(config)
+  const native = faifoGridOptions(config)
   const column = (key: string) => native.columns.find((item) => item.key === key)!
   const [typed, listed] = config.rows as Record<string, unknown>[]
   // A quantity past a step: the pricelist's line follows it, the negotiated one keeps its price.

@@ -23,7 +23,7 @@ import {
   Notice,
   Peek,
   Stack,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 export const ROOM_PLAN_PEEK_ID = 'tape-peek'
 

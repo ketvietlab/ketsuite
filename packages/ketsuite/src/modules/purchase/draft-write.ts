@@ -1,3 +1,4 @@
+import { companyTaxPriceMode } from '../account/tax-price-policy.ts'
 import type { Ctx } from '@ketvietlab/ketjs'
 import { invalid, now, currency, nextName } from './functions/shared.ts'
 import { planLine } from './line-plan.ts'
@@ -7,6 +8,8 @@ import { totals } from './order-amounts.ts'
 export async function createPurchaseDraft(ctx: Ctx, args: Record<string, unknown>) {
   const existing = (await ctx.db.select('purchase.Order', { id: args.id }))[0]
   if (existing) return { ok: true, id: args.id, name: existing.name }
+  const taxPriceMode = await companyTaxPriceMode(ctx)
+  if (taxPriceMode === null) return invalid('taxPriceMode', 'account.error.taxPriceModeRequired')
   if (!(await ctx.db.select('partner.Partner', { id: args.partnerId }))[0])
     return invalid('partnerId', 'vendor does not exist')
   if (!(await ctx.db.select('stock.PickingType', { id: args.pickingTypeId }))[0])
@@ -28,11 +31,13 @@ export async function createPurchaseDraft(ctx: Ctx, args: Record<string, unknown
     pickingTypeId: args.pickingTypeId,
     currency: await currency(ctx),
     invoiceStatus: 'no',
+    taxPriceMode,
     amountUntaxed: '0',
     amountTax: '0',
     amountTotal: '0',
     notes: args.notes ?? null,
     revision: 0,
+    createdBy: ctx.actor ?? null,
   })
   return { ok: true, id: args.id, name }
 }

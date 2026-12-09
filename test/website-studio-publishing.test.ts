@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
@@ -10,7 +10,6 @@ test('Studio cancels only the expected entry schedule, preserves live content an
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   const scope = { company: 'studio', branches: null }
   const call = async (name: string, input: Row) =>
     (await callFn(name, input, { adapter: db, manifest, scope })).value as Row

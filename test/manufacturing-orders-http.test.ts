@@ -314,6 +314,9 @@ test('manufacturing orders HTTP: the list follows the queue and says which order
       returned: '0',
       scrapped: '0',
       remaining: '2',
+      extra: false,
+      short: '0',
+      recorded: false,
     },
   ])
   assert.equal(
@@ -327,9 +330,12 @@ test('manufacturing orders HTTP: the list follows the queue and says which order
   assert.equal((await record('7')).status, 303)
   const over = await (await e2e.client.get('/admin/manufacturing/orders/mo-first?lang=vi')).text()
   assert.match(over, /Dùng quá định mức/)
-  // Past what is left in stock (10 − 7 = 3): refused, naming what is left.
-  const overStock = await record('11')
-  assert.match(await overStock.text(), /Táo: không đủ tồn, chỉ còn 3\./)
+  // Past what is left in stock (10 − 7 = 3): apples are not tracked by lot, so the 1 lacking is used
+  // below zero and the page flags it (M11, owner 10-11-2026).
+  assert.equal((await record('11')).status, 303)
+  const overStock = await (await e2e.client.get('/admin/manufacturing/orders/mo-first?lang=vi')).text()
+  assert.match(overStock, /Đã dùng quá tồn kho/)
+  assert.match(overStock, /Táo: thiếu 1/)
 })
 
 test('manufacturing orders HTTP: output is recorded in batches and the order closes into a rest order', async (t) => {
@@ -361,7 +367,7 @@ test('manufacturing orders HTTP: output is recorded in batches and the order clo
     })
 
   const fresh = await page()
-  assert.match(fresh, /Đã nhập 0 \/ 12.5 kg/)
+  assert.match(fresh, /Đã làm 0 \/ 12.5 kg/)
   assert.match(fresh, /id="manufacturing-order-output"/)
   assert.doesNotMatch(fresh, /id="manufacturing-order-close"/, 'nothing to close before any output')
   assert.match(fresh, /value="complete"/, 'an untouched order can still be booked at once')
@@ -371,7 +377,7 @@ test('manufacturing orders HTTP: output is recorded in batches and the order clo
   assert.match(await refused.text(), /Dữ liệu sản xuất không hợp lệ/)
   assert.equal((await post({ action: 'output', quantity: '5' })).status, 303)
   const made = await page()
-  assert.match(made, /Đã nhập 5 \/ 12.5 kg/)
+  assert.match(made, /Đã làm 5 \/ 12.5 kg/)
   assert.match(made, /Phần còn lại 7.5 kg/)
   assert.match(made, /id="manufacturing-order-close"/)
   assert.doesNotMatch(made, /value="complete"/, 'once output is recorded the order closes from its output')

@@ -1,4 +1,5 @@
 import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { claimDepreciationMove, settleDepreciationMove } from './asset-depreciation-ledger.ts'
 import { accountingDateText, fiscalYearKey } from './date.ts'
 import { minorText, MONEY_POLICY_VERSION, moneyMinor } from './money.ts'
 import { claimPostingPeriod } from './period.ts'
@@ -130,10 +131,16 @@ export async function postMoveById(
   let assigned: string
   try {
     const settle = async (tx: Ctx) => {
-      const current = (await tx.db.select('account.Move', { id }))[0]
+      let current = (await tx.db.select('account.Move', { id }))[0]
       if (!current) throw new Refusal('moveMissing')
       if (current.state === 'posted') return String(current.name)
       if (current.state !== 'draft') throw new Refusal('moveDraftOnly')
+      const assetSource = await claimDepreciationMove(tx, current)
+      if (assetSource) {
+        current = (await tx.db.select('account.Move', { id }))[0]!
+        if (current.state === 'posted') return String(current.name)
+        if (current.state !== 'draft') throw new Refusal('moveDraftOnly')
+      }
       // The validated line snapshot belongs to the revision read above. Claim that
       // exact revision even when the caller did not supply a token: if a line was
       // added after validation, posting must retry and validate the new set.
@@ -173,6 +180,7 @@ export async function postMoveById(
       if (locked?.scope === 'kind')
         throw new Refusal('periodKindLocked', { dateFrom: locked.dateFrom, dateTo: locked.dateTo })
       if (locked) throw new Refusal('periodLocked', locked)
+      if (assetSource) await settleDepreciationMove(tx, current, assetSource)
       const name = await nextMoveName(tx, journal, accountingDate)
       await tx.db.update(
         'account.Move',

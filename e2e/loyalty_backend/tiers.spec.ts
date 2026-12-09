@@ -45,7 +45,7 @@ for (const viewport of [
     await expect(page.locator('select[name="programId"]')).toHaveCount(0)
     await expect(page.getByText('Chính sách xét hạng')).toHaveCount(0)
     await expect(page.locator('input[name="windowMonths"]')).toHaveCount(0)
-    await expect(page.locator('[data-ui="kt-row"]')).toHaveCount(4)
+    await expect(page.locator('[data-ui="ft-row"]')).toHaveCount(4)
 
     const overflow = await page.evaluate(() => ({
       document: document.documentElement.scrollWidth,
@@ -58,9 +58,9 @@ for (const viewport of [
 
 test('opens tier editing from the row and keeps archive separate from editing', async ({ page }) => {
   await open(page, '/admin/loyalty/tiers?lang=vi')
-  const gold = page.locator('[data-ui="kt-row"]').filter({ hasText: 'Vàng' })
+  const gold = page.locator('[data-ui="ft-row"]').filter({ hasText: 'Vàng' })
   await expect(gold).toHaveAttribute('data-row-href', /modal=tier.*tier=gold/)
-  await gold.locator('[data-ui="kt-cell"]').first().click()
+  await gold.locator('[data-ui="ft-cell"]').first().click()
   await expect(page).toHaveURL(/modal=tier.*tier=gold/)
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('input[name="name"]')).toHaveValue('Vàng')

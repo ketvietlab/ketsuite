@@ -1,14 +1,5 @@
 import type { Row } from '@ketvietlab/ketjs'
-import {
-  ActionGroup,
-  Badge,
-  Button,
-  DataTable,
-  Inline,
-  LinkButton,
-  Notice,
-  Text,
-} from '@ketvietlab/design-system'
+import { ActionGroup, Badge, Button, DataTable, Inline, LinkButton, Notice, Text } from 'faifo-design'
 import { HiddenValues as Hidden, ImportForm } from '../../../ui/crm-import.tsx'
 import type { Frame } from '../../../ui/index.ts'
 

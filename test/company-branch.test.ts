@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Manifest } from '@ketvietlab/ketjs'
 import { company, partner, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -13,7 +13,6 @@ const boot = async (): Promise<{ adapter: Adapter; manifest: Manifest }> => {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   return { adapter, manifest }
 }
 

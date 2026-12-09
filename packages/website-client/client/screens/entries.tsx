@@ -14,7 +14,7 @@ import {
   Status,
   Tabs,
   TextField,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { icon, CommandButton } from '../ui.tsx'
 import { entryStatus, formatDate, formatTime, newId } from './format.ts'
 import type { PageTemplate } from './builder-types.ts'

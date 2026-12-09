@@ -1,9 +1,9 @@
 # KetSuite
 
 Native record dialogs default to confirming changed drafts before closing.
-`RecordModalDialog.discardPolicy: 'allow'` opts a non-persistent preview out of that
+`RecordDialog.discardPolicy: 'allow'` opts a non-persistent preview out of that
 confirmation. It applies only to that dialog; parent record drafts and ordinary
-editing/planning dialogs retain their existing guard. `RecordModalForm.dirty`
+editing/planning dialogs retain their existing guard. `RecordFieldForm.dirty`
 keeps its structural-edit meaning and is not a close-policy switch.
 
 Composable business modules and UI built on the public KetJS contracts. KetSuite includes backend,
@@ -15,7 +15,10 @@ Native record commands may declare `clearRecordDrafts` to consume only named
 fields after all command steps succeed. Inline commands preserve other header
 or section drafts; child dialogs consume the declared parent fields. Omitting
 the option retains the existing full record-draft reset for record submissions.
-Failed commands preserve drafts.
+A dialog that saves a value the record form also shows names that field, so the
+form shows what was saved rather than what it held when the dialog opened. The
+option may be a function of the submitted context when the field depends on the
+dialog's subject, such as the row it edits. Failed commands preserve drafts.
 
 Record contexts provide the optional, compatible `draftCheckedValues(name)` API
 to read captured checkbox/radio selections in the current record or child-dialog

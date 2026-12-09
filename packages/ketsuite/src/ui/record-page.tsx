@@ -1,7 +1,7 @@
 import {
   RecordPage as DesignSystemRecordPage,
   type RecordPageProps as DesignSystemRecordPageProps,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Frame } from './layout.tsx'
 import { pageContextFromFrame } from './navigation.tsx'

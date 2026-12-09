@@ -1,3 +1,4 @@
+import { Icon } from 'faifo-design'
 import { applicationIcon } from './brand.ts'
 import { html, each, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
@@ -135,16 +136,9 @@ const pager = ({ previous, next }: WebsitePublicPager, vi: boolean) =>
     ? html`<nav aria-label=${vi ? 'Phân trang' : 'Pagination'}>${previous ? html`<a rel="prev" href=${previous}>${vi ? 'Trang trước' : 'Previous page'}</a>` : html`<span></span>`}${next ? html`<a rel="next" href=${next}>${vi ? 'Trang sau' : 'Next page'}</a>` : null}</nav>`
     : null
 
-// Line icons for the sign-in, 24px, stroked in the text colour.
-const ICON_PATHS = {
-  user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
-  phone:
-    '<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5a2 2 0 0 1 2-2Z"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
-} as const
-const icon = (name: keyof typeof ICON_PATHS) =>
-  html`<svg class="wt-public-signin__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${trustedMarkup(ICON_PATHS[name])}</svg>`
+type SigninIcon = 'user' | 'phone' | 'lock' | 'eye'
+const icon = (name: SigninIcon, size: 'small' | 'default' = 'default') =>
+  html`<span class="wt-public-signin__icon" aria-hidden="true">${Icon({ name, size })}</span>`
 
 /** What the sign-in says, in the page's language; the script reads the words it shows from here. */
 const signinWords = (vi: boolean, site: string, selfSignup: boolean) =>
@@ -255,12 +249,13 @@ const signin = (
   brand: WebsitePublicPage['brand'],
 ) => {
   const w = signinWords(vi, String(brand.title ?? ''), value.selfSignup)
+  // The uploaded site mark represents the tenant brand.
   return html`<section class="wt-public-signin" data-customer-signin data-return-to=${value.returnTo} data-messages=${JSON.stringify(w.script)}><div class="wt-public-signin__story">${brand.logo ? html`<img class="wt-public-signin__mark" src=${brand.logo} alt="">` : null}<p class="wt-public-signin__eyebrow">${w.eyebrow}</p><p class="wt-public-signin__headline">${w.headline}</p><ul class="wt-public-signin__benefits">${each(
     w.benefits,
     ([name]) => name,
     ([name, title, text]) =>
-      html`<li>${icon(name as keyof typeof ICON_PATHS)}<span><strong>${title}</strong>${text}</span></li>`,
-  )}</ul></div><div class="wt-public-signin__panel"><div class="wt-public-signin__card"><h1>${value.title}</h1><p class="wt-public-signin__lead" data-signin-guest>${w.lead}</p><div class="wt-public-signin__notice" role="alert" hidden><strong></strong><span></span></div><div class="wt-public-signin__guest" data-signin-guest><form class="wt-public-signin__form" method="post" novalidate><label class="wt-public-signin__field"><span id="wt-signin-login-label">${w.login}</span><input name="login" aria-labelledby="wt-signin-login-label" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder=${w.loginHint} aria-describedby="wt-signin-login-error" required><small class="wt-public-signin__error" id="wt-signin-login-error" hidden></small></label><label class="wt-public-signin__field"><span id="wt-signin-password-label">${w.password}</span><span class="wt-public-signin__password"><input type="password" name="password" aria-labelledby="wt-signin-password-label" autocomplete="current-password" maxlength="128" aria-describedby="wt-signin-password-error" required><button class="wt-public-signin__reveal" type="button" aria-label=${w.show} aria-pressed="false">${icon('eye')}</button></span><small class="wt-public-signin__error" id="wt-signin-password-error" hidden></small></label><button class="wt-button" type="submit">${w.submit}</button></form><div class="wt-public-signin__help"><p><strong>${w.forgot[0]}</strong> <a href="/account/forgot">${w.forgot[1]}</a></p><p><strong>${w.noAccount[0]}</strong> ${value.selfSignup ? html`<a href="/account/register">${w.register}</a>` : w.noAccount[1]}</p></div></div><div class="wt-public-signin__signed" hidden><p>${w.signedAs}<strong data-customer-name></strong>.</p><div class="wt-public-signin__actions"><a class="wt-button" href=${value.returnTo}>${w.continue}</a><a href="/account">${w.account}</a><button class="wt-public-signin__signout" type="button">${w.signout}</button></div></div><p class="wt-public-signin__secure">${icon('lock')}<span>${w.secure}</span></p><noscript><p>${w.noscript}</p></noscript></div></div></section>`
+      html`<li>${icon(name as SigninIcon)}<span><strong>${title}</strong>${text}</span></li>`,
+  )}</ul></div><div class="wt-public-signin__panel"><div class="wt-public-signin__card"><h1>${value.title}</h1><p class="wt-public-signin__lead" data-signin-guest>${w.lead}</p><div class="wt-public-signin__notice" role="alert" hidden><strong></strong><span></span></div><div class="wt-public-signin__guest" data-signin-guest><form class="wt-public-signin__form" method="post" novalidate><label class="wt-public-signin__field"><span id="wt-signin-login-label">${w.login}</span><input name="login" aria-labelledby="wt-signin-login-label" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder=${w.loginHint} aria-describedby="wt-signin-login-error" required><small class="wt-public-signin__error" id="wt-signin-login-error" hidden></small></label><label class="wt-public-signin__field"><span id="wt-signin-password-label">${w.password}</span><span class="wt-public-signin__password"><input type="password" name="password" aria-labelledby="wt-signin-password-label" autocomplete="current-password" maxlength="128" aria-describedby="wt-signin-password-error" required><button class="wt-public-signin__reveal" type="button" aria-label=${w.show} aria-pressed="false">${icon('eye')}</button></span><small class="wt-public-signin__error" id="wt-signin-password-error" hidden></small></label><button class="wt-button" type="submit">${w.submit}</button></form><div class="wt-public-signin__help"><p><strong>${w.forgot[0]}</strong> <a href="/account/forgot">${w.forgot[1]}</a></p><p><strong>${w.noAccount[0]}</strong> ${value.selfSignup ? html`<a href="/account/register">${w.register}</a>` : w.noAccount[1]}</p></div></div><div class="wt-public-signin__signed" hidden><p>${w.signedAs}<strong data-customer-name></strong>.</p><div class="wt-public-signin__actions"><a class="wt-button" href=${value.returnTo}>${w.continue}</a><a href="/account">${w.account}</a><button class="wt-public-signin__signout" type="button">${w.signout}</button></div></div><p class="wt-public-signin__secure">${icon('lock', 'small')}<span>${w.secure}</span></p><noscript><p>${w.noscript}</p></noscript></div></div></section>`
 }
 
 /** What the customer's own pages say; the script reads the words it shows from here. */
@@ -547,5 +542,5 @@ export function WebsiteStudioDocument({
   props: string
   frame: TemplateResult
 }): TemplateResult {
-  return html`<html lang="vi" data-theme="light"><head>${applicationIcon}<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Website · KétSuite</title><link rel="stylesheet" href="/_ket/asset/website_backend/website.css"><script type="module" src="/_ket/asset/website_backend/website.mjs"></script></head><body style="margin:0"><div data-kv-design-system data-theme="light" data-presentation="grouped" data-density="compact"><div id="website-studio" data-props=${props}>${frame}</div></div></body></html>`
+  return html`<html lang="vi" data-theme="light"><head>${applicationIcon}<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Website · KétSuite</title><link rel="stylesheet" href="/_ket/asset/website_backend/website.css"><script type="module" src="/_ket/asset/website_backend/website.mjs"></script></head><body style="margin:0"><div data-faifo-design data-theme="light" data-presentation="grouped" data-density="compact"><div id="website-studio" data-props=${props}>${frame}</div></div></body></html>`
 }

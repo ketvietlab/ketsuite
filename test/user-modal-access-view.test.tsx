@@ -11,7 +11,7 @@ import {
   userPageDefinition,
 } from '../packages/ketsuite/src/modules/user_backend/modal/user-modal-view.tsx'
 import type { UserModalData } from '../packages/ketsuite/src/modules/user_backend/modal/user-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 
 /** A view returns any child; rendering one is what the runtime does with it. */
@@ -79,7 +79,7 @@ const dataOf = (over: Partial<UserModalData> = {}): UserModalData => ({
   ...over,
 })
 
-const contextOf = (data: UserModalData, options: Options = {}): RecordModalContext<UserModalData> => ({
+const contextOf = (data: UserModalData, options: Options = {}): RecordContext<UserModalData> => ({
   kind: 'user.user',
   id: data.record.id,
   creating: false,
@@ -102,6 +102,56 @@ const tabView = (id: string) => {
   assert.ok(tab, `the modal has a ${id} tab`)
   return tab.view
 }
+
+test('temporary access is reachable on the durable user page; every lease posts its own CAS and replay identity', () => {
+  const data = dataOf({
+    temporaryAt: '2026-10-28T01:00:00Z',
+    temporaryCommandKey: 'form-key',
+    temporaryAssignments: ['lease-a', 'lease-b'].map((id, i) => ({
+      id,
+      roleId: 'care-agent',
+      scopeKey: 'branch:company-a:cau-giay',
+      validFrom: '2026-10-28T00:00:00Z',
+      validUntil: '2026-10-28T01:20:00Z',
+      state: 'expiring',
+      version: i + 1,
+    })),
+    permissions: {
+      ...dataOf().permissions,
+      temporaryGrant: true,
+      temporaryExtend: true,
+      temporaryRevoke: true,
+    },
+  })
+  const context = contextOf(data)
+  const html = render(userPageDefinition.body!(context))
+  assert.match(html, /id="temporary-access"/)
+  assert.match(html, /name="__command" value="grantTemporary"/)
+  for (const id of ['lease-a', 'lease-b']) {
+    assert.match(html, new RegExp(`name="temporaryKey-${id}" value="form-key:${id}"`))
+    assert.match(html, new RegExp(`name="temporaryRevision-${id}" value="7"`))
+  }
+  const form = new FormData()
+  form.set('temporaryLease', 'lease-b')
+  form.set('temporaryKey-lease-b', 'original-submission')
+  form.set('temporaryRevision-lease-b', '3')
+  form.set('temporaryVersion-lease-b', '2')
+  form.set('temporaryReason-lease-b', 'Shift ended')
+  const command = userPageDefinition.commands!.revokeTemporary
+  const posted = command.input(form, { ...context, data: { ...data, revision: 99 } }, {})
+  assert.equal(
+    posted.expectedAuthorizationRevision,
+    3,
+    'a refresh cannot silently replace the submitted concurrency stamp',
+  )
+  assert.equal(posted.idempotencyKey, 'original-submission')
+  assert.equal(posted.expectedVersion, 2)
+  assert.ok(command.confirm!(context))
+  const readOnly = render(
+    tabView('temporary')(contextOf({ ...data, actor: { self: true, superuser: false } })),
+  )
+  assert.doesNotMatch(readOnly, /<form/)
+})
 
 const dialogView = (name: string) => {
   const dialog = userModalDefinition.dialogs?.[name]

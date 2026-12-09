@@ -7,11 +7,11 @@ import {
   ModalSheet as NativeModalSheet,
   IconButton,
   Icon,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { tr } from './i18n.ts'
 import { html, signal, trustedMarkup } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { ListPageProps, RecordPageProps, WorkspacePageProps } from '@ketvietlab/design-system'
+import type { ListPageProps, RecordPageProps, WorkspacePageProps } from 'faifo-design'
 type ModalSheetProps = Parameters<typeof NativeModalSheet>[0]
 
 export type RegionPlacement = (id: string, value: JSXChild, loading: boolean) => JSXChild

@@ -20,8 +20,7 @@ test('a line with only a description is sold without a product, delivered never,
   await page.keyboard.press('Enter')
   await page.keyboard.type('Phí lắp đặt tại nhà')
   await page.keyboard.press('Enter')
-  // Past the unit, which a line without a product leaves empty, to the quantity.
-  await page.keyboard.press('Tab')
+  // On to the quantity: the unit stays closed until the line has a product, so Tab passes it.
   await page.keyboard.press('Tab')
   await page.keyboard.type('1')
   await page.keyboard.press('Enter')

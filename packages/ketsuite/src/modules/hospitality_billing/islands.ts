@@ -1,5 +1,5 @@
 import { defineIsland } from '@ketvietlab/ketjs-view'
-import { defineRecordModalIsland } from '../../ui/record-modal.tsx'
+import { defineRecordModalIsland } from '../../ui/record-islands.tsx'
 import type { BillingBookProps } from './collections/billing-book.tsx'
 import { billingBookControls, billingBookFooter, billingBookResults } from './collections/billing-book.tsx'
 

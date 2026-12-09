@@ -47,7 +47,7 @@ const selection = {
 
 // `partnersScreen` now takes both the filter bar and the table already
 // rendered — real markup for either comes from an island (`search-filter`,
-// `KetTable`) via `ctx.joint` at the route, which needs a live serve context
+// `FaifoTable`) via `ctx.joint` at the route, which needs a live serve context
 // this unit test doesn't have. So these tests only cover what `partnersScreen`
 // itself still controls: the surrounding ListPage/actions structure, with a
 // plain marker standing in for whatever the route handed it.

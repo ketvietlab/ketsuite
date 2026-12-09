@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { KetModule, Row } from '@ketvietlab/ketjs'
 import { setup } from '../sale/commerce.ts'
 import { sql } from './landed-costs.ts'
 
@@ -8,9 +8,37 @@ import { sql } from './landed-costs.ts'
  * K45–K49: a company that ships its sales order of 300 000 đ with a carrier of its own, on 31 January 2030,
  * with its stock journal, the shipping accounts and a bank journal.
  */
-export async function seed(t: TestContext, options: { onDelivery?: boolean; books?: boolean } = {}) {
+export async function seed(
+  t: TestContext,
+  options: {
+    onDelivery?: boolean
+    books?: boolean
+    cost?: string
+    probe?: NonNullable<Parameters<typeof setup>[1]>['probe']
+    /** Stock as the test composes it, in place of Commerce's. */
+    stock?: KetModule
+    /** What the warehouse counts at the start; '0' counts nothing. */
+    opening?: string
+  } = {},
+) {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2030-01-31T05:00:00.000Z') })
-  const r = await setup(t)
+  const r = await setup(t, { probe: options.probe, ...(options.stock ? { stock: options.stock } : {}) })
+  await r.fixture('address.installCatalog', { countryCode: 'VN' })
+  await r.save('partner.savePartner', {
+    id: 'buyer',
+    kind: 'company',
+    name: 'Buyer',
+    phone: '0901234567',
+  })
+  await r.save('partner.saveAddress', {
+    id: 'buyer-delivery',
+    partnerId: 'buyer',
+    use: 'delivery',
+    countryId: 'VN',
+    divisionId: 'VN:2025-07-01:70101063',
+    street1: '12 Test Street',
+    isDefault: true,
+  })
   await r.save('stock.configureProduct', { templateId: 'goods', isStorable: true, tracking: 'none' })
   await r.save('stock.saveLocation', { id: 'inventory', name: 'Inventory', usage: 'inventory' })
   if (options.books !== false) {
@@ -45,19 +73,23 @@ export async function seed(t: TestContext, options: { onDelivery?: boolean; book
       gainAccountId: '711',
       lossAccountId: '811',
       deliveryFeeAccountId: '641',
+      // Carrier-held COD on a separate account here; stock-carrier-cod-receivable-http tracks it on 131 by carrier.
       carrierCodAccountId: '1388',
       receivableAccountId: '131',
       carrierPayableAccountId: '331',
     })
   }
-  await r.save('stock.adjustInventory', {
-    id: 'opening',
-    productId: r.productId,
-    locationId: 'wh:stock',
-    inventoryLocationId: 'inventory',
-    countedQuantity: '10',
-    productUomId: 'each',
-  })
+  // What each unit cost when it came in, when the test needs the delivery valued.
+  if (options.cost) await r.save('product.setCost', { productId: r.productId, standardPrice: options.cost })
+  if (options.opening !== '0')
+    await r.save('stock.adjustInventory', {
+      id: 'opening',
+      productId: r.productId,
+      locationId: 'wh:stock',
+      inventoryLocationId: 'inventory',
+      countedQuantity: options.opening ?? '10',
+      productUomId: 'each',
+    })
   await r.add({ productUomId: 'each', productUomQty: '2', priceUnit: '150000' })
   if (options.onDelivery !== false) {
     await r.save('account.savePaymentTerm', { id: 'now', name: 'Immediate' })

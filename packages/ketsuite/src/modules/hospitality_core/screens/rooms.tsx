@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { hospitalityScopedHref } from './scoped-href.ts'
 import { collectionQueryKeep, prepareCollectionTable } from '../../../ui/index.ts'
 import { ListScreenFrame } from './page-frame.tsx'
 import {
@@ -37,6 +39,11 @@ export const roomsScreen = (
     roomTypes: RoomTypeRow[]
     buildings: BuildingRow[]
     floors: FloorRow[]
+    sourceHref?: string
+    draft?: Record<string, string>
+    canSaveBuilding?: boolean
+    canSaveFloor?: boolean
+    canCreateRoom?: boolean
   },
   locale: string,
   frame: Frame,
@@ -45,10 +52,15 @@ export const roomsScreen = (
 ): TemplateResult => {
   const query = new URLSearchParams({ lang: locale })
   if (data.propertyId) query.set('property', data.propertyId)
-  const action = `/admin/hospitality/rooms?${query.toString()}`
+  const source = new URL(data.sourceHref ?? '/admin/hospitality/rooms', 'http://hospitality.local')
+  const scoped = (href: string) => hospitalityScopedHref(source, href)
+  const action = scoped(`/admin/hospitality/rooms?${query.toString()}`)
+  const parentVersion = String(data.properties.find((row) => row.id === data.propertyId)?.version ?? 0)
+  const buildingDraft = data.draft?.operation === 'save-building' ? data.draft : undefined
+  const floorDraft = data.draft?.operation === 'save-floor' ? data.draft : undefined
   const activeBuildings = data.buildings.filter((row) => row.active)
   const activeFloors = data.floors.filter((row) => row.active)
-  const canCreateRoom = Boolean(data.propertyId && data.roomTypes.length)
+  const canCreateRoom = Boolean(data.propertyId && data.roomTypes.length && data.canCreateRoom !== false)
   const collection = prepareCollectionTable(
     _,
     frame,
@@ -57,7 +69,9 @@ export const roomsScreen = (
       rows: data.rows,
       id: (row) => row.id,
       rowHref: (row) =>
-        `/admin/hospitality/rooms/${encodeURIComponent(row.id)}?lang=${encodeURIComponent(locale)}`,
+        scoped(
+          `/admin/hospitality/rooms?record=hospitality.room:${encodeURIComponent(row.id)}&${query.toString()}`,
+        ),
     },
     {
       paginate: true,
@@ -74,7 +88,7 @@ export const roomsScreen = (
         canCreateRoom
           ? linkButton({
               label: _('hospitality_core.room.action.create'),
-              href: `/admin/hospitality/rooms/new?${query.toString()}`,
+              href: scoped(`/admin/hospitality/rooms?record=hospitality.room:new&${query.toString()}`),
               variant: 'primary',
             })
           : undefined
@@ -157,49 +171,64 @@ export const roomsScreen = (
                   <FormCluster
                     label={_('hospitality_core.room.section.locationSetup')}
                     forms={[
-                      <RecordForm
-                        action={action}
-                        hidden={{
-                          id: 'new-building',
-                          operation: 'save-building',
-                          propertyId: data.propertyId,
-                        }}
-                        submit={_('hospitality_core.room.action.createBuilding')}
-                        submitVariant="secondary"
-                        fields={[
-                          {
-                            name: 'code',
-                            label: _('hospitality_core.room.field.buildingCode'),
-                            required: true,
-                          },
-                          {
-                            name: 'name',
-                            label: _('hospitality_core.room.field.buildingName'),
-                            required: true,
-                          },
-                          {
-                            name: 'sequence',
-                            label: _('hospitality_core.room.field.sequence'),
-                            type: 'number',
-                            value: 10,
-                            step: '1',
-                          },
-                        ]}
-                      />,
-                      ...(activeBuildings.length
+                      data.canSaveBuilding !== false ? (
+                        <RecordForm
+                          action={action}
+                          hidden={{
+                            id: buildingDraft?.id || randomUUID(),
+                            requestKey: buildingDraft?.requestKey || randomUUID(),
+                            expectedVersion: buildingDraft?.expectedVersion || '0',
+                            expectedPropertyVersion: buildingDraft?.expectedPropertyVersion ?? parentVersion,
+                            operation: 'save-building',
+                            propertyId: data.propertyId,
+                          }}
+                          unsavedPrompt={_('hospitality_core.form.discardDraft')}
+                          initialDraft={!!buildingDraft}
+                          submit={_('hospitality_core.room.action.createBuilding')}
+                          submitVariant="secondary"
+                          fields={[
+                            {
+                              name: 'code',
+                              value: buildingDraft?.code,
+                              label: _('hospitality_core.room.field.buildingCode'),
+                              required: true,
+                            },
+                            {
+                              name: 'name',
+                              value: buildingDraft?.name,
+                              label: _('hospitality_core.room.field.buildingName'),
+                              required: true,
+                            },
+                            {
+                              name: 'sequence',
+                              label: _('hospitality_core.room.field.sequence'),
+                              type: 'number',
+                              value: buildingDraft?.sequence ?? 10,
+                              step: '1',
+                            },
+                          ]}
+                        />
+                      ) : null,
+                      ...(activeBuildings.length && data.canSaveFloor !== false
                         ? [
                             <RecordForm
                               action={action}
                               hidden={{
-                                id: 'new-floor',
+                                id: floorDraft?.id || randomUUID(),
+                                requestKey: floorDraft?.requestKey || randomUUID(),
+                                expectedVersion: floorDraft?.expectedVersion || '0',
+                                expectedPropertyVersion: floorDraft?.expectedPropertyVersion ?? parentVersion,
                                 operation: 'save-floor',
                                 propertyId: data.propertyId,
                               }}
+                              unsavedPrompt={_('hospitality_core.form.discardDraft')}
+                              initialDraft={!!floorDraft}
                               submit={_('hospitality_core.room.action.createFloor')}
                               submitVariant="secondary"
                               fields={[
                                 {
                                   name: 'buildingId',
+                                  value: floorDraft?.buildingId,
                                   label: _('hospitality_core.room.field.building'),
                                   type: 'select' as const,
                                   options: choices(activeBuildings),
@@ -207,11 +236,13 @@ export const roomsScreen = (
                                 },
                                 {
                                   name: 'code',
+                                  value: floorDraft?.code,
                                   label: _('hospitality_core.room.field.floorCode'),
                                   required: true,
                                 },
                                 {
                                   name: 'name',
+                                  value: floorDraft?.name,
                                   label: _('hospitality_core.room.field.floorName'),
                                   required: true,
                                 },
@@ -219,7 +250,7 @@ export const roomsScreen = (
                                   name: 'sequence',
                                   label: _('hospitality_core.room.field.sequence'),
                                   type: 'number' as const,
-                                  value: 10,
+                                  value: floorDraft?.sequence ?? 10,
                                   step: '1',
                                 },
                               ]}
@@ -240,7 +271,9 @@ export const roomsScreen = (
                         rows: data.buildings,
                         id: (row) => row.id,
                         rowHref: (row) =>
-                          `/admin/hospitality/buildings/${encodeURIComponent(row.id)}?lang=${encodeURIComponent(locale)}`,
+                          scoped(
+                            `/admin/hospitality/properties/${encodeURIComponent(row.propertyId)}?section=structure&record=hospitality.building:${encodeURIComponent(row.id)}&${query.toString()}`,
+                          ),
                       })
                     : emptyState(
                         _('hospitality_core.room.empty.buildings'),
@@ -258,7 +291,9 @@ export const roomsScreen = (
                         rows: data.floors,
                         id: (row) => row.id,
                         rowHref: (row) =>
-                          `/admin/hospitality/levels/${encodeURIComponent(row.id)}?lang=${encodeURIComponent(locale)}`,
+                          scoped(
+                            `/admin/hospitality/properties/${encodeURIComponent(row.propertyId)}?section=structure&record=hospitality.floor:${encodeURIComponent(row.id)}&${query.toString()}`,
+                          ),
                       })
                     : emptyState(
                         _('hospitality_core.room.empty.floors'),

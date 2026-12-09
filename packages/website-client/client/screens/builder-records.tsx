@@ -1,4 +1,4 @@
-import { DescriptionList, EmptyState, Stack } from '@ketvietlab/design-system'
+import { DescriptionList, EmptyState, Stack } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
 
 export type BuilderRecordColumn<Row> = { key: string; label: string; cell: (row: Row) => JSXChild }

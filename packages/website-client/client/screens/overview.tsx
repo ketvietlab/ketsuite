@@ -10,7 +10,7 @@ import {
   Stack,
   Status,
   Surface,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { icon } from '../ui.tsx'
 import { entryStatus, formatTime, publicationStatus } from './format.ts'
 import type { Screen, StudioContext } from '../types.ts'

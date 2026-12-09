@@ -32,10 +32,11 @@ const boot = async (t: TestContext) => {
 
 test('relational select HTTP: empty partner relations keep create flows available', async (t) => {
   const e2e = await boot(t)
-  for (const [path, identity, title] of [
-    ['/admin/partner/partners/new', 'partner-parent-new', 'Quản lý tổ chức'],
-    ['/admin/purchase/rfqs/new', 'purchase-vendor', 'Quản lý nhà cung cấp'],
-  ]) {
+  // A vendor picker creates its partner with the supplier role (createPartnerInRole), not as a bare partner.
+  for (const [path, identity, title, saveFunction] of [
+    ['/admin/partner/partners/new', 'partner-parent-new', 'Quản lý tổ chức', 'partner.savePartner'],
+    ['/admin/purchase/rfqs/new', 'purchase-vendor', 'Quản lý nhà cung cấp', 'partner.createPartnerInRole'],
+  ] as const) {
     const response = await e2e.client.get(path)
     assert.equal(response.status, 200, path)
     const html = await response.text()
@@ -44,7 +45,7 @@ test('relational select HTTP: empty partner relations keep create flows availabl
     assert.match(html, new RegExp(title), path)
     assert.match(html, /Xem thêm…/, path)
     assert.match(html, /partner\.listPartners/, path)
-    assert.match(html, /partner\.savePartner/, path)
+    assert.match(html, new RegExp(saveFunction.replace('.', '\\.')), path)
     assert.doesNotMatch(html, /partner\.archivePartner/, path)
   }
 

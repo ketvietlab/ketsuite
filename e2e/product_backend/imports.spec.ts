@@ -93,7 +93,9 @@ test('an import creates products in one record, and the same rows again change n
 
 test('a warehouse operator reads the import history and exports without costs, but cannot import', async ({
   page,
+  ui,
 }) => {
+  ui.allow(/^422 GET \/admin\/product\/imports\/export$/u, 'the export is refused on purpose')
   await signIn(page, 'role-warehouse-operator', IMPORTS)
   await settled(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Nhập sản phẩm' })).toBeVisible()
@@ -106,9 +108,14 @@ test('a warehouse operator reads the import history and exports without costs, b
   await expect(first.getByRole('cell').nth(1)).toHaveText(/^\d{2}:\d{2} \d{1,2} thg \d{1,2}, \d{4}$/)
   // Products kept from before codes were required cannot round-trip: the export names them
   // instead of handing back a sheet that would import as new products (P54).
-  const exported = await page.request.get('/admin/product/imports/export')
-  expect(exported.status()).toBe(422)
-  const message = await exported.text()
+  // Fetched from the page, as its own export link is: the session cookie is Secure, which the
+  // browser sends on this loopback origin but Playwright's own request client does not.
+  const exported = await page.evaluate(async () => {
+    const response = await fetch('/admin/product/imports/export', { credentials: 'same-origin' })
+    return { status: response.status, text: await response.text() }
+  })
+  expect(exported.status).toBe(422)
+  const message = exported.text
   expect(message).toMatch(
     /^Một số sản phẩm thiếu mã ổn định hoặc thuộc tính đầy đủ: .+ và \d+ sản phẩm khác\. Sửa các bản ghi đó trước khi xuất\.$/,
   )

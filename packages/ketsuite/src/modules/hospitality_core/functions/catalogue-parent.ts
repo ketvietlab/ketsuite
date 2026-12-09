@@ -1,5 +1,6 @@
 import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
+import { rateChangeDetails } from './rate-change-details.ts'
 
 const models: Record<string, string> = {
   saveBuilding: 'Building',
@@ -59,6 +60,13 @@ export function guardCatalogueParents(functions: Record<string, FnSpec>): Record
                 await recordChange(tx, property.id, row?.id ?? value.id ?? args.id, name, {
                   model,
                   active: args.active ?? null,
+                  ...(name === 'saveRatePlan'
+                    ? await rateChangeDetails(
+                        tx,
+                        row,
+                        await readRecord(tx, 'hospitality_core.RatePlan', args.id),
+                      )
+                    : {}),
                 })
               return { ...value, ok: value.ok === undefined ? true : value.ok === true }
             }),

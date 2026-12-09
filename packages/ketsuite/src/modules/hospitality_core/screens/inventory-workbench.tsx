@@ -10,7 +10,7 @@ import {
   EmptyState,
   Field,
   FormGrid,
-  KetTable,
+  FaifoTable,
   Link,
   LinkButton,
   Notice,
@@ -18,11 +18,12 @@ import {
   Section,
   Stack,
   Text,
-} from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
 import { workspaceScreen } from '../../../ui/layout.tsx'
 import type { Frame } from '../../../ui/index.ts'
 import { addCalendarDays } from '../calendar.ts'
+import { inventoryCellId, inventoryReturnHash } from './inventory-navigation.ts'
 
 type Night = {
   date: string
@@ -30,6 +31,9 @@ type Night = {
   sold: number
   blocked: number
   available: number
+  expectedSold?: number
+  drift?: number | null
+  reconciliation?: 'matched' | 'drift' | 'retry'
   totalManual: boolean
   minLos: number
   maxLos: number
@@ -48,6 +52,7 @@ export type InventoryWorkbench = {
   total: number
   page: number
   pages: number
+  reconciliation?: { checked: number; drifted: number; retry: number; checkedAt: string }
 }
 export type InventoryError = {
   field?: string
@@ -65,7 +70,12 @@ export function inventoryWorkbenchScreen(
   url: URL,
   draft?: Record<string, string>,
   errors: InventoryError[] = [],
-  controlsInput: { propertyControl?: JSXChild; roomTypeControl?: JSXChild } = {},
+  controlsInput: {
+    propertyControl?: JSXChild
+    roomTypeControl?: JSXChild
+    canReconcile?: boolean
+    reconciliationErrors?: InventoryError[]
+  } = {},
 ) {
   const t = (key: string, params?: Record<string, string | number>) =>
     _(`hospitality_core.inventoryWorkbench.${key}`, params)
@@ -110,6 +120,7 @@ export function inventoryWorkbenchScreen(
           fields={[
             {
               id: 'inventory-property',
+              layout: 'inline',
               name: 'property',
               type: 'select',
               label: t('property'),
@@ -120,6 +131,7 @@ export function inventoryWorkbenchScreen(
             },
             {
               id: 'inventory-start',
+              layout: 'inline',
               name: 'from',
               type: 'date',
               label: t('weekFrom'),
@@ -155,6 +167,7 @@ export function inventoryWorkbenchScreen(
         items={[
           change ? (
             <Link
+              id={inventoryCellId(type.id, night.date)}
               label={t('available', { count: night.available })}
               href={href({ dialog: 'rules', roomType: type.id, date: night.date })}
             />
@@ -165,6 +178,13 @@ export function inventoryWorkbenchScreen(
             {t('capacity', { sold: night.sold, total: night.total, blocked: night.blocked })}
           </Text>,
           night.totalManual ? <Badge label={t('manual')} tone="neutral" /> : null,
+          night.reconciliation === 'drift' ? (
+            <Badge
+              label={t('drift', { expected: night.expectedSold ?? 0, actual: night.sold })}
+              tone="danger"
+            />
+          ) : null,
+          night.reconciliation === 'retry' ? <Badge label={t('recheck')} tone="warning" /> : null,
           night.stopSell ? <Badge label={t('stopSell')} tone="danger" /> : null,
           night.closedToArrival ? <Badge label={t('closedToArrival')} tone="warning" /> : null,
           night.closedToDeparture ? <Badge label={t('closedToDeparture')} tone="warning" /> : null,
@@ -190,6 +210,7 @@ export function inventoryWorkbenchScreen(
           const field = (name: string, options: Partial<FieldProps> = {}) => (
             <Field
               id={`inventory-${name}`}
+              layout="inline"
               name={name}
               label={t(name)}
               value={draft?.[name] ?? ''}
@@ -216,12 +237,20 @@ export function inventoryWorkbenchScreen(
               id="inventory-rules-dialog"
               title={t('change')}
               description={t('sparseHint')}
-              closeHref={href()}
+              closeHref={href() + inventoryReturnHash(url)}
               closeLabel={t('cancel')}
               unsavedPrompt={t('discard')}
               size="large"
               body={
-                <form id="inventory-rules-form" method="post" action={href({ dialog: 'rules' })}>
+                <form
+                  id="inventory-rules-form"
+                  method="post"
+                  action={href({
+                    dialog: 'rules',
+                    roomType: url.searchParams.get('roomType'),
+                    date: url.searchParams.get('date'),
+                  })}
+                >
                   {Object.entries({
                     operation: 'change-rules',
                     propertyId: data.property.id,
@@ -322,7 +351,7 @@ export function inventoryWorkbenchScreen(
               actions={
                 <ActionGroup
                   actions={[
-                    <LinkButton label={t('cancel')} href={href()} />,
+                    <LinkButton label={t('cancel')} href={href() + inventoryReturnHash(url)} />,
                     <Button label={t('apply')} type="submit" form="inventory-rules-form" variant="primary" />,
                   ]}
                 />
@@ -336,13 +365,54 @@ export function inventoryWorkbenchScreen(
     frame,
     title: _('hospitality_core.screen.inventory.title'),
     controls,
-    actions:
-      change && data.roomTypes.length ? (
-        <LinkButton label={t('change')} href={href({ dialog: 'rules' })} variant="primary" />
-      ) : null,
+    actions: data ? (
+      <ActionGroup
+        actions={[
+          controlsInput.canReconcile ? (
+            <Button label={t('reconcile')} type="submit" form="inventory-reconcile-form" />
+          ) : null,
+          change && data.roomTypes.length ? (
+            <LinkButton
+              id="inventory-change"
+              label={t('change')}
+              href={href({ dialog: 'rules' })}
+              variant="primary"
+            />
+          ) : null,
+        ]}
+      />
+    ) : null,
     body: (
       <Stack
         items={[
+          controlsInput.canReconcile && data ? (
+            <form hidden id="inventory-reconcile-form" method="post" action={href({ action: 'reconcile' })}>
+              <input type="hidden" name="propertyId" value={data.property.id} autocomplete="off" />
+              <input type="hidden" name="from" value={data.from} autocomplete="off" />
+              <input type="hidden" name="page" value={String(data.page)} autocomplete="off" />
+              <input type="hidden" name="requestKey" value={randomUUID()} autocomplete="off" />
+            </form>
+          ) : null,
+          controlsInput.reconciliationErrors?.length ? (
+            <Notice
+              tone="danger"
+              title={t('invalid')}
+              message={controlsInput.reconciliationErrors.map(errorMessage).join(' ')}
+            />
+          ) : null,
+          url.searchParams.get('status') === 'reconciled' ? (
+            <Notice tone="positive" title={t('reconciled')} message={t('reconciledHint')} />
+          ) : null,
+          data?.reconciliation?.drifted ? (
+            <Notice
+              tone="danger"
+              title={t('driftTitle', { count: data.reconciliation.drifted })}
+              message={t('driftHint')}
+            />
+          ) : null,
+          data?.reconciliation?.retry ? (
+            <Notice tone="warning" title={t('recheck')} message={t('recheckHint')} />
+          ) : null,
           url.searchParams.get('status') === 'saved' ? (
             <Notice title={t('saved')} message={t('savedHint')} tone="positive" />
           ) : null,
@@ -351,7 +421,7 @@ export function inventoryWorkbenchScreen(
               title={`${format(data.from)} – ${format(data.to)}`}
               description={t('matrixHint')}
               body={
-                <KetTable
+                <FaifoTable
                   rows={data.roomTypes}
                   id={(type) => type.id}
                   rowLink={false}

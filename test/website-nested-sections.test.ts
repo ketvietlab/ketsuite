@@ -7,7 +7,6 @@ import {
   defineModule,
   defineTheme,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
   validateLayout,
 } from '@ketvietlab/ketjs'
@@ -22,7 +21,6 @@ const boot = async (): Promise<Adapter> => {
   const db = sqliteAdapter()
   await db.open()
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   return db
 }
 

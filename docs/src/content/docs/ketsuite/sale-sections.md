@@ -20,7 +20,7 @@ Newly checked sections reset contained commercial quantities to zero, including
 combo children through their parent. Saving the same checked set is a no-op; unchecking
 preserves quantities. Sellers may then enter chosen quantities. The ordinary grid
 cannot forge optional flags or change a saved row's kind. Reordering preserves flags
-without implicitly resetting quantities. KetGrid `fullWidthTag` displays the translated
+without implicitly resetting quantities. FaifoGrid `fullWidthTag` displays the translated
 Optional suffix separately from the editable description; confirmed tables show it too.
 
 Sales quantities may be zero, but never negative. Sales uses the shared tax calculation
@@ -34,7 +34,7 @@ This contract covers the seller's native record and backend. Customer selection 
 signing/payment and document-preview parity are separate unfinished acceptance work.
 No customer signing/payment capability is implied by the optional flag.
 
-Customer-facing quotation, sales-order and pro-forma templates sort by sequence/ID.
+Customer-facing quotation, sales-order and proforma templates sort by sequence/ID.
 They compose section/note text across the content width and group commercial rows
 into six-column tables. The Optional suffix is translated at render time and never
 changes the saved name. A single repeatable table header avoids accumulating one

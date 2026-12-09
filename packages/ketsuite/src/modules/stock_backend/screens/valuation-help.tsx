@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 
 const guides = {
   vi: `## Giá trị tồn kho là gì
@@ -13,8 +13,8 @@ Mỗi dòng là một mặt hàng công ty đang giữ trong kho: tồn thực t
 
 \`\`\`mermaid
 flowchart TB
-  R["Phiếu nhập: + số lượng × đơn giá nhập"]:::kv-positive --> V["Giá trị tồn ÷ số lượng = giá bình quân"]
-  V --> D["Phiếu xuất: giá trị × số xuất ÷ số tồn"]:::kv-warning
+  R["Phiếu nhập: + số lượng × đơn giá nhập"]:::faifo-positive --> V["Giá trị tồn ÷ số lượng = giá bình quân"]
+  V --> D["Phiếu xuất: giá trị × số xuất ÷ số tồn"]:::faifo-warning
 \`\`\`
 
 ## Lọc và cộng
@@ -33,8 +33,8 @@ One row per product the company holds: quantity on hand, unit, **average cost** 
 
 \`\`\`mermaid
 flowchart TB
-  R["Receipt: + quantity × unit cost"]:::kv-positive --> V["Stock value ÷ quantity = average cost"]
-  V --> D["Delivery: value × shipped ÷ on hand"]:::kv-warning
+  R["Receipt: + quantity × unit cost"]:::faifo-positive --> V["Stock value ÷ quantity = average cost"]
+  V --> D["Delivery: value × shipped ÷ on hand"]:::faifo-warning
 \`\`\`
 
 ## Filter and total

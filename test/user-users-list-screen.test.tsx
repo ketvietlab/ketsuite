@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import type { SearchFilterConfig } from '@ketvietlab/design-system'
+import type { SearchFilterConfig } from 'faifo-design'
 import {
   userGridRow,
   userListProps,
@@ -126,7 +126,7 @@ test('people list: the server renders the title, the create action, the bulk for
   assert.equal(html.match(/data-ui="list-page-title"/g)?.length, 1)
   assert.equal((html.match(/href="\/admin\/users\/new\?lang=en"/g) ?? []).length, 1)
   assert.match(html, /data-island="backend\.row-list-controls"[\s\S]*?data-ui="search-filter"/)
-  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="kt-placeholder"/)
+  assert.match(html, /data-island="backend\.row-list"[\s\S]*?data-ui="ft-placeholder"/)
   assert.match(html, /data-island="backend\.row-list-footer"/)
   assert.doesNotMatch(html, /Ada Lovelace/, 'no person is rendered on the server')
   // The bulk form waits hidden in the toolbar; the rows check into it by its id.
@@ -165,7 +165,7 @@ test('people list: rows open the person’s page and check into the bulk form, w
   // The person's page, whose way back is this list at this row.
   const link = list
     .html()
-    .match(/data-ui="kt-row-link"[^>]*href="([^"]+)"/)?.[1]
+    .match(/data-ui="ft-row-link"[^>]*href="([^"]+)"/)?.[1]
     ?.replaceAll('&amp;', '&')
   const opened = new URL(link ?? '', 'http://ket.local')
   assert.equal(opened.pathname, '/admin/users/user%2Fa')
@@ -174,7 +174,7 @@ test('people list: rows open the person’s page and check into the bulk form, w
   // Each row checks into the bulk form, named by the person.
   assert.match(
     list.html(),
-    /data-ui="kt-row-select"[^>]*form="user-people-bulk"|form="user-people-bulk"[^>]*data-ui="kt-row-select"/,
+    /data-ui="ft-row-select"[^>]*form="user-people-bulk"|form="user-people-bulk"[^>]*data-ui="ft-row-select"/,
   )
   assert.match(list.html(), /name="selected\.user\/a"/)
   assert.match(list.html(), /user_backend\.state\.archived/)
@@ -197,7 +197,7 @@ test('people list: the company choice comes with the read and is followed in pla
   const menu = list.html().slice(list.html().indexOf('id="user-people-list-menu-company'))
   assert.match(menu, /user_backend\.field\.company/)
   assert.match(menu, /role="menuitemradio"[^>]*aria-checked="false"[\s\S]*?Két Việt/)
-  assert.doesNotMatch(list.html(), /data-ui="kt-row-select"/, 'no bulk form, nothing to check')
+  assert.doesNotMatch(list.html(), /data-ui="ft-row-select"/, 'no bulk form, nothing to check')
   assert.equal(list.click(`${USERS}?lang=en&company=kv`), true, 'followed in place')
   await settled()
   assert.equal(list.location(), `${USERS}?lang=en&company=kv`)

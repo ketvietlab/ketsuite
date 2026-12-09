@@ -3,7 +3,7 @@
 
 /** The columns a record takes from an import, each mapped from a column of the file. */
 export const IMPORT_FIELDS = ['name', 'phone', 'email', 'contactName', 'source', 'externalId'] as const
-export type ImportRow = Record<(typeof IMPORT_FIELDS)[number], string> & { consent: boolean }
+export type ImportRow = Record<(typeof IMPORT_FIELDS)[number], string>
 type Say = (vi: string, en: string) => string
 
 /** What is wrong with the file as a whole; it names no row. */
@@ -73,7 +73,6 @@ export const parseSalesImport = (
   const objects = rows as Record<string, unknown>[]
   const headers = [...new Set(objects.flatMap((row) => Object.keys(row)))]
   const mapping = Object.fromEntries(IMPORT_FIELDS.map((key) => [key, input[`map-${key}`] || key]))
-  const consent = ['on', 'true', '1', 'yes'].includes(String(input.importConsent ?? ''))
   return {
     headers,
     rows: objects.map((row) => ({
@@ -81,7 +80,6 @@ export const parseSalesImport = (
         IMPORT_FIELDS.map((key) => [key, normalize(row[mapping[key] ?? key])]),
       ) as Record<(typeof IMPORT_FIELDS)[number], string>),
       source: normalize(row[mapping.source ?? 'source']) || 'Import',
-      consent,
     })),
   }
 }

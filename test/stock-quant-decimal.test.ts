@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { address, company, partner, pricing, product, stock, uom, user } from '@ketvietlab/ketsuite'
 
@@ -17,7 +17,6 @@ test('stock: fractional moves that net to nothing leave a plain zero on the shel
   await adapter.open()
   try {
     await migrateOne(adapter, manifest)
-    registerFunctions(modules)
     await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
     await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
     await call('uom.saveUnit', { id: 'kg', name: 'kg', relativeFactor: '1' }, adapter)
@@ -78,7 +77,6 @@ test('stock: reserving the last billionth of a kilo writes a plain decimal move 
   await adapter.open()
   try {
     await migrateOne(adapter, manifest)
-    registerFunctions(modules)
     await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
     await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
     await call('uom.saveUnit', { id: 'kg', name: 'kg', relativeFactor: '1' }, adapter)

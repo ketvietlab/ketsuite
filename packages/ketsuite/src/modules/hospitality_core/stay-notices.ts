@@ -1,3 +1,4 @@
+import { propertyReadScope } from './functions/property-read-scope.ts'
 import { readRecord, propertyAccess } from './functions/command.ts'
 import { createHash } from 'node:crypto'
 import { asc, dateTimeFormatter, defineFn, defineJob, desc, eq, from } from '@ketvietlab/ketjs'
@@ -224,12 +225,12 @@ export const stayNoticeFunctions: Record<string, FnSpec> = {
   listStayNotices: defineFn({
     input: { propertyId: 'id?', state: 'text?', limit: 'int?' },
     output: noticeOutput,
-    effects: ['read:hospitality_core.StayNotice'],
+    effects: ['read:hospitality_core.Property', 'read:hospitality_core.StayNotice'],
     agent: true,
     handler: async (ctx, args) => {
       const N = ctx.table('hospitality_core.StayNotice')
       let query = from(N).orderBy(asc(N.dueAt), desc(N.updatedAt), asc(N.id))
-      if (args.propertyId) query = query.where(eq(N.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, N.propertyId, args.propertyId))
       if (args.state) query = query.where(eq(N.state, args.state))
       return (await ctx.db.all(query)).slice(0, Math.min(Math.max(Number(args.limit ?? 100), 1), 500))
     },

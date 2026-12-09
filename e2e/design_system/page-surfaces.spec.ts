@@ -70,7 +70,7 @@ for (const kind of kinds)
             await expect(main.locator(`[data-ui="${hook}-context"]`)).toHaveCSS('background-color', chrome)
             // A record header keeps its 16px top when it stacks on a phone; the others tighten to 8px.
             await expect(header).toHaveCSS('padding-top', width === 390 && !record ? '8px' : '16px')
-            // The page inset is --kv-layout-gap: 12px, and 8px below 768px.
+            // The page inset is --faifo-layout-gap: 12px, and 8px below 768px.
             await expect(header).toHaveCSS('padding-left', width === 390 ? '8px' : '12px')
             await expect(header.locator('h1')).toHaveCSS('font-size', '20px')
             if (!workspace) await expect(body).toHaveCSS('background-color', ground)
@@ -96,7 +96,7 @@ for (const kind of kinds)
                     background: painted && getComputedStyle(painted).backgroundColor,
                   }
                 })
-                // --kv-layout-gap: 12px, and 8px below 768px.
+                // --faifo-layout-gap: 12px, and 8px below 768px.
                 expect(gap.size).toBeGreaterThanOrEqual(width === 390 ? 8 : 12)
                 expect(gap.background).toBe(ground)
               }

@@ -3,10 +3,10 @@
 
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { CardGrid, ContentCard, type ContentCardProps } from '@ketvietlab/design-system'
+import { CardGrid, ContentCard, type ContentCardProps, Stack } from 'faifo-design'
+import { rendersSomething } from './primitives.tsx'
 
 export const HOOKS = [
-  'stack',
   'columns',
   'section',
   'section-head',
@@ -16,7 +16,7 @@ export const HOOKS = [
   'section-actions',
   'section-body',
   'surface',
-  // Card grid and content card markup now come from @ketvietlab/design-system, which declares their hooks.
+  // Card grid and content card markup now come from faifo-design, which declares their hooks.
   'metric',
   'metric-icon',
   'metric-label',
@@ -25,20 +25,14 @@ export const HOOKS = [
   'metric-trend',
 ] as const
 
+/**
+ * Items one under another: the design system's `Stack`, so its gaps and columns are
+ * the public ones. The kit's `compact` was 0.25rem, which is the public `tight`.
+ */
 export const stack = (
   items: readonly JSXChild[],
   gap: 'compact' | 'default' | 'loose' = 'default',
-): TemplateResult => (
-  <div data-ui="stack" data-gap={gap}>
-    {each(
-      items,
-      (_, i) => i,
-      (item) => (
-        <>{item}</>
-      ),
-    )}
-  </div>
-)
+): TemplateResult => <Stack items={items.filter(rendersSomething)} gap={gap === 'compact' ? 'tight' : gap} />
 
 /**
  * Things read against each other, side by side.

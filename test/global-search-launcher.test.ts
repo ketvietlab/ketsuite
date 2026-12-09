@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const source = readFileSync('packages/design-system/src/runtime/index.js', 'utf8')
+const source = readFileSync('node_modules/faifo-design/dist/runtime/index.js', 'utf8')
 const code = source
   .slice(
     source.indexOf('const attachGlobalSearch'),

@@ -11,9 +11,12 @@ const ACCESS_SECONDS = 15 * 60
 const REPLAY_GRACE_MS = 60_000
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const digest = (value: string): string => createHash('sha256').update(value).digest('hex')
-const invalid = (field: string, message: string) => ({ ok: false as const, errors: [{ field, message }] })
-const accountView = (account: Row) => ({
+export const digest = (value: string): string => createHash('sha256').update(value).digest('hex')
+export const invalid = (field: string, message: string) => ({
+  ok: false as const,
+  errors: [{ field, message }],
+})
+export const accountView = (account: Row) => ({
   id: account.id,
   realmId: account.realmId,
   partnerId: account.partnerId,
@@ -41,7 +44,7 @@ export const normalizeCustomerEmail = (value: unknown): string =>
 // Six characters: staff hand the password to the customer by phone or at the
 // counter, and the customer types it on their own phone. The account reaches
 // only that customer's own records, and sign-in is rate limited.
-const validPassword = (value: unknown): value is string => {
+export const validPassword = (value: unknown): value is string => {
   if (typeof value !== 'string' || value.length < 6 || value.length > 128) return false
   return Buffer.byteLength(value, 'utf8') <= 512
 }
@@ -76,7 +79,7 @@ export const ensureCustomerRealm = async (ctx: Ctx, siteId: string, name: string
   return realmId
 }
 
-const claimRateSlot = async (
+export const claimRateSlot = async (
   ctx: Ctx,
   realmId: string,
   action: string,
@@ -117,12 +120,40 @@ const claimRateSlot = async (
   return false
 }
 
+/**
+ * Give back a slot {@link claimRateSlot} took, for an ask that came to nothing on our side — a
+ * code the channel could not deliver. Only within the window it was taken in, and never below
+ * zero, so a late give-back cannot open a fresh window wider than the limit.
+ */
+export const releaseRateSlot = async (
+  ctx: Ctx,
+  realmId: string,
+  action: string,
+  key: string,
+  windowMs: number,
+  now: Date,
+): Promise<void> => {
+  const id = digest(`${realmId}\n${action}\n${key}`)
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const held = (await ctx.db.select('website.CustomerAuthRateLimit', { id }))[0]
+    if (!held || Number(held.count) <= 0) return
+    if (now.getTime() - new Date(String(held.windowStartedAt)).getTime() >= windowMs) return
+    const changed = await ctx.db.compareAndSet(
+      'website.CustomerAuthRateLimit',
+      { id },
+      { windowStartedAt: held.windowStartedAt, count: held.count },
+      { count: Number(held.count) - 1 },
+    )
+    if ('dryRun' in changed || changed.matched) return
+  }
+}
+
 const accountByEmail = async (ctx: Ctx, realmId: unknown, email: string): Promise<Row | null> => {
   const Account = ctx.table('website.CustomerAccount')
   return ctx.db.one(from(Account).where(eq(Account.realmId, realmId), eq(Account.emailNormalized, email)))
 }
 
-const accountByPhone = async (ctx: Ctx, realmId: unknown, phone: string): Promise<Row | null> => {
+export const accountByPhone = async (ctx: Ctx, realmId: unknown, phone: string): Promise<Row | null> => {
   const Account = ctx.table('website.CustomerAccount')
   return ctx.db.one(from(Account).where(eq(Account.realmId, realmId), eq(Account.phoneNormalized, phone)))
 }
@@ -132,7 +163,7 @@ const RESET_TTL_MS = 30 * 60 * 1000
 const RESET_WINDOW_MS = 60 * 60 * 1000
 
 /** The unique email key of an account that has only a phone number. No email sign-in can produce it. */
-const phoneEmailKey = (phone: string): string => `phone:${phone}`
+export const phoneEmailKey = (phone: string): string => `phone:${phone}`
 
 /** Unambiguous characters only: an issued password is read aloud or typed from a message. */
 const ISSUED_ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'

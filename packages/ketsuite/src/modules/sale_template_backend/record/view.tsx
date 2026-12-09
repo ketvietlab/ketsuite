@@ -1,20 +1,20 @@
-import { ActionGroup, AppSwitcherHelp, Button, KET_GRID_NO_CHANGES, Section } from '@ketvietlab/design-system'
-import type { FieldProps, KetGridIslandConfig } from '@ketvietlab/design-system'
+import { ActionGroup, AppSwitcherHelp, Button, FAIFO_GRID_NO_CHANGES, Section } from 'faifo-design'
+import type { FieldProps, FaifoGridIslandConfig } from 'faifo-design'
 import {
   createRecordPage,
   recordIsland,
-  type RecordModalDefinition,
-  type RecordModalContext,
-} from '../../../ui/client/record-modal.tsx'
+  type RecordDefinition,
+  type RecordContext,
+} from '../../../ui/client/record-runtime.tsx'
 import {
   RecordCloseTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   RecordActionForm,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import { HELP } from '../../product_backend/screens/help-words.ts'
-import { ketGridLocale } from '../../sale_backend/modal/line-grid-labels.ts'
+import { ketGridLocale } from '../../sale_backend/screens/order/line-grid-labels.ts'
 import { TemplateHelp } from '../screens/help.tsx'
 type Row = Record<string, unknown>
 export type Data = {
@@ -27,7 +27,7 @@ export type Data = {
   units: Row[]
   products: Row[]
 }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const t = (c: Context, k: string) => c.t('sale_template.' + k)
 const kind = (c: Context) =>
@@ -53,7 +53,7 @@ export function postedTemplateLines(raw: string, saved: Row[]): Row[] {
       return { ...row, productUomQty: String(row.productUomQty ?? 0) }
     })
 }
-export function templateGrid(c: Context): KetGridIslandConfig {
+export function templateGrid(c: Context): FaifoGridIslandConfig {
   const productOptions = c.data.products.map((row) => ({
     value: String(row.id),
     label: String(row.defaultCode || row.displayName || row.id),
@@ -122,7 +122,7 @@ export function templateGrid(c: Context): KetGridIslandConfig {
     visibleRows: 6,
     name: 'lines',
     form: formId,
-    carry: c.draft('lines', KET_GRID_NO_CHANGES),
+    carry: c.draft('lines', FAIFO_GRID_NO_CHANGES),
   }
 }
 function fields(c: Context): FieldProps[] {
@@ -161,30 +161,14 @@ function fields(c: Context): FieldProps[] {
     ...(kind(c) === 'quotation'
       ? [
           field('validityDays', { type: 'number', min: 1, max: 365 }),
-          field('requireSignature', {
-            type: 'checkbox',
-            submitValue: '1',
-            checked: c.draftChecked('requireSignature', '1', c.data.record.requireSignature === true),
-          }),
-          field('requirePayment', {
-            type: 'checkbox',
-            submitValue: '1',
-            checked: c.draftChecked('requirePayment', '1', c.data.record.requirePayment === true),
-          }),
-          field('prepaymentPercent', {
-            type: 'number',
-            min: 0,
-            max: 100,
-            value: c.draft('prepaymentPercent', String(c.data.record.prepaymentPercent ?? 100)),
-          }),
           field('notes', { type: 'textarea', span: 'full' }),
         ]
       : []),
   ]
 }
-export const templateDefinition: RecordModalDefinition<Data> = {
+export const templateDefinition: RecordDefinition<Data> = {
   kind: 'sale.template',
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id) => `/admin/sales/templates/${encodeURIComponent(id)}/context?lang=${lang()}`,
     query: ['company', 'branch'],
@@ -216,7 +200,7 @@ export const templateDefinition: RecordModalDefinition<Data> = {
     />
   ),
   body: (c) => (
-    <RecordModalForm
+    <RecordFieldForm
       id={formId}
       kind={c.kind}
       command="save"
@@ -252,14 +236,11 @@ export const templateDefinition: RecordModalDefinition<Data> = {
         kind: kind(c),
         active: c.data.record.active !== false,
         teamIds: form.getAll('teamIds').map(String),
-        lines: postedTemplateLines(String(form.get('lines') ?? KET_GRID_NO_CHANGES), c.data.record.lines),
+        lines: postedTemplateLines(String(form.get('lines') ?? FAIFO_GRID_NO_CHANGES), c.data.record.lines),
         ...(kind(c) === 'quotation'
           ? {
               validityDays: form.get('validityDays') ? Number(form.get('validityDays')) : null,
               notes: String(form.get('notes') ?? ''),
-              requireSignature: form.get('requireSignature') === '1',
-              requirePayment: form.get('requirePayment') === '1',
-              prepaymentPercent: String(form.get('prepaymentPercent') || '100'),
             }
           : {}),
       }),

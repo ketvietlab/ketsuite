@@ -12,24 +12,21 @@ const MASK = 'Mặt nạ giao theo số giao'
 const CREAM = 'Kem dưỡng có tồn'
 const main = (page: Page) => page.locator('main')
 const transfer = (page: Page) => page.locator('[data-ui="record-page"]')
-// The delivery is a page (C24): a move's row in Sản phẩm reads its unit, demand, what its picked lines
-// hold (Đã làm) and its state; its picked lines are typed into Đã lấy hàng and saved at once.
+// The delivery is a page (C24): a product's row in Sản phẩm reads its unit and demand, then takes what
+// was picked of it (Số lượng, Đã lấy); every row is saved at once.
 const move = (page: Page, name: string) =>
   transfer(page)
     .getByRole('grid', { name: 'Sản phẩm', exact: true })
     .getByRole('row')
     .filter({ hasText: name })
-const picked = (page: Page, name: string) =>
-  transfer(page)
-    .getByRole('grid', { name: 'Đã lấy hàng', exact: true })
-    .getByRole('row')
-    .filter({ hasText: name })
-const record = async (page: Page, name: string, quantity: string) => {
-  await picked(page, name).getByRole('gridcell').nth(1).click()
-  await page.keyboard.type(quantity)
+/** The row's Số lượng cell: after the product, its unit and its demand. */
+const quantity = (page: Page, name: string) => move(page, name).getByRole('gridcell').nth(3)
+const record = async (page: Page, name: string, value: string) => {
+  await quantity(page, name).click()
+  await page.keyboard.type(value)
   await page.keyboard.press('Enter')
-  await picked(page, name).getByRole('checkbox', { name: 'Đã lấy hàng' }).click()
-  await transfer(page).getByRole('button', { name: 'Lưu dòng' }).click()
+  await move(page, name).getByRole('checkbox', { name: 'Đã lấy' }).click()
+  await transfer(page).getByRole('button', { name: 'Lưu sản phẩm' }).click()
   await expect(transfer(page).locator('[data-unsaved="true"]')).toHaveCount(0)
 }
 
@@ -56,7 +53,7 @@ test('the delivery ships more than ordered with a warning, then the order invoic
   await expect(main(page).getByText('Xuất vượt nhu cầu')).toHaveCount(0)
   // Three masks and two creams against two and one: the page warns, nothing refuses.
   await record(page, MASK, '3')
-  await expect(picked(page, MASK).getByRole('gridcell').nth(1)).toHaveText('3')
+  await expect(quantity(page, MASK)).toHaveText('3')
   await expect(move(page, MASK)).toHaveAccessibleName(/Gói 2 3 /)
   // The notice stands on the page, not in a card of its own (a `has` locator is searched inside the card).
   const warning = page.getByRole('status').filter({ hasText: 'Xuất vượt nhu cầu' })
@@ -64,10 +61,12 @@ test('the delivery ships more than ordered with a warning, then the order invoic
   await expect(main(page).locator('[data-ui="surface"]').filter({ has: warning })).toHaveCount(0)
   await record(page, CREAM, '2')
   await expect(move(page, CREAM)).toHaveAccessibleName(/Gói 1 2 /)
-  await transfer(page).getByRole('button', { name: 'Hoàn tất', exact: true }).click()
+  // The company ships with carriers (M15), so a delivery to a customer is completed without one by name.
+  const validate = 'Hoàn tất không qua hãng vận chuyển'
+  await transfer(page).getByRole('button', { name: validate, exact: true }).click()
   await page
-    .getByRole('dialog', { name: 'Hoàn tất' })
-    .getByRole('button', { name: 'Hoàn tất', exact: true })
+    .getByRole('dialog', { name: validate })
+    .getByRole('button', { name: validate, exact: true })
     .click()
   await expect(state).toContainText('Hoàn tất')
 
@@ -75,7 +74,7 @@ test('the delivery ships more than ordered with a warning, then the order invoic
   await settled(page)
   const order = page.locator('[data-ui="record-page"]')
   // Its line grid reads ordered, price, discount, delivered and invoiced last.
-  const line = order.locator('[data-ui="kg-row"]').filter({ hasText: MASK })
+  const line = order.locator('[data-ui="fg-row"]').filter({ hasText: MASK })
   // The completed delivery already counts on the order, extra included, without Đồng bộ giao hàng (R1).
   await expect(line).toHaveAccessibleName(/ Gói 2 50000 0% 3 0$/)
   await order.getByRole('button', { name: 'Tạo hoá đơn' }).click()
@@ -92,7 +91,7 @@ test('the delivery ships more than ordered with a warning, then the order invoic
     ['Tài khoản doanh thu', 'Doanh thu bán hàng'],
     ['Tài khoản phải thu', 'Phải thu của khách hàng'],
   ]) {
-    await dialog.getByRole('button', { name: field, exact: true }).click()
+    await dialog.getByRole('combobox', { name: field, exact: true }).click()
     await dialog.getByRole('option', { name: option, exact: true }).click()
   }
   await dialog.getByRole('button', { name: 'Tạo hoá đơn' }).click()

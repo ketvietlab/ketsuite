@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
 import { address, company, manufacturing, partner, product, stock, uom, user } from '@ketvietlab/ketsuite'
 
@@ -15,7 +15,6 @@ async function boot(componentTracking: 'none' | 'lot' = 'none') {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'acme-party', kind: 'company', name: 'ACME' }, adapter)
   await call('company.saveCompany', { id: 'acme', partnerId: 'acme-party', currency: 'VND' }, adapter)
   await call('uom.saveUnit', { id: 'kg', name: 'kg', relativeFactor: '1' }, adapter)
@@ -832,6 +831,14 @@ test('manufacturing: BOM versions need another approver, carry loss and timing, 
       (await foreman('manufacturing.listBoms', { includeArchived: true })) as unknown as Row[]
     ).map((row) => `${String(row.id)} ${String(row.state)} ${String(row.code)} ${String(row.familyCode)}`)
     assert.deepEqual(family, ['jam-v2 active BTP-02 BTP-02', 'jam-v1 archived null BTP-02'])
+    // A page of variants reads its bills of materials once, by product ids.
+    const byIds = async (productIds: unknown[]) =>
+      ((await foreman('manufacturing.listBoms', { productIds })) as unknown as Row[]).map((row) =>
+        String(row.id),
+      )
+    assert.deepEqual(await byIds(['basket', 'nothing']), ['jam-v2'])
+    assert.deepEqual(await byIds(['nothing']), [])
+    assert.deepEqual(await byIds([]), [])
     // The order confirmed on version 1 keeps its numbers.
     assert.equal(String(await demand()), '0.51')
     assert.equal((await foreman('manufacturing.archiveBom', { id: 'jam-v1' })).ok, true)
@@ -927,8 +934,8 @@ test('manufacturing: the queue orders the floor and says whether components are 
       .map((row) => row.shortages as Row[])
     assert.deepEqual(short, [{ productId: 'fruit', need: '12', available: '0', incoming: '8' }])
 
-    // A product without a BOM in use makes no order.
-    const refused = (
+    // A product without a BOM in use still takes a manual order, one without a BOM (M11).
+    const manual = (
       await call(
         'manufacturing.saveProduction',
         {
@@ -945,7 +952,11 @@ test('manufacturing: the queue orders the floor and says whether components are 
         adapter,
       )
     ).value as Row
-    assert.equal((refused.errors as Row[])[0]?.code, 'manufacturing.error.noBom')
+    assert.equal(manual.errors, undefined)
+    assert.equal(
+      ((await call('manufacturing.getProduction', { id: 'mo-none' }, adapter)).value as Row).bomId,
+      null,
+    )
     const cancelled = (await call('manufacturing.getProduction', { id: 'mo-6' }, adapter)).value as Row
     assert.equal(cancelled.cancelReason, 'Khách huỷ đơn')
   } finally {

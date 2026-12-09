@@ -2,10 +2,19 @@
 
 import { suiteApplications, suiteMainMenu } from './application-switcher.ts'
 import { applicationIcon } from './brand.ts'
-import type { AppSwitcherProps } from '@ketvietlab/design-system'
+import type { AppSwitcherProps } from 'faifo-design'
 import { each, html } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { NAVIGATION_TYPE, fragment, isNavigationRequest, page, withHeaders } from '@ketvietlab/ketjs'
+import {
+  NAVIGATION_HEADER,
+  NAVIGATION_TYPE,
+  NAVIGATION_VERSION,
+  cspNonce,
+  fragment,
+  isNavigationRequest,
+  page,
+  withHeaders,
+} from '@ketvietlab/ketjs'
 import type { MenuNode, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import {
   AppShell,
@@ -14,7 +23,7 @@ import {
   NavigationToggle,
   RecordPage as DesignSystemRecordPage,
   WorkspacePage as DesignSystemWorkspacePage,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { sidebarMain, sidebarNavigationContent, sidebarFoot } from './nav.tsx'
 import type { Indicator, Viewer } from './nav.tsx'
 import { listChrome } from './chrome.tsx'
@@ -36,6 +45,7 @@ export const HOOKS = [
 ] as const
 
 export type Extras = {
+  'screen.form-notice'?: JSXChild
   /** One screen-owned guide inside the replaced content slot and design-system scope. */
   'screen.help'?: JSXChild
   runtime?: JSXChild
@@ -77,9 +87,12 @@ export type Frame = {
  * Doing this in the hydrated island is too late for a full navigation: the new
  * document paints in the system theme, then changes colour when the client
  * module arrives. The script is fixed framework-owned text with no interpolated
- * input, and storage access is guarded for browsers that disable it.
+ * input, and storage access is guarded for browsers that disable it. It carries the
+ * response's CSP nonce: the default policy trusts nonces alone, so without it the
+ * browser refused the script and the reader's theme was never restored early.
  */
-const prepaintTheme = html`<script>(()=>{try{const theme=localStorage.getItem('ket.backend.theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme}catch{}})()</script>`
+const prepaintTheme = (req: Parameters<Route>[1]) =>
+  html`<script nonce=${cspNonce(req) ?? ''}>(()=>{try{const theme=localStorage.getItem('ket.backend.theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme}catch{}})()</script>`
 
 /**
  * The topbar shows the page's name only when nothing below it does.
@@ -157,6 +170,7 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
   const { viewer = null, extras = {}, menu = [], indicators = [], app = 'sales' } = frame
   const screenBody = (
     <>
+      {extras['screen.form-notice'] ?? ''}
       {body}
       {extras['screen.help'] ?? ''}
     </>
@@ -193,11 +207,17 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
     )
   // The design-system application shell. The theme scope sits above it, as the
   // shell's own styles expect, in the grouped presentation the product mocks use:
-  // one page gutter token (`--kv-page-padding-x`) for context, header, toolbar and
+  // one page gutter token (`--faifo-page-padding-x`) for context, header, toolbar and
   // body. The four slots keep the names fragment navigation reconciles; the island
   // runtime belongs to the document, so `backendPage` places it.
   return (
-    <div data-kv-design-system data-presentation="grouped" data-density="compact">
+    <div
+      data-faifo-design
+      data-presentation="grouped"
+      data-density="compact"
+      data-ket-navigation-header={NAVIGATION_HEADER}
+      data-ket-navigation-version={NAVIGATION_VERSION}
+    >
       {AppShell({
         applications,
         mode: 'viewport',
@@ -222,7 +242,7 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
  * itself.
  */
 export const standalonePage = (body: JSXChild): TemplateResult => (
-  <div data-kv-design-system data-presentation="grouped" data-density="compact">
+  <div data-faifo-design data-presentation="grouped" data-density="compact">
     <main>{body}</main>
   </div>
 )
@@ -239,7 +259,7 @@ export const standalonePage = (body: JSXChild): TemplateResult => (
  * design-system scope beside the shell, because its dialogs open in the top layer.
  */
 const documentRuntime = async (ctx: ServeContext, req: Parameters<Route>[1], url?: URL) => (
-  <div data-kv-design-system data-presentation="grouped" data-density="compact" data-ui="document-runtime">
+  <div data-faifo-design data-presentation="grouped" data-density="compact" data-ui="document-runtime">
     {
       await ctx.joint(
         url ?? new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`),
@@ -264,7 +284,7 @@ export const backendPage = async (
       body: ctx.document({
         lang: options.lang,
         title: options.title,
-        head: html`${applicationIcon}${prepaintTheme}${await ctx.styles(req)}`,
+        head: html`${applicationIcon}${prepaintTheme(req)}${await ctx.styles(req)}`,
         body: html`${options.body}${await documentRuntime(ctx, req, options.url)}`,
       }),
       status: options.status,

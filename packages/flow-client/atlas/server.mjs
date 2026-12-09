@@ -30,8 +30,8 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const ui = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/flow-ui')))
 const vendor = fileURLToPath(new URL('./vendor/', import.meta.url))
 const view = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs-view')))
-const tokens = fileURLToPath(import.meta.resolve('@ketvietlab/design-system/tokens.css'))
-const designSystem = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/design-system')))
+const tokens = fileURLToPath(import.meta.resolve('faifo-design/tokens.css'))
+const designSystem = dirname(fileURLToPath(import.meta.resolve('faifo-design')))
 // Seeded dates follow the browser's calendar (the client computes "overdue" from
 // the real date), so the mock never ages into "everything is overdue".
 const atlasToday = () => todayDate('Asia/Ho_Chi_Minh')
@@ -116,8 +116,8 @@ export async function startAtlasServer({
     '@ketvietlab/ketjs-view/jsx-runtime': '/_ket/view/jsx-runtime.js',
     '@ketvietlab/ketjs': '/flow-ketjs-i18n.mjs',
     '@ketvietlab/ketjs-view': '/_ket/view/index.js',
-    '@ketvietlab/design-system/date-picker': '/flow-client/vendor/date-picker.mjs',
-    '@ketvietlab/design-system/date-picker/runtime': '/flow-client/vendor/date-picker-runtime.mjs',
+    'faifo-design/date-picker': '/flow-client/vendor/date-picker.mjs',
+    'faifo-design/date-picker/runtime': '/flow-client/vendor/date-picker-runtime.mjs',
     '@ketvietlab/flow-ui': '/flow-client/workspace.browser.mjs',
     '@ketvietlab/flow-ui/documents': '/flow-ui/documents.mjs',
     '@ketvietlab/flow-ui/workspace': '/flow-client/workspace.browser.mjs',

@@ -2,7 +2,7 @@ import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
 import { evaluate, normalizeCode, snapshotOf } from '../../loyalty/engine.ts'
 import { orderFunctions } from '../../loyalty/order-functions.ts'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../../account/date.ts'
-import { ours } from '../../sale/scope.ts'
+import { ours } from '../../sale/shared/scope.ts'
 import { saleSnapshot, snapshotEffects, effectsOf } from './shared.ts'
 import { rewardTerms } from '../reward-summary.ts'
 

@@ -16,7 +16,7 @@ import {
   Status,
   LinkButton,
   ActionGroup,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, icon } from '../ui.tsx'
 import { newId } from './format.ts'
 import type { Screen, StudioContext, TaxonomyTerm } from '../types.ts'

@@ -1,4 +1,4 @@
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { marked } from 'marked'
 import { HELP } from '../../product_backend/screens/help-words.ts'
 const guide = {
@@ -15,8 +15,8 @@ Khi bật, báo giá vẫn lưu được nhưng không xác nhận nếu có dò
 ## Báo giá mới
 
 - **Hiệu lực báo giá (ngày)**: từ 1 đến 365. Báo giá mới chưa có hạn thì hạn báo giá là ngày đặt cộng số ngày này. Để trống thì báo giá không có hạn.
-- **Yêu cầu ký trực tuyến** và **Yêu cầu thanh toán trực tuyến**: báo giá mới tạo từ trang báo giá mà không chọn mẫu thì mang hai yêu cầu này. Khi bật thanh toán, nhập **Trả trước (%)**, lớn hơn 0 và tối đa 100.
-- Các mục này chỉ áp cho báo giá tạo sau khi lưu. Báo giá tạo từ mẫu lấy hiệu lực, yêu cầu ký và thanh toán của mẫu.
+- Mục này chỉ áp cho báo giá tạo sau khi lưu. Báo giá tạo từ mẫu lấy hiệu lực của mẫu.
+- Khách chưa ký hay thanh toán báo giá trực tuyến được; gửi báo giá cho khách và ghi nhận xác nhận, tiền đặt cọc như thường lệ.
 
 ## Đơn đã xác nhận
 
@@ -38,8 +38,8 @@ When on, quotations can still be saved, but confirmation refuses lines without p
 ## New quotations
 
 - **Quotation validity (days)**: from 1 to 365. A new quotation without an expiry date expires that many days after its order date. Leave it empty and quotations do not expire.
-- **Ask for an online signature** and **Ask for an online payment**: a quotation created on the quotation page without a template carries these requests. With payment on, enter the **Prepayment (%)**, above 0 and at most 100.
-- These apply to quotations created after saving. A quotation created from a template takes the template's validity, signature and payment.
+- This applies to quotations created after saving. A quotation created from a template takes the template's validity.
+- Customers cannot sign or pay a quotation online yet; send the quotation and record the customer's confirmation and any deposit as usual.
 
 ## Confirmed orders
 

@@ -11,6 +11,8 @@
 // packages/ketsuite/src/ui/ and nowhere else, and an island is not an
 // exception to it.
 
+import { Icon } from 'faifo-design'
+import { renderToStaticString } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Delta } from './live-doc-blocks.ts'
 
@@ -281,8 +283,10 @@ export function presenceHtml(people: LiveDocViewer[] | undefined, lang?: string 
     .join('')}`
 }
 
+const checkIcon = renderToStaticString(<Icon name="check" size="small" />)
+
 const checkMark = (block: LiveDocBlock, labels: Labels): string =>
-  `<span data-ui="flow-editor-check" contenteditable="false" role="checkbox" aria-checked="${block.checked ? 'true' : 'false'}" aria-label="${escapeAttr(labels.check)}" tabindex="-1"></span>`
+  `<span data-ui="flow-editor-check" contenteditable="false" role="checkbox" aria-checked="${block.checked ? 'true' : 'false'}" aria-label="${escapeAttr(labels.check)}" tabindex="-1">${checkIcon}</span>`
 
 const ALIGNMENTS = new Set(['left', 'center', 'right'])
 
@@ -456,27 +460,9 @@ export function liveDocShell(o: {
         {mark('italic', 'I', labels.italic)}
         {mark('strike', 'S', labels.strike)}
         {mark('code', '</>', labels.inlineCode)}
-        {mark('link', '\u{1F517}', labels.link)}
-        {o.tables ? mark('table', '\u25A6', labels.table) : null}
-        {o.images
-          ? mark(
-              'image',
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8" cy="8" r="1.5" />
-                <path d="m3 17 6-6 4 4 3-3 5 5" />
-              </svg>,
-              labels.image,
-            )
-          : null}
+        {mark('link', <Icon name="link" />, labels.link)}
+        {o.tables ? mark('table', <Icon name="table" />, labels.table) : null}
+        {o.images ? mark('image', <Icon name="image" />, labels.image) : null}
       </div>
       <div data-ui="flow-editor-presence" data-flow-editor-presence role="status" aria-live="polite" />
       {/* biome-ignore lint/a11y/useFocusableInteractive: `contenteditable` makes this natively focusable and tab-reachable, which the rule does not model; the explicit tabindex is there so it reads that way too. */}

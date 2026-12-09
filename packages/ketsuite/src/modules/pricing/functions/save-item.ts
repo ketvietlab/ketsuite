@@ -4,7 +4,7 @@ import { PACKAGING_EFFECTS, pricingPackaging } from '../packaging.ts'
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, Row } from '@ketvietlab/ketjs'
 import { APPLIED_ON, COMPUTE_PRICE, PRICE_BASES, at } from '../validation.ts'
-import { categoryFailure, requireActiveCategory } from '../../product/category-policy.ts'
+import { categoryFailure, requireActiveCategory } from '../../product/category/policy.ts'
 
 export async function savePricelistItem(ctx: Ctx, args: Row) {
   if (args.appliedOn === '2_product_category') await requireActiveCategory(ctx, args.categoryId)

@@ -4,10 +4,10 @@ description: Atomic line edits in a native Commerce quotation record.
 ---
 
 A quotation or sales order is a page (`/admin/sales/quotations/{id}`, `/admin/sales/orders/{id}`; see
-[record modal](./record-modal.md)). Its **Products** card uses the public design-system KetGrid for locally
+[record modal](./record-modal.md)). Its **Products** card uses the public design-system FaifoGrid for locally
 owned, unlocked quotations and orders; it requires `sale.applyLineGrid`, included in `sale.quote-operate`.
 Without it the lines table is read-only: no add row, no **Edit line** dialog (DS README, "Editable grids:
-KetGrid").
+FaifoGrid").
 
 A draft or sent quotation whose lines already have stock moves or invoice lines (a reopened order)
 keeps those references. Its saved lines change as a confirmed order's do (`applyConfirmedGrid`: no
@@ -34,7 +34,7 @@ are display metadata and are stripped before the business call. Refusals appear 
 the visible record summary because the grid's posted field is hidden. Concurrent
 edits require reloading the page and reconciling against its latest revision.
 
-The grid's draft starts from KetGrid's clean value (`KET_GRID_NO_CHANGES`, `{"added":[],"updated":[],"removed":[],"order":null}`),
+The grid's draft starts from FaifoGrid's clean value (`FAIFO_GRID_NO_CHANGES`, `{"added":[],"updated":[],"removed":[],"order":null}`),
 not an empty string: a record form compares each field with its first value, and an empty first value
 would make an untouched grid read as edited, so **Back to list** would ask to discard nothing.
 
@@ -43,7 +43,7 @@ while a save is pending. On a phone, the page stacks its cards and the grid scro
 horizontally inside its card. The translated Help guide describes the grid, including its mode for quotations
 with deliveries or invoices.
 
-The public API is documented in `packages/design-system/README.md` under **KetGrid**.
+The public API is documented in `faifo-design/packages/faifo-design/README.md` under **FaifoGrid**.
 Focused tests are `test/design-system-ket-grid.test.ts`,
 `test/sale-line-grid-http.test.ts` and `test/sale-packaging-modal.test.tsx`.
 The HTTP fixture boots the Commerce deployment and supports an isolated PostgreSQL

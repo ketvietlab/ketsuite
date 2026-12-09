@@ -1,4 +1,6 @@
-import { FormScreenFrame } from './page-frame.tsx'
+import { RecordScreenFrame } from './page-frame.tsx'
+import { Surface } from 'faifo-design'
+import { hospitalityCatalogueCreateBack, hospitalityScopedHref } from './scoped-href.ts'
 import {
   type BuildingRow,
   type FloorRow,
@@ -8,7 +10,6 @@ import {
   roomForm,
   type RoomFormValues,
   type RoomTypeRow,
-  Section,
   stack,
   type TemplateResult,
   type Translator,
@@ -24,29 +25,48 @@ export const newRoomScreen = (
   locale: string,
   frame: Frame,
   errors: readonly string[] = [],
-): TemplateResult => (
-  <FormScreenFrame
-    translator={_}
-    title={_('hospitality_core.room.create.title')}
-    frame={frame}
-    body={stack([
-      roomFeedback(_, null, errors),
-      <Section
-        title={_('hospitality_core.room.create.title')}
-        description={_('hospitality_core.room.create.hint')}
-        body={roomForm(
-          _,
-          values,
-          properties,
-          roomTypes,
-          buildings,
-          floors,
-          locale,
-          `/admin/hospitality/rooms/new?lang=${encodeURIComponent(locale)}`,
-          _('hospitality_core.room.action.create'),
-          `/admin/hospitality/rooms?property=${encodeURIComponent(values.propertyId)}&lang=${encodeURIComponent(locale)}`,
-        )}
-      />,
-    ])}
-  />
-)
+  currentUrl?: URL,
+): TemplateResult => {
+  const url = new URL(
+    currentUrl?.href ?? frame.collectionUrl ?? '/admin/hospitality/rooms/new',
+    'http://hospitality.local',
+  )
+  url.searchParams.set('lang', locale)
+  const back = hospitalityCatalogueCreateBack(
+    url,
+    `/admin/hospitality/rooms?property=${encodeURIComponent(values.propertyId)}`,
+  )
+  return (
+    <RecordScreenFrame
+      translator={_}
+      title={_('hospitality_core.room.create.title')}
+      frame={frame}
+      body={stack([
+        <Surface
+          title={_('hospitality_core.room.create.title')}
+          description={_('hospitality_core.room.create.hint')}
+          body={stack([
+            roomFeedback(_, null, errors),
+            roomForm(
+              _,
+              values,
+              properties,
+              roomTypes,
+              buildings,
+              floors,
+              locale,
+              hospitalityScopedHref(
+                url,
+                `/admin/hospitality/rooms/new?lang=${encodeURIComponent(locale)}&returnTo=${encodeURIComponent(back)}`,
+              ),
+              _('hospitality_core.room.action.create'),
+              back,
+              true,
+              frame.collectionUrl,
+            ),
+          ])}
+        />,
+      ])}
+    />
+  )
+}

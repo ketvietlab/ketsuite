@@ -3,6 +3,7 @@ import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
 import { inventoryWorkbenchScreen } from './inventory-workbench.tsx'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import type { InventoryWorkbench, InventoryError } from './inventory-workbench.tsx'
+import { inventoryReturnHash } from './inventory-navigation.ts'
 
 const validDate = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -14,9 +15,43 @@ export const hospitalityRequestInventory: RouteEntry =
   async (url, req) => {
     if (req.method !== 'GET' && req.method !== 'POST') return text('GET or POST', { status: 405 })
     const canChange = await ctx.allows('hospitality_core.changeInventoryRules', url, req)
+    const canReconcile = await ctx.allows('hospitality_core.reconcileInventory', url, req)
     let draft: Record<string, string> | undefined
     let errors: InventoryError[] = []
-    if (req.method === 'POST') {
+    let reconciliationErrors: InventoryError[] = []
+    if (req.method === 'POST' && url.searchParams.get('action') === 'reconcile') {
+      if (!canReconcile) return text('Forbidden', { status: 403 })
+      const form = await readForm(req)
+      if (
+        !validDate(form.from ?? '') ||
+        !/^\d+$/.test(form.page ?? '') ||
+        !Number.isSafeInteger(Number(form.page)) ||
+        Number(form.page) < 1
+      )
+        reconciliationErrors = [{ code: 'date' }]
+      else {
+        const checked = (await ctx.call(
+          'hospitality_core.reconcileInventory',
+          {
+            propertyId: form.propertyId ?? '',
+            from: form.from,
+            page: Number(form.page),
+            requestKey: form.requestKey ?? '',
+            includeInactive: false,
+          },
+          url,
+          req,
+        )) as { ok: boolean; errors?: InventoryError[] }
+        if (checked.ok) {
+          const next = new URL(url)
+          next.searchParams.delete('action')
+          next.searchParams.set('status', 'reconciled')
+          return seeOther(next.pathname + next.search)
+        }
+        reconciliationErrors = checked.errors ?? [{ code: 'transition_conflict' }]
+      }
+    }
+    if (req.method === 'POST' && url.searchParams.get('action') !== 'reconcile') {
       if (!canChange) return text('Forbidden', { status: 403 })
       draft = await readForm(req)
       if (draft.operation !== 'change-rules') return text('Unknown action', { status: 400 })
@@ -55,7 +90,8 @@ export const hospitalityRequestInventory: RouteEntry =
           for (const key of ['dialog', 'roomType', 'date', 'action']) next.searchParams.delete(key)
           next.searchParams.set('property', draft.propertyId!)
           next.searchParams.set('status', 'saved')
-          return seeOther(next.pathname + next.search)
+          next.hash = inventoryReturnHash(url)
+          return seeOther(next.pathname + next.search + next.hash)
         }
         errors = result.errors ?? [{ code: 'transition_conflict' }]
       }
@@ -142,6 +178,8 @@ export const hospitalityRequestInventory: RouteEntry =
       title: 'hospitality_core.screen.inventory.title',
       body: (_, frame) =>
         inventoryWorkbenchScreen(_, frame, result.record, page.rows, canChange, url, draft, errors, {
+          canReconcile,
+          reconciliationErrors,
           propertyControl,
           roomTypeControl,
         }),

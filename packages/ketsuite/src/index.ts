@@ -6,10 +6,12 @@
 // exported rather than smuggled. The dependency audit enforces exactly that.
 
 export {
+  faifosuitePermissionModuleNames,
+  faifosuitePermissionModules,
   ketsuitePermissionModuleNames,
   ketsuitePermissionModules,
 } from './permission-catalogue.ts'
-export { ketsuiteRoleTemplates } from './role-templates.ts'
+export { faifosuiteRoleTemplates, ketsuiteRoleTemplates } from './role-templates.ts'
 export {
   websiteCustomerMailRoleTemplates,
   websiteRoleTemplates,
@@ -109,34 +111,55 @@ export type { SectionPlacement } from './modules/website/types.ts'
 export { default as uom } from './modules/uom/index.ts'
 export { convertQty, roundTo, compareQty, isZero, UomError } from './modules/uom/convert.ts'
 export type { Unit } from './modules/uom/convert.ts'
+export { DEFAULT_UNITS, planDefaultUnits } from './modules/uom/defaults.ts'
+export type { DefaultUnit, DefaultUnitInput } from './modules/uom/defaults.ts'
 
 // product vertical
 export { default as product } from './modules/product/index.ts'
 export { sellableProduct } from './modules/product/index.ts'
-export { VARIANT_PRICE_EFFECTS } from './modules/product/variant-price.ts'
-export { companyCatalogueModules, sharedCatalogueModules } from './modules/product/company-catalogue.ts'
-export { productReferenceModels, withProductVariantReferences } from './modules/product/variant-references.ts'
+export { VARIANT_PRICE_EFFECTS } from './modules/product/variant/price.ts'
+export { companyCatalogueModules, sharedCatalogueModules } from './modules/product/company/catalogue.ts'
+export { productReferenceModels, withProductVariantReferences } from './modules/product/variant/references.ts'
 export type { SellableProduct, SellableProductResult, SellableUom } from './modules/product/index.ts'
 export { default as productMedia } from './modules/product_media/index.ts'
 export { default as productBackend } from './modules/product_backend/index.ts'
 export { productBackendWith, type ProductBackendOptions } from './modules/product_backend/with-options.ts'
+export {
+  productWithRecordSave,
+  type ProductRecordSaveExtension,
+} from './modules/product/record/save-extension.ts'
 export { default as pricing } from './modules/pricing/index.ts'
 /** Stable extension boundary for private modules that compose Pricing queries in one transaction. */
 export { functions as pricingFunctionSpecs } from './modules/pricing/functions.ts'
+export {
+  DEFAULT_PRICELIST_NAMES,
+  DEFAULT_PRICELIST_SEQUENCE,
+  defaultPricelistId,
+  defaultPricelistIdFor,
+  planDefaultPricelist,
+} from './modules/pricing/defaults.ts'
+export type { DefaultPricelistInput } from './modules/pricing/defaults.ts'
 export { default as stock } from './modules/stock/index.ts'
 export { stockFunctionSpecs } from './modules/stock/index.ts'
 export { MOVE_DEMAND_EFFECTS, resizeMoveDemand } from './modules/stock/move-demand.ts'
 export { InventoryRefused } from './modules/stock/inventory-validation.ts'
+export {
+  DEFAULT_WAREHOUSE,
+  defaultWarehouseId,
+  planDefaultWarehouse,
+} from './modules/stock/default-warehouse.ts'
 export { default as stockBackend } from './modules/stock_backend/index.ts'
 export { stockBackendWith } from './modules/stock_backend/with-options.ts'
 export type { StockBackendOptions } from './modules/stock_backend/with-options.ts'
 export { default as manufacturing } from './modules/manufacturing/index.ts'
 export { default as manufacturingBackend } from './modules/manufacturing_backend/index.ts'
+export { default as manufacturingStaffChannel } from './modules/manufacturing_staff_channel/index.ts'
 export { manufacturingBackendWith } from './modules/manufacturing_backend/with-options.ts'
 export type { ManufacturingBackendOptions } from './modules/manufacturing_backend/with-options.ts'
 export {
   manufacturingFunctionSpecs,
   manufactureReplenishment,
+  productWithMakeToOrder,
   withSaleProductions,
 } from './modules/manufacturing/index.ts'
 export {
@@ -153,6 +176,8 @@ export { default as pricingBackend } from './modules/pricing_backend/index.ts'
 export { default as account } from './modules/account/index.ts'
 /** Stable extension boundary for private modules that compose Account quotes in one transaction. */
 export { functions as accountFunctionSpecs } from './modules/account/functions.ts'
+// TT99 C22: who counts as an organisation buyer, shared by Sales tax and e-invoice routing.
+export { BUYER_TAX_EFFECTS, buyerIsOrganisation, organisationBuyer } from './modules/account/buyer-tax.ts'
 export { default as accountStaffChannel } from './modules/account_staff_channel/index.ts'
 export { default as hospitalityStaffChannel } from './modules/hospitality_staff_channel/index.ts'
 export { default as report } from './modules/report/index.ts'
@@ -163,8 +188,13 @@ export { default as purchase } from './modules/purchase/index.ts'
 export { default as purchaseStaffChannel } from './modules/purchase_staff_channel/index.ts'
 export { default as purchaseBackend } from './modules/purchase_backend/index.ts'
 export { default as saleTemplates } from './modules/sale_template/index.ts'
+export { default as expense } from './modules/expense/index.ts'
 export { default as sale } from './modules/sale/index.ts'
-export { migrateSaleFreeLines } from './modules/sale/free-lines-migration.ts'
+export { migrateSaleFreeLines } from './modules/sale/line/free-lines-migration.ts'
+export {
+  ManufacturingMigrationRefusedError,
+  migrateProductionWithoutBom,
+} from './modules/manufacturing/without-bom-migration.ts'
 export { default as saleStaffChannel } from './modules/sale_staff_channel/index.ts'
 export { default as stockStaffChannel } from './modules/stock_staff_channel/index.ts'
 export { default as inventoryStaffChannel } from './modules/inventory_staff_channel/index.ts'
@@ -220,7 +250,7 @@ export { default as crmBackend } from './modules/crm_backend/index.ts'
 export { default as crmWebsite } from './modules/crm_website/index.ts'
 /** Stable extension boundary for private modules that compose Sale commands in one transaction. */
 export { functions as saleFunctionSpecs } from './modules/sale/functions/index.ts'
-export { VARIANT_NAME_EFFECTS } from './modules/product/functions/variants.ts'
+export { VARIANT_NAME_EFFECTS } from './modules/product/variant/functions.ts'
 export {
   CASE_KINDS,
   TERMINAL_STATES,
@@ -233,7 +263,7 @@ export {
  * reimplement — streaming, limits, checksums and object keys all live in
  * `storage`. An extension that owns records with photographs needs it.
  */
-export { receiveAttachment } from './modules/storage/routes.ts'
+export { receiveAttachment, serveAttachment } from './modules/storage/routes.ts'
 export type { Attachment as StorageAttachment, UploadDefaults } from './modules/storage/routes.ts'
 
 export {
@@ -381,7 +411,7 @@ export { default as company } from './modules/company/index.ts'
 export { default as companyBackend } from './modules/company_backend/index.ts'
 export { default as hr } from './modules/hr/index.ts'
 export { default as attendance } from './modules/attendance/index.ts'
-export { default as hrBackend } from './modules/hr_backend/index.ts'
+export { default as hrBackend, hrBackendWithRosterAccessCheck } from './modules/hr_backend/index.ts'
 export { default as attendanceBackend } from './modules/attendance_backend/index.ts'
 export {
   LEAVE_PORTIONS,
@@ -545,16 +575,19 @@ export type {
 export { resolveUserSession } from './modules/user/session-context.ts'
 export {
   discoverOidc,
+  fetchOidcUserinfo,
   exchangeOidcCode,
   oidcAuthorizationUrl,
   OauthProtocolError,
   pkceChallenge,
+  verifyOidcAccessToken,
   verifyOidcIdToken,
 } from './modules/oauth/protocol.ts'
 export { PARTNER_KINDS, PARTNER_ROLES, ADDRESS_USES } from './modules/partner/types.ts'
 export type { PartnerKind, PartnerRole, AddressUse } from './modules/partner/types.ts'
 export { PRODUCT_TYPES } from './modules/product/types.ts'
 export type { ProductType } from './modules/product/types.ts'
+export { backendSecurityHeaders } from './ui/security.ts'
 export { mediaPanel } from './ui/media.tsx'
 export type { MediaItem, MediaLabels, MediaPanelProps } from './ui/media.tsx'
 export { scheduleBoard } from './ui/schedule.tsx'
@@ -583,6 +616,7 @@ export { activityBackendWith } from './modules/activity_backend/index.ts'
 export {
   collectionSearchFunction,
   readHospitalityCollectionPage,
+  hospitalityServiceCollection,
 } from './modules/hospitality_core/functions/collection-search.ts'
 export { prepareHospitalityStockExtraLine } from './modules/hospitality_core/services.ts'
 export {
@@ -598,13 +632,41 @@ export { hospitalityScreenHelp } from './modules/hospitality_core/screens/screen
 export { hospitalityRecordBack } from './modules/hospitality_core/screens/scoped-href.ts'
 
 export { stockWithProductSuppliers } from './modules/purchase/stock-suppliers.ts'
-export { moduleWithSaleDeliveries, withSaleDeliveries } from './modules/sale/stock-deliveries.ts'
-export { moduleWithSaleInvoices, withSaleInvoices } from './modules/sale/invoice-settlement.ts'
+export { stockWithHandOverBelowZero, type HandOverBelowZero } from './modules/stock/hand-over-below-zero.ts'
+export {
+  moduleWithPurchaseBillMatching,
+  withPurchaseBillMatching,
+} from './modules/purchase/bill-matching.ts'
+export { moduleWithSaleDeliveries, withSaleDeliveries } from './modules/sale/delivery/stock-deliveries.ts'
+export { moduleWithSaleInvoices, withSaleInvoices } from './modules/sale/invoice/invoice-settlement.ts'
 
 export { default as saleTemplatesBackend } from './modules/sale_template_backend/index.ts'
+export { default as expenseBackend } from './modules/expense_backend/index.ts'
 
 export { saleWithLoyalty } from './modules/loyalty_sale/sale-with-loyalty.ts'
 
 export { default as salePromotionBackend } from './modules/sale_promotion_backend/index.ts'
 
 export { saleTemplatesWithLoyalty } from './modules/loyalty_sale/templates-with-loyalty.ts'
+
+export { migrateVariantOwnPrices } from './modules/product/variant/price.ts'
+
+export {
+  companyTaxPriceMode,
+  taxesWithPriceMode,
+  TAX_PRICE_POLICY_EFFECTS,
+} from './modules/account/tax-price-policy.ts'
+
+export { accountDocumentFunctionSpecs } from './modules/account/document-composition.ts'
+
+// Server-only: the recipient checks read the bundled address catalogue from disk, so they stay out of
+// `ketsuite/shipping`, which browser assets import for the status vocabulary.
+export {
+  checkRecipient,
+  recipientDivisions,
+  RECIPIENT_FIELDS,
+  RECIPIENT_INPUT,
+} from './modules/stock/recipient.ts'
+
+// Bounded tabular decoders shared by file-import consumers.
+export { csvRows, spreadsheetRows } from './modules/purchase/import-file.ts'

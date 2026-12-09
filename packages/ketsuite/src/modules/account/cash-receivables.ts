@@ -4,6 +4,8 @@ import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { accountingDateText, civilDateAt, moveAccountingDate } from './date.ts'
 import { functions as coreFunctions, ledgerOf } from './functions.ts'
 import { canonicalDecimalText, minorText, moneyMinor } from './money.ts'
+import { assetDepreciationEffects } from './asset-depreciation-ledger.ts'
+import { serviceCostReversalEffects } from './service-costing-source.ts'
 
 const now = (): string => new Date().toISOString()
 const failure = (field: string, code: string, message: string) => ({
@@ -191,6 +193,26 @@ const callCore = async (name: keyof typeof coreFunctions, ctx: Ctx, args: Record
   const fn = coreFunctions[name]
   if (!fn) throw new Error(`account.${String(name)} is unavailable`)
   return fn.handler(ctx, args) as Promise<Record<string, unknown>>
+}
+
+/** Letters and digits only: banks drop the slashes, dashes and spaces a document number has. */
+const compactReference = (value: unknown): string =>
+  String(value ?? '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+
+/**
+ * Whether a bank line's reference names a document. Either may hold the other: a payer types
+ * the bare number, or a transfer memo wraps it ("CT DEN:123 TT INV/2026/0001 thanh toan").
+ * The memo side only counts a document number long enough not to turn up by chance.
+ */
+export const referenceMatches = (reference: unknown, held: readonly unknown[]): boolean => {
+  const memo = compactReference(reference)
+  if (!memo) return false
+  return held.some((value) => {
+    const number = compactReference(value)
+    return number.length > 0 && (number.includes(memo) || (number.length >= 4 && memo.includes(number)))
+  })
 }
 
 export const cashReceivableFunctions: Record<string, FnSpec> = {
@@ -493,6 +515,22 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
     effects: ['read:account.MatchRule', 'write:account.MatchRule'],
     idempotent: true,
     handler: async (ctx, args) => {
+      const weights = args.weights as Row | undefined
+      if (
+        !String(args.name ?? '').trim() ||
+        (weights &&
+          Object.values(weights).some((value) => !Number.isSafeInteger(value) || Number(value) < 0)) ||
+        !Number.isSafeInteger(args.minimumScore ?? 60) ||
+        Number(args.minimumScore ?? 60) < 0 ||
+        (args.autoApproveScore != null &&
+          (!Number.isSafeInteger(args.autoApproveScore) ||
+            Number(args.autoApproveScore) < Number(args.minimumScore ?? 60)))
+      )
+        return failure(
+          'name',
+          'matchRuleInvalid',
+          'rule name, nonnegative integer weights and ordered thresholds are required',
+        )
       const values = {
         ...args,
         version: args.version ?? 1,
@@ -537,17 +575,7 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
           score += Number(weights.amount ?? 60)
           reasons.push('exact_amount')
         }
-        const reference = String(tx.reference ?? '')
-          .trim()
-          .toLowerCase()
-        if (
-          reference &&
-          [line.move.name, line.move.ref].some((held) =>
-            String(held ?? '')
-              .toLowerCase()
-              .includes(reference),
-          )
-        ) {
+        if (referenceMatches(tx.reference, [line.move.name, line.move.ref])) {
           score += Number(weights.reference ?? 20)
           reasons.push('reference')
         }
@@ -589,6 +617,7 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
       id: 'id',
       transactionId: 'id',
       allocations: 'json',
+      directAccountId: 'id?',
       accountingDate: 'date?',
       writeOffAccountId: 'id?',
       writeOffAmount: 'decimal?',
@@ -621,6 +650,12 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
     agent: true,
     handler: async (ctx, args) => {
       const held = (await ctx.db.select('account.BankReconciliation', { id: args.id }))[0]
+      if (held && held.transactionId !== args.transactionId)
+        return failure(
+          'id',
+          'reconciliationTransactionConflict',
+          'reconciliation belongs to another transaction',
+        )
       if (held?.state === 'posted') return { ok: true, id: held.id, moveId: held.moveId, duplicate: true }
       const tx = (await ctx.db.select('account.BankTransaction', { id: args.transactionId }))[0]
       if (tx?.providerState !== 'posted')
@@ -629,11 +664,37 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
           'bankTransactionNotPosted',
           'only a posted bank transaction can be reconciled',
         )
+      if (tx.reconcileState === 'reconciled')
+        return failure('transactionId', 'bankTransactionReconciled', 'transaction is already reconciled')
       const bank = (await ctx.db.select('account.BankAccount', { id: tx.bankAccountId }))[0]
       if (!bank) return failure('transactionId', 'bankAccountMissing', 'bank account does not exist')
       const { scale } = await ledgerOf(ctx)
       const allocations = asRows(args.allocations)
-      if (!allocations.length)
+      if (args.directAccountId) {
+        const account = (await ctx.db.select('account.Account', { id: args.directAccountId }))[0]
+        if (
+          allocations.length ||
+          args.writeOffAccountId ||
+          args.writeOffAmount ||
+          !account ||
+          account.active === false ||
+          ![
+            'expense',
+            'expense_other',
+            'expense_depreciation',
+            'expense_direct_cost',
+            'income',
+            'income_other',
+          ].includes(String(account.accountType))
+        )
+          return failure(
+            'directAccountId',
+            'directReconciliationAccountInvalid',
+            'select an active expense or income account without allocations',
+          )
+        args = { ...args, writeOffAccountId: args.directAccountId, writeOffAmount: tx.amount }
+      }
+      if (!allocations.length && !args.directAccountId)
         return failure('allocations', 'reconcileAllocationsRequired', 'at least one allocation is required')
       let allocated = 0n
       const openById = new Map((await activeOpenLines(ctx)).map((line) => [String(line.id), line]))
@@ -792,6 +853,9 @@ export const cashReceivableFunctions: Record<string, FnSpec> = {
   undoBankReconciliation: defineFn({
     input: { id: 'id', reversalId: 'id', accountingDate: 'date?', actorId: 'text?', reason: 'text' },
     effects: [
+      // The undo reverses the matched entry through reverseMove, which guards costed and depreciated lines.
+      ...assetDepreciationEffects,
+      ...serviceCostReversalEffects,
       'read:account.BankReconciliation',
       'read:account.BankTransaction',
       'read:account.PartialReconcile',

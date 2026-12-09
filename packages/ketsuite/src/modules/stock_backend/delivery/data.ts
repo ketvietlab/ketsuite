@@ -4,7 +4,7 @@ import { readForm } from '../../backend/forms.ts'
 import { applyRowListState } from '../../backend/row-list.ts'
 import { loadListFavorites } from '../../backend/search-filter.ts'
 import { formatMoney } from '../../../ui/money-format.ts'
-import { recordModalHref } from '../../../ui/record-modal.tsx'
+import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { DELIVERY_SPECS, deliverySearch, statusWord } from './search.ts'
 import {
   CARRIER_TONES,
@@ -20,6 +20,7 @@ import {
   transferHref,
 } from './shared.ts'
 import type { DeliveryAnswer, DeliveryList, DeliveryRow } from './shared.ts'
+import { formatNumber } from '../../../ui/number-format.ts'
 
 /** What each list reads, and the function that lets a reader open it. */
 export const DELIVERY_READS: Record<DeliveryList, string> = {
@@ -103,7 +104,7 @@ function rowsOf(list: DeliveryList, _: Translator, url: URL, read: Row[], curren
     name: String(row.name),
     baseFeeText: money(row.baseFee),
     extraKgFeeText: money(row.extraKgFee),
-    codFeeRateText: `${new Intl.NumberFormat(_.locale === 'en' ? 'en' : 'vi', { maximumFractionDigits: 2 }).format(Number(row.codFeeRate ?? 0))}%`,
+    codFeeRateText: `${formatNumber(_.locale, Number(row.codFeeRate ?? 0), 2)}%`,
     isDefaultText: row.isDefault === true ? _('stock_backend.carrier.default.true') : '',
     href: recordModalHref(collection, { kind: 'stock.carrier', id: String(row.id) }),
     ...status(row.state, CARRIER_TONES),

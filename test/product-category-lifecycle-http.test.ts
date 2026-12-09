@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
+import { CATEGORY_NAME_MAX } from '../packages/ketsuite/src/modules/product_backend/screens/categories/form.ts'
 
 const refused = (value: Row, reason: string) => {
   assert.equal(value.ok, false, JSON.stringify(value))
@@ -29,10 +30,11 @@ test('P39 category names, sibling identity, cycles and company isolation', async
   const { call, save, fixture, app } = await boot(t)
   for (const [name, reason] of [
     [' ', 'required'],
-    ['a'.repeat(41), 'nameLong'],
+    ['a'.repeat(CATEGORY_NAME_MAX + 1), 'nameLong'],
     ['A / B', 'nameSlash'],
   ])
     refused(await call('product.saveCategory', { id: 'bad', name }), reason!)
+  await save('product.saveCategory', { id: 'boundary', name: 'é'.repeat(CATEGORY_NAME_MAX) })
   await save('product.saveCategory', { id: 'root', name: ' Root ' })
   refused(await call('product.saveCategory', { id: 'same', name: 'ROOT' }), 'duplicateName')
   await save('product.saveCategory', { id: 'child', name: 'Root', parentId: 'root' })

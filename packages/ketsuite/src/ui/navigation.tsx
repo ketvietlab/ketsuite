@@ -5,7 +5,7 @@
 import { each } from '@ketvietlab/ketjs-view'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { MenuNode } from '@ketvietlab/ketjs'
-import { Breadcrumbs as DesignSystemBreadcrumbs } from '@ketvietlab/design-system'
+import { Breadcrumbs as DesignSystemBreadcrumbs } from 'faifo-design'
 import { icon } from './icons.ts'
 import type { Viewer } from './nav.tsx'
 

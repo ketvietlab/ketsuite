@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
-import type { PackagingGridData } from '../packages/ketsuite/src/modules/product/packaging-grid.ts'
+import type { PackagingGridData } from '../packages/ketsuite/src/modules/product/packaging/grid.ts'
 import { setup } from './fixtures/sale/commerce.ts'
 
 async function boot(t: TestContext, variants = true) {

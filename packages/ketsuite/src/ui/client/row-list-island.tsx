@@ -10,7 +10,7 @@
 // `pushState` and one read, never a page load. Typing narrows after a pause; the first pause
 // pushes and later ones replace, so Back returns to the list as it was before the search. Back
 // reads the URL and writes nothing. A row opens either a record modal over the list, which the
-// shell's record runtime owns (a save there announces `ket:records-changed` and the list reads
+// shell's record runtime owns (a save there announces `faifo:records-changed` and the list reads
 // itself again), or a page that returns to the row.
 import { batch, signal } from '@ketvietlab/ketjs-view'
 import type { IslandController, IslandProps, JSXChild } from '@ketvietlab/ketjs-view'
@@ -18,35 +18,36 @@ import {
   BULK_CLEAR_COMMAND,
   Button,
   EmptyState,
-  KetTable,
+  FaifoTable,
   LinkButton,
   ListChrome,
   Menu,
   Notice,
   Stack,
   Text,
-  createKetTableView,
+  createFaifoTableView,
   createSearchFilterView,
   rememberRowAnchor,
   restoreRowAnchor,
   rowAnchorHref,
   takeRowAnchor,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type {
-  KetTableColumn,
-  KetTableLabels,
-  KetTableRow,
+  FaifoTableColumn,
+  FaifoTableLabels,
+  FaifoTableRow,
   SearchFilterApplyInput,
   SearchFilterConfig,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { RowListAnswer, RowListMenu } from '../../modules/backend/row-list-read.ts'
 import { ketTableCellRenderers } from './ket-table-view.tsx'
 import { IslandRegion, PoliteStatus } from './island-markup.tsx'
+import { formatNumber } from '../number-format.ts'
 
 /** A table column, and the field its header sorts by when the list sorts by it. */
-export type RowListColumn = KetTableColumn & { sortKey?: string }
+export type RowListColumn = FaifoTableColumn & { sortKey?: string }
 
-export type RowListLabels = KetTableLabels & {
+export type RowListLabels = FaifoTableLabels & {
   /** "{from}–{to} / {total}", beside the pager. */
   range: string
   pages: string
@@ -234,7 +235,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
   const pinned = Object.fromEntries(
     (props.pin ?? []).map((key) => [key, urlOf(props.href).searchParams.get(key)]),
   )
-  const number = new Intl.NumberFormat(props.lang === 'en' ? 'en-GB' : 'vi-VN')
+  const number = (value: number | string) => formatNumber(props.lang, value, 3)
   const barId = `${props.marker}-filter`
   const searchId = `${props.marker}-search`
   const retryId = `${props.marker}-retry`
@@ -297,7 +298,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
     checkedAnchor = null
     if (!rowsRoot) return
     for (const box of rowsRoot.querySelectorAll<HTMLInputElement>(
-      '[data-ui="kt-row-select"], [data-ui="kt-select-all"]',
+      '[data-ui="ft-row-select"], [data-ui="ft-select-all"]',
     ))
       box.checked = false
     const root = rowsRoot
@@ -406,7 +407,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
   }
 
   /** What following a row's link opens. */
-  const rowHref = (row: KetTableRow): string => {
+  const rowHref = (row: FaifoTableRow): string => {
     const id = String(row.id)
     if (props.open.kind === 'record') {
       const url = urlOf(href())
@@ -478,7 +479,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
       })
     })
 
-  const tableColumns = (answer: RowListAnswer | null): KetTableColumn[] =>
+  const tableColumns = (answer: RowListAnswer | null): FaifoTableColumn[] =>
     shownColumns().map(({ sortKey, ...column }) => {
       const link = sortKey ? answer?.sort[sortKey] : undefined
       if (!link) return column
@@ -495,7 +496,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
 
   const table = (answer: RowListAnswer | null): JSXChild => {
     if (!answer)
-      return KetTable<KetTableRow>({
+      return FaifoTable<FaifoTableRow>({
         columns: tableColumns(null).map(({ format: _format, ...column }) => ({ ...column, cell: () => '' })),
         rows: [],
         id: (row) => String(row.id),
@@ -503,7 +504,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
         responsive: 'stack',
         labels,
       })
-    return createKetTableView(
+    return createFaifoTableView(
       {
         id: `${props.marker}-table`,
         config: {
@@ -574,7 +575,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
   const range = (answer: RowListAnswer) => {
     const from = answer.total ? (answer.page - 1) * answer.pageSize + 1 : 0
     const to = answer.groups ? answer.total : Math.min(answer.page * answer.pageSize, answer.total)
-    return { from: number.format(from), to: number.format(to), total: number.format(answer.total) }
+    return { from: number(from), to: number(to), total: number(answer.total) }
   }
 
   const announcement = (answer: RowListAnswer | null): string => {
@@ -613,7 +614,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
     if (next.origin !== location.origin) return
     if (!isList(next)) {
       // A page opened from a row comes back to that row.
-      if (props.open.kind === 'page' && link.closest('[data-ui="kt-row"]')) rememberRowAnchor(link)
+      if (props.open.kind === 'page' && link.closest('[data-ui="ft-row"]')) rememberRowAnchor(link)
       return
     }
     // preventDefault alone keeps the shell from following the link; the click still
@@ -767,7 +768,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
       )
       // A saved record: the list reads itself again, so the shell need not re-fetch the page.
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           event.preventDefault()
           void load()
@@ -789,6 +790,7 @@ const createRowListStore = (props: RowListProps, release: () => void) => {
       const answer = phase() === 'denied' ? null : result()
       return (
         <IslandRegion marker={`${props.marker}-footer`}>
+          {answer?.summary ? <Text>{answer.summary}</Text> : null}
           {answer && !answer.groups && answer.pages > 1
             ? ListChrome({
                 pager: {

@@ -14,7 +14,10 @@ const lotsReady = async (page: Page) => {
   await settled(page)
 }
 
-/** A date of the lot form, by its label; the calendar button beside it is labelled after it. */
+/**
+ * A date of the lot form, by its label; the calendar button beside it is labelled after it. It is
+ * written and typed in the reader's language (dd/mm/yyyy), not the browser's (#1676).
+ */
 const date = (page: Page, label: string) => page.getByRole('dialog').getByLabel(label, { exact: true })
 
 const openLot = async (page: Page, name: string) => {
@@ -45,21 +48,21 @@ test('a new lot takes its expiry from the manufacturing date and the shelf life'
   await lotsReady(page)
   const dialog = await openCreate(page)
   await dialog.getByRole('textbox', { name: 'Số lô / sê-ri' }).fill('KCN-260101')
-  await date(page, 'Ngày sản xuất').fill('2026-01-01')
+  await date(page, 'Ngày sản xuất').fill('01/01/2026')
   await dialog.getByRole('button', { name: 'Lưu', exact: true }).click()
   await settled(page)
 
   await openLot(page, 'KCN-260101')
-  await expect(date(page, 'Hạn dùng')).toHaveValue('2028-01-01')
-  await expect(date(page, 'Ngày cảnh báo')).toHaveValue('2027-12-02')
+  await expect(date(page, 'Hạn dùng')).toHaveValue('01/01/2028')
+  await expect(date(page, 'Ngày cảnh báo')).toHaveValue('02/12/2027')
 
   // Moving the expiry moves the alert with it.
-  await date(page, 'Hạn dùng').fill('2027-12-31')
+  await date(page, 'Hạn dùng').fill('31/12/2027')
   await page.getByRole('dialog').getByRole('button', { name: 'Lưu', exact: true }).click()
   await settled(page)
   await openLot(page, 'KCN-260101')
-  await expect(date(page, 'Hạn dùng')).toHaveValue('2027-12-31')
-  await expect(date(page, 'Ngày cảnh báo')).toHaveValue('2027-12-01')
+  await expect(date(page, 'Hạn dùng')).toHaveValue('31/12/2027')
+  await expect(date(page, 'Ngày cảnh báo')).toHaveValue('01/12/2027')
 })
 
 test('a manufacturing date after the expiry is refused', async ({ page, ui }) => {
@@ -69,8 +72,8 @@ test('a manufacturing date after the expiry is refused', async ({ page, ui }) =>
   await lotsReady(page)
   const dialog = await openCreate(page)
   await dialog.getByRole('textbox', { name: 'Số lô / sê-ri' }).fill('KCN-BAD')
-  await date(page, 'Ngày sản xuất').fill('2027-06-01')
-  await date(page, 'Hạn dùng').fill('2027-01-01')
+  await date(page, 'Ngày sản xuất').fill('01/06/2027')
+  await date(page, 'Hạn dùng').fill('01/01/2027')
   await dialog.getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(
     page.getByText('Ngày sản xuất phải trước hạn dùng; các mốc khác không được sau hạn dùng.').first(),

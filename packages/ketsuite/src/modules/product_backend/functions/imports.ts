@@ -1,5 +1,7 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import { IMPORT_READ_EFFECTS, searchImportsHandler, importContextHandler } from '../imports/read.ts'
+import { IMPORT_READ_EFFECTS } from '../screens/imports/access.ts'
+import { importContextHandler } from '../screens/imports/context.ts'
+import { searchImportsHandler } from '../screens/imports/read.ts'
 export const importFunctions = {
   searchImports: defineFn({
     input: { href: 'text?', pageSize: 'int?', q: 'text?', page: 'int?' },

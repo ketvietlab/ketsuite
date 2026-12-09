@@ -390,7 +390,7 @@ export function hospitalityHelpWorkflow(key: string, locale: string): string {
   const language = locale === 'en' ? 1 : 0
   const nodes = flow.steps.map(([id, words, tone]) => {
     const label = JSON.stringify(words[language])
-    return ` ${id}${tone === 'decision' ? `(${label})` : `[${label}]`}${tone ? `:::kv-${tone}` : ''}`
+    return ` ${id}${tone === 'decision' ? `(${label})` : `[${label}]`}${tone ? `:::faifo-${tone}` : ''}`
   })
   const edges = flow.edges.map(
     ([from, to, label]) => ` ${from} -->${label ? `|${label[language]}|` : ''} ${to}`,

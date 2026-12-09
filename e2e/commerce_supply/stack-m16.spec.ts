@@ -80,7 +80,7 @@ test('K10 each warehouse has its own locations in the reader’s language; savin
 })
 
 /** The new quotation's warehouse picker. */
-const warehouse = (page: Page) => record(page).getByRole('button', { name: 'Kho hàng' })
+const warehouse = (page: Page) => record(page).getByRole('combobox', { name: 'Kho hàng' })
 
 test('K15 a new quotation preselects the one warehouse its maker works in', async ({ page }) => {
   // Two warehouses: Bán hàng Hà Nội works only in Kho Hà Nội.

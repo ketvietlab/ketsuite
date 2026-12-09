@@ -59,7 +59,7 @@ test('a confirmed order removes, re-products and adds waiting lines; a delivered
   await page.keyboard.press('Enter')
   await saveGridLines(page)
   // The section stays where it was added, after the new oil.
-  const rows = quotationGrid(page).locator('[data-ui="kg-row"]')
+  const rows = quotationGrid(page).locator('[data-ui="fg-row"]')
   await expect(rows.last()).toHaveText(/Hàng thêm/)
   await expect(rows.nth(-2)).toHaveText(/DT-01/)
 

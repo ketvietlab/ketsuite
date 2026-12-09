@@ -84,7 +84,7 @@ test('inventory is a compact collection with count creation above table controls
   )
   assert.match(html, /data-ui="list-page"/)
   assert.doesNotMatch(html, /data-ui="record-workspace"|inventory-adjustment-form/)
-  assert.ok(html.indexOf('record=stock.count%3Anew') < html.indexOf('data-ui="kt-row"'))
+  assert.ok(html.indexOf('record=stock.count%3Anew') < html.indexOf('data-ui="ft-row"'))
   assert.match(html, /record=stock.count%3Abalance-1/)
   assert.match(html, /Cà phê rang/)
   assert.match(html, /CF-01/)

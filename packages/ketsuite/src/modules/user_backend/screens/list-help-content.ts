@@ -72,7 +72,7 @@ flowchart TD
   B -->|Một người| C[Mở trang<br>người dùng]
   B -->|Nhiều người| D[Tick các dòng]
   D --> E[Bật hoặc ngừng<br>hoạt động]
-  class C kv-positive
+  class C faifo-positive
 \`\`\`
 
 ## Các cột
@@ -89,6 +89,12 @@ Bộ lọc có sẵn chọn theo loại truy cập và **Chờ lời mời**. **
 
 Khi bạn được phép, mỗi dòng có ô chọn. Tick các dòng rồi bấm **Bật hoạt động** hoặc **Ngừng hoạt động**. Mỗi người được đổi riêng, nên quản trị viên đầy đủ cuối cùng không bị ngừng hoạt động. Sang trang khác hoặc đổi bộ lọc thì các dòng đã tick được bỏ chọn.
 
+## Quyền tạm thời
+
+Mở người dùng → **Quyền tạm thời**. Chọn vai trò, phạm vi đã có thành viên, thời điểm hết hiệu lực và lý do. Thời gian nhập theo múi giờ thiết bị; máy chủ kiểm tra cửa sổ hiệu lực ở mỗi request. Gia hạn chỉ được thực hiện trước hạn và phải dài hơn hạn cũ. Thu hồi cần xác nhận. Quyền đã hết hạn hoặc thu hồi không thể mở lại; cấp lần mới khi cần. Quyền thường không bị ảnh hưởng.
+
+Nhãn **Sắp hết hạn** báo còn tối đa 30 phút tại lần tải trang. Tải lại để cập nhật. Tab audit lưu người thao tác, lý do và phạm vi; worker ghi nhận hết hạn mỗi phút, nhưng quyền vẫn ngừng đúng hạn nếu worker bị chậm. Lỗi phiên bản yêu cầu tải lại trang trước khi thử lại.
+
 ${searching.vi}
 
 ${states.vi}`,
@@ -103,7 +109,7 @@ flowchart TD
   B -->|One person| C[Open their page]
   B -->|Several people| D[Check their rows]
   D --> E[Make active<br>or inactive]
-  class C kv-positive
+  class C faifo-positive
 \`\`\`
 
 ## Columns
@@ -119,6 +125,12 @@ Ready-made filters pick by account type and **Invitation pending**. **Company** 
 ## Changing several people at once
 
 When you may, each row has a checkbox. Check the rows, then select **Make active** or **Make inactive**. Each person is changed on their own, so the last full administrator is never made inactive. Moving to another page or changing the filters unchecks the rows.
+
+## Temporary access
+
+Open a person → **Temporary access**. Choose a role, an existing membership scope, an expiry time and a reason. Times use the device time zone; the server checks the validity window on every request. Extend before expiry to a later deadline. Revocation asks for confirmation. An expired or revoked grant cannot be revived; create a new grant when needed. Permanent access is unchanged.
+
+**Expiring soon** means no more than 30 minutes remain as of page load. Reload for the latest state. The audit records operator, reason and scope. A worker records expiry every minute; access still ends on time if the worker is delayed. A version conflict requires reloading before retrying.
 
 ${searching.en}
 
@@ -137,8 +149,8 @@ flowchart TD
   B --> C{Tình trạng?}
   C -->|Đang có hiệu lực| D[Gán cho người<br>trên trang người dùng]
   C -->|Tạm thời chưa<br>thể gán| E[Báo quản trị viên]
-  class D kv-positive
-  class E kv-warning
+  class D faifo-positive
+  class E faifo-warning
 \`\`\`
 
 ## Các cột
@@ -163,8 +175,8 @@ flowchart TD
   B --> C{Health?}
   C -->|In effect| D[Assign it on<br>a person's page]
   C -->|Temporarily<br>unusable| E[Tell an administrator]
-  class D kv-positive
-  class E kv-warning
+  class D faifo-positive
+  class E faifo-warning
 \`\`\`
 
 ## Columns
@@ -193,7 +205,7 @@ flowchart TD
   C --> D{Đang chạy?}
   D -->|Có| E[Người khớp nhận<br>vai trò]
   D -->|Tạm dừng| F[Không gán thêm]
-  class E kv-positive
+  class E faifo-positive
 \`\`\`
 
 ## Các cột
@@ -220,7 +232,7 @@ flowchart TD
   C --> D{Running?}
   D -->|Yes| E[Matching people<br>get the roles]
   D -->|Paused| F[No new assignments]
-  class E kv-positive
+  class E faifo-positive
 \`\`\`
 
 ## Columns

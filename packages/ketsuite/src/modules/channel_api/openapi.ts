@@ -59,6 +59,18 @@ const securityFor = (profile: ChannelProfile, auth: ChannelAuth, credentials?: s
 const operationPath = (path: string, profile: ChannelProfile): string =>
   path.slice(`/api/${profile}/v1`.length) || '/'
 
+/**
+ * A response is JSON unless its schema names a binary body: `{ type: 'string',
+ * format: 'binary', contentMediaType }` is served as that media type, the way an
+ * image route answers with the file itself.
+ */
+const contentOf = (schema: unknown): Record<string, { schema: unknown }> => {
+  const held = schema as { type?: unknown; format?: unknown; contentMediaType?: unknown } | null
+  return held?.type === 'string' && held.format === 'binary' && typeof held.contentMediaType === 'string'
+    ? { [held.contentMediaType]: { schema: { type: 'string', format: 'binary' } } }
+    : { 'application/json': { schema } }
+}
+
 export const openApiDocument = (manifest: Manifest, profile: ChannelProfile) => {
   const paths: Record<string, Record<string, unknown>> = {}
   for (const [path, entry] of Object.entries(manifest.routes)) {
@@ -70,7 +82,12 @@ export const openApiDocument = (manifest: Manifest, profile: ChannelProfile) => 
       ).map(([name, schema]) => ({ name, in: 'path', required: true, schema })),
       ...Object.entries(
         (contract.request?.query?.properties as Record<string, unknown> | undefined) ?? {},
-      ).map(([name, schema]) => ({ name, in: 'query', required: false, schema })),
+      ).map(([name, schema]) => ({
+        name,
+        in: 'query',
+        required: ((contract.request?.query?.required as string[] | undefined) ?? []).includes(name),
+        schema,
+      })),
       ...Object.entries(
         (contract.request?.headers?.properties as Record<string, unknown> | undefined) ?? {},
       ).map(([name, schema]) => ({
@@ -90,7 +107,12 @@ export const openApiDocument = (manifest: Manifest, profile: ChannelProfile) => 
           ? {
               requestBody: {
                 required: true,
-                content: { 'application/json': { schema: contract.request.body } },
+                content: {
+                  [contract.request.bodyMediaType ?? 'application/json']: { schema: contract.request.body },
+                },
+                ...(contract.request.maxBodyBytes
+                  ? { 'x-max-body-bytes': contract.request.maxBodyBytes }
+                  : {}),
               },
             }
           : {}),
@@ -99,7 +121,7 @@ export const openApiDocument = (manifest: Manifest, profile: ChannelProfile) => 
             status,
             {
               description: status.startsWith('2') ? 'Success' : 'Error',
-              content: { 'application/json': { schema } },
+              content: contentOf(schema),
             },
           ]),
         ),

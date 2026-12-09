@@ -1,9 +1,26 @@
 import { availabilityAt } from '../stock-ledger.ts'
+import {
+  expiredLotShortfall,
+  expiredLotShortfallEffects,
+  type ShortfallLine,
+} from '../reservation-shortfall.ts'
 import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { company, ours } from '../scope.ts'
 import { forecastLines, forecastReads } from '../forecast-outlook.ts'
-import type { MakeReplenishment } from '../replenishment-policy.ts'
+import type { MakeReplenishment, SupplierReplenishment } from '../replenishment-policy.ts'
+
+export function expiredLotShortfallHandler(ctx: Ctx, args: Row) {
+  const lines = (Array.isArray(args.lines) ? (args.lines as Row[]) : []).map(
+    (line): ShortfallLine => ({
+      productId: String(line.productId),
+      locationId: String(line.locationId),
+      quantity: Number(line.quantity) || 0,
+    }),
+  )
+  const at = args.at == null ? Date.now() : new Date(String(args.at)).getTime()
+  return expiredLotShortfall(ctx, lines, Number.isFinite(at) ? at : Date.now())
+}
 
 export async function trackedAvailabilityHandler(ctx: Ctx, args: Row) {
   return availabilityAt(ctx, {
@@ -63,29 +80,45 @@ export async function forecastHandler(ctx: Ctx, args: Row) {
   }
 }
 
-export async function forecastCollectionOf(ctx: Ctx, args: Row, make?: MakeReplenishment) {
+export async function forecastCollectionOf(
+  ctx: Ctx,
+  args: Row,
+  make?: MakeReplenishment,
+  supplier?: SupplierReplenishment,
+) {
   const { today, lines } = await forecastLines(
     ctx,
     { ...(args.warehouseId ? { warehouseId: String(args.warehouseId) } : {}) },
     make,
+    supplier,
   )
   return { today, rows: lines.map(({ events: _events, drafts: _drafts, ...line }) => line) }
 }
 
-export async function forecastDetailOf(ctx: Ctx, args: Row, make?: MakeReplenishment) {
+export async function forecastDetailOf(
+  ctx: Ctx,
+  args: Row,
+  make?: MakeReplenishment,
+  supplier?: SupplierReplenishment,
+) {
   const { today, lines } = await forecastLines(
     ctx,
     { warehouseId: String(args.warehouseId), productId: String(args.productId) },
     make,
+    supplier,
   )
   return { today, line: lines[0] ?? null }
 }
 
 /** K40's forecast reads; a composition that makes goods counts its draft orders as on order (P12). */
-export function createForecastFunctions(make?: MakeReplenishment): Record<string, FnSpec> {
-  const effects = [...forecastReads, ...(make?.effects ?? [])]
-  const getForecastCollectionHandler = (ctx: Ctx, args: Row) => forecastCollectionOf(ctx, args, make)
-  const getForecastDetailHandler = (ctx: Ctx, args: Row) => forecastDetailOf(ctx, args, make)
+export function createForecastFunctions(
+  make?: MakeReplenishment,
+  supplier?: SupplierReplenishment,
+): Record<string, FnSpec> {
+  const effects = [...forecastReads, ...(make?.effects ?? []), ...(supplier?.effects ?? [])]
+  const getForecastCollectionHandler = (ctx: Ctx, args: Row) =>
+    forecastCollectionOf(ctx, args, make, supplier)
+  const getForecastDetailHandler = (ctx: Ctx, args: Row) => forecastDetailOf(ctx, args, make, supplier)
   return {
     // K40: one row per product in each warehouse that holds, expects, has on order or keeps a rule for it.
     getForecastCollection: defineFn({
@@ -187,6 +220,19 @@ export async function getProductStockViewHandler(ctx: Ctx, args: Row) {
 }
 
 export const availabilityFunctions: Record<string, FnSpec> = {
+  /**
+   * Why a transfer that could not hold its stock is short (K58, D-4 = c): whether the stock left
+   * under its source sits only in lots past their expiry or removal date. It reads and never holds,
+   * so a channel can queue the package for the warehouse instead of issuing a removed lot. Off
+   * HTTP: only code that has just failed to reserve asks it.
+   */
+  expiredLotShortfall: defineFn({
+    exposure: 'internal',
+    input: { lines: 'json', at: 'datetime?' },
+    output: { expiredOnly: 'bool', lines: 'json' },
+    effects: expiredLotShortfallEffects,
+    handler: expiredLotShortfallHandler,
+  }),
   trackedAvailability: defineFn({
     input: { productId: 'id', warehouseId: 'id', at: 'datetime?' },
     effects: [

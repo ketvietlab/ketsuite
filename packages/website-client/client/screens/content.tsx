@@ -13,7 +13,7 @@ import {
   LinkButton,
   DataTable,
   Notice,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton, fragments } from '../ui.tsx'
 import { safeHref } from '../renderer.tsx'
 import { formatTime, revisionLabel } from './format.ts'

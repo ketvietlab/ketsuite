@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { SettingsDirectoryModule } from '@ketvietlab/design-system'
+import type { SettingsDirectoryModule } from 'faifo-design'
 import { rehome } from '../packages/ketsuite/src/modules/backend/settings.tsx'
 
 const block = (id: string, links: string[]): SettingsDirectoryModule =>

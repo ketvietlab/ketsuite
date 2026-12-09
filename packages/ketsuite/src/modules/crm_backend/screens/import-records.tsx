@@ -1,13 +1,5 @@
 import { CollectionSlot } from '../import-collection.tsx'
-import {
-  ActionGroup,
-  Button,
-  ConfirmDialog,
-  Field,
-  FormGrid,
-  LinkButton,
-  Stack,
-} from '@ketvietlab/design-system'
+import { ActionGroup, Button, ConfirmDialog, Field, FormGrid, LinkButton, Stack } from 'faifo-design'
 import { ImportForm } from '../../../ui/crm-import.tsx'
 import { ListPage } from '../../../ui/list-page.tsx'
 import { Errors, Hidden, href, listFrame, readObject, say } from './import-ui.tsx'

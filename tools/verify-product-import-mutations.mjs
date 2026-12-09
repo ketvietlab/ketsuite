@@ -17,42 +17,42 @@ const run = () =>
 const baseline = run()
 assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr)
 const cases = [
-  ['accept 501 rows', 'product/import-format.js', 'rows: 500,', 'rows: 5000,'],
-  ['accept oversized source', 'product/import-format.js', 'bytes: 256 * 1024', 'bytes: 512 * 1024'],
+  ['accept 501 rows', 'product/import/format.js', 'rows: 500,', 'rows: 5000,'],
+  ['accept oversized source', 'product/import/format.js', 'bytes: 256 * 1024', 'bytes: 512 * 1024'],
   [
     'save unchanged products',
-    'product/import-execution.js',
+    'product/import/execution.js',
     'const changedGeneral = !existing ||',
     'const changedGeneral = true ||',
   ],
-  ['expose receipt costs', 'product/import-history.js', 'if (!cost) {', 'if (false) {'],
+  ['expose receipt costs', 'product/import/history.js', 'if (!cost) {', 'if (false) {'],
   [
     'expose exported costs',
-    'product/functions/import-export.js',
+    'product/import/export-functions.js',
     "const costAllowed = await holdsFunction(ctx, 'product.listVariantCosts');",
     'const costAllowed = true;',
   ],
   [
     'accept changed replay source',
-    'product/functions/imports.js',
+    'product/import/functions.js',
     'if (previous.data !== args.data)',
     'if (false)',
   ],
   [
     'write outside atomic transaction',
-    'product/functions/imports.js',
+    'product/import/functions.js',
     'return await ctx.tx(async (tx) => {',
     'return await (async work => work(ctx))(async (tx) => {',
   ],
   [
     'allow stocked cost edits',
-    'product/save-cost.js',
+    'product/record/save-cost.js',
     'if (await hasPhysicalStock(tx, [String(args.productId)]))',
     'if (false)',
   ],
   [
     'make saved source editable',
-    'product_backend/modal/import-modal-view.js',
+    'product_backend/screens/imports/modal.js',
     'readOnly: true',
     'readOnly: false',
   ],

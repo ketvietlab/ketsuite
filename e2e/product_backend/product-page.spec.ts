@@ -9,6 +9,7 @@ import {
   settled,
   signIn,
   test,
+  variantRow,
 } from './support.js'
 
 test.use({ viewport: DESKTOP, locale: 'vi-VN' })
@@ -52,15 +53,21 @@ test('reads one product: the figures, the rail and every section of the page', a
   await expect(page.getByRole('textbox', { name: 'Giá vốn' })).toHaveValue('150.000')
 
   // The cover is the first image; stock is per warehouse, and stock on hand locks the unit.
-  const images = page.getByRole('group', { name: 'Hình ảnh' }).getByRole('figure')
+  // Each saved picture is a tile that opens in the viewer; the add tile is not a picture.
+  const images = page
+    .getByRole('group', { name: 'Ảnh sản phẩm' })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('button', { name: /^Xem / }) })
   await expect(images).toHaveCount(2)
-  await expect(images.first().getByRole('img')).toHaveAccessibleName('Chai serum')
-  await expect(images.first()).toContainText('Ảnh bìa')
+  await expect(images.first().getByRole('button', { name: 'Xem Ảnh bìa' })).toBeVisible()
+  await expect(images.nth(1).getByRole('button', { name: 'Xem Hộp serum' })).toBeVisible()
   const stock = page
     .getByRole('table', { name: 'Tồn theo kho' })
     .getByRole('row', { name: /Kho Hồ Chí Minh/ })
   await expect(stock.getByRole('cell').nth(1)).toHaveText('40')
-  await expect(page.getByRole('combobox', { name: 'Đơn vị tính' })).toBeDisabled()
+  const unit = page.getByRole('combobox', { name: 'Đơn vị tính', exact: true })
+  await expect(unit).toBeDisabled()
+  await expect(unit).toHaveText('Cái')
   await evidence(page, info, 'serum')
 })
 
@@ -80,9 +87,8 @@ test('what a product still lacks is listed, and each item leads to its field', a
   await expect(field).toBeFocused()
 
   // With variants, codes and costs live on each variant.
-  const variants = page.getByRole('table', { name: 'Biến thể' })
-  await expect(variants.getByRole('link', { name: '30ml' })).toBeVisible()
-  await expect(variants.getByRole('link', { name: '50ml' })).toBeVisible()
+  await expect(variantRow(page, '30ml')).toBeVisible()
+  await expect(variantRow(page, '50ml')).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Mã nội bộ' })).toHaveCount(0)
 })
 
@@ -169,8 +175,16 @@ test('duplicates a product into a new one without its code', async ({ page }) =>
 test('creates a product from the new page', async ({ page }) => {
   await signIn(page, 'admin', '/admin/product/templates/new')
   await recordReady(page, 'Tạo sản phẩm')
-  // Nothing chosen yet, the unit is the first one offered, not the last.
-  await expect(page.getByRole('combobox', { name: 'Đơn vị tính' })).toHaveValue('unit')
+  // A new product has no unit yet, and its unit is required: it is chosen from the picker.
+  const unit = page.getByRole('combobox', { name: 'Đơn vị tính', exact: true })
+  await expect(unit).toHaveText('Chọn một bản ghi')
+  await unit.click()
+  // The options are the listbox the combobox controls.
+  await page
+    .locator(`[id="${await unit.getAttribute('aria-controls')}"]`)
+    .getByRole('option', { name: /^Cái/ })
+    .click()
+  await expect(unit).toHaveText('Cái')
   await page.getByRole('textbox', { name: 'Tên sản phẩm' }).fill('Sữa rửa mặt dịu nhẹ')
   await page.getByRole('textbox', { name: 'Mã nội bộ' }).fill('SRM-001')
   await page.getByRole('textbox', { name: 'Giá bán' }).fill('185000')
@@ -182,7 +196,32 @@ test('creates a product from the new page', async ({ page }) => {
   await recordReady(page, 'Sữa rửa mặt dịu nhẹ')
   await expect(page.getByRole('textbox', { name: 'Mã nội bộ' })).toHaveValue('SRM-001')
   await expect(page.getByRole('textbox', { name: 'Giá bán' })).toHaveValue('185.000')
-  await expect(page.getByRole('combobox', { name: 'Đơn vị tính' })).toHaveValue('unit')
+  await expect(page.getByRole('combobox', { name: 'Đơn vị tính', exact: true })).toHaveText('Cái')
+})
+
+test('the unit picker creates a unit, and its More list offers no Edit', async ({ page }, info) => {
+  await signIn(page, 'admin', '/admin/product/templates/new')
+  await recordReady(page, 'Tạo sản phẩm')
+  const unit = page.getByRole('combobox', { name: 'Đơn vị tính', exact: true })
+  await unit.click()
+  await page.locator('[id$="uomId-relation-menu"]').getByRole('searchbox').fill('Hũ')
+  await page.getByRole('button', { name: 'Tạo “Hũ”' }).click()
+  const create = page.getByRole('dialog', { name: 'Đơn vị tính mới' })
+  await expect(create.getByRole('textbox')).toHaveValue('Hũ')
+  await create.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(create).toBeHidden()
+  await expect(unit).toHaveText('Hũ')
+
+  // `uom.createUnit` changes no unit that exists, so the More list offers no Edit on any row:
+  // renames and conversions stay on the units screen.
+  await unit.click()
+  await page.getByRole('button', { name: 'Xem thêm…' }).click()
+  const browse = page.getByRole('dialog', { name: 'Đơn vị tính' })
+  const rows = browse.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Chọn' }) })
+  await expect(rows.filter({ hasText: 'Hũ' })).toHaveCount(1)
+  await expect(browse.getByRole('button', { name: /Sửa/ })).toHaveCount(0)
+  await expect(browse.getByRole('menuitem', { name: 'Sửa' })).toHaveCount(0)
+  await evidence(page, info, 'unit-more-no-edit')
 })
 
 test('a new product without a name is not created', async ({ page }) => {
@@ -229,4 +268,20 @@ test.describe('on a phone', () => {
     await fitsWidth(page)
     await evidence(page, info, 'serum-phone')
   })
+})
+
+test('a stacked rail lays its cards side by side, and in one column on a phone', async ({ page }) => {
+  await signIn(page, 'admin', '/admin/product/templates/serum')
+  await recordReady(page, 'Serum B5 phục hồi 30ml')
+  const cards = page.locator('[data-ui="record-page-aside"] > [data-ui="stack"] > *')
+  const boxes = async () => Promise.all([0, 1].map(async (index) => (await cards.nth(index).boundingBox())!))
+  // At 1440 the rail sits above the record at the page's width: its cards share one row.
+  let [first, second] = await boxes()
+  expect(second!.y).toBe(first!.y)
+  expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width)
+  await fitsWidth(page)
+  await page.setViewportSize(MOBILE)
+  ;[first, second] = await boxes()
+  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height)
+  await fitsWidth(page)
 })

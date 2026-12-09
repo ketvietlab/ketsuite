@@ -14,8 +14,9 @@ import {
   migrateOne,
   sqliteStore,
 } from '../../../node_modules/@ketvietlab/ketjs/dist/index.js'
-import { ketsuiteDeployments } from '../../../packages/ketsuite/dist/deployment.js'
+import { faifosuiteDeployments } from '../../../packages/ketsuite/dist/deployment.js'
 import { PASSWORD, PORT } from '../../product_backend/fixtures/users.mjs'
+import { seedOrderPayments } from './sale-payments.mjs'
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 const runtimeDir = mkdtempSync(join(tmpdir(), 'ketsuite-commerce-supply-e2e-'))
@@ -30,7 +31,7 @@ const env = {
 }
 
 const seed = async () => {
-  const deployment = ketsuiteDeployments.commerce
+  const deployment = faifosuiteDeployments.commerce
   const runtime = await bootRuntime(deployment, { env })
   const adapter = await (deployment.serve.openStore ?? sqliteStore)(runtime.config)
   await migrateOne(adapter, runtime.manifest)
@@ -126,9 +127,28 @@ const seed = async () => {
     ['spa', 'Spa Hoa Mai', 'customer'],
     ['contact', 'Cửa hàng Mới Mở', null],
   ]) {
-    await call('partner.savePartner', { id, kind: 'company', name })
+    await call('partner.savePartner', {
+      id,
+      kind: 'company',
+      name,
+      ref: id === 'vendor-east' ? 'NCC-IMPORT' : null,
+    })
     if (role) await call('partner.grantRole', { id: `${id}:${role}`, partnerId: id, role })
   }
+  // T-10: the company has no product tag yet; its owner tags these from the product page.
+  for (const [id, name] of [
+    ['tag-cream', 'Kem dưỡng chưa gắn thẻ'],
+    ['tag-wash', 'Sữa rửa mặt chưa gắn thẻ'],
+  ])
+    await call('product.saveTemplate', {
+      id,
+      name,
+      type: 'goods',
+      uomId: 'pack',
+      listPrice: '150000',
+      saleOk: true,
+      purchaseOk: true,
+    })
   // TM-001 as the mock has it: Đông Á from 500 packs at 17.200 ₫, 10 days; Bông Sen Việt from
   // 100 packs at 18.000 ₫, 5 days, in that order (P48, P49).
   await call('product.saveTemplate', {
@@ -171,6 +191,40 @@ const seed = async () => {
         sequence,
       })
   }
+  // Vendor prices over time (#1737): one in force for today alone, saved as the price form saves
+  // days, one that has ended and one that has not started.
+  await call('product.saveTemplate', {
+    id: 'swab',
+    name: 'Tăm bông hộp 200',
+    type: 'goods',
+    uomId: 'pack',
+    defaultCode: 'SWAB-200',
+    listPrice: '30000',
+    saleOk: true,
+    purchaseOk: true,
+  })
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  for (const [suffix, price, dateStart, dateEnd] of [
+    ['today', '12000', today, today],
+    ['ended', '11000', '2025-01-01', '2025-12-31'],
+    ['later', '10500', '2099-01-01', null],
+  ])
+    await call('purchase.saveSupplierInfo', {
+      id: `swab-${suffix}`,
+      partnerId: 'vendor-east',
+      productTemplateId: 'swab',
+      productUomId: 'pack',
+      price,
+      delay: 3,
+      sequence: 1,
+      dateStart,
+      ...(dateEnd ? { dateEnd } : {}),
+    })
   // A storable product nobody supplies yet: its supplier rule needs a lead time of its own.
   await call('product.saveTemplate', {
     id: 'towel',
@@ -344,6 +398,28 @@ const seed = async () => {
     })
   }
   await call('sale.cancelOrder', { id: 'quote-warning-cancelled' })
+  // #2322: a sectioned quotation the Print spec opens, and a cancelled one that still prints as a quotation.
+  for (const id of ['quote-print', 'quote-print-cancelled']) {
+    await call('sale.createOrder', { id, partnerId: 'spa', warehouseId: 'wh' })
+    await call('sale.addLine', {
+      id: `${id}:section`,
+      orderId: id,
+      displayType: 'section',
+      name: 'Chăm sóc da',
+      sequence: 10,
+      productUomQty: '0',
+    })
+    await call('sale.addLine', {
+      id: `${id}:cream`,
+      orderId: id,
+      productId: 'cream:default',
+      productUomId: 'pack',
+      productUomQty: '2',
+      priceUnit: '120000',
+      sequence: 20,
+    })
+  }
+  await call('sale.cancelOrder', { id: 'quote-print-cancelled' })
   // C23 (D33): a confirmed order of a product invoiced as delivered (with stock) and one invoiced as
   // ordered, whose delivery ships more than was ordered.
   await call('product.saveTemplate', {
@@ -697,6 +773,8 @@ const seed = async () => {
     type: 'bank',
     defaultAccountId: 'acc-112',
   })
+  // T-43: transfers post to that journal; the receivable account is the company's default.
+  await call('sale.savePaymentMethod', { method: 'transfer', journalId: 'journal-bank' })
   await call('pricing.savePricelist', { id: 'vip', name: 'Bảng giá VIP', sequence: 50 })
   await call('pricing.savePricelistItem', {
     id: 'vip-percent',
@@ -815,6 +893,90 @@ const seed = async () => {
     productUomId: 'pack',
     priceUnit: '17200',
   })
+  // Approval by amount (#1737): from 50.000.000 ₫ a purchasing manager approves, from 200.000.000 ₫ a final
+  // approver too. The RFQ from Đông Á totals 250.000.000 ₫ and needs both. It is drafted without an actor,
+  // so the administrator, who approves, is not its drafter.
+  // Its own product, so the receipts these orders make leave every other spec's stock and forecasts alone.
+  await call('product.saveTemplate', {
+    id: 'display-shelf',
+    name: 'Kệ trưng bày',
+    type: 'goods',
+    uomId: 'pack',
+    defaultCode: 'KE-001',
+    purchaseOk: true,
+  })
+  await call('purchase.saveConfiguration', {
+    approvalAmount: '50000000',
+    finalApprovalAmount: '200000000',
+    expectedRevision: 0,
+  })
+  await call(
+    'purchase.createOrder',
+    { id: 'rfq-approval', partnerId: 'vendor-east', pickingTypeId: 'wh:incoming' },
+    null,
+  )
+  await call('purchase.addLine', {
+    id: 'rfq-approval-shelf',
+    orderId: 'rfq-approval',
+    productId: 'display-shelf:default',
+    productQty: '10000',
+    productUomId: 'pack',
+    priceUnit: '25000',
+  })
+  // ...and one of 60.000.000 ₫, approved in its record modal by one purchasing manager.
+  await call(
+    'purchase.createOrder',
+    { id: 'rfq-approval-one', partnerId: 'vendor-east', pickingTypeId: 'wh:incoming' },
+    null,
+  )
+  await call('purchase.addLine', {
+    id: 'rfq-approval-one-shelf',
+    orderId: 'rfq-approval-one',
+    productId: 'display-shelf:default',
+    productQty: '2400',
+    productUomId: 'pack',
+    priceUnit: '25000',
+  })
+  // Vendor bill matching (#1737): bills may differ from their order by 2% in price. Two orders of 40 Kệ
+  // trưng bày at 25.000 ₫, below the approval threshold, received and billed: one bill matches; the
+  // other carries the vendor's 27.000 ₫, 8% above, edited through the draft bill grid API (#1842).
+  await call('account.saveJournal', { id: 'journal-pur', name: 'Sổ mua hàng', code: 'PUR', type: 'purchase' })
+  await call('purchase.saveConfiguration', { priceTolerance: '2', expectedRevision: 1 })
+  for (const [id, billId] of [
+    ['po-bill', 'bill-match'],
+    ['po-bill-off', 'bill-off'],
+    ['po-bill-grid', 'bill-grid'],
+    ['po-bill-grid-stale', 'bill-grid-stale'],
+    ['po-bill-grid-mobile', 'bill-grid-mobile'],
+  ]) {
+    await call('purchase.createOrder', { id, partnerId: 'vendor-east', pickingTypeId: 'wh:incoming' }, null)
+    await call('purchase.addLine', {
+      id: `${id}-shelf`,
+      orderId: id,
+      productId: 'display-shelf:default',
+      productQty: '40',
+      productUomId: 'pack',
+      priceUnit: '25000',
+    })
+    await call('purchase.confirmOrder', { id })
+    await call('stock.confirmPicking', { id: `${id}:receipt` })
+    await call('stock.saveMoveLine', { id: `${id}-line`, moveId: `${id}-shelf:receipt`, quantity: '40' })
+    await call('stock.completePicking', { id: `${id}:receipt`, createBackorder: false })
+    await call('purchase.syncReceipts', { id })
+    await call('purchase.createVendorBill', {
+      id: billId,
+      orderId: id,
+      journalId: 'journal-pur',
+      expenseAccountId: 'acc-642',
+      payableAccountId: 'acc-331',
+    })
+  }
+  await call('purchase.applyBillLineGrid', {
+    id: 'bill-off',
+    expectedRevision: 0,
+    changes: [{ id: 'bill-off:po-bill-off-shelf', priceUnit: '27000' }],
+  })
+
   // M15 (#1431, K7 K45–K49): shipping with the company's own carriers. The shipping accounts, GHN (the
   // default: 20.000 ₫ the first kilogram, 5.000 ₫ each one after, 1,5% of COD) and Viettel Post, a seller,
   // and deliveries of 2 GH-15 (300.000 ₫, paid on delivery), each to its own customer: Khách giao A to send
@@ -884,12 +1046,24 @@ const seed = async () => {
     countedQuantity: '50',
     productUomId: 'pack',
   })
-  for (const letter of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+  await call('address.installCatalog', { countryCode: 'VN' }, 'system:address')
+  // I makes its parcel from its own page and hands it over there (delivery-page.spec.ts).
+  for (const letter of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'recipient']) {
     const id = `ship-${letter}`
     await call('partner.savePartner', {
       id: `gh-${letter}`,
       kind: 'person',
       name: `Khách giao ${letter.toUpperCase()}`,
+      phone: '0901234567',
+    })
+    await call('partner.saveAddress', {
+      id: `gh-${letter}:delivery`,
+      partnerId: `gh-${letter}`,
+      use: 'delivery',
+      countryId: 'VN',
+      divisionId: 'VN:2025-07-01:70101063',
+      street1: '12 Đường Mẫu',
+      isDefault: true,
     })
     await call('partner.grantRole', {
       id: `gh-${letter}:customer`,
@@ -920,10 +1094,11 @@ const seed = async () => {
     ['parcel-d', 'ghn', ['book']],
     ['parcel-e', 'ghn', ['book', 'handOver', 'fail']],
     ['parcel-f', 'ghn', []],
+    ['parcel-recipient', 'ghn', []],
     ['parcel-g', 'vtp', ['book', 'handOver', 'fail', 'return']],
     ['parcel-h', 'ghn', ['book', 'handOver', 'deliver']],
   ]) {
-    const order = `ship-${id.at(-1)}`
+    const order = `ship-${id.slice('parcel-'.length)}`
     await call('stock.createShipment', { id, pickingId: `${order}:delivery` })
     if (carrierId !== 'ghn') await call('stock.saveShipment', { id, carrierId })
     for (const step of steps)
@@ -950,10 +1125,22 @@ const seed = async () => {
   // M16 (#1435 K15): a second warehouse, Kho Hà Nội. Everyone the other cases sign in as works in Kho Hồ Chí
   // Minh, so their new documents still preselect it; Bán hàng Hà Nội works only in Hà Nội, Bán hàng mới and
   // Trưởng bán hàng in neither.
+  await call('user.saveRole', { id: 'test.production-reader', name: 'Xem lệnh sản xuất' })
+  await call('user.setRoleBundles', {
+    roleId: 'test.production-reader',
+    bundleKeys: ['manufacturing.view'],
+    reason: 'T-55 e2e',
+    expectedAuthorizationRevision: (await call('user.authorizationState', {})).revision,
+    idempotencyKey: 'test-production-reader-bundles',
+  })
   for (const [id, name, roleId] of [
     ['banhanghn', 'Bán hàng Hà Nội', 'commerce.sales-representative'],
     ['banhangmoi', 'Bán hàng mới', 'commerce.sales-representative'],
     ['truongban', 'Trưởng bán hàng', 'commerce.sales-manager'],
+    // T-55: a cashier holds no manufacturing bundle, so the sidebar offers no production orders.
+    ['thungan', 'Thu ngân', 'commerce.pos-cashier'],
+    // T-55: reads production orders through `manufacturing.view` alone, as Commerce's warehouse operator does.
+    ['xemlenh', 'Xem lệnh sản xuất', 'test.production-reader'],
   ]) {
     await call('user.createUser', { id, login: id, name, password: PASSWORD }, null)
     await call('user.grantCompany', { id: `${id}:company`, userId: id, companyId: scope.company })
@@ -982,6 +1169,120 @@ const seed = async () => {
     productUomQty: '1',
   })
   await call('stock.confirmPicking', { id: 'picking-cancel-keeper' })
+  // P27: isolated product for inline attribute/variant editing by actual Commerce roles.
+  await call('product.saveRecord', {
+    id: 'p27',
+    name: 'Sản phẩm biến thể P27',
+    type: 'goods',
+    defaultCode: 'P27',
+    uomId: 'pack',
+    listPrice: '100000',
+  })
+  await call('product.saveAttributeDraft', {
+    id: 'p27-volume',
+    name: 'Dung tích P27',
+    displayType: 'select',
+    createVariant: 'always',
+    values: [
+      { id: 'p27-30', name: '30 ml' },
+      { id: 'p27-50', name: '50 ml' },
+      { id: 'p27-100', name: '100 ml' },
+    ],
+  })
+  await call('product.saveRecord', {
+    id: 'p27',
+    name: 'Sản phẩm biến thể P27',
+    type: 'goods',
+    expectedRevisionId: (await call('product.templateModalContext', { id: 'p27' })).data.record.revisionId,
+    attributeLines: [{ attributeId: 'p27-volume', values: [{ valueId: 'p27-30' }, { valueId: 'p27-50' }] }],
+    variantPrices: { 'p27-30': '120000', 'p27-50': null },
+  })
+  // Tax by who buys (sale-buyer-tax.spec.ts): fresh mango is 5% to an ordinary buyer and not declared to
+  // an enterprise or a cooperative; the cooperative is marked, Spa Hoa Mai is not; one quotation each.
+  for (const [id, name, amount] of [
+    ['bt-vat5', 'GTGT 5% nông sản', '5'],
+    ['bt-undeclared', 'Không kê khai nông sản', '0'],
+  ])
+    await call('account.saveTax', { id, name, typeTaxUse: 'sale', amountType: 'percent', amount })
+  await call('product.saveTemplate', {
+    id: 'bt-mango',
+    name: 'Xoài cát tươi',
+    type: 'goods',
+    uomId: 'pack',
+    defaultCode: 'NS-01',
+    listPrice: '32000',
+    saleOk: true,
+  })
+  await call('account.setProductTax', {
+    templateId: 'bt-mango',
+    taxId: 'bt-vat5',
+    organisationTaxId: 'bt-undeclared',
+  })
+  await call('partner.savePartner', { id: 'bt-coop', kind: 'company', name: 'Hợp tác xã Đồng Xanh' })
+  await call('partner.grantRole', { id: 'bt-coop:customer', partnerId: 'bt-coop', role: 'customer' })
+  await call('sale.saveCustomerCredit', {
+    partnerId: 'bt-coop',
+    expectedRevision: 0,
+    buyerTaxKind: 'organisation',
+  })
+  await call('sale.createOrder', { id: 'order-tax-coop', partnerId: 'bt-coop', warehouseId: 'wh' })
+  await call('sale.createOrder', { id: 'order-tax-spa', partnerId: 'spa', warehouseId: 'wh' })
+
+  // A sale sees the orders it opened (manufacturing M11): two gift baskets made to order open two
+  // production orders; the first used more apples than were in stock, the second is not started.
+  await call('stock.saveLocation', { id: 'mrp-floor', name: 'Xưởng đóng giỏ', usage: 'production' })
+  for (const [id, name, code, saleOk] of [
+    ['mo-apple', 'Táo Envy', 'TC-01', false],
+    ['mo-basket', 'Giỏ quà Tết', 'GQ-01', true],
+  ]) {
+    await call('product.saveTemplate', {
+      id,
+      name,
+      type: 'goods',
+      uomId: 'pack',
+      defaultCode: code,
+      listPrice: '50000',
+      saleOk,
+    })
+    await call('stock.configureProduct', { templateId: id, isStorable: true, tracking: 'none' })
+    await call('product.setCost', { productId: `${id}:default`, standardPrice: '20000' })
+  }
+  await call('stock.adjustInventory', {
+    id: 'count-mo-apple',
+    productId: 'mo-apple:default',
+    locationId: 'wh:stock',
+    inventoryLocationId: 'adjust',
+    countedQuantity: '1',
+    productUomId: 'pack',
+  })
+  await call('manufacturing.saveBom', {
+    id: 'mo-basket-bom',
+    code: 'GQ-01',
+    productId: 'mo-basket:default',
+    productQty: '1',
+    productUomId: 'pack',
+    lines: [{ id: 'mo-basket-apple', productId: 'mo-apple:default', productQty: '2', productUomId: 'pack' }],
+  })
+  await call('manufacturing.saveMakeToOrder', { added: ['mo-basket:default'] })
+  await call('sale.createOrder', { id: 'order-basket', partnerId: 'spa', warehouseId: 'wh' })
+  for (const line of ['basket-1', 'basket-2'])
+    await call('sale.addLine', {
+      id: line,
+      orderId: 'order-basket',
+      productId: 'mo-basket:default',
+      productUomId: 'pack',
+      productUomQty: '1',
+    })
+  await call('sale.confirmOrder', { id: 'order-basket' })
+  await call('manufacturing.confirmProduction', {
+    id: 'sale:basket-1',
+    version: (await call('manufacturing.getProduction', { id: 'sale:basket-1' })).version,
+  })
+  await call('manufacturing.consumeProduction', {
+    id: 'sale:basket-1',
+    components: [{ productId: 'mo-apple:default', consumed: '2' }],
+  })
+  await seedOrderPayments(call, tenant)
   await adapter.close()
 }
 

@@ -12,9 +12,23 @@ export const reservesStock = (type: Row | undefined) => RESERVING_CODES.includes
 
 export const reservationPolicyEffects = [
   'read:stock.PickingType',
+  'read:stock.Location',
   'read:stock.Warehouse',
   'read:company.Company',
 ]
+
+/**
+ * T-14: a manufacturing order's component issue is of one company-wide type with no warehouse, yet it
+ * takes from a shelf of one; it follows the reservation method of that shelf's warehouse, as a delivery
+ * or transfer from there does. Other types with no warehouse still reserve by hand.
+ */
+const COMPONENTS_TYPE = ':manufacturing:components'
+
+async function warehouseOf(ctx: Ctx, type: Row, picking: Row) {
+  if (type.warehouseId) return type.warehouseId
+  if (!String(type.id).endsWith(COMPONENTS_TYPE)) return null
+  return (await ours(ctx, 'stock.Location', { id: picking.locationId }))[0]?.warehouseId ?? null
+}
 
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
@@ -30,7 +44,7 @@ export async function companyToday(ctx: Ctx): Promise<{ today: string; zone: str
  * The method a transfer follows and, reserving by date, the first day it may take goods: its
  * scheduled day less the warehouse's days (the priority days for a priority transfer, when set).
  * A warehouse that never chose reserves by hand, as transfers always have. A receipt, or a transfer
- * of no warehouse, has no method: nothing holds goods for it.
+ * of no warehouse (save an order's component issue, above), has no method: nothing holds goods for it.
  */
 export async function reservationPolicy(
   ctx: Ctx,
@@ -38,10 +52,8 @@ export async function reservationPolicy(
   zone?: string,
 ): Promise<{ method: ReservationMethod | null; reserveFrom: string | null }> {
   const type = (await ours(ctx, 'stock.PickingType', { id: picking.pickingTypeId }))[0]
-  const warehouse =
-    type?.warehouseId && reservesStock(type)
-      ? (await ours(ctx, 'stock.Warehouse', { id: type.warehouseId }))[0]
-      : undefined
+  const warehouseId = type && reservesStock(type) ? await warehouseOf(ctx, type, picking) : null
+  const warehouse = warehouseId ? (await ours(ctx, 'stock.Warehouse', { id: warehouseId }))[0] : undefined
   if (!warehouse) return { method: null, reserveFrom: null }
   const method = (warehouse.reservationMethod as ReservationMethod | null) || 'manual'
   if (method !== 'by_date') return { method, reserveFrom: null }

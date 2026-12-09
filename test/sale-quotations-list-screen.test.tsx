@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Translator } from '@ketvietlab/ketjs'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { quotationsListScreen } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations-list.tsx'
+import {
+  quotationColumns,
+  quotationRow,
+} from '../packages/ketsuite/src/modules/sale_backend/screens/quotations/columns.ts'
+import { quotationListProps } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations/props.ts'
+import { quotationsScreen } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations/shell.tsx'
+import { quotationSummary } from '../packages/ketsuite/src/modules/sale_backend/screens/quotations/summary.ts'
 
 const messages: Record<string, string> = {
   'sale_backend.action.create': 'Tạo mới',
@@ -43,110 +49,121 @@ translate.locale = 'vi'
 translate.has = (key) => key in messages
 translate.resolves = translate.has
 
-const selection = {
-  formId: 'sale-quotation-bulk',
-  action: '/admin/sales/quotations/bulk?state=draft&lang=vi',
-  actions: [{ id: 'cancel', label: 'Huỷ báo giá đã chọn' }],
-}
+const rows = [
+  {
+    id: 'so-001',
+    name: 'S00001',
+    partnerName: 'Khách hàng Minh Anh',
+    partnerId: 'customer',
+    dateOrder: '2026-08-27T08:00:00.000Z',
+    validityDate: '2026-09-30T00:00:00.000Z',
+    state: 'draft',
+    amountTotal: 1250000,
+    currency: 'VND',
+  },
+  {
+    id: 'so-002',
+    name: 'S00002',
+    partnerName: 'Công ty An Nhiên',
+    dateOrder: '2026-08-26T08:00:00.000Z',
+    validityDate: null,
+    state: 'sent',
+    amountTotal: 900000,
+    currency: 'VND',
+  },
+  {
+    id: 'so-003',
+    name: 'S00003',
+    partnerId: 'customer-3',
+    dateOrder: '2026-08-25T08:00:00.000Z',
+    validityDate: null,
+    state: 'cancel',
+    amountTotal: 0,
+    currency: 'VND',
+  },
+]
+const report = { id: 'sale.quotation', title: 'Báo giá' }
 
-test('sales quotations list: preserves state, columns, reports and ListPage controls', () => {
+test('sales quotations list: a row carries its text, state, formatted total and print link', () => {
+  const [first, second, third] = rows.map((row) => quotationRow(translate, row, '?lang=vi', report))
+  assert.equal(first.name, 'S00001')
+  assert.equal(first.customer, 'Khách hàng Minh Anh')
+  assert.equal(first.date, '2026-08-27')
+  assert.equal(first.validity, '2026-09-30')
+  assert.equal(first.state, 'draft')
+  assert.match(String(first.total), /^1\.250\.000/u)
+  assert.equal(first.printHref, '/reports/sale.quotation/so-001?lang=vi')
+  assert.equal(second.validity, '—')
+  assert.equal(third.customer, 'customer-3')
+  assert.equal(quotationRow(translate, rows[0]!, '?lang=vi', undefined).printHref, undefined)
+})
+
+test('sales quotations list: the columns sort by the fields the spec sorts by and tone each state', () => {
+  const columns = quotationColumns(translate, report)
+  assert.deepEqual(
+    columns.map((column) => column.key),
+    ['name', 'customer', 'date', 'validity', 'state', 'total', 'print'],
+  )
+  const sorts = Object.fromEntries(
+    columns.filter((column) => column.sortKey).map((column) => [column.key, column.sortKey]),
+  )
+  assert.deepEqual(sorts, { name: 'name', date: 'dateOrder', validity: 'validityDate', total: 'amountTotal' })
+  const state = columns.find((column) => column.key === 'state')!.format
+  assert.equal(state.kind, 'status')
+  if (state.kind === 'status') {
+    assert.deepEqual(Object.keys(state.tones), ['draft', 'sent', 'cancel'])
+    assert.equal(state.tones.sent?.tone, 'info')
+    assert.equal(state.tones.cancel?.tone, 'danger')
+  }
+  assert.ok(!quotationColumns(translate, undefined).some((column) => column.key === 'print'))
+})
+
+test('sales quotations list: a row opens its page with the list as its way back', () => {
+  const props = quotationListProps(translate, {
+    href: '/admin/sales/quotations?lang=vi',
+    read: '/admin/sales/quotations/read?lang=vi',
+    bar: { facets: [] } as never,
+    detailSuffix: '?lang=vi',
+    printReport: undefined,
+  })
+  assert.deepEqual(props.open, { kind: 'page', path: '/admin/sales/quotations/{id}?lang=vi' })
+  assert.equal(props.read, '/admin/sales/quotations/read?lang=vi')
+  assert.equal(props.marker, 'sale-quotation-list')
+})
+
+test('sales quotations list: the summary counts the shown quotations by state', () => {
+  assert.equal(quotationSummary(translate, rows), 'Tổng báo giá: 3 · Bản nháp: 1 · Đã gửi: 1 · Đã huỷ: 1')
+  assert.equal(quotationSummary(translate, []), 'Tổng báo giá: 0 · Bản nháp: 0 · Đã gửi: 0 · Đã huỷ: 0')
+})
+
+test('sales quotations list: the document is the frame, the create action and the islands', () => {
   const html = renderToString(
-    quotationsListScreen(
+    quotationsScreen(
       translate,
+      { chrome: null },
       {
-        createHref: '/admin/sales/quotations/new?state=draft&lang=vi',
-        detailSuffix: '?lang=vi',
-        printReport: { id: 'sale.quotation', title: 'Báo giá' },
-        total: 18,
-        table: { selection },
-        rows: [
-          {
-            id: 'so-001',
-            name: 'S00001',
-            partnerName: 'Khách hàng Minh Anh',
-            partnerId: 'customer',
-            dateOrder: '2026-08-27T08:00:00.000Z',
-            validityDate: '2026-09-30T00:00:00.000Z',
-            state: 'draft',
-            amountTotal: 1250000,
-            currency: 'VND',
-          },
-          {
-            id: 'so-002',
-            name: 'S00002',
-            partnerName: 'Công ty An Nhiên',
-            dateOrder: '2026-08-26T08:00:00.000Z',
-            validityDate: null,
-            state: 'sent',
-            amountTotal: 900000,
-            currency: 'VND',
-          },
-          {
-            id: 'so-003',
-            name: 'S00003',
-            partnerId: 'customer-3',
-            dateOrder: '2026-08-25T08:00:00.000Z',
-            validityDate: null,
-            state: 'cancel',
-            amountTotal: 0,
-            currency: 'VND',
-          },
-        ],
-      },
-      {
-        chrome: {
-          search: { name: 'q', placeholder: 'Tìm báo giá…' },
-          pager: { from: 1, to: 3, total: 18 },
-          selection,
-        },
+        createHref: '/admin/sales/quotations/new?lang=vi',
+        lang: 'vi',
+        islands: { controls: 'CONTROLS-SLOT', body: 'BODY-SLOT', footer: 'FOOTER-SLOT' },
       },
     ),
   )
-
-  assert.match(html, /data-ui="ket-table"/)
-  assert.ok(html.indexOf('data-ui="page-context"') < html.indexOf('data-ui="ket-table"'))
-  assert.equal(html.match(/data-ui="list-page-title"/g)?.length, 1)
-  assert.ok(
-    html.indexOf('href="/admin/sales/quotations/new?state=draft&amp;lang=vi"') <
-      html.indexOf('data-ui="list-page-controls"'),
-  )
-  const headerStart = html.indexOf('data-ui="list-page-header"')
-  const header = html.slice(headerStart, html.indexOf('</header>', headerStart))
-  assert.match(header, /href="\/admin\/sales\/quotations\/new\?state=draft&amp;lang=vi"/)
-  assert.match(header, /data-ui="list-page-tools"[\s\S]*?data-ui="bulk-form"/)
-  assert.match(header, /id="sale-quotation-bulk"/)
-  assert.match(header, /action="\/admin\/sales\/quotations\/bulk\?state=draft&amp;lang=vi"/)
-  assert.equal(html.match(/data-ui="list-page-actions"/g)?.length, 1)
-  assert.ok(html.indexOf('data-ui="bulk-form"') < html.indexOf('data-ui="list-page-controls"'))
-  assert.doesNotMatch(html, /data-ui="topbar"/)
-  assert.match(html, /href="\/admin\/sales\/quotations\/new\?state=draft&amp;lang=vi"/)
-  assert.match(
-    html,
-    /data-ui="list-page-controls"[\s\S]*?data-ui="chrome-search"[\s\S]*?data-ui="list-page-body"[\s\S]*?data-ui="list-page-footer"[\s\S]*?Tổng báo giá: 18 · Bản nháp: 1 · Đã gửi: 1 · Đã huỷ: 1/,
-  )
-  assert.match(html, /data-col="name"[\s\S]*?S00001/)
-  assert.match(html, /data-col="customer"[\s\S]*?Khách hàng Minh Anh/)
-  assert.match(html, /data-col="date"[\s\S]*?2026-08-27/)
-  assert.match(html, /data-col="validity"[\s\S]*?2026-09-30/)
-  assert.match(html, /data-col="state"[\s\S]*?Bản nháp/)
-  assert.match(html, /data-col="total"/)
-  assert.match(html, /href="\/admin\/sales\/quotations\/so-001\?lang=vi"/)
-  assert.match(html, /href="\/reports\/sale\.quotation\/so-001\?lang=vi"/)
-  assert.match(html, /data-ui="kt-row-select"[^>]*form="sale-quotation-bulk"/)
-  assert.doesNotMatch(html, /quotation-create-form|data-island="mail\.chatter"/)
-})
-
-test('sales quotations list: keeps the quotation empty state and localized create action', () => {
-  const html = renderToString(
-    quotationsListScreen(translate, {
-      createHref: '/admin/sales/quotations/new?lang=vi',
-      detailSuffix: '?lang=vi',
-      rows: [],
-    }),
-  )
-
   assert.match(html, /data-ui="list-page"/)
-  assert.match(html, /data-ui="empty"[\s\S]*?Chưa có báo giá/)
-  assert.match(html, /Tổng báo giá: 0 · Bản nháp: 0 · Đã gửi: 0 · Đã huỷ: 0/)
+  assert.equal(html.match(/data-ui="list-page-title"/g)?.length, 1)
+  assert.doesNotMatch(html, /data-ui="topbar"/)
+  assert.match(html, /data-ui="list-page-controls"[\s\S]*?CONTROLS-SLOT[\s\S]*?BODY-SLOT[\s\S]*?FOOTER-SLOT/)
   assert.match(html, /href="\/admin\/sales\/quotations\/new\?lang=vi"/)
+  assert.doesNotMatch(html, /data-ui="faifo-table"/)
+  const without = renderToString(
+    quotationsScreen(
+      translate,
+      { chrome: null },
+      {
+        createHref: null,
+        lang: 'vi',
+        islands: { controls: '', body: '', footer: '' },
+      },
+    ),
+  )
+  assert.doesNotMatch(without, /quotations\/new/)
 })

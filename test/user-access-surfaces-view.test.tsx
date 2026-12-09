@@ -23,18 +23,15 @@ import {
 import { rowListIslands } from '../packages/ketsuite/src/modules/backend/row-list-islands.ts'
 import type { RowListAnswer } from '../packages/ketsuite/src/modules/backend/row-list-read.ts'
 import { searchFilterLabels } from '../packages/ketsuite/src/modules/backend/search-filter.ts'
-import type { SearchFilterConfig } from '@ketvietlab/design-system'
+import type { SearchFilterConfig } from 'faifo-design'
 import { rowListHarness, settled } from './helpers/row-list-harness.ts'
-import type {
-  RecordModalContext,
-  RecordModalDefinition,
-} from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext, RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 
 import {
   RECORD_NEW_ID,
   recordModalCreateHref,
   readRecordModalTarget,
-} from '../packages/ketsuite/src/ui/record-modal.tsx'
+} from '../packages/ketsuite/src/ui/record-islands.tsx'
 
 test('access policy uses a valid URL-backed record kind', () => {
   const href = recordModalCreateHref('/admin/access-policies', { kind: accessPolicyModalDefinition.kind })
@@ -59,7 +56,7 @@ const contextOf = <Data,>(
   id: string,
   data: Data,
   options: Options = {},
-): RecordModalContext<Data> => ({
+): RecordContext<Data> => ({
   kind,
   id,
   creating: options.creating === true,
@@ -78,7 +75,7 @@ const contextOf = <Data,>(
   state: (_key, fallback = '') => fallback,
 })
 
-const viewOf = <Data,>(definition: RecordModalDefinition<Data>, id: string) => {
+const viewOf = <Data,>(definition: RecordDefinition<Data>, id: string) => {
   const tab = (definition.tabs ?? []).find((item) => item.id === id)
   assert.ok(tab, `the modal has a ${id} tab`)
   return tab
@@ -223,7 +220,7 @@ test('nobody is offered a change to their own access', () => {
 test('a choice that reshapes the form starts its draft at the value it shows, so an untouched form closes quietly', () => {
   // The record runtime asks before discarding when a field differs from the baseline
   // `draft()` seeded; a select seeded empty while showing a choice reads as edited.
-  const seeded = <Data,>(context: RecordModalContext<Data>) => {
+  const seeded = <Data,>(context: RecordContext<Data>) => {
     const baselines: Record<string, string> = {}
     return {
       baselines,
@@ -233,7 +230,7 @@ test('a choice that reshapes the form starts its draft at the value it shows, so
           baselines[name] ??= fallback
           return fallback
         },
-      } as RecordModalContext<Data>,
+      } as RecordContext<Data>,
     }
   }
   const rule = seeded(contextOf('user.accessPolicy', RECORD_NEW_ID, policyData(), { creating: true }))
@@ -555,7 +552,7 @@ test('the rules collection keeps title and create, then filters, then the table'
   const html = screen('/admin/access-policies?record=user.accessPolicy%3Anew')
   assert.match(
     html,
-    /data-ui="list-page-title-row"[\s\S]*?record=user\.accessPolicy%3Anew[\s\S]*?<\/header>[\s\S]*?data-ui="list-page-controls"[\s\S]*?data-ui="search-filter"[\s\S]*?data-ui="list-page-body"[\s\S]*?data-ui="kt-placeholder"/,
+    /data-ui="list-page-title-row"[\s\S]*?record=user\.accessPolicy%3Anew[\s\S]*?<\/header>[\s\S]*?data-ui="list-page-controls"[\s\S]*?data-ui="search-filter"[\s\S]*?data-ui="list-page-body"[\s\S]*?data-ui="ft-placeholder"/,
   )
   // The rules are the island's to read; the server sends none.
   assert.doesNotMatch(html, /ketviet-sales-hn/)
@@ -577,10 +574,10 @@ test('the rules collection: a rule opens on its rule, with the roles and the pla
   )
   assert.match(
     list.html(),
-    /data-ui="kt-row-link"[^>]*href="\/admin\/access-policies\?record=user\.accessPolicy%3Ap1&amp;tab=rule"/,
+    /data-ui="ft-row-link"[^>]*href="\/admin\/access-policies\?record=user\.accessPolicy%3Ap1&amp;tab=rule"/,
   )
   // Rules change one at a time, from their modal: nothing to check a row for.
-  assert.doesNotMatch(list.html(), /data-ui="kt-row-select"/)
+  assert.doesNotMatch(list.html(), /data-ui="ft-row-select"/)
   assert.doesNotMatch(list.html(), /Nhân viên bán hàng · An Việt Miền Bắc/)
 })
 

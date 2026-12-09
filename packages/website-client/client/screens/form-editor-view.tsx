@@ -14,8 +14,8 @@ import {
   Disclosure,
   DataTable,
   EmptyState,
-} from '@ketvietlab/design-system'
-import type { FieldOption } from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldOption } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { CommandButton } from '../ui.tsx'
 import { ArchiveActions } from '../archive-actions.tsx'

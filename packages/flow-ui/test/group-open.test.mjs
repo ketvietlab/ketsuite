@@ -13,6 +13,10 @@ test('groups open by default, can start collapsed and report the user toggle', (
     renderToStaticString(FlowGroup({ title: 'A', count: 1, open: false, children: 'x' })),
     /<details[^>]*open/,
   )
+  assert.match(
+    renderToStaticString(FlowGroup({ title: 'A', count: 1, children: 'x' })),
+    /data-flow="group-caret"><svg[^>]*data-ui="icon"[^>]*aria-hidden="true"/,
+  )
   const seen = [],
     view = FlowGroup({ title: 'A', count: 1, onToggle: (o) => seen.push(o), children: 'x' })
   const i = view.strings.findIndex((s) => s.endsWith('on:toggle='))

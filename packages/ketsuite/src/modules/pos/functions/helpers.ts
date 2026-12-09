@@ -287,4 +287,6 @@ export const createOrderEffects = [
   'write:pos.Order',
   'read:partner.Partner',
   'read:company.Company',
+  'read:account.Defaults',
+  'read:account.Tax',
 ] as const

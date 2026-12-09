@@ -130,10 +130,12 @@ test('a packaging row saves with the product, and a bad barcode keeps the draft'
 
 test('a transfer opened by link offers each person only what they may do', async ({ page }) => {
   const TRANSFER = '/admin/stock/transfers/delivery-cream'
-  // The transfer is a page (C24): its products and picked lines are grids, its conversation the rail.
+  // The transfer is a page (C24): one grid holds its products and what was picked of each; a product
+  // picked line by line is the picking detail's grid; its conversation is the rail.
   const transfer = page.locator('[data-ui="record-page"]')
   const products = transfer.getByRole('grid', { name: 'Sản phẩm', exact: true })
-  const picked = transfer.getByRole('grid', { name: 'Đã lấy hàng', exact: true })
+  const detail = page.getByRole('dialog', { name: 'Chi tiết lấy hàng' })
+  const picked = detail.getByRole('grid', { name: 'Đã lấy hàng', exact: true })
   await signIn(page, 'admin', TRANSFER)
   await recordReady(page, 'HCM/OUT/0001')
   await settled(page)
@@ -141,11 +143,12 @@ test('a transfer opened by link offers each person only what they may do', async
   await expect(transfer.getByRole('button', { name: 'Hủy' })).toBeVisible()
   // The line names its unit, as the product does.
   await expect(products.getByRole('row').filter({ hasText: 'Kem dưỡng có tồn' })).toHaveAccessibleName(
-    /Gói 2 Nháp$/,
+    /Gói 2 Đã lấy Nháp$/,
   )
   await expect(page.getByRole('complementary').getByText('Gửi tin nhắn')).toBeVisible()
   // Only the lots of the product a line picks are offered: the ledger refuses any other.
-  await transfer.getByRole('button', { name: 'Thêm dòng' }).click()
+  await transfer.getByRole('button', { name: 'Chi tiết lấy hàng' }).click()
+  await detail.getByRole('button', { name: 'Thêm dòng' }).click()
   await page.keyboard.type('Kem')
   await page
     .getByRole('listbox', { name: 'Sản phẩm' })
@@ -163,7 +166,7 @@ test('a transfer opened by link offers each person only what they may do', async
   await recordReady(page, 'HCM/OUT/0001')
   await settled(page)
   await expect(products.getByRole('row').filter({ hasText: 'Kem dưỡng có tồn' })).toHaveAccessibleName(
-    /Gói 2 Nháp$/,
+    /Gói 2 Đã lấy Nháp$/,
   )
   // The storekeeper confirms, completes and cancels transfers (K21, owner 26/10/2026), but does not
   // write in its conversation.

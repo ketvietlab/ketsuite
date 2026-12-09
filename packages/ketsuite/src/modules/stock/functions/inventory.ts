@@ -1,3 +1,4 @@
+import { quantityText } from '../quantity-text.ts'
 import { invalid, n, InventoryRefused } from '../inventory-validation.ts'
 import { lotKey, quantId, trackingOf, isStorable, mutateQuant } from '../stock-ledger.ts'
 import { primeValuation, VALUATION_EFFECTS, valueOperation } from '../valuation.ts'
@@ -149,8 +150,8 @@ export async function adjustInventoryHandler(ctx: Ctx, args: Row) {
         pickingId,
         productId: args.productId,
         productUomId: counted.uomId,
-        productUomQty: String(Math.abs(difference)),
-        quantity: String(Math.abs(difference)),
+        productUomQty: quantityText(Math.abs(difference)),
+        quantity: quantityText(Math.abs(difference)),
         locationId: source,
         locationDestId: destination,
         state: 'done',
@@ -165,8 +166,8 @@ export async function adjustInventoryHandler(ctx: Ctx, args: Row) {
         pickingId,
         productId: args.productId,
         productUomId: counted.uomId,
-        quantity: String(Math.abs(difference)),
-        quantityProductUom: String(Math.abs(difference)),
+        quantity: quantityText(Math.abs(difference)),
+        quantityProductUom: quantityText(Math.abs(difference)),
         locationId: source,
         locationDestId: destination,
         lotId: args.lotId ?? null,

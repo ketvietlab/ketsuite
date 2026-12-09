@@ -2,14 +2,7 @@
 // Migration, fixture creation and password hashing during setup are excluded.
 
 import { performance } from 'node:perf_hooks'
-import {
-  callFn,
-  compose,
-  planMigration,
-  registerFunctions,
-  renderSql,
-  schemaFromManifest,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@ketvietlab/ketjs'
 import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
 import { company, oauth, partner, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
@@ -91,7 +84,6 @@ try {
   for (const tableName of Object.keys(schema.tables))
     await adapter.exec(`DROP TABLE IF EXISTS "${tableName}" CASCADE`)
   for (const sql of renderSql(planMigration(null, schema), adapter)) await adapter.exec(sql)
-  registerFunctions(modules)
 
   expectOk(
     'partner.savePartner',

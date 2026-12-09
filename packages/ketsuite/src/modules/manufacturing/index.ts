@@ -1,5 +1,5 @@
 import { defineModule } from '@ketvietlab/ketjs'
-import { functions } from './functions.ts'
+import { functions } from './functions/index.ts'
 import { models } from './models.ts'
 import { relations } from './relations.ts'
 
@@ -7,7 +7,8 @@ export default defineModule({
   name: 'manufacturing',
   version: '0.1.0',
   depends: ['product', 'uom', 'stock'],
-  optional: ['account'],
+  // A sale's orders are recorded by its salesperson when sale is there too (M11).
+  optional: ['account', 'sale'],
   title: 'Sản xuất',
   summary: 'Định mức, công đoạn và lệnh sản xuất kết nối tồn kho.',
   category: 'Sản xuất',
@@ -41,6 +42,7 @@ export default defineModule({
       'error.capacityInvalid': 'Công suất phải lớn hơn 0.',
       'error.moneyInvalid': 'Giá giờ phải là số nguyên không âm.',
       'error.lineProduct': 'Chưa chọn nguyên liệu.',
+      'error.lineQty': 'Số lượng không hợp lệ.',
       'error.lineLoss': 'Hao hụt phải từ 0 đến 50%.',
       'error.operationCenter': 'Chưa chọn khu sản xuất cho công đoạn.',
       'error.bomEmpty': 'Định mức cần ít nhất một nguyên liệu.',
@@ -64,6 +66,21 @@ export default defineModule({
         '{product}: không giảm được số đã dùng (đã ghi {consumed}); trả nguyên liệu dư là thao tác riêng.',
       'error.consumeStrict': '{product}: định mức chặn dùng quá {need}.',
       'error.consumeShort': '{product}: không đủ tồn, chỉ còn {available}.',
+      'error.consumePiecesUnsupported': 'Nơi này không ghi tiêu hao theo số cái; hãy nhập số đã dùng.',
+      'error.componentUsed': '{product}: đã ghi tiêu hao nên không bỏ hay đổi sản phẩm được.',
+      'error.planProduct':
+        'Dòng {line}: chọn hàng hoá đang dùng, khác thành phẩm của lệnh và chưa có ở dòng khác.',
+      'error.planQty': 'Dòng {line}: số lượng cần phải lớn hơn 0.',
+      'error.bomEditDenied':
+        'Bạn không có quyền sửa định mức nên không cập nhật định mức theo lệnh này được.',
+      'error.recordNoSale': 'Lệnh này không thuộc đơn bán nào: chỉ xưởng ghi tiêu hao được.',
+      'error.recordNoSeller': 'Đơn bán của lệnh này chưa có người bán: chỉ xưởng ghi tiêu hao được.',
+      'error.recordNotYourSale':
+        'Lệnh này thuộc đơn bán của người khác: bạn chỉ ghi tiêu hao cho đơn mình bán.',
+      'error.reporterRequired': 'Chọn người báo số ở xưởng (quản đốc hoặc công nhân).',
+      'error.componentProduct': 'Không dùng được {product} làm nguyên liệu của lệnh này.',
+      'error.makeToOrderProduct':
+        'Không thêm được {product} vào danh sách làm theo đơn: chỉ hàng hoá đang dùng.',
     },
     en: {
       'app.title': 'Manufacturing',
@@ -92,6 +109,7 @@ export default defineModule({
       'error.capacityInvalid': 'Capacity must be greater than 0.',
       'error.moneyInvalid': 'The hourly cost must be a whole, non-negative amount.',
       'error.lineProduct': 'Choose a component.',
+      'error.lineQty': 'The quantity is not valid.',
       'error.lineLoss': 'Loss must be between 0 and 50%.',
       'error.operationCenter': 'Choose a work center for the operation.',
       'error.bomEmpty': 'A bill of materials needs at least one component.',
@@ -116,12 +134,27 @@ export default defineModule({
         '{product}: recorded use cannot go down (already {consumed}); returning the excess is its own action.',
       'error.consumeStrict': '{product}: the bill of materials blocks using more than {need}.',
       'error.consumeShort': '{product}: not enough in stock, only {available} left.',
+      'error.consumePiecesUnsupported': 'Use is not recorded in pieces here; enter the quantity used.',
+      'error.componentUsed': '{product}: use is already recorded, so it cannot be dropped or swapped.',
+      'error.planProduct':
+        "Row {line}: choose goods in use, other than the order's product and not on another row.",
+      'error.planQty': 'Row {line}: the quantity needed must be above 0.',
+      'error.bomEditDenied':
+        'You may not edit bills of materials, so the BOM cannot be updated from this order.',
+      'error.recordNoSale': 'This order is not from a sale: only the floor records its use.',
+      'error.recordNoSeller': 'The sale of this order names no salesperson: only the floor records its use.',
+      'error.recordNotYourSale':
+        "This order is from someone else's sale: you record use only for your own sales.",
+      'error.reporterRequired': 'Choose who on the floor reported the figures (a foreman or a worker).',
+      'error.componentProduct': '{product} cannot be a component of this order.',
+      'error.makeToOrderProduct': '{product} cannot be made to order: only goods in use can.',
     },
   },
 })
 
-export { functions as manufacturingFunctionSpecs } from './functions.ts'
+export { functions as manufacturingFunctionSpecs } from './functions/index.ts'
 /** P12: a Stock composition that makes goods, and a Sale module that drafts orders on confirmation. */
 export { manufactureReplenishment, withSaleProductions } from './demand.ts'
+export { productWithMakeToOrder } from './product-make-to-order.ts'
 export { BOM_TYPES, PRODUCTION_STATES, WORK_ORDER_STATES } from './types.ts'
 export type { BomType, ProductionState, WorkOrderState } from './types.ts'

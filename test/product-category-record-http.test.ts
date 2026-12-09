@@ -5,7 +5,7 @@ import { boot } from './fixtures/sale/commerce.ts'
 import type {
   CategoryAnswer,
   CategoryModalData,
-} from '../packages/ketsuite/src/modules/product_backend/categories/shared.ts'
+} from '../packages/ketsuite/src/modules/product_backend/screens/categories/types.ts'
 
 test('P39 category read returns full paths, inherited accounts and descendant counts with bounded pages', async (t) => {
   const { save, call, app, fixture } = await boot(t)
@@ -35,8 +35,13 @@ test('P39 category read returns full paths, inherited accounts and descendant co
   assert.equal(result.rows[0]!.productCount, 1)
   assert.equal(result.rows[0]!.income, '511 · Sales')
   assert.ok(!result.rows.some((row) => row.id === 'foreign'))
-  const context = (await call('product_backend.categoryContext', { id: 'child', locale: 'en' }))
-    .data as CategoryModalData
+  const answer = await call('product_backend.categoryContext', { id: 'child', locale: 'en' })
+  const context = answer.data as CategoryModalData
+  // The modal's save command declares a form schema, so its refusals are worded by the page.
+  assert.equal(
+    (answer.messages as Record<string, string>)['backend.validation.pattern'],
+    'That is not the expected format.',
+  )
   assert.equal(context.inherited.income, '511 · Sales')
   assert.equal(context.canArchive, false)
   assert.ok(!context.parents.some((row) => row.value === 'child'))

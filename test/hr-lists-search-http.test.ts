@@ -72,11 +72,11 @@ test('HR employees HTTP: the bar replaces the GET search and drives the same URL
   assert.doesNotMatch(searched, /data-row="minh"/)
 
   const byTimezone = await (await app.client.get(`${EMPLOYEES}?lang=vi&group=timezone`)).text()
-  assert.match(byTimezone, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(byTimezone, /data-ui="kt-row"/)
-  const open = byTimezone.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
+  assert.match(byTimezone, /data-ui="ft-group-toggle"/)
+  assert.doesNotMatch(byTimezone, /data-ui="ft-row"/)
+  const open = byTimezone.match(/data-ui="ft-group-toggle" href="([^"]+)" aria-expanded="false"/)
   assert.ok(open, 'a group must be expandable')
-  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="kt-row"/)
+  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="ft-row"/)
 })
 
 test('HR employees HTTP: the archived toggle is the only way to see archived employees', async (t) => {

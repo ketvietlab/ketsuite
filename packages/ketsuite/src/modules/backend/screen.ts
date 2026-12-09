@@ -14,7 +14,14 @@
 import { isNavigationRequest, isTimezone } from '@ketvietlab/ketjs'
 import type { MenuNode, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import { actionGroup, backendPage, linkButton, suiteApplications, suiteMainMenu } from '../../ui/index.ts'
+import {
+  actionGroup,
+  backendPage,
+  disabledAppsOf,
+  linkButton,
+  suiteApplications,
+  suiteMainMenu,
+} from '../../ui/index.ts'
 import type { Extras, Frame, FormField, Viewer } from '../../ui/index.ts'
 import { mayFor } from '../../ui/fill-needs.ts'
 
@@ -211,7 +218,7 @@ export const frameOf = async (
     collectionUrl: url.pathname + url.search,
     viewer: await viewerOf(ctx, url, req),
     ...(options.app ? { app } : {}),
-    applications: suiteApplications(menu, ctx.translate(lang), app),
+    applications: suiteApplications(menu, ctx.translate(lang), app, disabledAppsOf(req)),
     menu: app === 'sales' ? suiteMainMenu(menu) : menu.filter((node) => node.id === app),
     rootList: ctx.navigation?.rootList,
     extras: {

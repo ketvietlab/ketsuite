@@ -1,11 +1,14 @@
 import { operationErrors, readForm, renderFloorDetail, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
 import type { RouteEntry } from '@ketvietlab/ketjs'
+import { hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestLevelsIdArchive: RouteEntry =
   (ctx: ServeContext): Route =>
   async (url, req, params) => {
     if (req.method !== 'POST') return text('POST', { status: 405 })
+    if (!(await ctx.allows('hospitality_core.archiveFloor', url, req)))
+      return text('Forbidden', { status: 403 })
     const form = await readForm(req)
     const active = form.action === 'restore'
     const result = (await ctx.call(
@@ -26,5 +29,10 @@ export const hospitalityRequestLevelsIdArchive: RouteEntry =
       status: active ? 'restored' : 'archived',
       lang: ctx.localeOf(url, req),
     })
-    return seeOther(`/admin/hospitality/levels/${encodeURIComponent(params.id)}?${query.toString()}`)
+    return seeOther(
+      hospitalityScopedHref(
+        url,
+        `/admin/hospitality/levels/${encodeURIComponent(params.id)}?${query.toString()}`,
+      ),
+    )
   }

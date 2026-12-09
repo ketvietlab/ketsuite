@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { NavigationItem, Checkbox, Tooltip, Button, Avatar } from '@ketvietlab/design-system'
+import { NavigationItem, Checkbox, Tooltip, Button, Avatar } from 'faifo-design'
 import { renderToString } from '@ketvietlab/ketjs-view'
 
 type Json = Record<string, unknown>
@@ -194,7 +194,7 @@ try {
       () =>
         evaluate<boolean>(
           cdp!,
-          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.documentElement.dataset.kvInteractions === 'attached'`,
+          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.documentElement.dataset.faifoInteractions === 'attached'`,
         ),
       'Primitive runtime did not attach',
     )
@@ -259,7 +259,7 @@ try {
       const contrast: number[] = await evaluate<number[]>(
         cdp,
         `(async () => {
-        document.querySelector('[data-kv-design-system]').setAttribute('data-theme', '${theme}')
+        document.querySelector('[data-faifo-design]').setAttribute('data-theme', '${theme}')
         // Read the settled theme colors after the action background transition.
         await new Promise(resolve => setTimeout(resolve, 200))
         const luminance = color => {
@@ -275,10 +275,7 @@ try {
       assert.equal(contrast.length, 2)
       for (const ratio of contrast) assert.ok(ratio >= 4.5, `${theme} status action contrast ${ratio}`)
     }
-    await evaluate(
-      cdp,
-      `document.querySelector('[data-kv-design-system]').setAttribute('data-theme', 'light')`,
-    )
+    await evaluate(cdp, `document.querySelector('[data-faifo-design]').setAttribute('data-theme', 'light')`)
     const inserted: Json = await evaluate<Json>(
       cdp,
       `(async () => {
@@ -346,7 +343,7 @@ try {
         const measured: Json[] = await evaluate<Json[]>(
           cdp,
           `(() => {
-          document.querySelector('[data-kv-design-system]').setAttribute('data-theme', '${theme}');
+          document.querySelector('[data-faifo-design]').setAttribute('data-theme', '${theme}');
           const geometry = el => {
             const s = getComputedStyle(el);
             return [el.getBoundingClientRect().height, s.fontSize, s.lineHeight, s.paddingTop, s.paddingRight, s.borderRadius].map(parseFloat);
@@ -368,7 +365,7 @@ try {
             compact: geometry(root.querySelector('[data-size="compact"]')),
             iconHeight: root.querySelector('[data-icon-only="true"]').getBoundingClientRect().height,
             gap: parseFloat(getComputedStyle(root.querySelector('[data-ui="inline"]')).gap),
-            rowHeight: parseFloat(getComputedStyle(root).getPropertyValue('--kv-row-height')) * 16,
+            rowHeight: parseFloat(getComputedStyle(root).getPropertyValue('--faifo-row-height')) * 16,
           }));
         })()`,
         )
@@ -401,7 +398,7 @@ try {
     }
   }
 
-  // Két Design System visual contract L1–L2, by computed style: a container is framed on the canvas and
+  // Faifo Design visual contract L1–L2, by computed style: a container is framed on the canvas and
   // flat inside a white region; objects keep their boundary everywhere.
   for (const presentation of ['default', 'grouped'] as const) {
     await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -444,8 +441,8 @@ try {
             columns: String(new Set([...document.querySelectorAll('[data-layering-case="single-column-form"] [data-ui="field-control"]')].map(el => el.getBoundingClientRect().left)).size),
           },
           rhythm: {
-            gutter: getComputedStyle(document.querySelector('[data-kv-design-system]')).paddingLeft,
-            groups: getComputedStyle(document.querySelector('[data-kv-design-system] > [data-ui="stack"]')).rowGap,
+            gutter: getComputedStyle(document.querySelector('[data-faifo-design]')).paddingLeft,
+            groups: getComputedStyle(document.querySelector('[data-faifo-design] > [data-ui="stack"]')).rowGap,
             row: String(at('canvas-table', '[data-ui="row"]').getBoundingClientRect().height),
             formRows: getComputedStyle(at('single-column-form', '[data-ui="form-grid"]')).rowGap,
             formColumns: getComputedStyle(at('single-column-form', '[data-ui="form-grid"]')).columnGap,
@@ -487,7 +484,7 @@ try {
     assert.deepEqual(
       layering.rhythm,
       {
-        // One --kv-layout-gap sets the shell inset and the gap between groups.
+        // One --faifo-layout-gap sets the shell inset and the gap between groups.
         gutter: '12px',
         groups: '12px',
         row: '40',
@@ -553,12 +550,12 @@ try {
     assert.deepEqual(layering.strip, { borders: '0px,1px,1px', rows: '1' }, `${presentation}: metadata strip`)
     assert.deepEqual(
       layering.forms,
-      { wide: 'beside,beside', narrow: 'above,above', panel: 'above,above' },
-      `${presentation}: from tablet width a label sits beside its control, and above it in a narrow column`,
+      { wide: 'above,above', narrow: 'above,above', panel: 'above,above' },
+      `${presentation}: a label sits above its control at every width and in every column`,
     )
   }
 
-  // Két Design System visual contract L7 below tablet width: every label goes above its control, the wide
+  // Faifo Design visual contract L7 below tablet width: every label goes above its control, the wide
   // form's included.
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 390,
@@ -645,7 +642,7 @@ try {
     assert.equal(audit.navItems, 3, `${viewport.key} documentation navigation changed`)
     assert.ok(Number(audit.rows) >= 350, `${viewport.key} inventory rows are incomplete`)
     const inventory = JSON.parse(
-      await readFile('packages/design-system/src/catalogue/inventory.generated.json', 'utf8'),
+      await readFile('node_modules/faifo-design/dist/catalogue/inventory.generated.json', 'utf8'),
     )
     assert.match(
       String(audit.text),
@@ -696,7 +693,7 @@ try {
       () =>
         evaluate<boolean>(
           cdp!,
-          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && Boolean(document.querySelector('#stack-scroll-boundary [data-ui="kt-scroll"]'))`,
+          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && Boolean(document.querySelector('#stack-scroll-boundary [data-ui="ft-scroll"]'))`,
         ),
       'Stack scroll boundary specimen did not render',
     )
@@ -705,7 +702,7 @@ try {
       `(() => {
         const specimen = document.querySelector('#stack-scroll-boundary')
         const stack = specimen.querySelector('[data-ui="stack"]')
-        const region = specimen.querySelector('[data-ui="kt-scroll"]')
+        const region = specimen.querySelector('[data-ui="ft-scroll"]')
         const cells = [...region.querySelectorAll('tbody td [data-ui="stack"]')]
         return {
           pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -739,7 +736,7 @@ try {
         () =>
           evaluate<boolean>(
             cdp!,
-            `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.documentElement.dataset.kvInteractions === 'attached'`,
+            `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.documentElement.dataset.faifoInteractions === 'attached'`,
           ),
         'Navigation fixture did not attach',
       )
@@ -766,9 +763,9 @@ try {
         const plainStyle = getComputedStyle(plain)
         const icon = report.querySelector('[data-ui="icon"]')
         const iconBefore = icon.getBoundingClientRect().width
-        nav.style.setProperty('--kv-text-xl', '32px')
+        nav.style.setProperty('--faifo-text-xl', '32px')
         const iconAfter = icon.getBoundingClientRect().width
-        nav.style.removeProperty('--kv-text-xl')
+        nav.style.removeProperty('--faifo-text-xl')
         const count = child.querySelector('[data-ui="navigation-item-count"]')
         const childCopy = child.querySelector('[data-ui="navigation-item-copy"]')
         const rootLabel = root.querySelector('[data-ui="navigation-item-label"]')
@@ -851,7 +848,7 @@ try {
           const example = document.querySelector('#app-navigation')
           return getComputedStyle(example.querySelector('[data-ui="navigation-toggle"]')).display === 'none' &&
             example.querySelector('[data-ui="navigation-drawer"]').getAttribute('role') === null &&
-            !example.querySelector('[data-ui="app-main"]').inert && document.documentElement.dataset.kvNavigationOpen !== 'true'
+            !example.querySelector('[data-ui="app-main"]').inert && document.documentElement.dataset.faifoNavigationOpen !== 'true'
         })()`,
             ),
           'Crossing 768px must release the drawer and background',
@@ -1094,7 +1091,7 @@ try {
             }
             const initial = {
               found: true,
-              attached: document.documentElement.dataset.kvInteractions,
+              attached: document.documentElement.dataset.faifoInteractions,
               triggerDisplay: getComputedStyle(trigger).display,
               drawerDisplay: getComputedStyle(drawer).display,
               drawerRole: drawer.getAttribute('role'),
@@ -1112,7 +1109,7 @@ try {
                 expanded: trigger.getAttribute('data-open'),
                 drawerRole: drawer.getAttribute('role'),
                 ariaModal: drawer.getAttribute('aria-modal'),
-                scrollLocked: document.documentElement.dataset.kvNavigationOpen,
+                scrollLocked: document.documentElement.dataset.faifoNavigationOpen,
                 mainInert: navigation.closest('[data-ui="app-shell"]')?.querySelector(':scope > [data-ui="app-main"]')?.inert,
                 focusedInside: drawer.contains(document.activeElement),
                 activeVisibleOnOpen: active instanceof HTMLElement && active.checkVisibility(),
@@ -1123,7 +1120,7 @@ try {
                 ...opened,
                 closed: !navigation.open,
                 focusRestored: document.activeElement === trigger,
-                scrollReleased: document.documentElement.dataset.kvNavigationOpen !== 'true',
+                scrollReleased: document.documentElement.dataset.faifoNavigationOpen !== 'true',
               }))
             }, 50)
           }))()`,
@@ -1170,7 +1167,7 @@ try {
             document.body.click()
             const positioned = document.querySelector('[data-ui="popover-panel"]')
             return {
-              attached: document.documentElement.dataset.kvInteractions,
+              attached: document.documentElement.dataset.faifoInteractions,
               menuClosed: menuEscapeClosed,
               menuOutsideClosed: menu instanceof HTMLDetailsElement && !menu.open,
               menuKeyboard: keyboardItem,

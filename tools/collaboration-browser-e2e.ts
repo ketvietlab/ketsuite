@@ -340,12 +340,12 @@ try {
     {
       name: 'product-list',
       path: '/admin/product/templates?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 6`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 6`,
     },
     {
       name: 'partner-list',
       path: '/admin/partner/partners?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 6`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 6`,
     },
     {
       name: 'partner-form',
@@ -365,12 +365,12 @@ try {
     {
       name: 'product-favorite',
       path: '/admin/product/templates/favorites/new?returnTo=%2Fadmin%2Fproduct%2Ftemplates%3Fq%3DOPS&lang=vi',
-      ready: `document.querySelector('[data-route-modal="true"] #product-favorite-create-form') && document.querySelector('[data-ui="list-page"]')`,
+      ready: `document.querySelector('#product-saved-filter-form [name="name"]') && document.querySelector('[data-ui="list-page"]')`,
     },
     {
       name: 'product-attributes',
       path: '/admin/product/attributes?lang=vi&record=product.attribute%3Anew',
-      ready: `${recordForm('product.attribute')}?.querySelector('[name="name"]') && document.querySelectorAll('[data-ui="kt-row"]').length >= 3`,
+      ready: `${recordForm('product.attribute')}?.querySelector('[name="name"]') && document.querySelectorAll('[data-ui="ft-row"]').length >= 3`,
     },
     {
       name: 'product-create',
@@ -385,12 +385,12 @@ try {
     {
       name: 'inventory-adjustment',
       path: '/admin/stock/inventory?lang=vi&record=stock.count%3Anew',
-      ready: `${recordForm('stock.count')}?.querySelector('[name="productId"]') && document.querySelectorAll('[data-ui="kt-row"]').length >= 1`,
+      ready: `${recordForm('stock.count')}?.querySelector('[name="productId"]') && document.querySelectorAll('[data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'transfer-list',
       path: '/admin/stock/transfers?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'transfer-create',
@@ -400,7 +400,7 @@ try {
     {
       name: 'warehouse-list',
       path: '/admin/stock/warehouses?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'warehouse-create',
@@ -410,7 +410,7 @@ try {
     {
       name: 'location-list',
       path: '/admin/stock/locations?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'location-create',
@@ -420,7 +420,7 @@ try {
     {
       name: 'operation-type-list',
       path: '/admin/stock/picking-types?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'operation-type-create',
@@ -430,7 +430,7 @@ try {
     {
       name: 'route-list',
       path: '/admin/stock/routes?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'route-create',
@@ -440,12 +440,12 @@ try {
     {
       name: 'route-detail',
       path: '/admin/stock/routes/wh:receipt-route?lang=vi',
-      ready: `document.querySelector('#stock-route-detail-form') && document.querySelector('#stock-route-rule-form') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('#stock-route-detail-form') && document.querySelector('#stock-route-rule-form') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'replenishment',
       path: '/admin/stock/replenishment?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'replenishment-create',
@@ -455,12 +455,12 @@ try {
     {
       name: 'forecast',
       path: '/admin/stock/forecast?productId=variant-collab&warehouseId=wh&locationId=wh:stock&lang=vi',
-      ready: `document.querySelector('#forecast-filter-form') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length === 1`,
+      ready: `document.querySelector('#forecast-filter-form') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length === 1`,
     },
     {
       name: 'quotation-list',
       path: '/admin/sales/quotations?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'quotation-create',
@@ -511,17 +511,17 @@ try {
     {
       name: 'sales-order-list',
       path: '/admin/sales/orders?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'sales-invoicing-policy',
       path: '/admin/sales/invoicing-policies?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'lot-list',
       path: '/admin/stock/lots?lang=vi',
-      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1`,
+      ready: `document.querySelector('[data-ui="list-page"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1`,
     },
     {
       name: 'lot-create',
@@ -607,7 +607,7 @@ try {
           id: 'list',
           query: '',
           // The server draws placeholder rows; wait for the island's own.
-          ready: `document.querySelector('[data-ui="ket-table"]:not([data-loading])') && document.querySelectorAll('[data-ui="kt-row"]:not([data-row^="loading-"])').length >= 6`,
+          ready: `document.querySelector('[data-ui="faifo-table"]:not([data-loading])') && document.querySelectorAll('[data-ui="ft-row"]:not([data-row^="loading-"])').length >= 6`,
         },
         {
           id: 'kanban',
@@ -659,7 +659,7 @@ try {
                 const search = document.querySelector('[data-ui="list-page-controls"] [data-ui="search-filter"]')
                 const tail = document.querySelector('[data-ui="list-page-controls"] [data-ui="list-view-switch"]')
                 const body = document.querySelector('[data-ui="list-page-body"]')
-                const table = document.querySelector('[data-ui="kt-scroll"]')
+                const table = document.querySelector('[data-ui="ft-scroll"]')
                 const pageBox = page.getBoundingClientRect()
                 const headerBox = header.getBoundingClientRect()
                 const titleBox = title.getBoundingClientRect()
@@ -717,7 +717,7 @@ try {
             )
             if (state.id === 'list') {
               // A selection replaces the search row with the bulk bar, in the same toolbar.
-              await evaluate(cdp, `document.querySelector('[data-ui="kt-row-select"]').click()`)
+              await evaluate(cdp, `document.querySelector('[data-ui="ft-row-select"]').click()`)
               await waitFor(
                 cdp,
                 `document.querySelector('[data-ui="list-page-controls"] [data-ui="bulk-actions"]')`,
@@ -744,7 +744,7 @@ try {
                   cdp,
                   join(productListEvidenceDir, `product-list-selected-${lang}-${viewport.id}.png`),
                 )
-              await evaluate(cdp, `document.querySelector('[data-ui="kt-row-select"]')?.click()`)
+              await evaluate(cdp, `document.querySelector('[data-ui="ft-row-select"]')?.click()`)
               await waitFor(
                 cdp,
                 `document.querySelector('[data-ui="list-page-controls"] [data-ui="list-query"]')`,
@@ -772,19 +772,19 @@ try {
           id: 'all',
           query: '',
           pager: true,
-          ready: `document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 6`,
+          ready: `document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 6`,
         },
         {
           id: 'customers',
           query: '&role=customer',
           pager: false,
-          ready: `document.querySelectorAll('[data-ui="kt-row"]').length >= 6`,
+          ready: `document.querySelectorAll('[data-ui="ft-row"]').length >= 6`,
         },
         {
           id: 'archived',
           query: '&archived=1',
           pager: true,
-          ready: `document.querySelectorAll('[data-ui="kt-row"]').length >= 6`,
+          ready: `document.querySelectorAll('[data-ui="ft-row"]').length >= 6`,
         },
         {
           id: 'empty',
@@ -837,7 +837,7 @@ try {
                   const search = document.querySelector('[data-ui="list-page-controls"] [data-ui="search-filter"]')
                   const tail = document.querySelector('[data-ui="list-page-controls"] [data-ui="chrome-tail"]')
                   const body = document.querySelector('[data-ui="list-page-body"]')
-                  const table = document.querySelector('[data-ui="kt-scroll"]')
+                  const table = document.querySelector('[data-ui="ft-scroll"]')
                   const pageBox = page.getBoundingClientRect()
                   const headerBox = header.getBoundingClientRect()
                   const titleBox = title.getBoundingClientRect()
@@ -902,7 +902,7 @@ try {
               )
               if (state.id === 'all') {
                 // The table selects on the client; the bulk menu shows once it has rendered.
-                await evaluate(cdp, `document.querySelector('[data-ui="kt-row-select"]').click()`)
+                await evaluate(cdp, `document.querySelector('[data-ui="ft-row-select"]').click()`)
                 await waitFor(
                   cdp,
                   `document.querySelector('[data-ui="list-page-actions"] [data-ui="bulk-actions-open"]')?.getBoundingClientRect().width > 0`,
@@ -912,7 +912,7 @@ try {
                     cdp,
                     `(() => {
                       const create = document.querySelector('[data-ui="list-page-actions"] [data-ui="action"]')
-                      const rowSelect = document.querySelector('[data-ui="kt-row-select"]')
+                      const rowSelect = document.querySelector('[data-ui="ft-row-select"]')
                       const more = document.querySelector('[data-ui="list-page-actions"] [data-ui="bulk-actions-open"]')
                       const createBox = create.getBoundingClientRect()
                       const moreBox = more.getBoundingClientRect()
@@ -922,7 +922,7 @@ try {
                           moreBox.left >= createBox.right && moreBox.left - createBox.right <= 16,
                         checked: rowSelect.checked,
                         formLinked: Boolean(
-                          document.querySelector('[data-ui="kt-select-persisted"] input[form="partner-directory-bulk"][name^="selected."]'),
+                          document.querySelector('[data-ui="ft-select-persisted"] input[form="partner-directory-bulk"][name^="selected."]'),
                         ),
                         apiLinked: document.querySelector('[data-ui="list-page-actions"] [data-ui="bulk-form"]')
                           ?.getAttribute('action')?.startsWith('/admin/partner/partners/bulk') === true,
@@ -946,7 +946,7 @@ try {
                     cdp,
                     join(partnerListEvidenceDir, `partner-list-selected-${lang}-${theme}-${viewport.id}.png`),
                   )
-                await evaluate(cdp, `document.querySelector('[data-ui="kt-row-select"]')?.click()`)
+                await evaluate(cdp, `document.querySelector('[data-ui="ft-row-select"]')?.click()`)
               }
               if (!noArtifacts)
                 await capture(
@@ -1254,7 +1254,7 @@ try {
             const layout = document.querySelector('[data-ui="record-page-layout"]')
             const body = document.querySelector('[data-ui="record-page-body"]').getBoundingClientRect()
             const aside = document.querySelector('[data-ui="record-page-aside"]').getBoundingClientRect()
-            const rail = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kv-right-rail-width')) *
+            const rail = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--faifo-right-rail-width')) *
               Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
             const [bodyTrack, railTrack] = getComputedStyle(layout).gridTemplateColumns.split(' ').map(Number.parseFloat)
             return {
@@ -1393,9 +1393,71 @@ try {
       )
     }
     if (screen.name === 'product-variant-chatter') {
-      const generalPadding = await evaluate(
+      // The variant page is the record runtime's island (screens/variant/page.tsx): two tabs,
+      // the mail and activity bridges in the rail, and one guide for the page.
+      await waitFor(cdp, `document.querySelector('form#product-variant-form')`)
+      assert.deepEqual(
+        await evaluate(
+          cdp,
+          `(() => {
+            const body = document.querySelector('[data-ui="record-page-body"]').getBoundingClientRect()
+            const aside = document.querySelector('[data-ui="record-page-aside"]').getBoundingClientRect()
+            return {
+              page: document.querySelectorAll('[data-ui="record-page"]').length,
+              tabs: document.querySelectorAll('[data-ui="record-page"] [data-ui="tab"]').length,
+              fields: [...document.querySelectorAll('form#product-variant-form [name]')]
+                .map((control) => control.getAttribute('name'))
+                .filter((name) => ['defaultCode', 'barcode', 'weight', 'volume', 'standardPrice', 'uomId', 'uomBarcode'].includes(name)).length,
+              railIslands: [...document.querySelectorAll('[data-ui="record-page-aside"] ket-island')]
+                .map((island) => island.getAttribute('data-island')).sort().join(','),
+              collaborationNarrower: aside.width < body.width,
+              guide: document.querySelectorAll('#product-variant-help').length,
+              noLegacyForm: !document.querySelector('form[data-scope="product-variant"], ket-island[data-island="product.editor"]'),
+              horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+            }
+          })()`,
+        ),
+        {
+          page: 1,
+          tabs: 2,
+          fields: 7,
+          railIslands: 'activity.record,mail.chatter',
+          collaborationNarrower: true,
+          guide: 1,
+          noLegacyForm: true,
+          horizontalOverflow: false,
+        },
+      )
+      // A save reads the context again; the rail's islands and the shell around the page stay
+      // the nodes they were, so a timeline being read is not thrown away by saving the form.
+      await evaluate(
         cdp,
-        `getComputedStyle(document.querySelector('[data-ui="form-page-body"]')).padding`,
+        `(() => {
+          globalThis.__variantSaveNodes = {
+            chatter: document.querySelector('ket-island[data-island="mail.chatter"]'),
+            activity: document.querySelector('ket-island[data-island="activity.record"]'),
+            sidebar: document.querySelector('[data-ui="sidebar-foot"]')
+          }
+          document.querySelector('form#product-variant-form').requestSubmit()
+          return true
+        })()`,
+      )
+      await waitFor(
+        cdp,
+        `document.querySelector('[data-ui="record-page"] [data-ui="notice"][data-tone="positive"]')`,
+      )
+      assert.deepEqual(
+        await evaluate(
+          cdp,
+          `({
+            chatter: globalThis.__variantSaveNodes.chatter === document.querySelector('ket-island[data-island="mail.chatter"]'),
+            activity: globalThis.__variantSaveNodes.activity === document.querySelector('ket-island[data-island="activity.record"]'),
+            sidebar: globalThis.__variantSaveNodes.sidebar === document.querySelector('[data-ui="sidebar-foot"]'),
+            formReady: Boolean(document.querySelector('form#product-variant-form')),
+            noRefusal: !document.querySelector('[data-ui="record-page"] [data-ui="notice"][data-tone="danger"]')
+          })`,
+        ),
+        { chatter: true, activity: true, sidebar: true, formReady: true, noRefusal: true },
       )
       await navigate(
         cdp,
@@ -1406,75 +1468,15 @@ try {
         `document.querySelector('[data-ui="tab"][data-active="true"]')?.textContent.includes('Hình ảnh')`,
       )
       assert.equal(
-        await evaluate(cdp, `getComputedStyle(document.querySelector('[data-ui="form-page-body"]')).padding`),
-        generalPadding,
-      )
-      await navigate(cdp, `${e2e.baseUrl}${screen.path}`)
-      await waitFor(cdp, `document.querySelector('form[data-scope="product-variant"]')`)
-      await waitFor(
-        cdp,
-        `document.querySelector('ket-island[data-island="product.editor"] [data-record-save-status]')?.hidden === true`,
-      )
-      assert.deepEqual(
-        await evaluate(
-          cdp,
-          `({
-            editorIdle: document.querySelector('ket-island[data-island="product.editor"] [data-record-save-status]')?.hidden === true,
-            controllerCollapsed: document.querySelector('[data-ui="form-page-controller"]').getBoundingClientRect().height === 0,
-            tabs: document.querySelectorAll('[data-ui="form-page-navigation"] [data-ui="tab"]').length,
-            gridRowsAtLeast28: Array.from(document.querySelectorAll('[data-ui="form-page-body"] [data-ui="form-grid"] > [data-ui="form-field"]')).every((field) => field.getBoundingClientRect().height >= 28),
-            collaborationNarrower: document.querySelector('[data-ui="form-page-aside"]').getBoundingClientRect().width < document.querySelector('[data-ui="form-page-body"]').getBoundingClientRect().width,
-            noHeavyIdentity: !document.querySelector('[data-ui="record-thumbnail"], [data-ui="record-kicker"], [data-ui="record-facts"]'),
-            trailFromFrame: document.querySelectorAll('[data-ui="form-page-context"] [data-ui="breadcrumbs"]').length === 1,
-            horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
-          })`,
-        ),
-        {
-          editorIdle: true,
-          controllerCollapsed: true,
-          tabs: 2,
-          gridRowsAtLeast28: true,
-          collaborationNarrower: true,
-          noHeavyIdentity: true,
-          trailFromFrame: true,
-          horizontalOverflow: false,
-        },
-      )
-      await evaluate(
-        cdp,
-        `(() => {
-          globalThis.__variantSaveNodes = {
-            chatter: document.querySelector('ket-island[data-island="mail.chatter"]'),
-            activity: document.querySelector('ket-island[data-island="activity.record"]'),
-            sidebar: document.querySelector('[data-ui="sidebar-foot"]')
-          }
-          document.querySelector('form[data-scope="product-variant"]').requestSubmit()
-          return true
-        })()`,
-      )
-      await waitFor(
-        cdp,
-        `document.querySelector('[data-ui="form-page-controller"] [data-ui="notice"][data-tone="positive"]')`,
-      )
-      assert.deepEqual(
-        await evaluate(
-          cdp,
-          `({
-            chatter: globalThis.__variantSaveNodes.chatter === document.querySelector('ket-island[data-island="mail.chatter"]'),
-            activity: globalThis.__variantSaveNodes.activity === document.querySelector('ket-island[data-island="activity.record"]'),
-            sidebar: globalThis.__variantSaveNodes.sidebar === document.querySelector('[data-ui="sidebar-foot"]'),
-            formReady: Boolean(document.querySelector('form[data-scope="product-variant"]:not([aria-busy="true"])')),
-            editorVisible: document.querySelector('ket-island[data-island="product.editor"] [data-record-save-status]')?.hidden === false
-          })`,
-        ),
-        { chatter: true, activity: true, sidebar: true, formReady: true, editorVisible: true },
+        await evaluate(cdp, `Boolean(document.querySelector('[data-ui="record-page"] [data-ui="media"]'))`),
+        true,
       )
     }
     if (screen.name === 'product-attributes') {
       assert.deepEqual(
         {
           ...(await createModalLayout(cdp, 'product.attribute')),
-          rows: await evaluate(cdp, `document.querySelectorAll('[data-ui="kt-row"]').length`),
+          rows: await evaluate(cdp, `document.querySelectorAll('[data-ui="ft-row"]').length`),
         },
         { recordModal: true, fieldsAtLeast28: true, chatter: false, horizontalOverflow: false, rows: 3 },
       )
@@ -1482,9 +1484,9 @@ try {
       // The modal closes and the list, read again, carries the new attribute.
       await waitFor(
         cdp,
-        `!new URLSearchParams(location.search).has('record') && [...document.querySelectorAll('[data-ui="kt-row"]')].some((row) => row.textContent.includes('Hoàn thiện'))`,
+        `!new URLSearchParams(location.search).has('record') && [...document.querySelectorAll('[data-ui="ft-row"]')].some((row) => row.textContent.includes('Hoàn thiện'))`,
       )
-      assert.equal(await evaluate(cdp, `document.querySelectorAll('[data-ui="kt-row"]').length`), 4)
+      assert.equal(await evaluate(cdp, `document.querySelectorAll('[data-ui="ft-row"]').length`), 4)
     }
     if (screen.name === 'product-favorite') {
       // Saving a view opens over the list it saves, inside the content slot, and returns to it.
@@ -1580,7 +1582,7 @@ try {
             `({
               listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
               productSelector: ${recordForm('stock.count')}.querySelector('[name="productId"]')?.tagName === 'SELECT',
-              stockRowsAtLeastOne: document.querySelectorAll('[data-ui="kt-row"]').length >= 1
+              stockRowsAtLeastOne: document.querySelectorAll('[data-ui="ft-row"]').length >= 1
             })`,
           )),
         },
@@ -1612,7 +1614,7 @@ try {
       await submitRecordForm(cdp, 'stock.count', {}, 'apply')
       await waitFor(
         cdp,
-        `!new URLSearchParams(location.search).has('record') && document.querySelector('[data-ui="ket-table"]')?.textContent.includes('21')`,
+        `!new URLSearchParams(location.search).has('record') && document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('21')`,
       )
       assert.equal(
         await evaluate(cdp, `Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))`),
@@ -1625,9 +1627,9 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            source: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Tồn kho'),
-            destination: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Khách hàng'),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            source: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Tồn kho'),
+            destination: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Khách hàng'),
             createLink: Boolean(document.querySelector('[data-ui="list-page-actions"] a[href*="record=stock.transfer%3Anew"]')),
             inlineCreate: Boolean(document.querySelector('#transfer-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -1745,7 +1747,7 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
             createHref: document.querySelector('[data-ui="list-page"] a[href*="record=stock.warehouse%3Anew"]')?.getAttribute('href') ?? '',
             inlineForm: Boolean(document.querySelector('#warehouse-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -1792,7 +1794,7 @@ try {
       await waitFor(cdp, openedRecord('stock.warehouse'))
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="ket-table"]')?.textContent.includes('Kho Browser') && document.querySelector('[data-ui="ket-table"]')?.textContent.includes('BRW')`,
+        `document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('Kho Browser') && document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('BRW')`,
       )
       assert.equal(
         await evaluate(cdp, `Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))`),
@@ -1805,8 +1807,8 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            completeName: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho'),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            completeName: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho'),
             createHref: document.querySelector('[data-ui="list-page"] a[href*="record=stock.location%3Anew"]')?.getAttribute('href') ?? '',
             inlineForm: Boolean(document.querySelector('#location-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -1854,7 +1856,7 @@ try {
       await waitFor(cdp, openedRecord('stock.location'))
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="ket-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho / Kệ A-01')`,
+        `document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho / Kệ A-01')`,
       )
       assert.equal(
         await evaluate(cdp, `Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))`),
@@ -1867,8 +1869,8 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            completeLocations: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho'),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            completeLocations: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Kho Thành Phẩm / Tồn kho'),
             createHref: document.querySelector('[data-ui="list-page"] a[href*="record=stock.pickingType%3Anew"]')?.getAttribute('href') ?? '',
             inlineForm: Boolean(document.querySelector('#picking-type-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -1918,7 +1920,7 @@ try {
       await waitFor(cdp, openedRecord('stock.pickingType'))
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="ket-table"]')?.textContent.includes('Điều chuyển Browser')`,
+        `document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('Điều chuyển Browser')`,
       )
       assert.equal(
         await evaluate(cdp, `Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))`),
@@ -1931,9 +1933,9 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            detailLink: Boolean(document.querySelector('[data-ui="ket-table"] a[href*="record=stock.route%3A"]')),
-            ruleCount: [...document.querySelectorAll('[data-ui="kt-row"] [data-col="ruleCount"]')].some((cell) => /[1-9]/.test(cell.textContent ?? '')),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            detailLink: Boolean(document.querySelector('[data-ui="faifo-table"] a[href*="record=stock.route%3A"]')),
+            ruleCount: [...document.querySelectorAll('[data-ui="ft-row"] [data-col="ruleCount"]')].some((cell) => /[1-9]/.test(cell.textContent ?? '')),
             createHref: document.querySelector('[data-ui="list-page"] a[href*="record=stock.route%3Anew"]')?.getAttribute('href') ?? '',
             inlineForm: Boolean(document.querySelector('#stock-route-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -1977,7 +1979,7 @@ try {
           cdp,
           `({
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-            listVisible: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.getBoundingClientRect().height > 0
+            listVisible: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.getBoundingClientRect().height > 0
           })`,
         ),
         { horizontalOverflow: false, listVisible: true },
@@ -2013,7 +2015,7 @@ try {
       await waitFor(cdp, openedRecord('stock.route'))
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="ket-table"]')?.textContent.includes('Tuyến Browser hai bước')`,
+        `document.querySelector('[data-ui="faifo-table"]')?.textContent.includes('Tuyến Browser hai bước')`,
       )
     }
     if (screen.name === 'route-detail') {
@@ -2024,9 +2026,9 @@ try {
             formPage: Boolean(document.querySelector('[data-ui="form-page"]')),
             routeForm: Boolean(document.querySelector('#stock-route-detail-form[data-scope="stock-route"]')),
             ruleForm: Boolean(document.querySelector('#stock-route-rule-form[data-scope="stock-route-rule"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
             localizedRoute: document.body.textContent.includes('Nhận hàng trực tiếp'),
-            localizedRule: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Cung ứng theo nhu cầu'),
+            localizedRule: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Cung ứng theo nhu cầu'),
             rawSelectionCode: /one_step|make_to_stock/.test(document.querySelector('[data-ui="form-page"]')?.textContent ?? ''),
             formRowsAtLeast28: Array.from(document.querySelectorAll('#stock-route-detail-form [data-ui="form-field"], #stock-route-rule-form [data-ui="form-field"]')).every((field) => field.getBoundingClientRect().height >= 28),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -2139,10 +2141,10 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            forecast: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Dự báo'),
-            proposal: Boolean(document.querySelector('[data-ui="table"] [data-ui="badge"][data-tone="warning"], [data-ui="ket-table"] [data-ui="badge"][data-tone="warning"]')),
-            runAction: Boolean(document.querySelector('[data-ui="table"] form[action*="/admin/stock/replenishment/"], [data-ui="ket-table"] form[action*="/admin/stock/replenishment/"]')),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            forecast: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Dự báo'),
+            proposal: Boolean(document.querySelector('[data-ui="table"] [data-ui="badge"][data-tone="warning"], [data-ui="faifo-table"] [data-ui="badge"][data-tone="warning"]')),
+            runAction: Boolean(document.querySelector('[data-ui="table"] form[action*="/admin/stock/replenishment/"], [data-ui="faifo-table"] form[action*="/admin/stock/replenishment/"]')),
             createHref: document.querySelector('[data-ui="list-page"] a[href*="record=stock.replenishment%3Anew"]')?.getAttribute('href') ?? '',
             inlineForm: Boolean(document.querySelector('#replenishment-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -2245,7 +2247,7 @@ try {
           cdp,
           `({
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-            listVisible: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.getBoundingClientRect().height > 0
+            listVisible: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.getBoundingClientRect().height > 0
           })`,
         ),
         { horizontalOverflow: false, listVisible: true },
@@ -2282,7 +2284,7 @@ try {
             selectedProduct: document.querySelector('#forecast-filter-form [name="productId"]')?.value === 'variant-collab',
             selectedLocation: document.querySelector('#forecast-filter-form [name="locationId"]')?.value === 'wh:stock',
             locationPrecedence: document.querySelector('[data-ui="dashboard-page"]')?.textContent.includes('Vị trí: Tồn kho'),
-            result: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length === 1,
+            result: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length === 1,
             formula: document.body.textContent.includes('Tồn thực tế + sắp nhận − sắp xuất = tồn dự báo'),
             formRowsAtLeast28: Array.from(document.querySelectorAll('#forecast-filter-form [data-ui="form-field"]')).every((field) => field.getBoundingClientRect().height >= 28),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -2310,7 +2312,7 @@ try {
           cdp,
           `({
             empty: document.body.textContent.includes('Chưa chọn sản phẩm'),
-            table: Boolean(document.querySelector('[data-ui="table"], [data-ui="ket-table"]')),
+            table: Boolean(document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))
           })`,
         ),
@@ -2323,7 +2325,7 @@ try {
       )
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'vi'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'vi'`,
       )
       await evaluate(cdp, `scrollTo(0, 0)`)
       if (!noArtifacts) await capture(cdp, join(forecastEvidenceDir, 'forecast-vi-desktop.png'))
@@ -2334,7 +2336,7 @@ try {
       )
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'en'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'en'`,
       )
       assert.equal(await evaluate(cdp, `document.body.textContent.includes('Availability')`), true)
       await evaluate(cdp, `scrollTo(0, 0)`)
@@ -2352,7 +2354,7 @@ try {
       )
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'vi'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'vi'`,
       )
       assert.deepEqual(
         await evaluate(
@@ -2360,7 +2362,7 @@ try {
           `({
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             formRowsAtLeast28: Array.from(document.querySelectorAll('#forecast-filter-form [data-ui="form-field"]')).every((field) => field.getBoundingClientRect().height >= 28),
-            resultVisible: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.getBoundingClientRect().height > 0
+            resultVisible: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.getBoundingClientRect().height > 0
           })`,
         ),
         { horizontalOverflow: false, formRowsAtLeast28: true, resultVisible: true },
@@ -2374,7 +2376,7 @@ try {
       )
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'en'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'en'`,
       )
       assert.equal(
         await evaluate(cdp, `document.documentElement.scrollWidth > document.documentElement.clientWidth`),
@@ -2396,7 +2398,7 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
             createHref: document.querySelector('[data-ui="list-page"] a[href^="/admin/sales/quotations/new"]')?.getAttribute('href'),
             inlineForm: Boolean(document.querySelector('#quotation-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -2597,7 +2599,7 @@ try {
             dashboardPage: Boolean(document.querySelector('[data-ui="dashboard-page"]')),
             metrics: document.querySelectorAll('[data-ui="metric"]').length,
             createHref: document.querySelector('a[href^="/admin/sales/quotations/new"]')?.getAttribute('href'),
-            recentRowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
+            recentRowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
             formPage: Boolean(document.querySelector('[data-ui="form-page"]')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -2668,13 +2670,13 @@ try {
               recordPage: Boolean(layout),
               chatter: Boolean(document.querySelector('[data-ui="chatter"][data-state="ready"]')),
               activity: Boolean(document.querySelector('[data-ui="activity-record"][data-state="ready"]')),
-              lineRows: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length,
+              lineRows: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length,
               productSelector: document.querySelector('#sale-order-line-form [name="productId"]')?.tagName === 'SELECT',
               formRowsAtLeast28: Array.from(document.querySelectorAll('#sale-order-line-form [data-ui="form-field"]')).every((field) => field.getBoundingClientRect().height >= 28),
               editorIdle: document.querySelector('ket-island[data-island="sale.editor"] [data-record-save-status]')?.hidden === true,
               asideRailWidth:
                 parseFloat(rail) ===
-                parseFloat(getComputedStyle(layout).getPropertyValue('--kv-right-rail-width')) *
+                parseFloat(getComputedStyle(layout).getPropertyValue('--faifo-right-rail-width')) *
                   parseFloat(getComputedStyle(document.documentElement).fontSize),
               asideBesideBody: aside.getBoundingClientRect().left >= body.getBoundingClientRect().right - 1,
               horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
@@ -2726,7 +2728,7 @@ try {
       )
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="record-page-controller"] [data-ui="notice"][data-tone="positive"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 2`,
+        `document.querySelector('[data-ui="record-page-controller"] [data-ui="notice"][data-tone="positive"]') && document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 2`,
       )
       assert.deepEqual(
         await evaluate(
@@ -2810,10 +2812,10 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            customer: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Trần Điều Phối'),
-            invoiceStatus: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('Chờ lập hoá đơn'),
-            detailLink: Boolean(document.querySelector('[data-ui="ket-table"] a[href^="/admin/sales/orders/sales-order-collab"]')),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            customer: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Trần Điều Phối'),
+            invoiceStatus: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('Chờ lập hoá đơn'),
+            detailLink: Boolean(document.querySelector('[data-ui="faifo-table"] a[href^="/admin/sales/orders/sales-order-collab"]')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
           })`,
@@ -2834,15 +2836,15 @@ try {
       await navigate(cdp, `${e2e.baseUrl}/admin/sales/orders?lang=en`)
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'en'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'en'`,
       )
       assert.deepEqual(
         await evaluate(
           cdp,
           `({
             title: document.querySelector('[data-ui="list-page-title"]')?.textContent.trim() === 'Sales Orders',
-            invoiceStatus: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('To Invoice'),
-            localizedLink: Boolean(document.querySelector('[data-ui="ket-table"] a[href="/admin/sales/orders/sales-order-collab?lang=en"]')),
+            invoiceStatus: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('To Invoice'),
+            localizedLink: Boolean(document.querySelector('[data-ui="faifo-table"] a[href="/admin/sales/orders/sales-order-collab?lang=en"]')),
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
           })`,
         ),
@@ -2860,14 +2862,14 @@ try {
       await navigate(cdp, `${e2e.baseUrl}/admin/sales/orders?lang=vi`)
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'vi'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'vi'`,
       )
       assert.deepEqual(
         await evaluate(
           cdp,
           `({
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-            tableVisible: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.getBoundingClientRect().height > 0,
+            tableVisible: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.getBoundingClientRect().height > 0,
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]'))
           })`,
         ),
@@ -2879,7 +2881,7 @@ try {
       await navigate(cdp, `${e2e.baseUrl}/admin/sales/orders?lang=en`)
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="table"], [data-ui="ket-table"]') && document.documentElement.lang === 'en'`,
+        `document.querySelector('[data-ui="table"], [data-ui="faifo-table"]') && document.documentElement.lang === 'en'`,
       )
       assert.equal(
         await evaluate(cdp, `document.documentElement.scrollWidth > document.documentElement.clientWidth`),
@@ -2899,10 +2901,10 @@ try {
       // A goods row opens its record modal (D21); there is no create form.
       const policyModal = async (lang: 'vi' | 'en') => {
         await navigate(cdp, `${e2e.baseUrl}/admin/sales/invoicing-policies?lang=${lang}`)
-        await waitFor(cdp, `document.querySelectorAll('[data-ui="kt-row"]').length >= 1`)
+        await waitFor(cdp, `document.querySelectorAll('[data-ui="ft-row"]').length >= 1`)
         const href = await evaluate<string>(
           cdp,
-          `[...document.querySelectorAll('[data-ui="kt-row"]')].find((row) => /Hàng hoá|Goods/.test(row.textContent))?.querySelector('a[href]')?.href ?? ''`,
+          `[...document.querySelectorAll('[data-ui="ft-row"]')].find((row) => /Hàng hoá|Goods/.test(row.textContent))?.querySelector('a[href]')?.href ?? ''`,
         )
         assert.ok(href, 'a goods row links to its policy')
         await navigate(cdp, href)
@@ -2921,7 +2923,7 @@ try {
               listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
               policySelect: ${recordForm('sale.invoicePolicy')}.querySelector('[name="invoicePolicy"]')?.tagName === 'SELECT',
               choices: ${recordForm('sale.invoicePolicy')}.querySelectorAll('[name="invoicePolicy"] option').length,
-              rowsAtLeastOne: document.querySelectorAll('[data-ui="kt-row"]').length >= 1
+              rowsAtLeastOne: document.querySelectorAll('[data-ui="ft-row"]').length >= 1
             })`,
           )),
         },
@@ -2985,9 +2987,9 @@ try {
           cdp,
           `({
             listPage: Boolean(document.querySelector('[data-ui="list-page"]')),
-            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="kt-row"]').length >= 1,
-            onHand: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.textContent.includes('12'),
-            detailLink: Boolean(document.querySelector('[data-ui="ket-table"] a[href*="record=stock.lot%3Alot-collab"]')),
+            rowsAtLeastOne: document.querySelectorAll('[data-ui="table"] [data-ui="row"], [data-ui="ft-row"]').length >= 1,
+            onHand: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.textContent.includes('12'),
+            detailLink: Boolean(document.querySelector('[data-ui="faifo-table"] a[href*="record=stock.lot%3Alot-collab"]')),
             createLink: Boolean(document.querySelector('[data-ui="list-page-actions"] a[href*="record=stock.lot%3Anew"]')),
             inlineCreate: Boolean(document.querySelector('#lot-create-form')),
             chatter: Boolean(document.querySelector('ket-island[data-island="mail.chatter"]')),
@@ -3032,7 +3034,7 @@ try {
           `({
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             createVisible: document.querySelector('[data-ui="list-page-actions"] a[href*="record=stock.lot%3Anew"]')?.getBoundingClientRect().height >= 28,
-            listVisible: document.querySelector('[data-ui="table"], [data-ui="ket-table"]')?.getBoundingClientRect().height > 0
+            listVisible: document.querySelector('[data-ui="table"], [data-ui="faifo-table"]')?.getBoundingClientRect().height > 0
           })`,
         ),
         {
@@ -3138,7 +3140,7 @@ try {
       await waitFor(cdp, openedRecord('stock.lot'))
       await waitFor(
         cdp,
-        `document.querySelector('[data-ui="list-page"] [data-ui="ket-table"]')?.textContent.includes('LOT/BROWSER/0085')`,
+        `document.querySelector('[data-ui="list-page"] [data-ui="faifo-table"]')?.textContent.includes('LOT/BROWSER/0085')`,
       )
     }
     if (screen.name === 'lot-detail-chatter') {

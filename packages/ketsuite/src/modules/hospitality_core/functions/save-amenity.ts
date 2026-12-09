@@ -1,4 +1,5 @@
 import { catalogueCommand } from './catalogue-shared.ts'
+import { assertAmenityScope, prepareAmenityRoomTypes } from './amenity-access.ts'
 import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
@@ -47,6 +48,7 @@ export const saveAmenityHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
     code: cleanCode(raw.code),
     name: cleanText(raw.name),
     sequence: Number(raw.sequence ?? 10),
+    notes: raw.notes === undefined ? undefined : cleanText(raw.notes) || null,
   })
   const errors: Issue[] = []
   if (args.categoryId && !(await record(ctx, 'hospitality_core.AmenityCategory', args.categoryId)))
@@ -58,14 +60,26 @@ export const saveAmenityHandler: FnSpec['handler'] = async (ctx: Ctx, raw) => {
     errors.push(issue('code', 'unique'))
   if (errors.length) return failure(...errors)
   return catalogueTransaction(ctx, async (tx) => {
+    if (
+      raw.roomTypeIds !== undefined &&
+      args.scope !== 'room' &&
+      (!Array.isArray(raw.roomTypeIds) || raw.roomTypeIds.length)
+    )
+      return failure(issue('roomTypeIds', 'amenity_scope_mismatch'))
+    const applyAssignments =
+      raw.roomTypeIds === undefined ? null : await prepareAmenityRoomTypes(tx, args.id, raw.roomTypeIds)
     const result = await save(
       tx,
       'hospitality_core.Amenity',
       args,
-      ['id', 'categoryId', 'code', 'name', 'scope', 'sequence'],
+      ['id', 'categoryId', 'code', 'name', 'notes', 'scope', 'sequence'],
       { active: true },
     )
-    if (result.ok) await signalAmenityUsers(tx, args.id)
+    if (result.ok) {
+      await assertAmenityScope(tx, args.id, args.scope)
+      await applyAssignments?.()
+      await signalAmenityUsers(tx, args.id)
+    }
     return result
   })
 }
@@ -78,6 +92,8 @@ export const saveAmenityFunction = defineFn({
     categoryId: 'id?',
     code: 'text',
     name: 'text',
+    notes: 'text?',
+    roomTypeIds: 'json?',
     scope: 'text',
     sequence: 'int?',
   },
@@ -90,6 +106,10 @@ export const saveAmenityFunction = defineFn({
     'read:hospitality_core.PropertyAmenity',
     'read:hospitality_core.RoomTypeAmenity',
     'read:hospitality_core.RoomType',
+    'read:hospitality_core.Property',
+    'write:hospitality_core.Property',
+    'write:hospitality_core.RoomType',
+    'write:hospitality_core.RoomTypeAmenity',
     'write:hospitality_core.Amenity',
     'write:hospitality_core.ContentChange',
   ],

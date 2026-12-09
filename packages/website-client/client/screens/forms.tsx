@@ -11,7 +11,7 @@ import {
   ContentCard,
   DescriptionList,
   EmptyState,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import { destinationStatus, formatDate, formatTime, noticeStatus, submissionStatus } from './format.ts'
 import type { Screen, StudioContext } from '../types.ts'

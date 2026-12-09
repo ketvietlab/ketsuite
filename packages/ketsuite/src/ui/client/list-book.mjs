@@ -1,6 +1,6 @@
 // @ts-nocheck Shared by the server render and the browser; its tests exercise it.
 // The engine behind the lists that read one page of one query at a time, including every collection built
-// on `collection-book.mjs`. Each is three islands sharing one store: controls in the page's controls slot, a KetTable in its body and the
+// on `collection-book.mjs`. Each is three islands sharing one store: controls in the page's controls slot, a FaifoTable in its body and the
 // row pager in its footer. The server renders a bounded optional first page, or its loading contract; the browser asks the list's
 // read through `/_ket/fn` for the page it shows. Every control is a link or a GET form the page would
 // follow without this runtime; the runtime follows them in place and keeps the URL, the history and the
@@ -63,7 +63,7 @@ const settle = 250
 export const createBook = ({ view: { html, signal, batch, effect }, ds, browser = false }, spec) => {
   const {
     Button,
-    KetTable,
+    FaifoTable,
     ListChrome,
     Notice,
     Stack,
@@ -442,11 +442,11 @@ export const createBook = ({ view: { html, signal, batch, effect }, ds, browser 
     // (two lines where a cell has two), so little moves when they land.
     const placeholder = (query) =>
       spec.placeholder?.(store, query) ??
-      KetTable({
+      FaifoTable({
         layout: spec.tableLayout,
         columns: spec.columns(store, query),
         rows: [],
-        // KetTable draws the skeleton rows itself, two lines where a cell has two.
+        // FaifoTable draws the skeleton rows itself, two lines where a cell has two.
         loading: {
           rows: Math.min(query.pageSize, Math.max(1, props.initialRowCount ?? pageSize)),
           lines: Object.fromEntries(spec.twoLines.map((key) => [key, 2])),
@@ -457,7 +457,7 @@ export const createBook = ({ view: { html, signal, batch, effect }, ds, browser 
         labels,
       })
     const table = (query, value) =>
-      KetTable({
+      FaifoTable({
         layout: spec.tableLayout,
         columns: spec.columns(store, query),
         rows: value.rows,
@@ -533,8 +533,8 @@ export const createBook = ({ view: { html, signal, batch, effect }, ds, browser 
             if (follow(store)(event)) return
             const row =
               event.target instanceof Element
-                ? (event.target.closest('[data-ui="kt-row-link"]') ??
-                  event.target.closest(spec.linkSelector ?? '[data-ui="kt-row"] a[href]'))
+                ? (event.target.closest('[data-ui="ft-row-link"]') ??
+                  event.target.closest(spec.linkSelector ?? '[data-ui="ft-row"] a[href]'))
                 : null
             const plain =
               !event.defaultPrevented &&

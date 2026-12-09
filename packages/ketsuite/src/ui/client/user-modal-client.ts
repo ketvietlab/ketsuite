@@ -1,6 +1,6 @@
 /** Browser-only extension boundary for deployments with an external identity provider. */
-export { createRecordModal, createRecordPage } from './record-modal.tsx'
-export type { RecordModalDefinition, RecordModalContext, RecordContextEnvelope } from './record-modal.tsx'
+export { createRecordModal, createRecordPage } from './record-runtime.tsx'
+export type { RecordDefinition, RecordContext, RecordContextEnvelope } from './record-runtime.tsx'
 export {
   userModalDefinition,
   userPageActions,

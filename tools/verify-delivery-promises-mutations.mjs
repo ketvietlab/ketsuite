@@ -48,7 +48,7 @@ const cases = [
     '!(await claimRevision(tx, order, args.expectedRevision))',
     'false',
   ],
-  ['allow days above one year', 'product/functions/templates.js', 'min: 0, max: 365', 'min: 0, max: 999'],
+  ['allow days above one year', 'product/template/functions.js', 'min: 0, max: 365', 'min: 0, max: 999'],
   [
     'omit company timezone',
     'sale/delivery-promise.js',

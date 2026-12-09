@@ -1,5 +1,6 @@
 import { defineFn } from '@ketvietlab/ketjs'
 import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { quantityText } from '../quantity-text.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'
 import { isStorable, lotKey, mutateQuant, trackingOf } from '../stock-ledger.ts'
@@ -119,7 +120,7 @@ async function draftValues(ctx: Ctx, args: Row, existing: Row | undefined) {
       pickingId,
       productId,
       lotId,
-      quantity: String(quantity),
+      quantity: quantityText(quantity),
       reason,
       replenish: args.replenish === undefined ? (existing?.replenish ?? false) : args.replenish === true,
       note:
@@ -227,8 +228,8 @@ async function move(
     pickingId: ids.picking,
     productId: scrap.productId,
     productUomId: uomId,
-    productUomQty: String(quantity),
-    quantity: String(quantity),
+    productUomQty: quantityText(quantity),
+    quantity: quantityText(quantity),
     locationId: from,
     locationDestId: to,
     state: 'done',
@@ -244,8 +245,8 @@ async function move(
     pickingId: ids.picking,
     productId: scrap.productId,
     productUomId: uomId,
-    quantity: String(quantity),
-    quantityProductUom: String(quantity),
+    quantity: quantityText(quantity),
+    quantityProductUom: quantityText(quantity),
     locationId: from,
     locationDestId: to,
     lotId: scrap.lotId ?? null,
@@ -397,6 +398,8 @@ export function createScrapFunctions(provider?: SupplierReplenishment): Record<s
     })
     if (result.ok && result.pickingId)
       await ctx.db.update('stock.Scrap', { id: scrap.id }, { replenishmentPickingId: result.pickingId })
+    else if (result.ok && result.orderId)
+      await ctx.db.update('stock.Scrap', { id: scrap.id }, { replenishmentOrderId: String(result.orderId) })
     return result
   }
 

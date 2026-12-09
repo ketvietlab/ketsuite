@@ -8,7 +8,7 @@ import {
   programInput,
   type Data,
 } from '../packages/ketsuite/src/modules/sale_promotion_backend/record/view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 const context = (state: Record<string, string> = {}) =>
   ({
     kind: 'sale.promotion',
@@ -36,8 +36,8 @@ const context = (state: Record<string, string> = {}) =>
     draft: (_key: string, fallback = '') => fallback,
     state: (key: string, fallback = '') => state[key] ?? fallback,
     fieldError: () => null,
-  }) as unknown as RecordModalContext<Data>
-const body = (c: RecordModalContext<Data>) => renderToString(html`${promotionDefinition.body!(c)}`)
+  }) as unknown as RecordContext<Data>
+const body = (c: RecordContext<Data>) => renderToString(html`${promotionDefinition.body!(c)}`)
 test('D31d reference projection narrows a multi-company read scope and retains shared references', async () => {
   const ctx = {
     scope: { company: 'acme', companies: ['acme', 'other'] },

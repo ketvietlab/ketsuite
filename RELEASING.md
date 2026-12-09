@@ -9,7 +9,7 @@ committed snapshots; its source is not an independent development branch.
 1. Merge the product change into KetViet `integration`. Broad verification belongs
    to its promotion into `develop`; local work uses focused producer and deployment
    checks. Do not run unrelated deployments locally to prepare a snapshot.
-2. Prepare the coordinated version in `ketsuite/package.json`, each public package,
+2. Prepare the coordinated version in `faifosuite/package.json`, each public package,
    exact internal dependencies, `package-lock.json` and the KetSuite scaffold.
    Existing npm versions are immutable; changed source needs a new version.
 3. Run focused checks for the affected package and inspect the packed artifacts.
@@ -22,7 +22,7 @@ node tools/ketsuite/export.mjs --ref <source-commit> --target /path/to/ketsuite
 node tools/ketsuite/export.mjs --ref <source-commit> --target /path/to/ketsuite --apply --stage
 ```
 
-The exporter copies only committed files under `ketsuite/`, refuses private content
+The exporter copies only committed files under `faifosuite/`, refuses private content
 and secrets, preserves Git metadata, removes obsolete tracked files and refuses
 a dirty target. Machine-local `.claude/` and `.codex/` configuration is excluded;
 the public address dataset's required attribution remains intact.
@@ -89,7 +89,7 @@ or `npm run release:check` for focused development checks.
 
 The coordinated release publishes these packages in dependency order:
 
-1. `@ketvietlab/design-system`
+1. `faifo-design`
 2. `@ketvietlab/ketspec`
 3. `@ketvietlab/flow-ui`
 4. `@ketvietlab/flow-client`

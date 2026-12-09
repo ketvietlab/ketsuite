@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { countingHost, mount, renderToString } from '@ketvietlab/ketjs-view'
 import type { HostNode, IslandElement } from '@ketvietlab/ketjs-view'
-import { ModalSheet } from '../packages/design-system/src/patterns/modal-sheet/index.tsx'
-import { createSearchFilterView } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import type { SearchFilterConfig } from '../packages/design-system/src/interactions/search-filter/index.tsx'
-import { searchFilterDemoConfig } from '../packages/design-system/src/interactions/search-filter/demo.ts'
+import { ModalSheet } from '#faifo-design/patterns/modal-sheet/index.js'
+import { createSearchFilterView } from '#faifo-design/interactions/search-filter/index.js'
+import type { SearchFilterConfig } from '#faifo-design/interactions/search-filter/index.js'
+import { searchFilterDemoConfig } from '#faifo-design/interactions/search-filter/demo.js'
 
 const by = (node: HostNode, predicate: (node: HostNode) => boolean): HostNode[] => [
   ...(predicate(node) ? [node] : []),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { callFn, compose, migrateOne, registerFunctions, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Row } from '@ketvietlab/ketjs'
 import { address, company, partner, product, uom, user } from '@ketvietlab/ketsuite'
 
@@ -24,7 +24,6 @@ const boot = async (t: TestContext) => {
   await db.open()
   t.after(() => db.close())
   await migrateOne(db, manifest)
-  registerFunctions(modules)
   const run = async <T = Result>(fn: string, args: Row = {}, actor: string | null = null) =>
     (await callFn(fn, args, { adapter: db, manifest, scope, actor })).value as T
   const save = (args: Row = draft()) => run('product.saveAttributeDraft', args)

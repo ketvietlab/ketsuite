@@ -17,6 +17,7 @@ export const relations: Record<string, Record<string, RelationDef>> = {
   'account.ProductTax': {
     template: { belongsTo: 'product.Template', by: 'templateId' },
     tax: { belongsTo: 'account.Tax', by: 'taxId' },
+    organisationTax: { belongsTo: 'account.Tax', by: 'organisationTaxId' },
   },
   'account.Journal': {
     defaultAccount: { belongsTo: 'account.Account', by: 'defaultAccountId' },

@@ -1,4 +1,4 @@
-import type { AppSwitcherProps } from '@ketvietlab/design-system'
+import type { AppSwitcherProps } from 'faifo-design'
 import type { MenuNode } from '@ketvietlab/ketjs'
 
 const destination = (node?: MenuNode): string | undefined =>
@@ -14,6 +14,21 @@ const flowDestination = (node?: MenuNode): string | undefined => {
 const hasLink = (nodes: readonly MenuNode[]): boolean =>
   nodes.some((node) => !!node.path || hasLink(node.children))
 
+/**
+ * The suite apps a multi-tenant host has switched off for the tenant a request is for, comma
+ * separated. Only the host sets it, and it replaces whatever the client sent on every request; a
+ * deployment without such a host never reads anything but what it was sent, which can only take
+ * links away from that viewer's own rail.
+ */
+export const DISABLED_APPS_HEADER = 'x-ket-disabled-apps'
+
+/** The app ids the host named in `DISABLED_APPS_HEADER`. */
+export const disabledAppsOf = (req: { headers: Record<string, unknown> }): string[] =>
+  String(req.headers[DISABLED_APPS_HEADER] ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+
 /** The page the rail's gear opens: every module's configuration the viewer may open. */
 export const SETTINGS_PATH = '/admin/settings'
 
@@ -21,15 +36,19 @@ export const SETTINGS_PATH = '/admin/settings'
 export const suiteMainMenu = (menu: readonly MenuNode[]): MenuNode[] =>
   menu.filter(
     (node) =>
-      !['accounting', 'admin', 'website', 'phone'].includes(node.id) &&
+      !['accounting', 'admin', 'website', 'phone', 'ads', 'chat'].includes(node.id) &&
       !(node.id === 'flow' && flowDestination(node)),
   )
 
-/** The deployment's permitted menu supplies destinations; no domain or URL is guessed. */
+/**
+ * The deployment's permitted menu supplies destinations; no domain or URL is guessed. An app in
+ * `disabled` stays on the rail without a link, whatever the menu permits.
+ */
 export const suiteApplications = (
   menu: readonly MenuNode[],
   _: (key: string) => string,
   activeId = 'sales',
+  disabled: readonly string[] = [],
 ): AppSwitcherProps => {
   // Configuration hangs under the `admin` root; the gear appears once any of it is permitted,
   // and lights while a configuration screen (an active admin entry) is open.
@@ -37,11 +56,12 @@ export const suiteApplications = (
   const sale = destination(menu.find((node) => node.id === 'sale'))
   const website = destination(menu.find((node) => node.id === 'website'))
   const phone = destination(menu.find((node) => node.id === 'phone'))
+  const ads = destination(menu.find((node) => node.id === 'ads'))
+  const chat = destination(menu.find((node) => node.id === 'chat'))
   const accounting = destination(menu.find((node) => node.id === 'accounting'))
   const flow = flowDestination(menu.find((node) => node.id === 'flow'))
-  return {
+  const applications: AppSwitcherProps = {
     label: _('backend.apps.label'),
-    newTabLabel: _('backend.apps.newTab'),
     helpLabel: _('backend.apps.help'),
     activeId,
     brand: {
@@ -75,6 +95,8 @@ export const suiteApplications = (
         label: _('backend.apps.sales'),
         icon: 'shopping-bag',
         href: sale,
+        // Returning from another app must replace its rail and sidebar with Sales chrome.
+        sameTab: true,
         unavailableLabel: _('backend.apps.unavailable'),
       },
       {
@@ -91,6 +113,8 @@ export const suiteApplications = (
         label: _('backend.apps.website'),
         icon: 'globe',
         href: website,
+        // Website Studio owns a separate document shell.
+        sameTab: true,
         unavailableLabel: _('backend.apps.unavailable'),
       },
       {
@@ -98,31 +122,59 @@ export const suiteApplications = (
         label: _('backend.apps.flow'),
         icon: 'git-branch',
         href: flow,
+        // Native Flow owns its own shell and fragment slots.
+        sameTab: true,
         unavailableLabel: _('backend.apps.comingSoon'),
       },
       {
         id: 'phone',
         label: _('backend.apps.phone'),
         icon: 'phone',
-        // Phone is served inside this shell, so it opens here rather than in a new tab.
+        // Phone needs its own rail and sidebar state.
         href: phone,
         sameTab: true,
         unavailableLabel: _('backend.apps.comingSoon'),
       },
+      // Ads is on the rail only where a deployment composes it and the viewer may open one of its
+      // screens: it is never announced as coming soon.
+      ...(ads
+        ? [
+            {
+              id: 'ads',
+              label: _('backend.apps.ads'),
+              icon: 'megaphone' as const,
+              // Served inside this shell, like Phone.
+              href: ads,
+              sameTab: true,
+            },
+          ]
+        : []),
       {
         id: 'chat',
         label: _('backend.apps.chat'),
         icon: 'message-circle',
+        // A deployment composing the web inbox (menu root `chat`) serves it inside this shell, like
+        // Phone; elsewhere, or for a viewer without its grant, Chat stays coming soon.
+        href: chat,
+        sameTab: true,
         unavailableLabel: _('backend.apps.comingSoon'),
       },
     ],
+  }
+  return {
+    ...applications,
+    items: applications.items.map((item) =>
+      // An app with no destination yet keeps saying so; switching it off only takes a link away.
+      item.href && disabled.includes(item.id)
+        ? { ...item, href: undefined, unavailableLabel: _('backend.apps.disabled') }
+        : item,
+    ),
   }
 }
 
 /** Placeholder destinations only. Deployment composition supplies the real app registry. */
 export const placeholderApplications = (activeId = 'sales', locale = 'vi'): AppSwitcherProps => ({
   label: locale === 'en' ? 'Applications' : 'Ứng dụng',
-  newTabLabel: locale === 'en' ? 'Open in a new tab' : 'Mở trong tab mới',
   helpLabel: locale === 'en' ? 'Screen help' : 'Hướng dẫn màn hình',
   settings: {
     id: 'app-switcher-settings',

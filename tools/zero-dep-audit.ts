@@ -38,10 +38,9 @@ type Rule = {
 }
 
 const RULES: Record<string, Rule> = {
-  'design-system': { allow: ['@ketvietlab/ketjs-view'] },
   // Spec renders with the design system's components and binds its runtime
-  // (`@ketvietlab/design-system/runtime`) in the browser bundle.
-  ketspec: { allow: ['@ketvietlab/design-system', '@ketvietlab/ketjs-view'] },
+  // (`faifo-design/runtime`) in the browser bundle.
+  ketspec: { allow: ['faifo-design', '@ketvietlab/ketjs-view'] },
   // yjs, chart.js and ioredis are the accepted breaches of ketsuite's own
   // allowance, mirroring how ketjs-postgres is the framework's one accepted
   // breach of rule 1: named, narrow exceptions rather than an open door. yjs
@@ -72,7 +71,7 @@ const RULES: Record<string, Rule> = {
   // screen register the two or three it actually draws.
   ketsuite: {
     allow: [
-      '@ketvietlab/design-system',
+      'faifo-design',
       '@ketvietlab/ketjs',
       '@ketvietlab/ketjs-view',
       // Native Website Studio uses the browser-safe public SSR frame contract.
@@ -97,17 +96,12 @@ const RULES: Record<string, Rule> = {
   // `setFlowLiveDocEditor`. Written as .mjs with JSDoc types, so its .mjs
   // sources are scanned.
   'flow-client': {
-    allow: [
-      '@ketvietlab/design-system',
-      '@ketvietlab/flow-ui',
-      '@ketvietlab/ketjs',
-      '@ketvietlab/ketjs-view',
-    ],
+    allow: ['faifo-design', '@ketvietlab/flow-ui', '@ketvietlab/ketjs', '@ketvietlab/ketjs-view'],
     javascript: true,
     sourceDirectory: 'client',
   },
   'flow-ui': {
-    allow: ['@ketvietlab/design-system', '@ketvietlab/ketjs', '@ketvietlab/ketjs-view'],
+    allow: ['faifo-design', '@ketvietlab/ketjs', '@ketvietlab/ketjs-view'],
     javascript: true,
   },
 }
@@ -239,7 +233,6 @@ if (problems.length) {
   process.exit(1)
 }
 console.log('')
-console.log('  design-system reaches only the browser-safe public ketjs-view entry')
 console.log(
   '  ketsuite reaches the framework only through its public entry, exactly as a third-party module would',
 )

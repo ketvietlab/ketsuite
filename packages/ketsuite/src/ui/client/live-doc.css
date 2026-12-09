@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   [data-ui="flow-editor"] {
     display: grid;
     min-inline-size: 0;
@@ -34,14 +34,14 @@
 
   [data-ui="flow-editor"][data-toolbar="floating"] [data-ui="flow-editor-toolbar"] {
     position: fixed;
-    z-index: var(--kv-z-dropdown);
+    z-index: var(--faifo-z-dropdown);
     inline-size: max-content;
     max-inline-size: calc(100vw - var(--admin-gap-sm) * 2);
     box-sizing: border-box;
     border: 1px solid var(--admin-line);
     border-radius: var(--admin-radius);
     background: var(--admin-surface);
-    box-shadow: var(--kv-shadow-popover);
+    box-shadow: var(--faifo-shadow-popover);
   }
 
   [data-ui="flow-editor-toolbar"][hidden] {
@@ -69,6 +69,11 @@
   [data-ui="flow-editor-mark"] {
     min-inline-size: 2rem;
     font-weight: 600;
+  }
+
+  [data-ui="flow-editor-mark"] > [data-ui="icon"] {
+    inline-size: 18px;
+    block-size: 18px;
   }
 
   /* A mark button reports the selection it is looking at, not the last thing clicked. */
@@ -190,15 +195,15 @@
     background: var(--admin-accent, var(--admin-line));
   }
 
-  [data-ui="flow-editor-check"][aria-checked="true"]::after {
-    content: "";
+  [data-ui="flow-editor-check"] > [data-ui="icon"] {
+    display: none;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--admin-surface);
+  }
+
+  [data-ui="flow-editor-check"][aria-checked="true"] > [data-ui="icon"] {
     display: block;
-    inline-size: 0.28rem;
-    block-size: 0.55rem;
-    margin: 0.06rem auto;
-    border: solid var(--admin-surface);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
   }
 
   [data-block="check"][data-checked="true"] [data-ui="flow-editor-line"] {
@@ -311,7 +316,7 @@
   position: absolute;
   inset-block-start: var(--admin-gap-xs);
   inset-inline-start: var(--admin-gap-xs);
-  z-index: var(--kv-z-dropdown);
+  z-index: var(--faifo-z-dropdown);
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--admin-gap-xs));
   flex-wrap: wrap;
@@ -321,7 +326,7 @@
   border: 1px solid var(--admin-line);
   border-radius: var(--admin-radius);
   background: var(--admin-surface);
-  box-shadow: var(--kv-shadow-sm);
+  box-shadow: var(--faifo-shadow-sm);
 }
 [data-ui="flow-editor-content"]
   [data-block="image"]:is(:hover, :focus-within, [data-selected])

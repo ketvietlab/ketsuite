@@ -1,3 +1,4 @@
+import { propertyFormRefusal } from './property-form-refusal.ts'
 import { propertyWorkbenchAction } from './property-workbench-actions.ts'
 import {
   operationErrors,
@@ -41,15 +42,21 @@ export const hospitalityRequestPropertiesId: RouteEntry =
       next.searchParams.set('status', 'saved')
       return seeOther(next.pathname + next.search)
     }
+    if (!(await ctx.allows('hospitality_core.saveProperty', url, req)))
+      return text('Forbidden', { status: 403 })
     const values = propertyFormValues(params.id, form, current)
+    const shape = propertyFormRefusal(ctx.translate(ctx.localeOf(url, req)), form, values)
+    if (shape.refused) return renderPropertyDetail(ctx, url, req, params.id, shape.sentences, values)
     const result = (await ctx.call(
       'hospitality_core.saveProperty',
       propertySaveInput(values, current),
       url,
       req,
     )) as OperationResult
-    if (!result.ok)
+    if (!result.ok) {
+      propertyFormRefusal(ctx.translate(ctx.localeOf(url, req)), form, values, result.errors)
       return renderPropertyDetail(ctx, url, req, params.id, operationErrors(ctx, url, req, result), values)
+    }
     const next = new URL(url)
     next.searchParams.set('status', 'saved')
     return seeOther(next.pathname + next.search)

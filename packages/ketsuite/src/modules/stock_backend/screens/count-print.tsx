@@ -8,7 +8,7 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import type { Translator } from '@ketvietlab/ketjs'
 import { formatMoney } from '../../../ui/format.ts'
 import { standalonePage } from '../../../ui/layout.tsx'
@@ -26,15 +26,74 @@ export function CountPrint({ _, data, back }: { _: Translator; data: Row; back: 
   }).format(new Date(String(data.startedAt)))
   const figures = ['expected', 'counted', 'difference']
   const money = (value: unknown) => (value == null ? '—' : formatMoney(_, value, String(data.currency)))
+  const lines = data.lines as Row[]
+  // A line keeps its title, quantity and value rows and quality row on one printed page.
+  const lineBlock = (line: Row) => (
+    <Stack
+      print="keep"
+      items={[
+        <Text fontWeight="semibold">{`${shown(line.no)}. ${shown(line.code)} · ${shown(line.product)}${line.lot ? ` · ${shown(line.lot)}` : ''} · ${shown(line.uom)}`}</Text>,
+        <DataTable
+          responsive="scroll"
+          rows={[
+            {
+              id: 'quantity',
+              label: tr('quantity'),
+              expected: shown(line.expected),
+              counted: shown(line.counted),
+              difference: shown(line.difference),
+            },
+            ...(data.valued
+              ? [
+                  {
+                    id: 'value',
+                    label: tr('value'),
+                    expected: money(line.bookValue),
+                    counted: money(line.physicalValue),
+                    difference: money(line.differenceValue),
+                  },
+                ]
+              : []),
+          ]}
+          id={(row) => row.id}
+          columns={[
+            { key: 'label', label: tr('measure'), cell: (row) => row.label },
+            ...figures.map((key) => ({
+              key,
+              label: tr(key),
+              kind: 'number' as const,
+              cell: (row: Row) => shown(row[key]),
+            })),
+          ]}
+        />,
+        <DataTable
+          responsive="scroll"
+          rows={[line]}
+          id={(row) => String(row.id)}
+          columns={['qualityGood', 'qualityPoor', 'qualityLost'].map((key) => ({
+            key,
+            label: tr(key),
+            kind: 'number' as const,
+            cell: (row: Row) => shown(row[key]),
+          }))}
+        />,
+      ]}
+    />
+  )
   return standalonePage(
     <RecordCanvas
       body={
         <Stack
           items={[
-            <LinkButton href={back} label={tr('backToCount')} variant="tertiary" />,
-            <Text variant="bodySm" tone="muted">
-              {_('stock_backend.print.hint')}
-            </Text>,
+            <Stack
+              print="omit"
+              items={[
+                <LinkButton href={back} label={tr('backToCount')} variant="tertiary" />,
+                <Text variant="bodySm" tone="muted">
+                  {_('stock_backend.print.hint')}
+                </Text>,
+              ]}
+            />,
             <Surface
               body={
                 <Stack
@@ -73,68 +132,26 @@ export function CountPrint({ _, data, back }: { _: Translator; data: Row; back: 
                         cell: (row: Row) => String(row[key]),
                       }))}
                     />,
-                    ...(data.lines as Row[]).map((line) => (
-                      <Stack
-                        items={[
-                          <Text fontWeight="semibold">{`${shown(line.no)}. ${shown(line.code)} · ${shown(line.product)}${line.lot ? ` · ${shown(line.lot)}` : ''} · ${shown(line.uom)}`}</Text>,
-                          <DataTable
-                            responsive="scroll"
-                            rows={[
-                              {
-                                id: 'quantity',
-                                label: tr('quantity'),
-                                expected: shown(line.expected),
-                                counted: shown(line.counted),
-                                difference: shown(line.difference),
-                              },
-                              ...(data.valued
-                                ? [
-                                    {
-                                      id: 'value',
-                                      label: tr('value'),
-                                      expected: money(line.bookValue),
-                                      counted: money(line.physicalValue),
-                                      difference: money(line.differenceValue),
-                                    },
-                                  ]
-                                : []),
-                            ]}
-                            id={(row) => row.id}
-                            columns={[
-                              { key: 'label', label: tr('measure'), cell: (row) => row.label },
-                              ...figures.map((key) => ({
-                                key,
-                                label: tr(key),
-                                kind: 'number' as const,
-                                cell: (row: Row) => shown(row[key]),
-                              })),
-                            ]}
-                          />,
-                          <DataTable
-                            responsive="scroll"
-                            rows={[line]}
-                            id={(row) => String(row.id)}
-                            columns={['qualityGood', 'qualityPoor', 'qualityLost'].map((key) => ({
-                              key,
-                              label: tr(key),
-                              kind: 'number' as const,
-                              cell: (row: Row) => shown(row[key]),
-                            }))}
-                          />,
-                        ]}
-                      />
-                    )),
-                    <Text fontWeight="semibold">{tr('resolution')}</Text>,
-                    <Text>{String(data.resolution || tr('noResolution'))}</Text>,
-                    <Grid
-                      columns={3}
-                      items={members.map((member) => (
-                        <SignatureBlock
-                          label={String(member.role)}
-                          name={String(member.name)}
-                          hint={`${String(member.title)} · ${_('stock.report.signHint')}`}
-                        />
-                      ))}
+                    ...lines.slice(0, -1).map(lineBlock),
+                    // On paper the closing never stands alone: it starts on the page of the last line,
+                    // and the signatures begin under the resolution.
+                    <Stack
+                      print="keep"
+                      items={[
+                        ...lines.slice(-1).map(lineBlock),
+                        <Text fontWeight="semibold">{tr('resolution')}</Text>,
+                        <Text>{String(data.resolution || tr('noResolution'))}</Text>,
+                        <Grid
+                          columns={3}
+                          items={members.map((member) => (
+                            <SignatureBlock
+                              label={String(member.role)}
+                              name={String(member.name)}
+                              hint={`${String(member.title)} · ${_('stock.report.signHint')}`}
+                            />
+                          ))}
+                        />,
+                      ]}
                     />,
                   ]}
                 />

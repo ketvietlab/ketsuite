@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const viewRoot = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs-view')))
 // Built by the root `npm run build`; the demo is repository-only, so it reads the sibling package directly.
-const tokenFile = fileURLToPath(new URL('../../design-system/dist/foundations/tokens.css', import.meta.url))
+const tokenFile = fileURLToPath(
+  new URL('../../../node_modules/faifo-design/dist/foundations/tokens.css', import.meta.url),
+)
 const port = Number(process.env.PORT ?? 4190)
 const types = {
   '.mjs': 'text/javascript',

@@ -1,3 +1,5 @@
+import { propertyReadScope } from './functions/property-read-scope.ts'
+import { auditActorNames } from './functions/audit-actors.ts'
 import { declineCleaningTaskHandler } from './functions/decline-cleaning-task.ts'
 import { completeCleaningTaskHandler } from './functions/complete-cleaning-task.ts'
 import { asc, defineFn, desc, eq, from } from '@ketvietlab/ketjs'
@@ -65,6 +67,7 @@ const taskOutput = {
   priority: 'text',
   state: 'text',
   assigneeId: 'id?',
+  assigneeName: 'text?',
   requestedAt: 'datetime',
   startedAt: 'datetime?',
   doneAt: 'datetime?',
@@ -170,23 +173,45 @@ export const housekeeping: Record<string, FnSpec> = {
       'read:hospitality_core.Property',
       'read:hospitality_core.Room',
       'read:hospitality_core.Stay',
+      'read:user.User',
     ],
     agent: true,
     handler: async (ctx, args) => {
       const T = ctx.table('hospitality_core.CleaningTask')
-      return ctx.db.one(from(T).where(eq(T.id, args.id)).preload('property').preload('room').preload('stay'))
+      const task = await ctx.db.one(from(T).where(eq(T.id, args.id)).preload('property').preload('room'))
+      if (!task) return null
+      const S = ctx.table('hospitality_core.Stay')
+      const stay = task.stayId
+        ? await ctx.db.one(
+            from(S)
+              .select(S.id, S.code)
+              .where(
+                eq(S.id, task.stayId),
+                eq(S.companyId!, ctx.scope.company),
+                eq(S.propertyId, task.propertyId),
+              ),
+          )
+        : null
+      const room = task.room as Row | null
+      const names = await auditActorNames(ctx, [{ actorId: task.assigneeId }])
+      return {
+        ...task,
+        room: room?.propertyId === task.propertyId ? room : null,
+        stay,
+        assigneeName: names.get(task.assigneeId) ?? null,
+      }
     },
   }),
 
   cleaningTaskSummary: defineFn({
     input: { propertyId: 'id' },
     output: { todo: 'int', inProgress: 'int', done: 'int', cancelled: 'int' },
-    effects: ['read:hospitality_core.CleaningTask'],
+    effects: ['read:hospitality_core.Property', 'read:hospitality_core.CleaningTask'],
     agent: true,
     handler: async (ctx, args) => {
       const T = ctx.table('hospitality_core.CleaningTask')
-      const count = (state: string) =>
-        ctx.db.count(from(T).where(eq(T.propertyId, args.propertyId), eq(T.state, state)))
+      const visible = await propertyReadScope(ctx, T.propertyId, args.propertyId)
+      const count = (state: string) => ctx.db.count(from(T).where(visible, eq(T.state, state)))
       const [todo, inProgress, done, cancelled] = await Promise.all([
         count('todo'),
         count('in_progress'),
@@ -207,7 +232,6 @@ export const housekeeping: Record<string, FnSpec> = {
       'read:hospitality_core.Building',
       'read:hospitality_core.Floor',
       'read:hospitality_core.Stay',
-      'read:partner.Partner',
     ],
     agent: true,
     handler: async (ctx, args) => {
@@ -218,7 +242,16 @@ export const housekeeping: Record<string, FnSpec> = {
       if (!room) return null
       const S = ctx.table('hospitality_core.Stay')
       const currentStay = await ctx.db.one(
-        from(S).where(eq(S.currentRoomId, args.id), eq(S.state, 'checked_in')).preload('partner').limit(1),
+        from(S)
+          .select(S.checkOut)
+          .where(
+            eq(S.companyId!, ctx.scope.company),
+            eq(S.propertyId, room.propertyId),
+            eq(S.currentRoomId, args.id),
+            eq(S.state, 'checked_in'),
+          )
+          .orderBy(asc(S.checkOut), asc(S.id))
+          .limit(1),
       )
       return { ...room, currentStay }
     },
@@ -234,12 +267,13 @@ export const housekeeping: Record<string, FnSpec> = {
       maintenance: 'int',
       outOfOrder: 'int',
     },
-    effects: ['read:hospitality_core.Room'],
+    effects: ['read:hospitality_core.Property', 'read:hospitality_core.Room'],
     agent: true,
     handler: async (ctx, args) => {
       const R = ctx.table('hospitality_core.Room')
+      const visible = await propertyReadScope(ctx, R.propertyId, args.propertyId)
       const grouped = await ctx.db.group(
-        from(R).where(eq(R.propertyId, args.propertyId), eq(R.active, true)).groupBy({ col: R.status }),
+        from(R).where(visible, eq(R.active, true)).groupBy({ col: R.status }),
       )
       const counts = Object.fromEntries(ROOM_STATUSES.map((status) => [status, 0])) as Record<string, number>
       for (const row of grouped) counts[String(row.key[0])] = row.count
@@ -264,12 +298,17 @@ export const housekeeping: Record<string, FnSpec> = {
       offset: 'int?',
     },
     output: taskOutput,
-    effects: ['read:hospitality_core.CleaningTask', 'read:hospitality_core.Room'],
+    effects: [
+      'read:hospitality_core.Property',
+      'read:hospitality_core.CleaningTask',
+      'read:hospitality_core.Room',
+      'read:user.User',
+    ],
     agent: true,
     handler: async (ctx, args) => {
       const T = ctx.table('hospitality_core.CleaningTask')
       let query = from(T).preload('room')
-      if (args.propertyId) query = query.where(eq(T.propertyId, args.propertyId))
+      query = query.where(await propertyReadScope(ctx, T.propertyId, args.propertyId))
       if (args.roomId) query = query.where(eq(T.roomId, args.roomId))
       if (args.state) query = query.where(eq(T.state, args.state))
       if (args.assigneeId) query = query.where(eq(T.assigneeId, args.assigneeId))
@@ -277,11 +316,20 @@ export const housekeeping: Record<string, FnSpec> = {
         args.state === 'todo' || args.state === 'in_progress'
           ? query.orderBy(desc(T.priority), asc(T.requestedAt), asc(T.id))
           : query.orderBy(desc(T.requestedAt), desc(T.id))
-      return ctx.db.all(
+      const rows = await ctx.db.all(
         query
           .limit(Math.max(1, Math.min(500, Number(args.limit ?? 100))))
           .offset(Math.max(0, Math.trunc(Number(args.offset) || 0))),
       )
+      const names = await auditActorNames(
+        ctx,
+        rows.map((task) => ({ actorId: task.assigneeId })),
+      )
+      return rows.map((task) => ({
+        ...task,
+        room: (task.room as Row | null)?.propertyId === task.propertyId ? task.room : null,
+        assigneeName: names.get(task.assigneeId) ?? null,
+      }))
     },
   }),
 

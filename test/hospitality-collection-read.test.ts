@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  callFn,
-  compose,
-  defineModule,
-  migrateOne,
-  registerFunctions,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
 import type { Adapter } from '@ketvietlab/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
@@ -62,7 +55,6 @@ async function boot() {
   const adapter = sqliteAdapter()
   await adapter.open()
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   for (const companyId of [scope.company, 'another-company']) {
     const selected = { company: companyId, branches: null }
     const party = await callFn(
@@ -102,6 +94,443 @@ async function property(adapter: Adapter, id: string, name: string, companyId?: 
     companyId,
   )
 }
+
+test('Native room catalogue pages usage, related filters and scoped bed facts without changing legacy cleaning facets', async () => {
+  const adapter = await boot()
+  try {
+    const seed = async (name: string, input: Record<string, unknown>, companyId = scope.company) => {
+      const value = (
+        await callFn(name, input, { adapter, manifest, scope: { company: companyId, branches: null } })
+      ).value as { ok: boolean }
+      assert.equal(value.ok, true, `${name}: ${JSON.stringify(value)}`)
+    }
+    for (const [id, companyId] of [
+      ['catalog-main', scope.company],
+      ['catalog-hidden', scope.company],
+      ['catalog-foreign', 'another-company'],
+    ]) {
+      await seed('company.saveBranch', { id: `${id}-branch`, companyId, code: id, name: id }, companyId)
+      await seed(
+        'hospitality_core.saveProperty',
+        {
+          id,
+          branchId: `${id}-branch`,
+          code: id,
+          name: id,
+          accommodationType: 'hotel',
+          timezone: 'Asia/Ho_Chi_Minh',
+        },
+        companyId,
+      )
+      for (const suffix of ['king', 'twin']) {
+        await seed(
+          'hospitality_core.saveRoomType',
+          {
+            id: `${id}-${suffix}`,
+            propertyId: id,
+            code: suffix,
+            name: id === 'catalog-main' ? `Premium ${suffix}` : 'DO-NOT-EXPOSE ' + suffix,
+            defaultCapacity: 2,
+            maxAdults: 2,
+            maxChildren: 0,
+          },
+          companyId,
+        )
+        await seed(
+          'hospitality_core.saveBuilding',
+          {
+            id: `${id}-building-${suffix}`,
+            propertyId: id,
+            code: suffix,
+            name:
+              id === 'catalog-main' ? (suffix === 'king' ? 'Tòa Bắc' : 'Tòa Nam') : 'DO-NOT-EXPOSE ' + suffix,
+          },
+          companyId,
+        )
+        await seed(
+          'hospitality_core.saveFloor',
+          {
+            id: `${id}-floor-${suffix}`,
+            propertyId: id,
+            buildingId: `${id}-building-${suffix}`,
+            code: suffix,
+            name: suffix === 'king' ? 'Tầng Một' : 'Tầng Hai',
+            level: suffix === 'king' ? 1 : 2,
+          },
+          companyId,
+        )
+      }
+      for (let index = 0; index < (id === 'catalog-main' ? 28 : 1); index++) {
+        const suffix = index < 14 ? 'king' : 'twin'
+        await seed(
+          'hospitality_core.saveRoom',
+          {
+            id: `${id}-room-${index}`,
+            propertyId: id,
+            roomTypeId: `${id}-${suffix}`,
+            buildingId: `${id}-building-${suffix}`,
+            floorId: `${id}-floor-${suffix}`,
+            code: String(100 + index),
+            name: 'Room ' + index,
+            capacity: 2,
+          },
+          companyId,
+        )
+      }
+    }
+    await seed('hospitality_core.saveBed', {
+      id: 'catalog-queen',
+      roomTypeId: 'catalog-main-king',
+      type: 'queen',
+      quantity: 2,
+    })
+    const refused = (await call(adapter, 'saveRoom', {
+      id: 'capacity-refusal',
+      propertyId: 'catalog-main',
+      roomTypeId: 'catalog-main-king',
+      buildingId: 'catalog-main-building-king',
+      floorId: 'catalog-main-floor-king',
+      code: 'TOO-LARGE',
+      name: 'Capacity refusal',
+      capacity: 4,
+    })) as {
+      ok: boolean
+      errors: Array<{ field: string; code: string; messageKey: string; params?: { max: number } }>
+    }
+    assert.equal(refused.ok, false)
+    assert.ok(
+      refused.errors.some(
+        (issue) =>
+          issue.field === 'capacity' &&
+          issue.code === 'capacity' &&
+          issue.messageKey === 'hospitality_core.validation.capacity_exceeds_room_type' &&
+          issue.params?.max === 2,
+      ),
+    )
+    // Query fixtures deliberately give usage and cleaning different values.
+    await adapter.run('UPDATE hospitality_core_room SET active = false WHERE id = ?', ['catalog-main-room-0'])
+    await adapter.run("UPDATE hospitality_core_room SET status = 'available' WHERE id = ?", [
+      'catalog-main-room-1',
+    ])
+    type CataloguePage = Page & {
+      partial: boolean
+      filterOptions: {
+        propertyId: string
+        roomTypes: Array<{ id: string }>
+        floors: Array<{ id: string; name: string }>
+      }
+    }
+    const search = async (
+      input: Record<string, unknown> = {},
+      branches: string[] | null = ['catalog-main-branch'],
+    ) =>
+      (
+        await callFn(
+          'hospitality_core.searchRooms',
+          { roomCatalogue: true, propertyId: 'catalog-main', ...input },
+          { adapter, manifest, scope: { company: scope.company, branches } },
+        )
+      ).value as unknown as CataloguePage
+    const first = await search()
+    assert.equal(first.total, 28)
+    assert.equal(first.rows.length, 25)
+    assert.equal(first.query.roomCatalogue, true)
+    assert.deepEqual(first.counts.state, { all: 28, active: 27, inactive: 1 })
+    assert.equal(first.partial, false)
+    assert.equal(first.filterOptions.roomTypes.length, 2)
+    assert.equal(first.filterOptions.floors.length, 2)
+    assert.ok(first.filterOptions.floors.some((row) => row.name === 'Tòa Bắc · Tầng Một'))
+    assert.deepEqual(first.rows[0]!.roomBeds, [{ type: 'queen', quantity: 2 }])
+    assert.doesNotMatch(JSON.stringify(first), /DO-NOT-EXPOSE/)
+    const second = await search({ page: 2 })
+    assert.equal(new Set([...first.rows, ...second.rows].map((row) => row.id)).size, 28)
+    const king = await search({ q: 'KING', pageSize: 5 })
+    assert.equal(king.total, 14)
+    assert.deepEqual(king.counts.state, { all: 14, active: 13, inactive: 1 })
+    assert.equal((await search({ q: 'toa bac' })).total, 14)
+    assert.equal((await search({ q: 'tang hai' })).total, 14)
+    assert.equal(
+      (await search({ roomTypeId: 'catalog-main-twin', floorId: 'catalog-main-floor-twin' })).total,
+      14,
+    )
+    assert.equal(
+      (await search({ roomTypeId: 'catalog-main-king', floorId: 'catalog-main-floor-twin' })).total,
+      0,
+    )
+    assert.equal((await search({ state: 'inactive' })).rows[0]!.id, 'catalog-main-room-0')
+    const lookup = async (name: string, input: Record<string, unknown>) =>
+      (
+        await callFn(
+          `hospitality_core.${name}`,
+          { propertyId: 'catalog-main', ...input },
+          { adapter, manifest, scope: { company: scope.company, branches: ['catalog-main-branch'] } },
+        )
+      ).value as unknown as Array<{ id: string }>
+    assert.deepEqual(
+      (await lookup('lookupBuildings', { search: 'TOA BAC' })).map((row) => row.id),
+      ['catalog-main-building-king'],
+    )
+    assert.deepEqual(
+      (await lookup('lookupFloors', { search: 'tang hai' })).map((row) => row.id),
+      ['catalog-main-floor-twin'],
+    )
+    for (let index = 0; index < 101; index++)
+      await seed('hospitality_core.saveBuilding', {
+        id: `fold-page-${index}`,
+        propertyId: 'catalog-main',
+        code: `F${index}`,
+        name: `Candidate ${String(index).padStart(3, '0')}`,
+      })
+    assert.deepEqual(
+      (await lookup('lookupBuildings', { search: 'toa', limit: 1 })).map((row) => row.id),
+      ['catalog-main-building-king'],
+      'Accent folding must search beyond the first candidate page',
+    )
+    await seed('hospitality_core.saveBuilding', {
+      id: 'international-fold',
+      propertyId: 'catalog-main',
+      code: 'NINO',
+      name: 'Café Niño'.normalize('NFD'),
+    })
+    assert.deepEqual(
+      (await lookup('lookupBuildings', { search: 'CAFE NINO' })).map((row) => row.id),
+      ['international-fold'],
+    )
+    assert.deepEqual(await lookup('lookupBuildings', { propertyId: 'catalog-hidden', search: 'toa' }), [])
+    const legacy = (await call(adapter, 'searchRooms', {
+      propertyId: 'catalog-main',
+      state: 'available',
+    })) as Page
+    assert.equal(legacy.total, 1)
+    assert.equal(legacy.rows[0]!.id, 'catalog-main-room-1')
+    for (const propertyId of ['catalog-hidden', 'catalog-foreign']) {
+      const hidden = await search({ propertyId })
+      assert.equal(hidden.total, 0)
+      assert.deepEqual(hidden.filterOptions.roomTypes, [])
+      assert.deepEqual(hidden.filterOptions.floors, [])
+    }
+    await adapter.run(
+      'UPDATE hospitality_core_room SET "roomTypeId" = ?, "buildingId" = ?, "floorId" = ? WHERE id = ?',
+      [
+        'catalog-hidden-king',
+        'catalog-hidden-building-king',
+        'catalog-hidden-floor-king',
+        'catalog-main-room-27',
+      ],
+    )
+    const corrupt = (await search({ q: '127' })).rows[0]!
+    assert.equal(corrupt.roomType, null)
+    assert.equal(corrupt.building, null)
+    assert.equal(corrupt.floor, null)
+    assert.deepEqual(corrupt.roomBeds, [])
+    for (let index = 0; index < 1001; index++)
+      await adapter.run(
+        'INSERT INTO hospitality_core_bed (id, "companyId", "roomTypeId", type, quantity) VALUES (?, ?, ?, ?, ?)',
+        ['overflow-bed-' + index, scope.company, 'catalog-main-king', 'queen', 1],
+      )
+    const bounded = await search({ q: '100' })
+    assert.equal(bounded.partial, true)
+    assert.deepEqual(
+      bounded.rows[0]!.roomBeds,
+      [],
+      'An incomplete bed set must not be presented as a complete summary',
+    )
+  } finally {
+    await adapter.close()
+  }
+})
+
+test('Hospitality catalogue readiness matches the workbench and counts only the scoped page', async () => {
+  const adapter = await boot()
+  try {
+    for (const [id, code, name, companyId] of [
+      ['readiness-property', 'RDY', 'Readiness property', scope.company],
+      ['foreign-readiness', 'FRN', 'Foreign property', 'another-company'],
+    ]) {
+      const saved = (await call(
+        adapter,
+        'saveProperty',
+        { id, code, name, accommodationType: 'hotel', timezone: 'Asia/Ho_Chi_Minh' },
+        companyId,
+      )) as { ok: boolean }
+      assert.equal(saved.ok, true, JSON.stringify(saved))
+    }
+    for (const [id, name, propertyId, companyId] of [
+      ['readiness-a', 'A type', 'readiness-property', scope.company],
+      ['readiness-b', 'B type', 'readiness-property', scope.company],
+      ['readiness-foreign', 'Foreign type', 'foreign-readiness', 'another-company'],
+    ]) {
+      const saved = (await call(
+        adapter,
+        'saveRoomType',
+        { id, propertyId, code: name.split(' ')[0]!, name, defaultCapacity: 2 },
+        companyId,
+      )) as { ok: boolean }
+      assert.equal(saved.ok, true, JSON.stringify(saved))
+    }
+    await call(adapter, 'saveBuilding', {
+      id: 'readiness-tower',
+      propertyId: 'readiness-property',
+      code: 'A',
+      name: 'Tower A',
+    })
+    await call(adapter, 'saveFloor', {
+      id: 'readiness-floor',
+      propertyId: 'readiness-property',
+      buildingId: 'readiness-tower',
+      code: '1',
+      name: 'Floor 1',
+      level: 1,
+    })
+    await call(adapter, 'saveRoom', {
+      id: 'readiness-room',
+      propertyId: 'readiness-property',
+      roomTypeId: 'readiness-a',
+      buildingId: 'readiness-tower',
+      floorId: 'readiness-floor',
+      code: '101',
+      name: 'Room 101',
+      capacity: 2,
+    })
+    // Association metadata is the fixture here; binary ingestion and image validation
+    // have their own producer tests and are not bypassed by a product command.
+    const image = async (
+      id: string,
+      owner: string,
+      kind: 'property' | 'roomType',
+      primary: boolean,
+      companyId = scope.company,
+    ) => {
+      const now = new Date().toISOString(),
+        targetKey = `${kind === 'roomType' ? 'room-type' : kind}:${owner}`
+      await adapter.run(
+        'INSERT INTO storage_attachment (id, "companyId", name, kind, url, mimetype, size, public, "createdAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          id,
+          companyId,
+          'Synthetic image metadata',
+          'url',
+          'https://example.invalid/synthetic.png',
+          'image/png',
+          1,
+          0,
+          now,
+        ],
+      )
+      await adapter.run(
+        'INSERT INTO hospitality_core_content_image (id, "companyId", "attachmentId", "propertyId", "roomTypeId", "targetKey", "primarySlot", category, sequence, "primary", "createdAt", "updatedAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          id,
+          companyId,
+          id,
+          kind === 'property' ? owner : null,
+          kind === 'roomType' ? owner : null,
+          targetKey,
+          primary ? targetKey : null,
+          'room',
+          1,
+          Number(primary),
+          now,
+          now,
+        ],
+      )
+    }
+    for (let i = 0; i < 5; i++) await image(`property-image-${i}`, 'readiness-property', 'property', i === 0)
+    for (let i = 0; i < 3; i++) await image(`type-a-image-${i}`, 'readiness-a', 'roomType', i === 0)
+    for (let i = 0; i < 2; i++) await image(`type-b-image-${i}`, 'readiness-b', 'roomType', i === 0)
+    for (let i = 0; i < 3; i++)
+      await image(`foreign-image-${i}`, 'readiness-foreign', 'roomType', i === 0, 'another-company')
+    const held = (
+      (await call(adapter, 'getPropertyProfile', { id: 'readiness-property' })) as {
+        property: { version: number }
+      }
+    ).property
+    await call(adapter, 'saveContentLocale', {
+      propertyId: 'readiness-property',
+      locale: 'vi',
+      title: 'VI',
+      description: 'Private VI description',
+      expectedVersion: 0,
+      expectedPropertyVersion: held.version,
+      requestKey: 'readiness-vi',
+    })
+    const revised = (
+      (await call(adapter, 'getPropertyProfile', { id: 'readiness-property' })) as {
+        property: { version: number }
+      }
+    ).property
+    await call(adapter, 'saveContentLocale', {
+      propertyId: 'readiness-property',
+      locale: 'en',
+      title: 'EN',
+      description: 'Private EN description',
+      expectedVersion: 0,
+      expectedPropertyVersion: revised.version,
+      requestKey: 'readiness-en',
+    })
+    const groupedParameters: unknown[][] = []
+    const recording: Adapter = {
+      ...adapter,
+      all: async (sql, values = []) => {
+        if (sql.includes('hospitality_core_content_image') && /GROUP BY/i.test(sql))
+          groupedParameters.push([...values])
+        return adapter.all(sql, values)
+      },
+    }
+    const first = (await call(recording, 'searchRoomTypes', {
+      pageSize: 1,
+      propertyId: 'readiness-property',
+    })) as Page
+    assert.equal(first.total, 2)
+    assert.equal(first.rows[0]!.id, 'readiness-a')
+    assert.equal(first.rows[0]!.roomCount, 1)
+    assert.equal(first.rows[0]!.photoCount, 3)
+    assert.equal(first.rows[0]!.photoState, 'sufficient')
+    assert.ok(groupedParameters.length > 0)
+    for (const params of groupedParameters) {
+      assert.ok(params.includes('readiness-a'))
+      assert.ok(
+        !params.includes('readiness-b') && !params.includes('readiness-foreign'),
+        'aggregate ids belong to the current page only',
+      )
+    }
+    const second = (await call(adapter, 'searchRoomTypes', {
+      page: 2,
+      pageSize: 1,
+      propertyId: 'readiness-property',
+    })) as Page
+    assert.equal(second.rows[0]!.roomCount, 0)
+    assert.equal(second.rows[0]!.photoCount, 2)
+    assert.equal(second.rows[0]!.photoState, 'missing')
+    const properties = (await call(adapter, 'searchProperties', { q: 'Readiness property' })) as Page
+    const workbench = (await call(adapter, 'getPropertyWorkbench', { propertyId: 'readiness-property' })) as {
+      missingContent: Array<{ code: string }>
+    }
+    assert.equal(properties.rows.length, 1)
+    assert.equal(properties.rows[0]!.missingContentCount, 2)
+    assert.equal(properties.rows[0]!.missingContentCount, workbench.missingContent.length)
+    assert.doesNotMatch(JSON.stringify(properties), /Private (VI|EN) description|synthetic\.png/)
+    await adapter.run('DELETE FROM hospitality_core_content_image WHERE id = ?', ['type-a-image-2'])
+    const afterRemoval = (await call(adapter, 'searchRoomTypes', {
+      pageSize: 1,
+      propertyId: 'readiness-property',
+    })) as Page
+    assert.equal(afterRemoval.rows[0]!.photoCount, 2)
+    assert.equal(
+      afterRemoval.rows[0]!.photoState,
+      'missing',
+      'removing an image immediately removes the sufficient-photo fact',
+    )
+    const branchDenied = await callFn(
+      'hospitality_core.searchRoomTypes',
+      {},
+      { adapter, manifest, scope: { company: scope.company, branches: ['outside'] } },
+    )
+    assert.deepEqual((branchDenied.value as Page).rows, [])
+  } finally {
+    await adapter.close()
+  }
+})
 
 test('Hospitality collection reads return bounded stable pages, clamp old URLs, and preserve company isolation', async () => {
   const adapter = await boot()
@@ -228,7 +657,6 @@ test('Hospitality priority queues page grouped states globally with stable ties 
   const queueModules = [...modules, probe]
   const queueManifest = compose(queueModules, { headless: true, companies: true })
   const adapter = await boot()
-  registerFunctions(queueModules)
   const search = async (args: Record<string, unknown>) =>
     (await callFn('hospitality_queue_probe.search', args, { adapter, manifest: queueManifest, scope }))
       .value as Page

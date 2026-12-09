@@ -3,18 +3,11 @@
 
 import { spawnSync } from 'node:child_process'
 import { buildBackendClients } from './build-backend-client.mjs'
-import { buildDesignSystemStyles } from './build-design-system-styles.mjs'
 import { buildBackendMermaid } from './build-backend-mermaid.mjs'
 import { buildChartClient } from './build-chart-client.mjs'
 import { buildFlowClient } from './build-flow-client.mjs'
 
-await Promise.all([
-  buildBackendClients(),
-  buildDesignSystemStyles('packages/design-system/dist/styles.css'),
-  buildChartClient(),
-  buildBackendMermaid(),
-  buildFlowClient(),
-])
+await Promise.all([buildBackendClients(), buildChartClient(), buildBackendMermaid(), buildFlowClient()])
 
 const check = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], {
   stdio: 'inherit',

@@ -1,6 +1,6 @@
 import { stockQuantityError } from './overdelivery.ts'
 import { lotAvailable, lotRefusal, fefoTime } from './lot-policy.ts'
-import { claimStockConfiguration } from '../product/stock-policy.ts'
+import { claimStockConfiguration } from '../product/record/stock-policy.ts'
 import { KetError } from '@ketvietlab/ketjs'
 import { TRACKING } from './types.ts'
 import { invalid, n, InventoryRefused } from './inventory-validation.ts'
@@ -317,6 +317,8 @@ export const reserveMoveInContext = async (
   ctx: Ctx,
   move: Row,
   requestedSelections?: unknown,
+  // K61: a receipt's allocation holds at most what it delivers; nothing else passes a limit.
+  options: { limit?: number } = {},
 ): Promise<Row> => {
   if (['done', 'cancel'].includes(String(move.state))) return invalid('state', 'move đã kết thúc')
   if (move.state === 'draft') return invalid('state', 'xác nhận transfer trước khi reserve')
@@ -443,14 +445,15 @@ export const reserveMoveInContext = async (
         return invalid('stock', `insufficient stock for lot/serial ${selection.lotId}`)
     }
   } else {
+    const ceiling = options.limit === undefined ? demand : Math.min(demand, reserved + options.limit)
     for (const quant of quants) {
-      if (reserved >= demand) break
+      if (reserved >= ceiling - 0.000001) break
       if (tracking !== 'none' && (!quant.lotId || !lotAvailable(lots.get(String(quant.lotId))))) continue
       const available = Number(quant.quantity) - Number(quant.reservedQuantity)
       if (available <= 0) continue
       const take = Math.min(
         available,
-        demand - reserved,
+        ceiling - reserved,
         tracking === 'serial' ? 1 : Number.POSITIVE_INFINITY,
       )
       await mutateQuant(ctx, {

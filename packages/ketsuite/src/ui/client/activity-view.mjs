@@ -1,5 +1,5 @@
 // @ts-nocheck Shared dependency-free browser/SSR activity view.
-import { DatePicker } from '@ketvietlab/design-system'
+import { DatePicker, Icon } from 'faifo-design'
 const LABELS = {
   vi: {
     title: 'Hoạt động đã lên kế hoạch',
@@ -275,7 +275,7 @@ export function createRecordActivityView(runtime, props, seed = {}) {
   }
 
   return {
-    view: () => html`<section data-kv-design-system data-ui="activity-record" data-state=${status()} aria-label=${labels.title}>
+    view: () => html`<section data-faifo-design data-ui="activity-record" data-state=${status()} aria-label=${labels.title}>
     <header data-ui="activity-head">
       <h2 data-ui="activity-title">${labels.title}</h2>
       <button data-ui="activity-schedule-trigger" data-active=${scheduleOpen()} data-control="action" data-variant="secondary" data-size="compact" type="button" aria-pressed=${scheduleOpen()} on:click=${() => scheduleOpen.set(!scheduleOpen())} disabled=${busy()}>${labels.newActivity}</button>
@@ -390,10 +390,7 @@ export function createActivityIndicatorView(runtime, props, initial = { count: 0
   }
   return {
     view: () => html`<a data-ui="activity-indicator" data-overdue=${overdue() > 0} href="/admin/activities" title=${failed() ? labels.unavailable : labels.myActivities} aria-label=${failed() ? labels.unavailable : labels.myActivities}>
-    <svg data-ui="activity-indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
+    <span data-ui="activity-indicator-icon" aria-hidden="true">${Icon({ name: 'clock', size: 'small' })}</span>
     ${failed() ? html`<span data-ui="activity-indicator-count">!</span>` : count() > 0 ? html`<span data-ui="activity-indicator-count">${count()}</span>` : ''}
   </a>`,
     mount: () => {

@@ -47,7 +47,7 @@ const cases = [
   ],
   [
     'visible refusal',
-    'sale_backend/modal/order-modal-view.js',
+    'sale_backend/screens/order/commands.js',
     "issueField: () => ''",
     'issueField: (field) => field',
     'sale-packaging-modal',
@@ -55,7 +55,7 @@ const cases = [
   ],
   [
     'draft label boundary',
-    'sale_backend/modal/line-grid.js',
+    'sale_backend/screens/order/line-grid.js',
     'return changes;',
     'return parsed;',
     'sale-packaging-modal',

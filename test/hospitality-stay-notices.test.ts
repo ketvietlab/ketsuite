@@ -10,7 +10,6 @@ import {
   createQueue,
   defineDeployment,
   migrateOne,
-  registerFunctions,
   sqliteAdapter,
 } from '@ketvietlab/ketjs'
 import type { Adapter, Row } from '@ketvietlab/ketjs'
@@ -41,7 +40,6 @@ const call = (
 
 const seedStay = async (adapter: Adapter): Promise<void> => {
   await migrateOne(adapter, manifest)
-  registerFunctions(modules)
   await call('partner.savePartner', { id: 'company-party', name: 'Hotel company', kind: 'company' }, adapter)
   await call(
     'company.saveCompany',
@@ -214,7 +212,6 @@ test('hospitality stay notices: physical SQLite worker prepares and records evid
 
     const readyAdapter = sqliteAdapter(file)
     await readyAdapter.open()
-    registerFunctions(modules)
     const prepared = (
       await readyAdapter.all('SELECT * FROM hospitality_core_stay_notice WHERE id = ?', [
         'late-arrival:stay:notice:late-arrival:guest',
@@ -411,7 +408,6 @@ test('hospitality stay notices: physical SQLite worker prepares and records evid
 
     const finalAdapter = sqliteAdapter(file)
     await finalAdapter.open()
-    registerFunctions(modules)
     const finalRows = (await call('hospitality_core.listStayNotices', { propertyId: 'hotel' }, finalAdapter))
       .value as Row[]
     assert.deepEqual(
@@ -424,6 +420,76 @@ test('hospitality stay notices: physical SQLite worker prepares and records evid
       ],
     )
     assert.doesNotMatch(JSON.stringify(finalRows), /079203001234|P1234567/)
+    const search = async (q: string) =>
+      (await call('hospitality_core.searchStayNotices', { q, pageSize: 1 }, finalAdapter)).value as Row
+    const found = await search('101')
+    assert.equal(found.total, 2)
+    assert.equal((found.rows as Row[]).length, 1)
+    assert.deepEqual((found.rows as Row[])[0]!.room, { id: '101', code: '101' })
+    const stayCode = String(((found.rows as Row[])[0]!.stay as Row).code)
+    assert.equal((await search(stayCode)).total, 2)
+    assert.equal((await search('%')).total, 0, 'Wildcard text is searched literally')
+    assert.doesNotMatch(JSON.stringify(found), /079203001234|P1234567|submissionNote|packageHash|documentId/)
+    const noticeId = String(finalRows[0]!.id)
+    const detail = (await call('hospitality_core.getStayNoticeRecord', { id: noticeId }, finalAdapter))
+      .value as Row
+    assert.equal((detail.record as Row).roomCode, '101')
+    assert.equal((detail.record as Row).stayCode, stayCode)
+    assert.doesNotMatch(JSON.stringify(detail), /079203001234|P1234567|packageHash|documentId/)
+    // Explicit corrupt legacy references: readers must not borrow another property's display facts.
+    await call(
+      'hospitality_core.saveProperty',
+      {
+        id: 'legacy-other',
+        code: 'OTHER',
+        name: 'Other property',
+        accommodationType: 'hotel',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      finalAdapter,
+    )
+    const room = (await finalAdapter.all('SELECT * FROM hospitality_core_room WHERE id = ?', ['101']))[0]!
+    const foreignRoom = {
+      ...room,
+      id: 'legacy-foreign-room',
+      propertyId: 'legacy-other',
+      code: 'PRIVATE_ROOM',
+    }
+    await finalAdapter.run(
+      `INSERT INTO hospitality_core_room (${Object.keys(foreignRoom)
+        .map((key) => `"${key}"`)
+        .join(',')}) VALUES (${Object.keys(foreignRoom)
+        .map(() => '?')
+        .join(',')})`,
+      Object.values(foreignRoom),
+    )
+    await finalAdapter.run('UPDATE hospitality_core_stay SET "currentRoomId" = ? WHERE id = ?', [
+      'legacy-foreign-room',
+      'late-arrival:stay',
+    ])
+    assert.equal((await search('PRIVATE_ROOM')).total, 0)
+    const closedRoom = (await call('hospitality_core.getStayNoticeRecord', { id: noticeId }, finalAdapter))
+      .value as Row
+    assert.equal((closedRoom.record as Row).roomCode, null)
+    await finalAdapter.run('UPDATE hospitality_core_stay_notice SET "propertyId" = ? WHERE id = ?', [
+      'legacy-other',
+      noticeId,
+    ])
+    const closedStay = (await call('hospitality_core.getStayNoticeRecord', { id: noticeId }, finalAdapter))
+      .value as Row
+    assert.equal((closedStay.record as Row).stayCode, null)
+    assert.equal((closedStay.record as Row).roomCode, null)
+    const narrowed = (await search(stayCode)).rows as Row[]
+    assert.ok(
+      narrowed.every((row) => row.id !== noticeId),
+      'Search also closes a corrupt notice-to-stay reference',
+    )
+    const denied = await roomFixtureCall(
+      'hospitality_core.getStayNoticeRecord',
+      { id: noticeId },
+      { adapter: finalAdapter, manifest, scope: { company: 'foreign', branches: null } },
+    )
+    assert.equal((denied.value as Row).record, null)
     await finalAdapter.close()
   } finally {
     await worker?.close()

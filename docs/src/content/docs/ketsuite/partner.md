@@ -172,6 +172,7 @@ Các function domain chính:
 | `partner.archivePartners` | Archive/restore tối đa 2.000 partner id trong một idempotent batch |
 | `partner.saveAddress` | Lưu address và chọn default nguyên tử |
 | `partner.grantRole` / `revokeRole` | Cấp/gỡ role idempotent |
+| `partner.createPartnerInRole` | Tạo nhanh từ ô chọn quan hệ: lưu đối tác và cấp đúng một role (`customer`, `supplier`, `employee`) (hai lần ghi, không chung transaction). Cùng grant `configure` với `savePartner`/`grantRole`; role ngoài danh sách bị từ chối; gọi lại với đối tác đã có role thì không đổi gì, còn đối tác chưa có role (ghi dở lần trước) được bổ sung role. Ô khách hàng của báo giá/đơn bán/hóa đơn bán gửi `customer`, ô nhà cung cấp của mua hàng/hóa đơn mua gửi `supplier`; ô không có ngữ cảnh vai trò vẫn dùng `savePartner`. Màn "Đối tác mới" tick sẵn Khách hàng, hoặc role của `?role=` khi mở từ danh sách đã lọc |
 | `partner.saveTerms` / `getTerms` | Điều khoản core theo active company |
 | `account_partner.saveAccountingTerms` / `getAccountingTerms` | Reference Payment Term và control accounts |
 

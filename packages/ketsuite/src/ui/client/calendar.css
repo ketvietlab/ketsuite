@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   [data-ui="calendar-board"] {
     display: grid;
     gap: var(--admin-gap-sm);

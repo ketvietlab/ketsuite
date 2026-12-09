@@ -1,9 +1,9 @@
 import { defineFn } from '@ketvietlab/ketjs'
-import { VARIANT_PRICE_EFFECTS } from '../product/variant-price.ts'
+import { VARIANT_PRICE_EFFECTS } from '../product/variant/price.ts'
 import type { Ctx, FnSpec, Row, Route, ServeContext } from '@ketvietlab/ketjs'
 import { ledgerOf, quoteTaxLine } from '../account/functions.ts'
 import { functions as pricingFunctions } from '../pricing/functions.ts'
-import { sellableProduct } from '../product/sellable.ts'
+import { sellableProduct } from '../product/variant/sellable.ts'
 import { channelError, defineChannelRoute, routesOf, stableHash } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]
@@ -288,6 +288,8 @@ export const catalogFunctions: Record<string, FnSpec> = {
       'read:product.Cost',
       'read:uom.Unit',
       'read:account.ProductTax',
+      'read:partner.CompanyTerms',
+      'read:account.Defaults',
       'read:account.Tax',
       'read:company.Company',
     ],

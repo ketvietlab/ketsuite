@@ -1,7 +1,7 @@
 import templates from '../sale_template/index.ts'
 import { applyTemplateInTransaction, createQuotationInTransaction } from '../sale_template/domain.ts'
 import { quotationWithBenefits } from './quotation-writer.ts'
-import { withOrderHistory } from '../sale/order-history.ts'
+import { withOrderHistory } from '../sale/order/order-history.ts'
 
 /** Commerce template writers share quotation benefit recalculation and rollback. */
 export function saleTemplatesWithLoyalty() {

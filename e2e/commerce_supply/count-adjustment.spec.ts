@@ -1,4 +1,4 @@
-import { test, expect } from '../product_backend/support.js'
+import { test, expect, expectSameDocument } from '../product_backend/support.js'
 import { countFixture } from './fixtures/count-adjustment.mjs'
 
 // Dedicated isolated commerce fixture. Authentication is server-side fixture setup;
@@ -24,10 +24,11 @@ test('2014 adjustment → independent approval → settlement → 05-VT', async 
       await grid.getByRole('textbox', { name: label, exact: true }).press('Enter')
     }
     await openAs('keeper')
+    const unchanged = await expectSameDocument(page)
     await page.getByRole('link', { name: 'Điều chỉnh tồn kho', exact: true }).click()
-    await dialog().getByRole('button', { name: 'Sản phẩm', exact: true }).click()
+    await dialog().getByRole('combobox', { name: 'Sản phẩm', exact: true }).click()
     await page.getByRole('option', { name: 'Goods · GOODS', exact: true }).click()
-    await dialog().getByRole('button', { name: 'Vị trí', exact: true }).click()
+    await dialog().getByRole('combobox', { name: 'Vị trí', exact: true }).click()
     await page.getByRole('option', { name: 'Stock', exact: true }).click()
     await dialog().getByRole('button', { name: 'Mở phiên kiểm kê', exact: true }).click()
     await expect(page.getByRole('grid', { name: 'Dòng kiểm kê', exact: true })).toBeVisible()
@@ -70,6 +71,7 @@ test('2014 adjustment → independent approval → settlement → 05-VT', async 
     await page.getByRole('button', { name: 'Gửi duyệt', exact: true }).click()
     await dialog().getByRole('button', { name: 'Gửi duyệt', exact: true }).click()
     await expect(dialog().getByText('Chờ duyệt', { exact: true })).toBeVisible()
+    await unchanged()
     expect(await onHand()).toBe(10)
     await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
     await openAs('manager', path)

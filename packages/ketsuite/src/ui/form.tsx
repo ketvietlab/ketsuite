@@ -1,4 +1,4 @@
-import { Disclosure } from '@ketvietlab/design-system'
+import { Disclosure } from 'faifo-design'
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { actionGroup, button, linkButton } from './actions.tsx'
@@ -29,6 +29,9 @@ export type FormOption = {
   checked?: boolean
 }
 export type FormField = {
+  /** Declarative public RecordForm behavior; the server still validates submitted values. */
+  readOnlyWhen?: string
+  hiddenWhen?: string
   /** Secondary fields inside the same form; no nested form or separate save. */
   fields?: readonly FormField[]
   open?: boolean
@@ -38,6 +41,8 @@ export type FormField = {
   label: string
   /** A trusted control such as a progressively enhanced relational selector. */
   control?: JSXChild
+  /** A public field component already owns its label, help, errors and grid span. */
+  standaloneControl?: boolean
   type?:
     | 'text'
     | 'email'
@@ -205,26 +210,65 @@ export type RecordFormOptions = {
   submitPlacement?: 'inside' | 'external'
   layout?: 'default' | 'inline'
   method?: 'get' | 'post'
+  enctype?: 'application/x-www-form-urlencoded' | 'multipart/form-data'
   /** Optional behavior scope for a progressively enhanced form. */
   scope?: string | null
   saveBeforeNavigation?: string
+  /** Opt into the shared native-form guard; modal layers keep their own guard. */
+  unsavedPrompt?: string
+  initialDraft?: boolean
   errors?: readonly string[]
+  /** Headline above the errors of a refused submit, e.g. "Chưa lưu được". */
+  errorTitle?: string
+  /**
+   * Send the POST by `fetch` and swap the answer in (see `ui/client/form-in-place.ts`): a redirect
+   * moves softly and a refusal redraws the form with what was typed. Supply a message for a
+   * failure where the runtime cannot confirm the result. Forms still post natively without script.
+   */
+  inPlace?: { unknownResult: string }
   hidden?: Record<string, string | string[]>
 } & (
   | { cancelHref: string; cancelLabel: string }
   | { cancelHref?: null | undefined; cancelLabel?: null | undefined }
 )
 
+/** A notice for an unconfirmed POST result. A screen can opt in its native forms through the content slot. */
+export const inPlaceFormNotice = (message: string, scope?: 'screen'): TemplateResult => (
+  <div
+    data-ui="form-errors-group"
+    data-in-place-error
+    data-in-place-scope={scope}
+    role="alert"
+    tabindex="-1"
+    hidden
+  >
+    <p data-ui="form-errors-title">{message}</p>
+  </div>
+)
+
 export const recordForm = (o: RecordFormOptions): TemplateResult => (
   <form
     id={o.id ?? undefined}
     data-ui="record-form"
+    data-field-dependencies={
+      o.fields.some((field) => field.readOnlyWhen || field.hiddenWhen)
+        ? JSON.stringify(
+            o.fields
+              .filter((field) => field.readOnlyWhen || field.hiddenWhen)
+              .map(({ name, readOnlyWhen, hiddenWhen }) => ({ name, readOnlyWhen, hiddenWhen })),
+          )
+        : undefined
+    }
     data-layout={o.layout ?? 'default'}
     data-has-fields={String(o.fields.length > 0)}
     data-submit-variant={o.submitVariant}
     data-scope={o.scope ?? null}
     data-save-before-navigation={o.saveBeforeNavigation ?? null}
+    data-unsaved-prompt={o.unsavedPrompt ?? null}
+    data-initial-draft={o.initialDraft ? 'true' : undefined}
+    data-in-place={o.inPlace ? 'true' : undefined}
     method={o.method ?? 'post'}
+    enctype={o.enctype}
     action={o.action}
   >
     {Object.entries(o.hidden ?? {}).flatMap(([name, value]) =>
@@ -232,17 +276,34 @@ export const recordForm = (o: RecordFormOptions): TemplateResult => (
         <input type="hidden" name={name} value={item} autocomplete="off" />
       )),
     )}
-    {!!o.errors?.length && (
-      <ul data-ui="form-errors" role="alert">
-        {each(
-          o.errors,
-          (error, index) => `${index}:${error}`,
-          (error) => (
-            <li>{error}</li>
-          ),
-        )}
-      </ul>
-    )}
+    {o.inPlace && inPlaceFormNotice(o.inPlace.unknownResult)}
+    {!!o.errors?.length &&
+      (o.errorTitle ? (
+        <div data-ui="form-errors-group" role="alert">
+          <p data-ui="form-errors-title">
+            <strong>{o.errorTitle}</strong>
+          </p>
+          <ul data-ui="form-errors">
+            {each(
+              o.errors,
+              (error, index) => `${index}:${error}`,
+              (error) => (
+                <li>{error}</li>
+              ),
+            )}
+          </ul>
+        </div>
+      ) : (
+        <ul data-ui="form-errors" role="alert">
+          {each(
+            o.errors,
+            (error, index) => `${index}:${error}`,
+            (error) => (
+              <li>{error}</li>
+            ),
+          )}
+        </ul>
+      ))}
     {recordFormFields(o.fields, [o.action, o.hidden?.id, o.hidden?.action].filter(Boolean).join('-'))}
     {o.submitPlacement !== 'external' && (
       <div data-ui="form-actions">
@@ -455,6 +516,7 @@ const recordFormFields = (fields: readonly FormField[], scopeKey: string): Templ
               )}
             </div>
           )
+        if (field.control !== undefined && field.standaloneControl) return <>{field.control}</>
         if (field.control !== undefined)
           return (
             <div

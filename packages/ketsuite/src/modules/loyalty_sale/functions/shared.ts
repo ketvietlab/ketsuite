@@ -11,7 +11,7 @@ import {
   scaleOf,
 } from '../../account/money.ts'
 import { invalid, issue, n, snapshotOf } from '../../loyalty/engine.ts'
-import { ours } from '../../sale/scope.ts'
+import { ours } from '../../sale/shared/scope.ts'
 
 export const effectsOf = (...specs: Array<FnSpec | undefined>): string[] => [
   ...new Set(specs.flatMap((spec) => spec?.effects ?? [])),
@@ -19,16 +19,20 @@ export const effectsOf = (...specs: Array<FnSpec | undefined>): string[] => [
 
 export const decimal = (value: number): string => String(value)
 
-const lineTotal = async (ctx: Ctx, line: Row): Promise<string> => {
+const lineTotal = async (ctx: Ctx, line: Row, order: Row): Promise<string> => {
   if (line.priceSubtotalIncl != null) return canonicalDecimalText(String(line.priceSubtotalIncl))
-  const quote = await quoteTaxLine(ctx, {
-    productId: line.productId,
-    taxIds: Array.isArray(line.taxIds) ? line.taxIds : line.taxId ? [line.taxId] : [],
-    quantity: String(line.productUomQty ?? '1'),
-    priceUnit: String(line.priceUnit ?? '0'),
-    discount: String(line.discount ?? '0'),
-    taxUse: 'sale',
-  })
+  const quote = await quoteTaxLine(
+    ctx,
+    {
+      productId: line.productId,
+      taxIds: Array.isArray(line.taxIds) ? line.taxIds : line.taxId ? [line.taxId] : [],
+      quantity: String(line.productUomQty ?? '1'),
+      priceUnit: String(line.priceUnit ?? '0'),
+      discount: String(line.discount ?? '0'),
+      taxUse: 'sale',
+    },
+    { document: order },
+  )
   return quote.ok === true ? quote.amountTotal : canonicalDecimalText(String(line.priceSubtotal ?? '0'))
 }
 
@@ -55,7 +59,7 @@ export const saleSnapshot = async (ctx: Ctx, orderId: string) => {
           comboChild: Boolean(line.comboParentId),
           untaxed:
             line.comboBasePrice != null ? '0' : canonicalDecimalText(String(line.priceSubtotal ?? '0')),
-          total: line.comboBasePrice != null ? '0' : await lineTotal(ctx, line),
+          total: line.comboBasePrice != null ? '0' : await lineTotal(ctx, line, order),
           lineKind: String(line.lineKind ?? 'product'),
           ...(String(line.loyaltyApplicationId ?? '').startsWith(`sale:${orderId}:`)
             ? { loyaltyProgramId: String(line.loyaltyApplicationId).slice(`sale:${orderId}:`.length) }
@@ -81,7 +85,7 @@ const recompute = async (ctx: Ctx, orderId: string) => {
   let total = 0n
   for (const line of lines) {
     untaxed += moneyMinor(String(line.priceSubtotal ?? '0'), scale)
-    total += moneyMinor(await lineTotal(ctx, line), scale)
+    total += moneyMinor(await lineTotal(ctx, line, order), scale)
   }
   await ctx.db.update(
     'sale.Order',
@@ -166,6 +170,7 @@ export const materializeReward = async (ctx: Ctx, orderId: string, programId: st
 export const snapshotEffects = [
   'read:sale.Order',
   'read:sale.OrderLine',
+  'read:account.Defaults',
   'read:account.Tax',
   'read:company.Company',
 ] as const
@@ -178,6 +183,7 @@ export const materializeEffects = [
   'read:loyalty.Program',
   'read:loyalty.RewardProduct',
   'read:account.ProductTax',
+  'read:partner.CompanyTerms',
   'read:product.Product',
   'read:product.Template',
 ] as const

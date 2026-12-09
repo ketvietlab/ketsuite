@@ -1,11 +1,11 @@
 import type { Route, ServeContext } from '@ketvietlab/ketjs'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import type { KetGridIslandConfig, KetGridPosted, KetGridRow } from '@ketvietlab/design-system'
+import type { FaifoGridIslandConfig, FaifoGridPosted, FaifoGridRow } from 'faifo-design'
 
 type Req = Parameters<Route>[1]
 
 /**
- * A `KetGrid` for a server-rendered form, as a field's `control`. Name the grid
+ * A `FaifoGrid` for a server-rendered form, as a field's `control`. Name the grid
  * (`config.name`) after the form field; the grid posts its changes under that
  * name and the route reads them back with `postedGridRows`.
  */
@@ -14,17 +14,17 @@ export const editGridControl = (
   url: URL,
   req: Req,
   id: string,
-  config: KetGridIslandConfig & { name: string },
+  config: FaifoGridIslandConfig & { name: string },
 ): Promise<JSXChild> => ctx.joint(url, req, 'backend:edit.grid', { id, config })
 
 /**
  * The rows a grid that started empty posted, in the order shown: its added rows, then any
  * reordering. Null when the value is not a grid's posted changes, so a route can refuse it.
  */
-export const postedGridRows = (value: string | undefined): KetGridRow[] | null => {
-  let posted: Partial<KetGridPosted>
+export const postedGridRows = (value: string | undefined): FaifoGridRow[] | null => {
+  let posted: Partial<FaifoGridPosted>
   try {
-    posted = JSON.parse(value ?? '') as Partial<KetGridPosted>
+    posted = JSON.parse(value ?? '') as Partial<FaifoGridPosted>
   } catch {
     return null
   }

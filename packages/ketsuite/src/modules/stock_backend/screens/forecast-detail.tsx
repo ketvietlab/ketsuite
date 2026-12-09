@@ -1,7 +1,7 @@
 import { text } from '@ketvietlab/ketjs'
 import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import { DescriptionList, Link } from '@ketvietlab/design-system'
+import { DescriptionList, Link } from 'faifo-design'
 import { badge, dataTable, emptyState, Notice, RecordPage, Section, shell, stack } from '../../../ui/index.ts'
 import type { Column, Frame } from '../../../ui/index.ts'
 import { adminPage, inLocale } from '../../backend/screen.ts'
@@ -43,7 +43,7 @@ const eventColumns = (
           href={inLocale(url, `/admin/stock/transfers/${encodeURIComponent(event.pickingId)}`)}
         />
       ) : (
-        '—'
+        event.pickingName || '—'
       ),
     kind: 'identifier',
     priority: 'primary',
@@ -214,6 +214,10 @@ export const forecastDetailRoute =
     )) as Row
     const line = answer?.line as ForecastLine | null
     if (!line) return text('Not found', { status: 404 })
+    if (!(await ctx.allows('purchase.getOrder', url, req)))
+      line.drafts = line.drafts.map((event) =>
+        event.kind === 'purchase' ? { ...event, href: undefined } : event,
+      )
     const readsRules = await ctx.allows('stock.getOrderpointCollection', url, req)
     return adminPage(ctx, url, req, {
       title: 'stock_backend.forecast',

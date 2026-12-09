@@ -1,14 +1,14 @@
 import {
   Button,
   DataTable,
-  KET_GRID_NO_CHANGES,
+  FAIFO_GRID_NO_CHANGES,
   Notice,
   Stack,
   Surface,
-  type KetGridIslandConfig,
-} from '@ketvietlab/design-system'
-import { recordIsland } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+  type FaifoGridIslandConfig,
+} from 'faifo-design'
+import { recordIsland } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { ketGridLocale } from '../../../ui/ket-grid-locale.ts'
 import type { CountContext } from './count-view.tsx'
 type Row = Record<string, unknown>
@@ -16,7 +16,7 @@ const fields = ['name', 'title', 'role'] as const
 const tr = (c: CountContext, key: string) => c.t(`stock_backend.count.${key}`)
 const members = (c: CountContext) => (c.data.record.committee as Row[] | null) ?? []
 const form = 'stock-count-details-form'
-export function committeeGridConfig(c: CountContext): KetGridIslandConfig {
+export function committeeGridConfig(c: CountContext): FaifoGridIslandConfig {
   return {
     ...ketGridLocale(c.data.lang),
     label: tr(c, 'committee'),
@@ -36,7 +36,7 @@ export function committeeGridConfig(c: CountContext): KetGridIslandConfig {
     removable: true,
     readOnly: c.busy,
     visibleRows: 4,
-    carry: c.draft('committee', KET_GRID_NO_CHANGES),
+    carry: c.draft('committee', FAIFO_GRID_NO_CHANGES),
   }
 }
 export function countDetails(c: CountContext) {
@@ -46,7 +46,7 @@ export function countDetails(c: CountContext) {
       title={tr(c, 'minutes')}
       body={
         editable ? (
-          <RecordModalForm
+          <RecordFieldForm
             kind={c.kind}
             id={form}
             command="details"
@@ -110,7 +110,7 @@ export function countDetails(c: CountContext) {
 }
 export function countDetailsInput(form: FormData, c: CountContext) {
   try {
-    const changes = JSON.parse(String(form.get('committee') || KET_GRID_NO_CHANGES))
+    const changes = JSON.parse(String(form.get('committee') || FAIFO_GRID_NO_CHANGES))
     const rows = new Map(members(c).map((row, index) => [String(row.id ?? index), { ...row }]))
     for (const id of changes.removed ?? []) rows.delete(String(id))
     for (const row of changes.updated ?? []) {

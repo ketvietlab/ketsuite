@@ -1,13 +1,5 @@
 import { effect, type IslandController } from '@ketvietlab/ketjs-view'
-import {
-  createSearchFilterView,
-  Button,
-  KetTable,
-  ListChrome,
-  Notice,
-  Stack,
-  Text,
-} from '@ketvietlab/design-system'
+import { createSearchFilterView, Button, FaifoTable, ListChrome, Notice, Stack, Text } from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'
 import { FORECAST_PATH, forecastHref, forecastQuery } from './shared.ts'
@@ -153,7 +145,7 @@ function createBundle(props: ForecastProps) {
                 />
               ) : null,
               failed() && !answer ? null : (
-                <KetTable<ForecastRow>
+                <FaifoTable<ForecastRow>
                   columns={[
                     'product',
                     'warehouse',
@@ -220,7 +212,7 @@ function createBundle(props: ForecastProps) {
       window.addEventListener('online', () => store.retry(), { signal: ctx.lifetime })
       window.addEventListener('offline', () => store.retry(), { signal: ctx.lifetime })
       document.addEventListener(
-        'ket:records-changed',
+        'faifo:records-changed',
         (event) => {
           const detail = (event as CustomEvent).detail
           if (!detail?.kind || String(detail.kind).startsWith('stock.')) {

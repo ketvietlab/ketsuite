@@ -12,6 +12,19 @@ export async function listWarehousesHandler(ctx: Ctx) {
 
 export const listWarehousePeopleHandler = (ctx: Ctx) => warehousePeople(ctx)
 
+/**
+ * D-16: the branches a warehouse may be given, read with the warehouse rights rather than the company's:
+ * the company's active branches, and the one named by `include` (the branch a warehouse holds) even
+ * when it has since closed, so the form never loses it.
+ */
+export async function listWarehouseBranchesHandler(ctx: Ctx, args: Row) {
+  const held = args.include == null ? '' : String(args.include)
+  return (await ctx.db.select('company.Branch', { companyId: company(ctx) }))
+    .filter((row) => row.active !== false || String(row.id) === held)
+    .sort((a, b) => String(a.code ?? a.name ?? '').localeCompare(String(b.code ?? b.name ?? '')))
+    .map((row) => ({ id: row.id, name: row.name, code: row.code ?? null, active: row.active !== false }))
+}
+
 /** K15 (#1428): who works at the warehouse, when the caller names them; only the company's active people. */
 async function warehouseUsersOf(ctx: Ctx, value: unknown) {
   if (value == null) return { ok: true as const, userIds: null }
@@ -56,9 +69,20 @@ export async function saveWarehouseHandler(ctx: Ctx, args: Row) {
         errors: [{ field, messageKey: 'stock.error.reservationDays', params: { max: 365 } }],
       }
   }
+  const existing = (await ours(ctx, 'stock.Warehouse', { id: args.id }))[0]
+  // The branch must be one of this company's active branches, or the one the warehouse already has
+  // (saving the form as it was keeps it even after that branch closed); null clears it, absent keeps it.
+  const branchSent = Object.hasOwn(args, 'branchId')
+  if (branchSent && args.branchId != null) {
+    const branch = (
+      await ctx.db.select('company.Branch', { id: String(args.branchId), companyId: company(ctx) })
+    )[0]
+    const kept = branch && existing?.branchId != null && String(existing.branchId) === String(branch.id)
+    if (!branch || (branch.active === false && !kept))
+      return { ok: false, errors: [{ field: 'branchId', messageKey: 'stock.error.branch' }] }
+  }
   const people = await warehouseUsersOf(ctx, args.userIds)
   if (!people.ok) return people.result
-  const existing = (await ours(ctx, 'stock.Warehouse', { id: args.id }))[0]
   const values = {
     ...args,
     receptionSteps,
@@ -79,6 +103,7 @@ export async function saveWarehouseHandler(ctx: Ctx, args: Row) {
       'reservationMethod',
       'reservationDaysBefore',
       'reservationDaysBeforePriority',
+      ...(branchSent ? ['branchId'] : []),
     ])
     .required(['name', 'code'])
   if (!cs.valid) return { ok: false, errors: cs.errors }
@@ -379,6 +404,13 @@ export const warehousesFunctions: Record<string, FnSpec> = {
     handler: listWarehousePeopleHandler,
   }),
 
+  listWarehouseBranches: defineFn({
+    input: { include: 'id?' },
+    effects: ['read:company.Branch'],
+    agent: true,
+    handler: listWarehouseBranchesHandler,
+  }),
+
   saveWarehouse: defineFn({
     input: {
       id: 'id',
@@ -391,9 +423,11 @@ export const warehousesFunctions: Record<string, FnSpec> = {
       reservationDaysBefore: 'int?',
       reservationDaysBeforePriority: 'int?',
       userIds: 'json?',
+      branchId: 'id?',
     },
     output: { ok: 'bool', id: 'id?', errors: 'json?' },
     effects: [
+      'read:company.Branch',
       'read:stock.Warehouse',
       'write:stock.Warehouse',
       'read:stock.Location',

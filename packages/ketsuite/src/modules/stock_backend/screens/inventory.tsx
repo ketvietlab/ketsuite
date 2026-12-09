@@ -1,4 +1,4 @@
-import { Inline, Link, Stack } from '@ketvietlab/design-system'
+import { Inline, Link, Stack } from 'faifo-design'
 import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { Translator } from '@ketvietlab/ketjs'
 import {

@@ -11,7 +11,7 @@ import { billingBookNext } from '../packages/ketsuite/src/modules/hospitality_bi
 import { billingBookQuery } from '../packages/ketsuite/src/modules/hospitality_billing/billing-book-query.ts'
 import { chargeRuleModalDefinition } from '../packages/ketsuite/src/modules/hospitality_billing/screens/charge-rule-modal.tsx'
 import type { ChargeRuleModalData } from '../packages/ketsuite/src/modules/hospitality_billing/screens/charge-rule-modal.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import * as coreScreens from '../packages/ketsuite/src/modules/hospitality_core/screens/index.ts'
 import { propertiesScreen } from '../packages/ketsuite/src/modules/hospitality_core/screens/properties.tsx'
 import { roomTypesScreen } from '../packages/ketsuite/src/modules/hospitality_core/screens/room-types.tsx'
@@ -232,7 +232,7 @@ test('Hospitality primary create actions stay in the ListPage title row', () => 
   )
   assert.match(
     rooms,
-    /data-ui="list-page-actions"[\s\S]*?href="\/admin\/hospitality\/rooms\/new\?lang=vi&amp;property=hotel"/,
+    /data-ui="list-page-actions"[\s\S]*?href="\/admin\/hospitality\/rooms\?record=hospitality.room:new&amp;lang=vi&amp;property=hotel"/,
   )
   assert.match(
     roomTypes,
@@ -1093,10 +1093,7 @@ test('a billing row offers its next step only to a reader who may take it, with 
 
 test('a billing rule asks one tax question, says whether it is set up and keeps who changed it', () => {
   // HOS-DEC-034: account, tax treatment, then the tax and where it posts, or the reason for no tax; never both.
-  const context = (
-    record: Record<string, unknown>,
-    canSave = true,
-  ): RecordModalContext<ChargeRuleModalData> => ({
+  const context = (record: Record<string, unknown>, canSave = true): RecordContext<ChargeRuleModalData> => ({
     kind: 'hospitality.billingRule',
     id: String(record.chargeType),
     creating: false,
@@ -1290,4 +1287,243 @@ test('every Hospitality metric card asks for a tone the design system knows', ()
       if (expression !== 'item.tone') offenders.push(`${file}: tone={${expression}}`)
   }
   assert.deepEqual(offenders, [], 'a metric tone must be a design-system tone, not an id')
+})
+
+test('room and room type compatibility records keep one identity, scoped drafts and explicit lifecycle confirmation', () => {
+  const room = {
+    id: 'room',
+    propertyId: 'hotel',
+    roomTypeId: 'type',
+    buildingId: 'building',
+    floorId: 'floor',
+    code: '101',
+    name: 'Synthetic room',
+    capacity: 2,
+    status: 'dirty',
+    active: true,
+    version: 3,
+  }
+  const type = {
+    id: 'type',
+    propertyId: 'hotel',
+    code: 'DLX',
+    name: 'Synthetic type',
+    defaultCapacity: 2,
+    maxAdults: 2,
+    maxChildren: 0,
+    maxInfants: 0,
+    maxExtraBeds: 0,
+    sharedBathroom: false,
+    baseRate: '700000',
+    published: false,
+    active: true,
+    version: 3,
+    beds: [{ quantity: 2 }],
+    rooms: [room],
+    ratePlans: [],
+  }
+  const values = { ...room, expectedVersion: 3, requestKey: 'record-page-identity', name: 'Attempted room' }
+  const roomFrame = {
+    collectionUrl: 'https://suite.test/admin/hospitality/rooms/room?company=c1&branch=b1&lang=en',
+  }
+  const typeFrame = {
+    collectionUrl: 'https://suite.test/admin/hospitality/room-types/type?company=c1&branch=b1&lang=en',
+  }
+  for (const canSave of [true, false]) {
+    const pages = [
+      renderToString(
+        coreScreens.roomDetailScreen(translate, room, values, [], [], [], [], 'en', roomFrame, null, [], {
+          save: canSave,
+          archive: canSave,
+          housekeeping: false,
+        }),
+      ),
+      renderToString(
+        coreScreens.roomTypeDetailScreen(
+          translate,
+          type,
+          [],
+          [],
+          'en',
+          typeFrame,
+          null,
+          [],
+          { ...type, expectedVersion: 3, requestKey: 'record-page-identity', name: 'Attempted type' },
+          canSave,
+        ),
+      ),
+    ]
+    for (const page of pages) {
+      assert.equal((page.match(/<h1\b/g) ?? []).length, 1)
+      assert.match(page, /data-ui="record-page"/)
+      assert.match(page, /name="expectedVersion" value="3"/)
+      assert.match(page, /name="requestKey" value="record-page-identity"/)
+      if (canSave) {
+        assert.match(page, /data-unsaved-prompt="hospitality_core.form.discardDraft"/)
+        assert.match(page, /data-initial-draft="true"/)
+      }
+      assert.match(page, /company=c1[^"]*branch=b1/)
+      if (!canSave) {
+        const forms = [
+          ...page.matchAll(
+            /<form\b(?=[^>]*action="\/admin\/hospitality\/(?:rooms|room-types)\/)[\s\S]*?<\/form>/g,
+          ),
+        ]
+        assert.ok(forms.length > 0)
+        for (const form of forms) assert.doesNotMatch(form[0], /type="submit"/)
+      }
+    }
+    assert.doesNotMatch(pages[0]!, /data-ui="confirm-dialog-message"/)
+  }
+  const confirmation = renderToString(
+    coreScreens.roomDetailScreen(
+      translate,
+      { ...room, status: 'occupied' },
+      values,
+      [],
+      [],
+      [],
+      [],
+      'en',
+      { collectionUrl: roomFrame.collectionUrl + '&confirm=archive' },
+      null,
+      [],
+      { save: true, archive: true, housekeeping: false },
+    ),
+  )
+  assert.match(confirmation, /data-ui="confirm-dialog-message"/)
+  assert.match(confirmation, /room-lifecycle-form/)
+  assert.match(confirmation, /name="action" value="archive"/)
+  assert.match(confirmation, /room\.archive\.blocked/)
+  assert.match(
+    confirmation,
+    /form="room-lifecycle-form"[^>]*disabled|disabled[^>]*form="room-lifecycle-form"/,
+  )
+})
+
+test('standalone structure records have one identity, scoped modal links and a guarded lifecycle confirmation', () => {
+  const property = { name: 'Synthetic hotel', version: 9 }
+  const building = {
+    id: 'building',
+    propertyId: 'hotel',
+    code: 'A',
+    name: 'Synthetic building',
+    sequence: 10,
+    active: true,
+    version: 3,
+    property,
+    floors: [
+      {
+        id: 'floor',
+        propertyId: 'hotel',
+        buildingId: 'building',
+        code: 'F1',
+        name: 'Floor 1',
+        sequence: 10,
+        active: true,
+      },
+    ],
+    rooms: [],
+  }
+  const floor = {
+    ...building,
+    id: 'floor',
+    buildingId: 'building',
+    code: 'F1',
+    name: 'Floor 1',
+    building: { id: 'building', name: 'Synthetic building', active: true },
+  }
+  for (const [path, row] of [
+    ['buildings', building],
+    ['levels', floor],
+  ] as const) {
+    const sourceHref = `https://suite.test/admin/hospitality/${path}/${row.id}?company=c1&branch=b1&lang=en`
+    const options = { canSave: true, canLifecycle: true, sourceHref }
+    const values = {
+      ...row,
+      expectedVersion: 3,
+      expectedPropertyVersion: 9,
+      requestKey: 'structure-render-key',
+    }
+    // Both record kinds use the same structural contract; each renderer still receives its own row.
+    const page =
+      path === 'buildings'
+        ? renderToString(
+            coreScreens.buildingDetailScreen(translate, building, values, 'en', {}, null, [], options),
+          )
+        : renderToString(
+            coreScreens.floorDetailScreen(
+              translate,
+              floor,
+              { ...values, buildingId: 'building' },
+              'en',
+              {},
+              null,
+              [],
+              options,
+            ),
+          )
+    assert.equal((page.match(/<h1\b/g) ?? []).length, 1)
+    assert.match(page, /data-ui="record-page"/)
+    assert.match(page, /name="expectedVersion" value="3"/)
+    assert.match(page, /name="expectedPropertyVersion" value="9"/)
+    assert.match(page, /name="requestKey" value="structure-render-key"/)
+    assert.match(page, /data-unsaved-prompt="hospitality_core.form.discardDraft"/)
+    assert.match(page, /data-initial-draft="true"/)
+    assert.match(page, /href="[^"]*section=structure[^"]*company=c1[^"]*branch=b1/)
+    assert.doesNotMatch(page, /data-ui="confirm-dialog-message"/)
+    const confirmation =
+      path === 'buildings'
+        ? renderToString(
+            coreScreens.buildingDetailScreen(translate, building, values, 'en', {}, null, [], {
+              ...options,
+              sourceHref: `${sourceHref}&confirm=archive`,
+            }),
+          )
+        : renderToString(
+            coreScreens.floorDetailScreen(
+              translate,
+              floor,
+              { ...values, buildingId: 'building' },
+              'en',
+              {},
+              null,
+              [],
+              { ...options, sourceHref: `${sourceHref}&confirm=archive` },
+            ),
+          )
+    assert.match(confirmation, /data-ui="confirm-dialog-message"/)
+    if (path === 'buildings') assert.match(confirmation, /disabled/)
+    const readonly =
+      path === 'buildings'
+        ? renderToString(
+            coreScreens.buildingDetailScreen(translate, building, values, 'en', {}, null, [], {
+              ...options,
+              canSave: false,
+              canLifecycle: false,
+            }),
+          )
+        : renderToString(
+            coreScreens.floorDetailScreen(
+              translate,
+              floor,
+              { ...values, buildingId: 'building' },
+              'en',
+              {},
+              null,
+              [],
+              { ...options, canSave: false, canLifecycle: false },
+            ),
+          )
+    assert.doesNotMatch(
+      [...readonly.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)]
+        .map(([form]) => form)
+        .filter((form) => /method="post"/.test(form))
+        .join(''),
+      /type="submit"/,
+    )
+    assert.doesNotMatch(readonly, /confirm=archive/)
+    assert.doesNotMatch(readonly, /data-unsaved-prompt/)
+    assert.match(readonly, /disabled/)
+  }
 })

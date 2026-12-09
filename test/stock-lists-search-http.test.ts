@@ -79,14 +79,14 @@ test('stock warehouses HTTP: the bar replaces the GET search and drives the same
   assert.doesNotMatch(contradiction, /Kho trực tiếp|Kho nhiều bước/)
 
   const grouped = await (await app.client.get(`${PATH}?lang=vi&group=receptionSteps`)).text()
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
+  assert.match(grouped, /data-ui="ft-group-toggle"/)
   assert.match(grouped, /Nhận hàng trực tiếp/)
   // A closed group shows its label and count, not its rows.
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
-  const open = grouped.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
+  assert.doesNotMatch(grouped, /data-ui="ft-row"/)
+  const open = grouped.match(/data-ui="ft-group-toggle" href="([^"]+)" aria-expanded="false"/)
   assert.ok(open, 'a group must be expandable')
   const opened = await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text()
-  assert.match(opened, /data-ui="kt-row"/)
+  assert.match(opened, /data-ui="ft-row"/)
 })
 
 test('stock warehouses HTTP: the bar applies and saves searches through the shared functions', async (t) => {

@@ -11,12 +11,12 @@ import {
   wantsHtml,
 } from '@ketvietlab/ketjs'
 import { LAYER_ORDER_CSS } from '@ketvietlab/ketjs/theme'
-import { HOOKS as PUBLIC_HOOKS } from '@ketvietlab/design-system'
+import { FileUpload, HOOKS as PUBLIC_HOOKS } from 'faifo-design'
 import type { MenuNode, Route, ServeContext } from '@ketvietlab/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import backend from '@ketvietlab/ketsuite/backend'
 import { sidebarMain } from '../packages/ketsuite/src/ui/nav.tsx'
-import { collectionTable, recordModalHost } from '@ketvietlab/ketsuite/ui'
+import { code, collectionTable, productVariantManagement, recordModalHost } from '@ketvietlab/ketsuite/ui'
 import { bulkActions, listChrome } from '../packages/ketsuite/src/ui/chrome.tsx'
 import {
   actionGroup,
@@ -873,6 +873,80 @@ const everything = [
   .map((r) => renderToString(r))
   .join('')
 
+test('kit layout and status helpers render the public components, not markup of their own', () => {
+  // controls.css no longer styles these hooks, so each helper must come out as the public
+  // component the design-system stylesheet draws. Hydration markers are left out of the comparison.
+  const plain = (template: Parameters<typeof renderToString>[0]) =>
+    renderToString(template).replace(/<!--k\[?-->/gu, '')
+  const tight = plain(stack(['a', 'b'], 'compact'))
+  assert.match(tight, /^<div data-ui="stack" data-pattern="stack" data-gap="tight">/u, 'compact was 0.25rem')
+  assert.match(plain(stack(['a'])), /^<div data-ui="stack" data-pattern="stack" data-gap="default">/u)
+  assert.match(plain(stack(['a'], 'loose')), /^<div data-ui="stack" data-pattern="stack" data-gap="loose">/u)
+  assert.match(plain(inline(['a', 'b'])), /^<div data-ui="inline" data-gap="tight">/u)
+  // An empty string rendered nothing in the kit's markup; the public layouts would wrap it in a span.
+  assert.equal(plain(inline(['', 'a'])), '<div data-ui="inline" data-gap="tight"><span>a</span></div>')
+  assert.equal(plain(stack([''])), '<div data-ui="stack" data-pattern="stack" data-gap="default"></div>')
+  assert.match(plain(code('SKU-1', 'unit')), /^<code data-ui="code" data-context="unit">SKU-1<\/code>$/u)
+  const badge = plain(countBadge(3, '3 items'))
+  assert.match(badge, /^<span data-ui="count-badge" role="status">/u)
+  assert.match(badge, /<span data-ui="visually-hidden">3 items<\/span>/u)
+  const busy = plain(button({ label: 'Save', loading: true }))
+  assert.match(busy, /<span data-ui="spinner" data-size="small" aria-hidden="true">/u)
+  assert.doesNotMatch(busy, /data-ui="action-spinner"/u)
+})
+
+test('product variant management spaces its two panels on its own scope, 16px apart', () => {
+  // The panels were spaced by the kit stack the scope sat on. That stack is gone, so the scope is the
+  // product's own grid; a design-system Stack has no 16px gap and is not restyled here.
+  const columns = { name: 'n', values: 'v', actions: 'a' }
+  const markup = renderToString(
+    productVariantManagement({
+      attributes: {
+        title: 'A',
+        description: 'd',
+        sortLabel: 's',
+        columns,
+        lines: [],
+        empty: 'e',
+        editLabel: 'e',
+        removeLabel: 'r',
+        addLabel: 'a',
+        addForm: null,
+      },
+      variants: {
+        title: 'V',
+        description: 'd',
+        generateLabel: 'g',
+        generateAction: '/g',
+        refreshLabel: 'r',
+        columns: { code: 'c', values: 'v', sku: 's', price: 'p', stock: 's', state: 's', actions: 'a' },
+        rows: [],
+        empty: 'e',
+        editLabel: 'e',
+        moreLabel: 'm',
+        selectAllLabel: 's',
+        selectRowLabel: 's',
+        displayLabel: 'd',
+        rangeLabel: 'r',
+        pageLabel: 'p',
+        previousLabel: 'p',
+        nextLabel: 'n',
+      },
+    }),
+  ).replace(/<!--k\[?-->/gu, '')
+  assert.match(
+    markup,
+    /^<div data-scope="product-variants"><section data-ui="section" data-product-panel="attributes">/u,
+  )
+  assert.match(markup, /<\/section><section data-ui="section" data-product-panel="variants">/u)
+  assert.doesNotMatch(markup, /data-ui="stack"/u)
+  const css = readFileSync('packages/ketsuite/src/modules/product_backend/client/product.css', 'utf8')
+  const scope = /\[data-scope="product-variants"\] \{([^}]*)\}/u.exec(css)?.[1] ?? ''
+  assert.match(scope, /display: grid;/u)
+  assert.match(scope, /grid-template-columns: minmax\(0, 1fr\);/u)
+  assert.match(scope, /gap: var\(--space-4, 16px\);/u)
+})
+
 test('ui contract: every documented data-ui hook is actually emitted', () => {
   const missing = CONTRACT.filter((name) => !everything.includes(`data-ui="${name}"`))
   assert.deepEqual(missing, [], 'a hook the stylesheet targets went missing')
@@ -927,22 +1001,14 @@ test('backend content: a breadcrumb that has to shrink clips instead of overprin
   )
 })
 
-test('record form: a narrow column puts labels above their controls, inside a FormPage too', () => {
-  // A form in a record aside kept the 7-9rem label track beside every control,
-  // so a third of the column went to the label; screens patched it one by one.
-  const narrow =
-    ADMIN_CSS.match(/@container record-form \(max-width: 28rem\) \{([\s\S]*?)\n {2}\}/)?.[1] ?? ''
-  assert.match(
-    narrow,
-    /:is\(\[data-ui="form-page"\], :root\)\s+\[data-ui="record-form"\]\[data-layout="default"\]/,
-  )
-  assert.match(narrow, /grid-template-columns: minmax\(0, 1fr\)/)
-  assert.match(narrow, /\[data-ui="form-label"\],[\s\S]*?grid-column: 1;/)
-  assert.ok(
-    ADMIN_CSS.indexOf('@container record-form') >
-      ADMIN_CSS.lastIndexOf('[data-ui="form-page"]\n      [data-ui="record-form"]'),
-    'declared after the FormPage label rhythm it has to outrank',
-  )
+test('record form: labels sit above their controls in every backend form, a FormPage included', () => {
+  // The compatibility `form-field` once kept a 7-9rem label track beside every control from tablet width,
+  // patched back into a stack in narrow columns. Labels now go above their controls everywhere, as DS
+  // fields do: no backend rule gives a field a second column for its label.
+  const forms = readFileSync('packages/ketsuite/src/modules/backend/design/forms.css', 'utf8')
+  assert.doesNotMatch(forms, /minmax\((?:7rem, 9rem|6\.5rem, 7\.5rem)\) minmax\(0, 1fr\)/)
+  assert.doesNotMatch(forms, /@container record-form \(max-width: 28rem\)/)
+  assert.match(forms, /\[data-ui="form-field"\] \{\s+display: grid;[^}]*gap: 0\.125rem;/)
 })
 
 test('backend content lets operational page patterns own their spacing', () => {
@@ -962,10 +1028,10 @@ const MODULE_STYLESHEETS = [
 
 test('ui contract: every documented hook has an explicit CSS rule', () => {
   const publicComponentCss = [
-    'packages/design-system/src/patterns/modal-sheet/styles.css',
-    'packages/design-system/src/layouts/layout/styles.css',
-    'packages/design-system/src/primitives/status/styles.css',
-    'packages/design-system/src/primitives/actions/styles.css',
+    'node_modules/faifo-design/dist/patterns/modal-sheet/styles.css',
+    'node_modules/faifo-design/dist/layouts/layout/styles.css',
+    'node_modules/faifo-design/dist/primitives/status/styles.css',
+    'node_modules/faifo-design/dist/primitives/actions/styles.css',
   ]
   const css = [...STYLESHEETS, ...publicComponentCss].map((path) => readFileSync(path, 'utf8')).join('\n')
   const missing = CONTRACT.filter((name) => !css.includes(`[data-ui="${name}"]`))
@@ -983,7 +1049,7 @@ test('ui contract: the stylesheet targets no hook nothing emits', () => {
   // ui-audit's pending list — so their hooks are read from the source that emits
   // them, and stop being read from there the day that markup moves into the kit.
   const RESERVED_FOR_FILLS = ['nav-item']
-  // A public component's markup lives in @ketvietlab/design-system, not in this
+  // A public component's markup lives in faifo-design, not in this
   // kit, so its hooks are absent from `HOOKS` — but a backend screen composes
   // those components and the admin stylesheet is entitled to say how they sit in
   // an admin page. Without this, moving a component out to the public package
@@ -1031,7 +1097,7 @@ test('design tokens: the cascade order is declared before the first stylesheet',
   assert.equal(LAYER_ORDER_CSS, '@layer ket.reset, ket.theme, ket.app, ket.user;')
 })
 
-test('design tokens: no rule sits outside a cascade layer, where it outranks ket.user', () => {
+test('design tokens: no rule sits outside a cascade layer, where it outranks faifo.user', () => {
   // Unlayered CSS beats every layer, including the one the design handoff promises
   // always wins. Seventy-nine lines of mobile shell rules used to sit out here.
   for (const path of [...STYLESHEETS, ...MODULE_STYLESHEETS]) {
@@ -1040,7 +1106,7 @@ test('design tokens: no rule sits outside a cascade layer, where it outranks ket
     for (const [index, line] of source.split('\n').entries()) {
       const text = line.trim()
       if (depth === 0 && text && !text.startsWith('@layer '))
-        assert.fail(`${path}:${index + 1} is outside a cascade layer, so it outranks ket.user\n  ${text}`)
+        assert.fail(`${path}:${index + 1} is outside a cascade layer, so it outranks faifo.user\n  ${text}`)
       depth += (line.match(/{/g)?.length ?? 0) - (line.match(/}/g)?.length ?? 0)
     }
   }
@@ -1153,10 +1219,14 @@ test('routes: every path a screen builds is a path some module serves', () => {
   // deployment may add; KetSuite serves neither, and its screens offer them only
   // where the extension answers. A deployment whose people sign in through its own
   // service serves their page, and `/admin/users/{id}` sends there only when it does.
+  // The period close links the bank queue and the cash counts a deployment's localisation
+  // serves, and only when the viewer's menu holds them.
   const EXTENSIONS = [
     '/admin/hospitality/ota/connections',
     '/admin/hospitality/product-fulfillments',
     '/admin/users/{}/profile',
+    '/admin/accounting/bank-reconciliation',
+    '/admin/accounting/cash-counts',
   ]
   // One hospitality record context per catalogue entry, built from the entry's
   // path; checked against the routes entry by entry below.
@@ -1342,7 +1412,7 @@ test('backend shell: the document uses the design-system application shell', () 
   ).replace(/<!--k\[?\]?-->/g, '')
   assert.match(
     html,
-    /^<div data-kv-design-system(?:="true")? data-presentation="grouped" data-density="compact"><div data-ui="app-shell"/,
+    /^<div data-faifo-design(?:="true")? data-presentation="grouped" data-density="compact" data-ket-navigation-header="x-ket-navigation" data-ket-navigation-version="fragment-v1"><div data-ui="app-shell"/,
     'the grouped presentation gives every screen the mocks page gutter',
   )
   assert.match(html, /<aside data-ui="app-sidebar">[\s\S]*?data-ui="app-navigation"/)
@@ -1467,7 +1537,7 @@ test('record workspace: floating form controls can extend beyond the sheet', () 
   const css = ADMIN_CSS
   assert.match(css, /\[data-ui="record-sheet"\][\s\S]*?overflow: visible/)
   const relationCss = readFileSync(
-    'packages/design-system/src/interactions/relation-select/styles.css',
+    'node_modules/faifo-design/dist/interactions/relation-select/styles.css',
     'utf8',
   )
   assert.match(relationCss, /\[data-ui="relation-menu"\][^{]*\{[^}]*position: absolute/)
@@ -1546,7 +1616,7 @@ test('backend responder: every full document carries the island runtime once', a
   assert.equal((body.match(/data-ui="runtime-probe"/g) ?? []).length, 1)
   assert.match(
     body,
-    /<div data-kv-design-system(?:="true")? data-presentation="grouped" data-density="compact" data-ui="document-runtime"><span data-ui="runtime-probe">/,
+    /<div data-faifo-design(?:="true")? data-presentation="grouped" data-density="compact" data-ui="document-runtime"><span data-ui="runtime-probe">/,
   )
   assert.ok(
     body.indexOf('data-ui="document-runtime"') > body.lastIndexOf('data-ket-slot="backend.content"'),
@@ -1685,7 +1755,7 @@ test('sidebar: the footer is pinned to the window, not to the end of the page', 
   // and it sticks; the design-system navigation region takes the overflow inside it.
   // The design-system `AppShell` owns that: its sidebar region sticks at the
   // window's height, and the admin keeps it a column that hides its own overflow.
-  const shellCss = readFileSync('packages/design-system/src/layouts/shell/styles.css', 'utf8')
+  const shellCss = readFileSync('node_modules/faifo-design/dist/layouts/shell/styles.css', 'utf8')
   const region = shellCss.match(/\[data-ui="app-sidebar"\] \{[^}]*\}/)?.[0] ?? ''
   assert.match(region, /position:\s*sticky;/)
   assert.match(region, /top:\s*0;/)
@@ -1698,20 +1768,23 @@ test('sidebar: the footer is pinned to the window, not to the end of the page', 
     /\[data-ui="(?:shell|sidebar|sidebar-main)"\]/,
     'no legacy shell selectors remain',
   )
-  const navigationCss = readFileSync('packages/design-system/src/layouts/app-navigation/styles.css', 'utf8')
+  const navigationCss = readFileSync(
+    'node_modules/faifo-design/dist/layouts/app-navigation/styles.css',
+    'utf8',
+  )
   assert.match(navigationCss, /\[data-ui="navigation-groups"\] \{[^}]*overflow-y:\s*auto;/)
 })
 
 test('app navigation: icon geometry is independent of typography', () => {
-  const css = readFileSync('packages/design-system/src/layouts/app-navigation/styles.css', 'utf8')
+  const css = readFileSync('node_modules/faifo-design/dist/layouts/app-navigation/styles.css', 'utf8')
   const rule = css.match(/\[data-ui="navigation-item-leading"\]\s*\[data-ui="icon"\] \{[^}]*\}/)?.[0] ?? ''
-  assert.match(rule, /width:\s*var\(--kv-sidebar-icon-size\);/)
-  assert.match(rule, /height:\s*var\(--kv-sidebar-icon-size\);/)
-  assert.match(rule, /flex:\s*0 0 var\(--kv-sidebar-icon-size\);/)
+  assert.match(rule, /width:\s*var\(--faifo-sidebar-icon-size\);/)
+  assert.match(rule, /height:\s*var\(--faifo-sidebar-icon-size\);/)
+  assert.match(rule, /flex:\s*0 0 var\(--faifo-sidebar-icon-size\);/)
 })
 
 test('list chrome: mobile sort can shrink without widening the page', () => {
-  const css = readFileSync('packages/design-system/src/patterns/list-chrome/styles.css', 'utf8')
+  const css = readFileSync('node_modules/faifo-design/dist/patterns/list-chrome/styles.css', 'utf8')
   const mobile =
     css.match(/@media \(max-width: 47\.9375rem\) \{(?<body>[\s\S]+?)\n {2}\}/)?.groups?.body ?? ''
   assert.match(mobile, /\[data-ui="list-sort"\] \{[\s\S]*?flex:\s*1 1 8rem;/)
@@ -1721,26 +1794,28 @@ test('list chrome: mobile sort can shrink without widening the page', () => {
 })
 
 test('data table: compound cells keep their title and supporting text distinct', () => {
-  const css = readFileSync('packages/design-system/src/patterns/data-table/styles.css', 'utf8')
+  const css = readFileSync('node_modules/faifo-design/dist/patterns/data-table/styles.css', 'utf8')
   assert.match(css, /\[data-ui="cell"\][\s\S]*?:is\(strong, small\) \{[\s\S]*?display:\s*block;/)
-  assert.match(css, /\[data-ui="cell"\][\s\S]*?small \{[\s\S]*?color:\s*var\(--kv-text-muted\);/)
+  assert.match(css, /\[data-ui="cell"\][\s\S]*?small \{[\s\S]*?color:\s*var\(--faifo-text-muted\);/)
   assert.match(css, /\[data-ui="row-link"\]:has\(small\) \{[\s\S]*?flex-direction:\s*column;/)
 })
 
 test('design density: controls and fields follow the canonical component dimensions', () => {
   const tokens = readFileSync('packages/ketsuite/src/modules/backend/design/tokens.css', 'utf8')
   const css = ADMIN_CSS
-  assert.match(tokens, /--admin-control-height:\s*var\(--kv-control-height-md\);/)
-  assert.match(tokens, /--admin-field-height:\s*var\(--kv-control-height-md\);/)
-  const actions = readFileSync('packages/design-system/src/primitives/actions/styles.css', 'utf8')
-  const fields = readFileSync('packages/design-system/src/primitives/field/styles.css', 'utf8')
-  assert.match(actions, /\[data-ui="action"\][\s\S]*?min-height:\s*var\(--kv-action-height\);/)
+  assert.match(tokens, /--admin-control-height:\s*var\(--faifo-control-height-md\);/)
+  assert.match(tokens, /--admin-field-height:\s*var\(--faifo-control-height-md\);/)
+  const actions = readFileSync('node_modules/faifo-design/dist/primitives/actions/styles.css', 'utf8')
+  const fields = readFileSync('node_modules/faifo-design/dist/primitives/field/styles.css', 'utf8')
+  assert.match(actions, /\[data-ui="action"\][\s\S]*?min-height:\s*var\(--faifo-action-height\);/)
   assert.match(
     css,
     /\[data-control="action"\]:not\(\[data-ui\]\)[\s\S]*?min-block-size:\s*var\(--admin-control-height\);/,
   )
-  assert.match(fields, /\[data-ui="field-control"\][\s\S]*?min-height:\s*var\(--kv-control-height\);/)
+  assert.match(fields, /\[data-ui="field-control"\][\s\S]*?min-height:\s*var\(--faifo-control-height\);/)
   assert.match(css, /\[data-ui="form-control"\][\s\S]*?min-block-size:\s*var\(--admin-field-height\);/)
+  assert.match(css, /\[data-ui="form-control"\][\s\S]*?font-size:\s*var\(--faifo-input-font-size\);/)
+  assert.match(css, /\[data-ui="form-control"\][\s\S]*?line-height:\s*var\(--faifo-input-line-height\);/)
 })
 
 test('style safety: hidden content has no box and adjacent record controls use a real gap', () => {
@@ -2172,7 +2247,10 @@ test('a browser navigating gets the page; a client calling gets the JSON', () =>
 })
 
 test('backend shell: the phone menu uses the design-system left drawer', () => {
-  const navigationCss = readFileSync('packages/design-system/src/layouts/app-navigation/styles.css', 'utf8')
+  const navigationCss = readFileSync(
+    'node_modules/faifo-design/dist/layouts/app-navigation/styles.css',
+    'utf8',
+  )
   const mobile = navigationCss.match(/@media \(width < 48rem\) \{(?<body>[\s\S]+?)\n {2}\}\n\n {2}@keyframes/)
     ?.groups?.body
   assert.match(mobile ?? '', /\[data-ui="navigation-trigger"\] \{[\s\S]*?display: flex/)
@@ -2192,25 +2270,22 @@ test('backend compatibility CSS leaves Section and ModalSheet geometry to the de
   assert.doesNotMatch(lists, /\[data-ui="badge"\]/u)
   const controls = readFileSync('packages/ketsuite/src/modules/backend/design/controls.css', 'utf8')
   assert.doesNotMatch(controls, /\[data-ui="(?:tag(?:-remove)?|action(?:-group)?)"\]/u)
-  // A design-system Stack keeps its auto column: only the kit's own stacks fit theirs.
-  assert.doesNotMatch(controls, /\[data-ui="stack"\] \{[^}]*grid-template-columns/u)
-  assert.match(
-    controls,
-    /\[data-ui="stack"\]:not\(\[data-pattern="stack"\]\) \{[^}]*grid-template-columns: minmax\(0, 1fr\)/u,
-  )
+  // The kit's stack, inline, code, count badge and loading spinner are the public components now,
+  // so the kit stylesheet no longer says how any of them looks.
+  assert.doesNotMatch(controls, /\[data-ui="(?:stack|inline|code|count-badge|action-spinner)"\]/u)
   const content = readFileSync('packages/ketsuite/src/modules/backend/design/content.css', 'utf8')
   assert.doesNotMatch(content, /\[data-ui="action"\]/u)
-  const modal = readFileSync('packages/design-system/src/patterns/modal-sheet/styles.css', 'utf8')
-  const layout = readFileSync('packages/design-system/src/layouts/layout/styles.css', 'utf8')
-  assert.match(modal, /\[data-ui="modal-title"\][^{]*\{[^}]*font-size: var\(--kv-text-xl\)/u)
-  assert.match(layout, /\[data-ui="section-title"\][^{]*\{[^}]*font-size: var\(--kv-text-md\)/u)
+  const modal = readFileSync('node_modules/faifo-design/dist/patterns/modal-sheet/styles.css', 'utf8')
+  const layout = readFileSync('node_modules/faifo-design/dist/layouts/layout/styles.css', 'utf8')
+  assert.match(modal, /\[data-ui="modal-title"\][^{]*\{[^}]*font-size: var\(--faifo-text-xl\)/u)
+  assert.match(layout, /\[data-ui="section-title"\][^{]*\{[^}]*font-size: var\(--faifo-text-md\)/u)
 })
 
 test('the phone breakpoint ends below 768px in every design system and backend stylesheet', () => {
   // `max-width: 48rem` also matches exactly 768px, the first width with the desktop
   // sidebar, so a phone rule there hid the context icon beside a full desktop shell.
   const sheets = [
-    ...globSync('packages/design-system/src/**/*.css'),
+    ...globSync('node_modules/faifo-design/dist/**/*.css'),
     ...globSync('packages/ketsuite/src/modules/backend/design/*.css'),
   ]
   assert.ok(sheets.length > 40)
@@ -2259,4 +2334,37 @@ test('loginScreen without passwords keeps the card, errors and providers but pos
   assert.match(classic, /<form data-ui="login-form" method="post" action="\/login"/)
   assert.match(classic, /name="password"/)
   assert.match(classic, /data-ui="login-divider"/)
+})
+
+test('form: multipart standalone upload retains one public label and native submission', () => {
+  const html = renderToString(
+    recordForm({
+      action: '/collections/proof',
+      enctype: 'multipart/form-data',
+      submit: 'Upload',
+      submitVariant: 'primary',
+      fields: [
+        {
+          name: 'file',
+          label: 'Unused adapter label',
+          standaloneControl: true,
+          control: FileUpload({
+            id: 'proof',
+            name: 'file',
+            label: 'Payment proof',
+            required: true,
+            help: 'PDF or image',
+            span: 'full',
+          }),
+        },
+      ],
+    }),
+  )
+  assert.match(html, /enctype="multipart\/form-data"/u)
+  assert.match(html, /type="file"/u)
+  assert.match(html, /name="file"/u)
+  assert.match(html, /for="proof"/u)
+  assert.equal((html.match(/Payment proof/g) ?? []).length, 1)
+  assert.doesNotMatch(html, /Unused adapter label/u)
+  assert.match(html, /PDF or image/u)
 })

@@ -1,4 +1,4 @@
-import { Button, EmptyState, SearchField, Section, Stack } from '@ketvietlab/design-system'
+import { Button, EmptyState, SearchField, Section, Stack } from 'faifo-design'
 import { commandValue } from '../ui.tsx'
 import { walkLayout } from '../renderer.tsx'
 import type { Placement, Translate } from '../types.ts'

@@ -10,7 +10,7 @@
 
 import type { Translator } from '@ketvietlab/ketjs'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { KetTableColumn, KetTableRow, SearchFilterConfig } from '@ketvietlab/design-system'
+import type { FaifoTableColumn, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import { collectionActions, LinkButton, ListPage, shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { rowListLabels } from '../../backend/row-list-islands.ts'
@@ -38,7 +38,7 @@ export type AccessPoliciesListScreenOptions = {
   lang: 'vi' | 'en'
 }
 
-export const accessPolicyGridColumns = (_: Translator): KetTableColumn[] => [
+export const accessPolicyGridColumns = (_: Translator): FaifoTableColumn[] => [
   {
     key: 'name',
     label: _('user_backend.field.name'),
@@ -75,7 +75,7 @@ export const accessPolicyGridColumns = (_: Translator): KetTableColumn[] => [
 /** The JSON row the island draws: every value already in the reader's words. */
 export const accessPolicyGridRow =
   (_: Translator) =>
-  (row: AccessPolicyRow): KetTableRow => ({
+  (row: AccessPolicyRow): FaifoTableRow => ({
     id: row.id,
     name: row.name,
     match: `${_(`user_backend.policy.match.${row.match.kind}`)}: ${row.match.value}`,

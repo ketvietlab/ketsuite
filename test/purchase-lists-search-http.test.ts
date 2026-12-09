@@ -12,6 +12,17 @@ import { ketsuite } from '../apps/ketsuite/deployment.ts'
 const RFQS = '/admin/purchase/rfqs'
 const PRICELISTS = '/admin/purchase/vendor-pricelists'
 
+// The vendor price list is an island: the document carries the bar, and rows come from its read.
+const priceRows = async (app: Awaited<ReturnType<typeof boot>>, query = '') => {
+  const response = await app.client.post(
+    `${PRICELISTS}/read?lang=vi`,
+    JSON.stringify({ href: `${PRICELISTS}?lang=vi${query}` }),
+    { headers: { 'content-type': 'application/json' } },
+  )
+  assert.equal(response.status, 200, await response.clone().text())
+  return ((await response.json()) as { value: { rows: { id: string; validity: string }[] } }).value.rows
+}
+
 const boot = async (t: TestContext) => {
   const app = await createTestDeployment(ketsuite, { worker: false })
   t.after(() => app.close())
@@ -109,18 +120,46 @@ test('purchase RFQs HTTP: the bar replaces the GET search and drives the same UR
   assert.match(both, /data-row="rfq-xyz"/)
 
   const grouped = await (await app.client.get(`${RFQS}?lang=vi&group=state`)).text()
-  assert.match(grouped, /data-ui="kt-group-toggle"/)
-  assert.doesNotMatch(grouped, /data-ui="kt-row"/)
-  const open = grouped.match(/data-ui="kt-group-toggle" href="([^"]+)" aria-expanded="false"/)
+  assert.match(grouped, /data-ui="ft-group-toggle"/)
+  assert.doesNotMatch(grouped, /data-ui="ft-row"/)
+  const open = grouped.match(/data-ui="ft-group-toggle" href="([^"]+)" aria-expanded="false"/)
   assert.ok(open, 'a group must be expandable')
-  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="kt-row"/)
+  assert.match(await (await app.client.get(open[1]!.replaceAll('&amp;', '&'))).text(), /data-ui="ft-row"/)
 })
 
 test('purchase vendor price list HTTP: the tiered preset narrows to lines above a quantity', async (t) => {
   const app = await boot(t)
-  const tiered = await (await app.client.get(`${PRICELISTS}?lang=vi&preset=tiered`)).text()
-  assert.match(tiered, /data-row="abc:desk"/)
-  assert.doesNotMatch(tiered, /data-row="xyz:desk"/)
+  assert.deepEqual(
+    (await priceRows(app, '&preset=tiered')).map((row) => row.id),
+    ['abc:desk'],
+  )
+})
+
+test('purchase vendor price list HTTP: validity presets narrow to prices in force, ahead or expired today', async (t) => {
+  const app = await boot(t)
+  const price = (id: string, dates: Record<string, string>) =>
+    app.client.call('purchase.saveSupplierInfo', {
+      id,
+      partnerId: 'abc',
+      productTemplateId: 'goods',
+      productUomId: 'unit',
+      price: '1000000',
+      ...dates,
+    })
+  await price('abc:past', { dateStart: '2020-01-01', dateEnd: '2020-12-31' })
+  await price('abc:later', { dateStart: '2099-01-01' })
+  const rows = async (preset: string) =>
+    (await priceRows(app, `&preset=${preset}`)).map((row) => row.id).sort()
+  assert.deepEqual(await rows('current'), ['abc:desk', 'xyz:desk'])
+  assert.deepEqual(await rows('upcoming'), ['abc:later'])
+  assert.deepEqual(await rows('expired'), ['abc:past'])
+  const validity = new Map((await priceRows(app)).map((row) => [row.id, row.validity]))
+  assert.equal(validity.get('abc:past'), 'Hết hạn · 1/1/20 – 31/12/20')
+  assert.equal(validity.get('abc:later'), 'Sắp hiệu lực · Từ 1/1/99')
+  assert.match(
+    await (await app.client.get(`${PRICELISTS}?lang=vi`)).text(),
+    /id="purchase-vendor-pricelist-help"/,
+  )
 })
 
 test('purchase lists HTTP: the bar applies and saves searches through the shared functions', async (t) => {
@@ -176,7 +215,15 @@ test('purchase lists HTTP: every purchasing list carries the bar', async (t) => 
     const response = await app.client.get(`${path}?lang=vi`)
     const html = await response.text()
     assert.equal(response.status, 200, path)
-    assert.match(html, /data-island="backend\.search-filter"/, path)
+    // The vendor price list renders its bar inside the row-list controls island.
+    assert.match(
+      html,
+      path === PRICELISTS
+        ? /data-island="backend\.row-list-controls"/
+        : /data-island="backend\.search-filter"/,
+      path,
+    )
+    assert.match(html, /data-ui="search-filter"/, path)
     assert.doesNotMatch(html, /name="q"[^>]*data-ui="chrome-search-input"/, path)
   }
 })
@@ -230,7 +277,7 @@ test('purchase overview HTTP: each counter opens the list narrowed to what it co
   const rows = async (href: string) =>
     [
       ...(await (await app.client.get(href)).text()).matchAll(
-        /data-ui="kt-row"[^>]*data-row="([^"]+)"|data-row="([^"]+)"[^>]*data-ui="kt-row"/g,
+        /data-ui="ft-row"[^>]*data-row="([^"]+)"|data-row="([^"]+)"[^>]*data-ui="ft-row"/g,
       ),
     ]
       .map((match) => match[1] ?? match[2])

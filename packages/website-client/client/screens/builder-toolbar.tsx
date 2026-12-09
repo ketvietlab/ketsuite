@@ -1,18 +1,9 @@
 import { builderPanel, builderQuery } from './builder-tools.tsx'
-import {
-  ActionGroup,
-  Button,
-  IconButton,
-  LinkButton,
-  Menu,
-  Popover,
-  Stack,
-  Section,
-} from '@ketvietlab/design-system'
+import { ActionGroup, Button, IconButton, LinkButton, Menu, Popover, Stack, Section } from 'faifo-design'
 import { commandValue, icon } from '../ui.tsx'
 import type { Entry, StudioContext, Viewport } from '../types.ts'
 import type { BuilderDraft } from './builder-types.ts'
-import type { ButtonProps } from '@ketvietlab/design-system'
+import type { ButtonProps } from 'faifo-design'
 
 export type BuilderToolbarProps = {
   entry: Entry

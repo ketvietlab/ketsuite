@@ -11,13 +11,13 @@
 //
 // Bundled by tools/build-backend-client.mjs into user_backend/client/.
 
-import { Badge, Button, DataTable, DescriptionList, Notice, Section, Stack } from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
+import { Badge, Button, DataTable, DescriptionList, Notice, Section, Stack } from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
-import { CHECK_ALL, createRecordModal } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
+import { CHECK_ALL, createRecordModal } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { SurfaceAccessView } from './access-surfaces.tsx'
 import type { SurfaceAccess } from './access-surfaces.tsx'
 
@@ -65,7 +65,7 @@ export type RoleModalData = {
   lang: 'vi' | 'en'
 }
 
-type Context = RecordModalContext<RoleModalData>
+type Context = RecordContext<RoleModalData>
 
 const uuid = (): string =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -125,7 +125,7 @@ const identityFields = (c: Context): FieldProps[] => [
 const createView = (c: Context): JSXChild =>
   Section({
     title: t(c, 'roles.newTitle'),
-    body: RecordModalForm({
+    body: RecordFieldForm({
       kind: c.kind,
       fields: identityFields(c),
       command: 'create',
@@ -190,7 +190,7 @@ const infoTab = (c: Context): JSXChild =>
                 Section({
                   title: t(c, 'roles.cloneTitle'),
                   description: t(c, 'roles.cloneHint'),
-                  body: RecordModalForm({
+                  body: RecordFieldForm({
                     kind: c.kind,
                     fields: [
                       field(
@@ -216,7 +216,7 @@ const infoTab = (c: Context): JSXChild =>
       })
     : Section({
         title: t(c, 'roles.infoTitle'),
-        body: RecordModalForm({
+        body: RecordFieldForm({
           kind: c.kind,
           fields: identityFields(c),
           command: 'save',
@@ -387,7 +387,7 @@ const permissionsTab = (c: Context): JSXChild => {
       Section({
         title: t(c, 'roles.permissionsTitle'),
         description: t(c, 'roles.permissionsHint'),
-        body: RecordModalForm({
+        body: RecordFieldForm({
           kind: c.kind,
           fields: [
             ...groups.map(
@@ -474,9 +474,9 @@ const holdersTab = (c: Context): JSXChild =>
       })
     : Notice({ tone: 'info', title: t(c, 'roles.noHolders'), message: '' })
 
-export const roleModalDefinition: RecordModalDefinition<RoleModalData> = {
+export const roleModalDefinition: RecordDefinition<RoleModalData> = {
   kind: 'user.role',
-  labels: () => USER_RECORD_MODAL_LABELS[pageLang()],
+  labels: () => USER_RECORD_LABELS[pageLang()],
   // A name to create; tables of two columns to read; only a custom role's
   // permission matrix is a dense workspace.
   size: (c) => (c.creating ? 'small' : managed(c) ? 'default' : 'large'),

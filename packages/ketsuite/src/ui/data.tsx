@@ -3,10 +3,10 @@
 
 import { each } from '@ketvietlab/ketjs-view'
 import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { KanbanCard, KanbanGrid } from '@ketvietlab/design-system'
+import { KanbanCard, KanbanGrid } from 'faifo-design'
 
 export const HOOKS = [
-  // Kanban markup now comes from @ketvietlab/design-system, which declares its hooks.
+  // Kanban markup now comes from faifo-design, which declares its hooks.
   'record-list',
   'record-row',
   'record-copy',

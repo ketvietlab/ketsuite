@@ -21,29 +21,25 @@ import {
   Stack,
   Surface,
   Text,
-} from '@ketvietlab/design-system'
-import type {
-  FieldOption,
-  FieldProps,
-  RelationSelectConfig,
-  RelationSelectLabels,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
+import type { FieldOption, FieldProps, RelationSelectConfig, RelationSelectLabels } from 'faifo-design'
 import type { JSXChild } from '@ketvietlab/ketjs-view'
 import {
   createRecordModal,
   createRecordPage,
   RECORD_COMMAND_FIELD,
   recordIsland,
-} from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+} from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 import {
   RecordDialogTrigger,
-  RecordModalForm,
+  RecordFieldForm,
   recordStateSelectControl,
-} from '../../../ui/client/record-modal-form.tsx'
+} from '../../../ui/client/record-form.tsx'
 import { SurfaceAccessView, SurfaceChangeTable } from './access-surfaces.tsx'
 import type { SurfaceAccess, SurfaceChange } from './access-surfaces.tsx'
+import { temporaryRoleCommands, temporaryRolesTab } from './temporary-roles.tsx'
 
 // biome-ignore lint/suspicious/noExplicitAny: rows are JSON shaped by user.userModalContext
 type AnyRow = Record<string, any>
@@ -86,6 +82,10 @@ export type UserModalData = {
   companies: AnyRow[]
   branches: AnyRow[]
   assignments: AnyRow[]
+  temporaryAssignments?: AnyRow[]
+  temporaryTruncated?: boolean
+  temporaryAt?: string
+  temporaryCommandKey?: string
   audit: AnyRow[]
   memberships: { companies: string[]; branches: string[] }
   roleCoverage: Record<string, AnyRow[]>
@@ -131,7 +131,7 @@ export type AccessArea = {
   via: string[]
 }
 
-type Context = RecordModalContext<UserModalData>
+type Context = RecordContext<UserModalData>
 
 const ACCESS_KINDS = ['internal', 'portal', 'public'] as const
 
@@ -361,7 +361,7 @@ const createView = (c: Context): JSXChild =>
           ]),
       Section({
         title: t(c, 'users.newTitle'),
-        body: RecordModalForm({
+        body: RecordFieldForm({
           kind: c.kind,
           fields: createFields(c),
           command: 'create',
@@ -593,7 +593,7 @@ const workplaceForm = (c: Context): JSXChild => {
   return Stack({
     gap: 'default',
     items: [
-      RecordModalForm({
+      RecordFieldForm({
         kind: c.kind,
         fields: workplaceFields(c),
         command: previewing ? null : 'setWorkplaces',
@@ -879,7 +879,7 @@ const breakGlassBody = (c: Context): JSXChild => {
               ? t(c, 'breakGlass.activeUntil').replace('{until}', when(c, record.superuserExpiresAt))
               : t(c, 'breakGlass.standing'),
           }),
-          RecordModalForm({
+          RecordFieldForm({
             kind: c.kind,
             fields: [],
             command: 'revokeBreakGlass',
@@ -889,7 +889,7 @@ const breakGlassBody = (c: Context): JSXChild => {
           }),
         ],
       })
-    : RecordModalForm({
+    : RecordFieldForm({
         kind: c.kind,
         fields: [
           field(c, {
@@ -1178,7 +1178,7 @@ const assignDialog = (c: Context): JSXChild =>
     : Stack({
         gap: 'default',
         items: [
-          RecordModalForm({
+          RecordFieldForm({
             kind: c.kind,
             fields: assignFields(c),
             actions: [
@@ -1285,7 +1285,7 @@ const roleDialog = (c: Context): JSXChild => {
             Stack({
               gap: 'default',
               items: [
-                RecordModalForm({
+                RecordFieldForm({
                   kind: c.kind,
                   fields: [],
                   actions: [
@@ -1376,7 +1376,7 @@ const emailReset = (c: Context): JSXChild[] => {
       // No address, no link: say what is missing instead of offering a send that
       // has nowhere to go.
       body: c.data.record.email
-        ? RecordModalForm({
+        ? RecordFieldForm({
             kind: c.kind,
             fields: [],
             command: 'sendResetLink',
@@ -1463,7 +1463,7 @@ const oneTimeReset = (c: Context): JSXChild[] => {
           ),
           body: issued?.temporaryPassword
             ? null
-            : RecordModalForm({
+            : RecordFieldForm({
                 kind: c.kind,
                 fields: [],
                 command: c.data.externalCredential?.claimable ? 'claimCredential' : 'resetPassword',
@@ -1978,8 +1978,12 @@ const rolesCard = (c: Context): JSXChild => {
           responsive: 'stack',
           id: (row) => String(row.id),
           gutter: 'compact',
-          emptyTitle: t(c, 'users.noAssignments'),
-          emptyMessage: t(c, 'access.emptyHint'),
+          emptyTitle: c.data.temporaryAssignments?.length
+            ? c.t('user_backend.temporary.permanentEmptyTitle')
+            : t(c, 'users.noAssignments'),
+          emptyMessage: c.data.temporaryAssignments?.length
+            ? c.t('user_backend.temporary.permanentEmptyHint')
+            : t(c, 'access.emptyHint'),
           emptyActions: assignAction(c, 'secondary'),
           columns: [
             {
@@ -2062,6 +2066,13 @@ const pageBody = (c: Context): JSXChild => (
     {workplacesCard(c)}
     {accessCard(c)}
     {rolesCard(c)}
+    {c.data.temporaryAssignments
+      ? Surface({
+          id: 'temporary-access',
+          title: c.t('user_backend.temporary.title'),
+          body: temporaryRolesTab(c),
+        })
+      : null}
     {historyCard(c)}
     {breakGlassCard(c)}
   </>
@@ -2088,9 +2099,9 @@ export const userPageActions = (c: Context, lead: readonly JSXChild[] = []): JSX
   return actions.length ? ActionGroup({ actions, label: t(c, 'users.profileTitle') }) : undefined
 }
 
-export const userModalDefinition: RecordModalDefinition<UserModalData> = {
+export const userModalDefinition: RecordDefinition<UserModalData> = {
   kind: 'user.user',
-  labels: () => USER_RECORD_MODAL_LABELS[pageLang()],
+  labels: () => USER_RECORD_LABELS[pageLang()],
   // Two-column facts and forms, and tables of two to four columns: the default width.
   size: 'default',
   context: {
@@ -2120,6 +2131,12 @@ export const userModalDefinition: RecordModalDefinition<UserModalData> = {
       label: (c) => `${t(c, 'tab.access')} ${String(c.data.assignments.length)}`,
       visible: (c) => !c.creating,
       view: accessTab,
+    },
+    {
+      id: 'temporary',
+      label: (c) => c.t('user_backend.temporary.title'),
+      visible: (c) => !c.creating && !!c.data.temporaryAssignments,
+      view: temporaryRolesTab,
     },
     {
       id: 'screens',
@@ -2161,7 +2178,7 @@ export const userModalDefinition: RecordModalDefinition<UserModalData> = {
           items: [
             Section({
               title: t(c, 'users.profileTitle'),
-              body: RecordModalForm({
+              body: RecordFieldForm({
                 kind: c.kind,
                 fields: profileFields(c),
                 command: 'save',
@@ -2189,6 +2206,7 @@ export const userModalDefinition: RecordModalDefinition<UserModalData> = {
     },
   },
   commands: {
+    ...temporaryRoleCommands,
     create: {
       fn: 'user.provisionUser',
       input: (form, c) => ({
@@ -2370,7 +2388,7 @@ export const userModal = createRecordModal(userModalDefinition)
  * and commands as the modal; the modal is left with creating someone, which then
  * lands here.
  */
-export const userPageDefinition: RecordModalDefinition<UserModalData> = {
+export const userPageDefinition: RecordDefinition<UserModalData> = {
   ...userModalDefinition,
   header: undefined,
   tabs: undefined,
@@ -2384,7 +2402,7 @@ export const userPageDefinition: RecordModalDefinition<UserModalData> = {
       title: (c) => t(c, 'action.editProfile'),
       size: 'small',
       view: (c) =>
-        RecordModalForm({
+        RecordFieldForm({
           kind: c.kind,
           fields: profileFields(c),
           command: 'save',

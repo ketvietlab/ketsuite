@@ -3,13 +3,13 @@ import { test } from 'node:test'
 import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
 import {
   saleOrderModalDefinition as definition,
-  deliveryFields,
   type SaleOrderModalData,
-} from '../packages/ketsuite/src/modules/sale_backend/modal/order-modal-view.tsx'
-import type { RecordModalContext } from '../packages/ketsuite/src/ui/client/record-modal.tsx'
-import { deliveryLeadFormSchema } from '../packages/ketsuite/src/modules/product/functions/templates.ts'
+} from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
+import { deliveryFields } from '../packages/ketsuite/src/modules/sale_backend/screens/order/fields.tsx'
+import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
+import { deliveryLeadFormSchema } from '../packages/ketsuite/src/modules/product/template/functions.ts'
 import { validateForm } from '@ketvietlab/ketjs-view'
-const context = (): RecordModalContext<SaleOrderModalData> => ({
+const context = (): RecordContext<SaleOrderModalData> => ({
   id: 'order',
   kind: 'sale.order',
   creating: false,

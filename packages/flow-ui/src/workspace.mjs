@@ -1,10 +1,10 @@
 import { tr, trRich } from './i18n.mjs'
-import { AppSwitcherHelp, HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
+import { AppSwitcherHelp, HelpDrawer, Icon, MarkdownContent } from 'faifo-design'
 /** @param {{label:string}} p */
-export const FlowHelpTrigger = (p) => html`<span data-kv-design-system>${AppSwitcherHelp(p)}</span>`
-/** @param {Omit<import('@ketvietlab/design-system').HelpDrawerProps, 'body'> & import('@ketvietlab/design-system').MarkdownContentProps} p */
+export const FlowHelpTrigger = (p) => html`<span data-faifo-design>${AppSwitcherHelp(p)}</span>`
+/** @param {Omit<import('faifo-design').HelpDrawerProps, 'body'> & import('faifo-design').MarkdownContentProps} p */
 export const FlowScreenHelp = (p) =>
-  html`<div data-kv-design-system>${HelpDrawer({
+  html`<div data-faifo-design>${HelpDrawer({
     ...p,
     body: MarkdownContent({
       source: p.source,
@@ -193,6 +193,7 @@ export const FlowGroup = (p) => {
   const drag = taskDrag(p)
   return html`<details data-flow="group" open=${p.open !== false} on:toggle=${(/** @type {Event} */ e) => p.onToggle?.(/** @type {HTMLDetailsElement} */ (e.currentTarget).open)} data-flow-task-drop=${p.onDropTask ? 'group' : null} on:flowtaskdrop=${drag.pointerDrop} on:flowtaskdragcheck=${drag.check}>
     <summary>
+      <span data-flow="group-caret">${Icon({ name: 'chevron-right', size: 'small' })}</span>
       <span data-flow="inline">${p.title}<small>${p.count}</small></span
       >${p.actions ?? null}
     </summary>

@@ -1,4 +1,4 @@
-import { Text } from '@ketvietlab/design-system'
+import { Text } from 'faifo-design'
 import { signal } from '@ketvietlab/ketjs-view'
 import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 export function serviceUnit(props: IslandProps): IslandController {

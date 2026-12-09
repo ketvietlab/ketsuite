@@ -20,7 +20,7 @@ product/order readers or customer reports. Parent SKU and quantity form the remo
 option context. Missing costs differ from known zero costs; combo/free rows stay
 locked. Cross-currency margins are unavailable.
 
-KetGrid owns inverse arithmetic and trusted remote option setters. SKU/unit edits
+FaifoGrid owns inverse arithmetic and trusted remote option setters. SKU/unit edits
 clear dependent draft facts. Refused carry data cannot restore a remote cost cache.
 The native form strips `unitCost` and `marginLocked` display metadata; direct domain
 requests containing these fields are refused. The server independently captures

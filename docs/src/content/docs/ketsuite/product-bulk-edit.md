@@ -8,11 +8,21 @@ The native modal keeps the selection, asks for one field and a new value, and of
 fields the actor may change. Neither selector implicitly chooses its first option. Changing
 the field clears the previous value. A refused submission preserves the raw draft.
 
-Supported fields are product group, add/remove tag, existing sales tax, sales price,
-can be sold, can be purchased, customer lead days and inventory tracking. Lead days are
+Supported fields are product group, add/remove tag, existing sales tax, tax for organisations,
+sales price, can be sold, can be purchased, customer lead days and inventory tracking. Lead days are
 whole numbers from 0 through 365. Sales prices are nonnegative exact decimals using a dot.
 Existing groups, tags and taxes are selected by identity; this operation does not create them.
 Enabling inventory tracking preserves its current lot/serial policy; disabling it selects none.
+
+The **tax for organisations** (`organisationTaxId`) is the sales tax a customer marked as an
+organisation is charged instead of the product's own tax (see [Accounting](./accounting.md)). Its
+choices are the active sales taxes plus **Same as the sales tax**, sent as the value
+`__clear__`, which clears it so every customer is charged the product's own tax again. The field is
+offered only with the account module and to whoever holds `account.setProductTax`, which the command
+requires for this field instead of `product.saveTemplate`. The writer applies the same rules as the
+product page: it must differ from the product's sales tax (`product.error.bulk.organisationTaxSame`)
+and a product without a sales tax cannot take one (`product.error.bulk.organisationTaxNeedsTax`).
+Either refusal names the product and leaves the whole selection unchanged.
 
 ## Transaction and permission boundary
 
@@ -45,8 +55,11 @@ before/after values and an identity/name snapshot. Products that already matched
 Audit identities are text so an otherwise permitted product deletion does not erase history.
 
 Catalogue readers see recent SUA entries in the product page, with actor name, translated
-field, value label and changed/selected counts. There is no separate bulk-receipt list.
-`product.listBulkEdits` bounds results to at most 100 and only reads the active company.
+field, value label and changed/selected counts. For the sales tax and the tax for organisations the entry
+shows that product's own old → new tax from its `BulkEditItem` (where it held none, `Same as the sales tax` for the tax for organisations and `No tax` for the sales tax); a
+clearing receipt keeps an empty `value` and the label of the clearing choice. There is no separate bulk-receipt list.
+`product.listBulkEdits` bounds results to at most 100 and only reads the active company; each row
+carries the requested product's `before` and `after` values.
 
 ## Verification boundary
 

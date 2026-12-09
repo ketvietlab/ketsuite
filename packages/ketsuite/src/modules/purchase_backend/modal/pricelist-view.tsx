@@ -1,12 +1,12 @@
-import { Button, DescriptionList } from '@ketvietlab/design-system'
-import type { FieldProps } from '@ketvietlab/design-system'
-import { createRecordModal } from '../../../ui/client/record-modal.tsx'
-import type { RecordModalContext, RecordModalDefinition } from '../../../ui/client/record-modal.tsx'
-import { RecordModalForm } from '../../../ui/client/record-modal-form.tsx'
-import { USER_RECORD_MODAL_LABELS } from '../../user/modal-labels.ts'
+import { Button, DescriptionList } from 'faifo-design'
+import type { FieldProps } from 'faifo-design'
+import { createRecordModal } from '../../../ui/client/record-runtime.tsx'
+import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
+import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
+import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 type Row = Record<string, unknown>
 type Data = { record: Row; save: boolean; draftId: string; choices: Record<string, Row[]> }
-type Context = RecordModalContext<Data>
+type Context = RecordContext<Data>
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'vi')
 const fields: {
   name: string
@@ -58,10 +58,10 @@ const values = (c: Context): FieldProps[] =>
         }
       : {}),
   }))
-export const vendorPricelistDefinition: RecordModalDefinition<Data> = {
+export const vendorPricelistDefinition: RecordDefinition<Data> = {
   kind: 'purchase.vendorPrice',
   size: (c) => (c.creating ? 'default' : 'small'),
-  labels: () => USER_RECORD_MODAL_LABELS[lang()],
+  labels: () => USER_RECORD_LABELS[lang()],
   context: {
     route: (id, creating) => {
       const record = creating ? 'new' : encodeURIComponent(id)
@@ -73,7 +73,7 @@ export const vendorPricelistDefinition: RecordModalDefinition<Data> = {
     c.t(c.creating ? 'purchase_backend.action.addVendorPrice' : 'purchase_backend.pricelists.title'),
   body: (c) =>
     c.data.save ? (
-      <RecordModalForm
+      <RecordFieldForm
         columns={c.creating ? 2 : 1}
         kind={c.kind}
         command="save"

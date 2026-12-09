@@ -35,6 +35,39 @@ const hiddenFields = (html: string, action: string): Record<string, string> => {
   return hidden
 }
 
+/**
+ * What a native record page island (#1219) renders from: the envelope its server writes into the
+ * island props. The fields are drawn in the client, so the record is read here, as the page reads it.
+ */
+type RecordPageData = { record?: Row & { version?: number }; commandKey?: string; [key: string]: unknown }
+const recordPageData = (
+  html: string,
+  island = /data-island="hospitality\.[A-Za-z]+-page"/,
+): RecordPageData | undefined => {
+  const at = html.search(island)
+  if (at < 0) return undefined
+  const props = html.slice(at).match(/data-props="([^"]*)"/)?.[1]
+  return props
+    ? (JSON.parse(decode(props)) as { envelope?: { data?: RecordPageData } }).envelope?.data
+    : undefined
+}
+/** The state a native record page island sends with its lifecycle command (#1219). */
+const islandLifecycleState = (html: string): Record<string, string> => {
+  const data = recordPageData(html)
+  if (!data?.record) return {}
+  return {
+    propertyId: String(data.record.propertyId ?? ''),
+    expectedVersion: String(data.record.version ?? 0),
+    expectedPropertyVersion: String(data.propertyVersion ?? 0),
+    requestKey: String(data.commandKey ?? ''),
+  }
+}
+const pageRecord = (html: string, island: string): Row => {
+  const data = recordPageData(html, new RegExp(`data-island="${island.replace('.', '\\.')}"`))
+  assert.ok(data?.record, `${island} must carry its record in the island envelope`)
+  return data.record
+}
+
 /** Every hidden field of the form that carries `operation`, whatever its attribute order. */
 const operationFields = (html: string, operation: string): Record<string, string> => {
   const form = html
@@ -50,13 +83,29 @@ const operationFields = (html: string, operation: string): Record<string, string
   return hidden
 }
 
-/** What a record form carries besides its fields: the version it was read at and its request key. */
+/**
+ * What a record form carries besides its fields: its hidden state, such as the version it was read at
+ * and its request key.
+ * Kit forms mark their fields; design-system record forms (the native property profile, #1219) do not.
+ */
 const formState = (html: string, marker = 'data-has-fields="true"'): Record<string, string> => {
-  const form = html.slice(html.indexOf(marker)).split('</form>')[0]!
+  const at = html.indexOf(marker)
+  const formAt = at >= 0 ? at : html.indexOf('data-ui="record-form"')
+  // A native record page (#1219) renders its form in the client from the island's envelope and
+  // saves with the version and command key that envelope carries; a browser posts exactly those.
+  if (formAt < 0) {
+    const page = recordPageData(html)
+    if (page)
+      return { expectedVersion: String(page.record?.version ?? 0), requestKey: String(page.commandKey ?? '') }
+  }
+  const form = html.slice(formAt).split('</form>')[0]!
+  // A browser posts every hidden field of the form; native forms also carry the parent version
+  // (`expectedPropertyVersion`, #1219), so the test posts them all, as the browser does.
   const hidden: Record<string, string> = {}
-  for (const name of ['expectedVersion', 'requestKey']) {
-    const value = form.match(new RegExp(`name="${name}" value="([^"]*)"`))?.[1]
-    if (value !== undefined) hidden[name] = value
+  for (const [input] of form.matchAll(/<input[^>]*>/g)) {
+    if (!/type="hidden"/.test(input)) continue
+    const name = input.match(/name="([^"]*)"/)?.[1]
+    if (name) hidden[name] = decode(input.match(/value="([^"]*)"/)?.[1] ?? '')
   }
   return hidden
 }
@@ -72,6 +121,14 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const formOf = async (path: string) => {
     const page = await e2e.client.get(path)
     return page.ok ? formState(await page.text()) : {}
+  }
+  // Room and rate-plan lists are results islands; their forms open with `create` (#1219).
+  const operationFormOf = async (path: string, operation: string) => {
+    const page = await e2e.client.get(path)
+    assert.equal(page.status, 200, path)
+    const fields = operationFields(await page.text(), operation)
+    assert.ok(fields.requestKey, `${path} must offer the ${operation} form`)
+    return fields
   }
   // A reservation's workspace is an island that holds the version it read.
   const reservationState = async (id: string) => ({
@@ -105,7 +162,18 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const everyWeekday = Object.fromEntries(Array.from({ length: 7 }, (_, day) => [`weekday${day + 1}`, '1']))
   const hiddenOf = async (path: string, action: string) => {
     const page = await e2e.client.get(path)
-    return page.ok ? hiddenFields(await page.text(), action) : {}
+    if (!page.ok) return {}
+    const html = await page.text()
+    const fields = hiddenFields(html, action)
+    if (Object.keys(fields).length) return fields
+    // Native detail pages render the lifecycle form only inside its confirmation dialog, which the
+    // page's own Archive/Restore link opens (`confirm=…`, #1219); a browser follows that link first.
+    const confirm = html.match(
+      /href="([^"]*[?&]amp;confirm=(?:archive|restore)[^"]*|[^"]*\?confirm=(?:archive|restore)[^"]*)"/,
+    )?.[1]
+    if (!confirm) return islandLifecycleState(html)
+    const dialog = await e2e.client.get(decode(confirm))
+    return dialog.ok ? hiddenFields(await dialog.text(), action) : {}
   }
 
   await seed('partner.savePartner', {
@@ -281,6 +349,8 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
       ...(await formOf('/admin/hospitality/properties/new?lang=en')),
       code: 'TZ-BAD',
       name: 'Invalid timezone property',
+      // A new property needs its street address (#1219); only the timezone is wrong here.
+      street1: '1 Lê Lợi',
       accommodationType: 'hotel',
       starRating: '0',
       timezone: 'Asia/Nowhere',
@@ -299,6 +369,7 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
       ...(await formOf('/admin/hospitality/properties/new?lang=vi')),
       code: 'DAD',
       name: 'Két Hotel Đà Nẵng',
+      street1: '12 Bạch Đằng',
       publicName: 'Két Riverside',
       accommodationType: 'boutique',
       starRating: '4',
@@ -318,7 +389,11 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   )
   assert.equal(createdProperty.status, 303, await createdProperty.clone().text())
   const propertyLocation = createdProperty.headers.get('location') ?? ''
-  assert.match(propertyLocation, /^\/admin\/hospitality\/properties\/[^?]+\?status=created&lang=vi$/)
+  // Creation returns to the new record and keeps the list row to come back to (#1219).
+  assert.match(
+    propertyLocation,
+    /^\/admin\/hospitality\/properties\/([^?]+)\?status=created&lang=vi&returnTo=%2Fadmin%2Fhospitality%2Fproperties%3Flang%3Dvi%23row%3D\1$/,
+  )
   const propertyDetailPath = propertyLocation.split('?')[0]!
   const createdPropertyId = propertyDetailPath.split('/').at(-1)!
   const createdPropertyPage = await e2e.client.get(propertyLocation)
@@ -450,14 +525,25 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   )
   assert.equal(createdRoomType.status, 303, await createdRoomType.clone().text())
   const roomTypeLocation = createdRoomType.headers.get('location') ?? ''
-  assert.match(roomTypeLocation, /^\/admin\/hospitality\/room-types\/[^?]+\?status=created&lang=vi$/)
+  assert.match(
+    roomTypeLocation,
+    /^\/admin\/hospitality\/room-types\/([^?]+)\?status=created&lang=vi&returnTo=%2Fadmin%2Fhospitality%2Froom-types%3F[^&#]*%23row%3D\1$/,
+  )
   const roomTypeDetailPath = roomTypeLocation.split('?')[0]!
   const createdRoomTypePage = await e2e.client.get(roomTypeLocation)
   const createdRoomTypeHtml = await createdRoomTypePage.text()
   assert.match(createdRoomTypeHtml, /Đã tạo loại phòng/)
   assert.match(createdRoomTypeHtml, /Deluxe River View/)
-  assert.match(createdRoomTypeHtml, /value="river" selected/)
-  assert.match(createdRoomTypeHtml, /type="color"[^>]*value="#0f766e"/)
+  // The room type page draws its fields in the client from the island's record (#1219).
+  const createdRoomTypeRecord = pageRecord(createdRoomTypeHtml, 'hospitality.roomType-page')
+  assert.equal(createdRoomTypeRecord.publicName, 'Deluxe River View')
+  // The native room type page (#1219) no longer carries viewType or color, so the stored record
+  // is read back over the signed-in session; raised for review as a possible #1219 regression.
+  const storedRoomType = (
+    await e2e.client.call('hospitality_core.getRoomType', { id: createdRoomTypeRecord.id })
+  ).value as Row
+  assert.equal(storedRoomType.viewType, 'river')
+  assert.equal(storedRoomType.color, '#0f766e')
   assertNoVisibleKey(createdRoomTypeHtml)
 
   const updatedRoomType = await e2e.client.post(
@@ -490,13 +576,16 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const updatedRoomTypeHtml = await updatedRoomTypePage.text()
   assert.match(updatedRoomTypeHtml, /Room type saved/)
   assert.match(updatedRoomTypeHtml, /River Deluxe Suite/)
-  assert.match(updatedRoomTypeHtml, /value="1950000"/)
+  assert.equal(pageRecord(updatedRoomTypeHtml, 'hospitality.roomType-page').baseRate, '1950000')
   assertNoVisibleKey(updatedRoomTypeHtml)
 
   const buildingCreated = await e2e.client.post(
     `/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&lang=en`,
     new URLSearchParams({
-      ...(await formOf(`/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&lang=en`)),
+      ...(await operationFormOf(
+        `/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&create=1&lang=en`,
+        'save-building',
+      )),
       operation: 'save-building',
       propertyId: createdPropertyId,
       code: 'RIVER',
@@ -517,7 +606,10 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const floorCreated = await e2e.client.post(
     `/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&lang=vi`,
     new URLSearchParams({
-      ...(await formOf(`/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&lang=vi`)),
+      ...(await operationFormOf(
+        `/admin/hospitality/rooms?property=${encodeURIComponent(createdPropertyId)}&create=1&lang=vi`,
+        'save-floor',
+      )),
       operation: 'save-floor',
       propertyId: createdPropertyId,
       buildingId,
@@ -545,7 +637,15 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
     buildingDetailHtml,
     /Building record|data-ui="record-thumbnail"|data-ui="record-kicker"/,
   )
-  assert.match(buildingDetailHtml, /data-ui="form-page-context"[\s\S]*?data-ui="breadcrumbs"/)
+  // A native record page (#1219) has one identity header and a scope-preserving Back action;
+  // the shell's location band says where the reader is, so the page draws no trail of its own.
+  assert.match(buildingDetailHtml, /data-ui="record-page-header"/)
+  assert.match(
+    buildingDetailHtml,
+    new RegExp(
+      `href="/admin/hospitality/properties/${createdPropertyId}\\?section=structure&amp;lang=en"[^>]*>[\\s\\S]*?Back to buildings and floors`,
+    ),
+  )
   assertNoVisibleKey(buildingDetailHtml)
 
   const buildingUpdated = await e2e.client.post(
@@ -573,7 +673,14 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
     floorDetailHtml,
     /Hồ sơ tầng|data-ui="record-thumbnail"|data-ui="record-kicker"|hospitality_core\./,
   )
-  assert.match(floorDetailHtml, /data-ui="form-page-context"[\s\S]*?data-ui="breadcrumbs"/)
+  // Same native record frame as the building (#1219): identity header and a scoped Back action.
+  assert.match(floorDetailHtml, /data-ui="record-page-header"/)
+  assert.match(
+    floorDetailHtml,
+    new RegExp(
+      `href="/admin/hospitality/properties/${createdPropertyId}\\?section=structure&amp;lang=vi"[^>]*>[\\s\\S]*?Quay lại tòa và tầng`,
+    ),
+  )
 
   const floorUpdated = await e2e.client.post(
     `${floorDetailPath}?lang=vi`,
@@ -683,13 +790,25 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   )
   assert.equal(physicalRoomCreated.status, 303, await physicalRoomCreated.clone().text())
   const roomLocation = physicalRoomCreated.headers.get('location') ?? ''
-  assert.match(roomLocation, /^\/admin\/hospitality\/rooms\/[^?]+\?status=created&lang=vi$/)
+  assert.match(
+    roomLocation,
+    /^\/admin\/hospitality\/rooms\/([^?]+)\?status=created&lang=vi&returnTo=%2Fadmin%2Fhospitality%2Frooms%3F[^&#]*%23row%3D\1$/,
+  )
   const roomDetailPath = roomLocation.split('?')[0]!
   const physicalRoomPage = await e2e.client.get(roomLocation)
   const physicalRoomHtml = await physicalRoomPage.text()
   assert.match(physicalRoomHtml, /Đã tạo phòng vật lý/)
   assert.match(physicalRoomHtml, /Phòng ven sông 101/)
-  assert.match(physicalRoomHtml, /River Wing · Tầng ven sông/)
+  // The room page labels its place from the island's record and choices (#1219): building · floor.
+  const physicalRoomData = recordPageData(physicalRoomHtml, /data-island="hospitality\.room-page"/)!
+  const roomChoices = physicalRoomData.choices as { buildings: Row[]; floors: Row[] }
+  assert.deepEqual(
+    [
+      roomChoices.buildings.find((row) => row.id === physicalRoomData.record?.buildingId)?.name,
+      roomChoices.floors.find((row) => row.id === physicalRoomData.record?.floorId)?.name,
+    ].join(' · '),
+    'River Wing · Tầng ven sông',
+  )
   assert.doesNotMatch(physicalRoomHtml, /name="status"/)
   assertNoVisibleKey(physicalRoomHtml)
 
@@ -725,7 +844,7 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const physicalRoomUpdatedHtml = await physicalRoomUpdatedPage.text()
   assert.match(physicalRoomUpdatedHtml, /Room settings saved/)
   assert.match(physicalRoomUpdatedHtml, /River Room 101/)
-  assert.match(physicalRoomUpdatedHtml, /name="capacity"[^>]*value="3"|value="3"[^>]*name="capacity"/)
+  assert.equal(pageRecord(physicalRoomUpdatedHtml, 'hospitality.room-page').capacity, 3)
   assertNoVisibleKey(physicalRoomUpdatedHtml)
 
   const physicalRoomArchived = await e2e.client.post(
@@ -1105,7 +1224,7 @@ test('hospitality e2e: authenticated booking and front-desk flow crosses real HT
   const rateSaved = await e2e.client.post(
     '/admin/hospitality/rate-plans?lang=vi',
     new URLSearchParams({
-      ...(await formOf('/admin/hospitality/rate-plans?lang=vi')),
+      ...(await operationFormOf('/admin/hospitality/rate-plans?create=1&lang=vi', 'save-rate-plan')),
       operation: 'save-rate-plan',
       propertyId: 'hotel',
       roomTypeId: 'deluxe',

@@ -1,31 +1,34 @@
-import { warningFunctions } from './warnings.ts'
-import { customerFunctions } from './customers.ts'
-import { tagFunctions } from './tags.ts'
-import { teamFunctions } from './teams.ts'
-import { filterFunctions } from './filters.ts'
-import { analysisFunctions } from './analysis.ts'
-import { depositsFunctions } from './deposits.ts'
-import { copyFunctions } from './copy.ts'
-import { discountFunctions } from './discounts.ts'
-import { variantMatrixFunctions } from './variant-matrix.ts'
-import { catalogueDraftFunctions } from './catalogue-draft.ts'
-import { catalogueQuantityFunctions } from './catalogue-quantity.ts'
-import { catalogueFunctions } from './catalogue.ts'
-import { linePricingFunctions } from './line-pricing.ts'
-import { sectionFunctions } from './sections.ts'
-import { configurationFunctions } from './configuration.ts'
-import { deliveryPromiseFunctions } from './delivery-promise.ts'
-import { lineCostsFunctions } from './line-costs.ts'
-import { lineGridFunctions } from './line-grid.ts'
-import { lineUnitsFunctions } from './line-units.ts'
+import { warningFunctions } from '../warning/warnings-functions.ts'
+import { collectionFunctions } from '../collection/collections-functions.ts'
+import { customerFunctions } from '../customer/customers-functions.ts'
+import { paymentMethodFunctions } from '../payment-method/functions.ts'
+import { orderPaymentFunctions } from '../order-payment/order-payment-functions.ts'
+import { tagFunctions } from '../tag/tags-functions.ts'
+import { teamFunctions } from '../team/teams-functions.ts'
+import { filterFunctions } from '../order/filters-functions.ts'
+import { analysisFunctions } from '../report/analysis-functions.ts'
+import { depositsFunctions } from '../invoice/deposits-functions.ts'
+import { copyFunctions } from '../order/copy-functions.ts'
+import { discountFunctions } from '../pricing/discounts-functions.ts'
+import { variantMatrixFunctions } from '../line/variant-matrix-functions.ts'
+import { catalogueDraftFunctions } from '../catalogue/draft-functions.ts'
+import { catalogueQuantityFunctions } from '../catalogue/quantity-functions.ts'
+import { catalogueFunctions } from '../catalogue/catalogue-functions.ts'
+import { linePricingFunctions } from '../pricing/line-pricing-functions.ts'
+import { sectionFunctions } from '../line/sections-functions.ts'
+import { configurationFunctions } from '../configuration/configuration-functions.ts'
+import { deliveryPromiseFunctions } from '../delivery/delivery-promise-functions.ts'
+import { lineCostsFunctions } from '../line/line-costs-functions.ts'
+import { lineGridFunctions } from '../line/line-grid-functions.ts'
+import { lineUnitsFunctions } from '../line/line-units-functions.ts'
 import type { FnSpec } from '@ketvietlab/ketjs'
-import { policiesFunctions } from './policies.ts'
-import { queriesFunctions } from './queries.ts'
-import { ordersFunctions } from './orders.ts'
-import { linesFunctions } from './lines.ts'
-import { deliveriesFunctions } from './deliveries.ts'
-import { invoicesFunctions } from './invoices.ts'
-import { orderHistoryFunctions } from '../order-history.ts'
+import { policiesFunctions } from '../invoice/policies-functions.ts'
+import { queriesFunctions } from '../order/queries-functions.ts'
+import { ordersFunctions } from '../order/orders-functions.ts'
+import { linesFunctions } from '../line/lines-functions.ts'
+import { deliveriesFunctions } from '../delivery/deliveries-functions.ts'
+import { invoicesFunctions } from '../invoice/invoices-functions.ts'
+import { orderHistoryFunctions } from '../order/order-history.ts'
 
 export { SALE_STATES, SALE_INVOICE_STATUSES, INVOICE_POLICIES } from './shared.ts'
 
@@ -40,9 +43,12 @@ export function assembleSaleFunctions(groups: readonly Record<string, FnSpec>[])
 }
 
 export const functions = assembleSaleFunctions([
+  collectionFunctions,
   warningFunctions,
   customerFunctions,
   tagFunctions,
+  paymentMethodFunctions,
+  orderPaymentFunctions,
   teamFunctions,
   filterFunctions,
   analysisFunctions,
