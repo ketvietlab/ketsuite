@@ -37,6 +37,7 @@ import {
   FlowSelect,
   FlowDialog,
 } from './index.mjs'
+import { iconChevronRight } from 'faifo-design/icons'
 /** @typedef {import('@faifoapp/ketjs-view').Renderable} Child */
 /** @param {{label:string,href:string,icon?:Parameters<typeof FlowIcon>[0],active?:boolean,count?:string|number,onClick?:(e:Event)=>void}} p */
 export const FlowNavItem = (p) =>
@@ -193,7 +194,7 @@ export const FlowGroup = (p) => {
   const drag = taskDrag(p)
   return html`<details data-flow="group" open=${p.open !== false} on:toggle=${(/** @type {Event} */ e) => p.onToggle?.(/** @type {HTMLDetailsElement} */ (e.currentTarget).open)} data-flow-task-drop=${p.onDropTask ? 'group' : null} on:flowtaskdrop=${drag.pointerDrop} on:flowtaskdragcheck=${drag.check}>
     <summary>
-      <span data-flow="group-caret">${Icon({ name: 'chevron-right', size: 'small' })}</span>
+      <span data-flow="group-caret">${Icon({ icon: iconChevronRight, size: 'small' })}</span>
       <span data-flow="inline">${p.title}<small>${p.count}</small></span
       >${p.actions ?? null}
     </summary>

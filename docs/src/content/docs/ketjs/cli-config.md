@@ -126,7 +126,7 @@ require `--tenant KEY` for provisioning and job operations.
 
 ```bash
 # Run from: /path/to/projects
-npx -y @faifoapp/ketjs@1.1.0-rc.4 new inventory --dir ./inventory
+npx -y @faifoapp/ketjs@1.1.0-rc.5 new inventory --dir ./inventory
 cd inventory
 npm install
 npm run dev

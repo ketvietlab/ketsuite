@@ -13,7 +13,7 @@ The static-site generator requires Node.js 24.x (24.24.0 or later) or Node.js 26
 
 ```bash
 # Run from: /path/to/projects
-npm create @faifoapp/view@1.1.0-rc.4 my-site
+npm create @faifoapp/view@1.1.0-rc.5 my-site
 cd my-site
 npm install
 npm run dev

@@ -22,6 +22,7 @@ import { IslandRegion } from './island-markup.tsx'
 import { addDecimals, compareDecimals, subtractDecimals } from '../../modules/account/money.ts'
 import { formatMoney } from '../money-format.ts'
 import { formatNumber } from '../number-format.ts'
+import { iconMinus, iconPlus } from 'faifo-design/icons'
 
 type Row = Record<string, unknown>
 export type SaleCatalogueData = {
@@ -397,7 +398,7 @@ export function createSaleCatalogueGrid(
                                 name="step"
                                 value="minus"
                                 label={t('minus') + ' · ' + String(row.name)}
-                                icon={<Icon name="minus" />}
+                                icon={<Icon icon={iconMinus} />}
                                 disabled={busy() || needsReload()}
                               />,
                               <TextField
@@ -414,7 +415,7 @@ export function createSaleCatalogueGrid(
                                 name="step"
                                 value="plus"
                                 label={t('plus') + ' · ' + String(row.name)}
-                                icon={<Icon name="plus" />}
+                                icon={<Icon icon={iconPlus} />}
                                 disabled={busy() || needsReload()}
                               />,
                             ]}

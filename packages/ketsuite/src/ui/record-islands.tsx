@@ -128,6 +128,10 @@ export const defineRecordModalIsland = (options: {
     props: {},
     client: options.client,
     export: options.export,
+    // A closed host draws nothing, so its bundle loads after paint (or at the first
+    // interaction) and never holds up the shell. It reads the record to open from the
+    // URL when it mounts, so a record opened before the bundle arrived still shows.
+    load: 'idle',
     view: () => ({ view: () => recordModalHost(options.kind) }),
   }
 }

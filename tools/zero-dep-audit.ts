@@ -9,8 +9,9 @@
 // the public entry point, the same one a third-party module has. If the suite needs
 // a deep import, so does everyone else — and it should be exported, not smuggled.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { glob } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 
 type Pkg = {
   name?: string
@@ -32,6 +33,10 @@ type Rule = {
   /** Siblings whose `exports` subpaths are each a public entry, so `publicOnly` accepts
    * a subpath the sibling declares and still refuses one it does not. */
   exportedSubpaths?: string[]
+  /** Subpaths of an installed (npm) package that are each a named public entry, written
+   * as the full specifier (`faifo-design/icons`). `publicOnly` accepts one only while the
+   * installed package's `exports` still declares it, and refuses every subpath not listed. */
+  publicSubpaths?: string[]
   /** Also scan .mjs sources: set for packages authored in JavaScript with JSDoc types. */
   sourceDirectory?: string
   javascript?: boolean
@@ -89,6 +94,10 @@ const RULES: Record<string, Rule> = {
     ],
     publicOnly: true,
     exportedSubpaths: ['@ketvietlab/flow-client'],
+    // Faifo Design publishes its icons as their own entry so each icon is a separate
+    // export and a screen bundles only the icons it draws (faifo-design 0.7.0, "Icons
+    // are imported one by one"). The root entry would pull the whole set back in.
+    publicSubpaths: ['faifo-design/icons'],
   },
   // Flow's component kit sits below the suite: the view runtime, the translator
   // and the design tokens it styles with. It never reaches back into the suite.
@@ -108,6 +117,19 @@ const RULES: Record<string, Rule> = {
 const ALLOWED_DEV = new Set(['typescript', 'tsx', '@types/node', '@biomejs/biome', 'postgres', 'esbuild'])
 
 const problems: string[] = []
+
+/** The `exports` of `target` as Node would install it for `dir`: the nearest
+ * `node_modules/<target>/package.json` walking up from the package. */
+function installedExports(dir: string, target: string): Record<string, unknown> | null {
+  for (let at = resolve(dir); ; at = dirname(at)) {
+    const file = join(at, 'node_modules', target, 'package.json')
+    if (existsSync(file)) {
+      const pkg = JSON.parse(readFileSync(file, 'utf8')) as { exports?: Record<string, unknown> }
+      return pkg.exports ?? {}
+    }
+    if (dirname(at) === at) return null
+  }
+}
 const IMPORT_RE =
   /(?:^|\n)\s*(?:import|export)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"]([^'"]+)['"]|\brequire\(\s*['"]([^'"]+)['"]\s*\)|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g
 
@@ -184,6 +206,14 @@ for (const [name, rule] of Object.entries(RULES)) {
           ) as Pkg & { exports?: Record<string, unknown> }
           if (!Object.hasOwn(sibling.exports ?? {}, `.${spec.slice(target.length)}`))
             problems.push(`${file} imports "${spec}" — ${target} does not export that entry`)
+          else external++
+          continue
+        }
+        if (isSibling && rule.publicOnly && spec !== target && rule.publicSubpaths?.includes(spec)) {
+          const exported = installedExports(dir, target)
+          if (!exported) problems.push(`${file} imports "${spec}" — ${target} is not installed`)
+          else if (!Object.hasOwn(exported, `.${spec.slice(target.length)}`))
+            problems.push(`${file} imports "${spec}" — the installed ${target} does not export that entry`)
           else external++
           continue
         }

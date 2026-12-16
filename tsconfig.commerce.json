@@ -254,5 +254,9 @@
     "test/uom-create-unit-http.test.ts",
     "test/user-role-template-sync.test.ts"
   ],
-  "exclude": ["node_modules", "packages/ketsuite/src/modules/backend/design/client/mermaid"]
+  "exclude": [
+    "node_modules",
+    "packages/ketsuite/src/modules/backend/design/client/mermaid",
+    "packages/ketsuite/src/modules/backend/design/client/ket-chunk-*.mjs"
+  ]
 }

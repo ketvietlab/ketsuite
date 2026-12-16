@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // The KetSuite release this package is; the CLI reports it and `ketsuite new` asks for it.
-export const VERSION = '0.2.0-rc.0'
+export const VERSION = '0.2.0-rc.1'
 // The KetJS release this package depends on; KetJS versions independently of KetSuite.
-const KETJS_VERSION = '1.1.0-rc.4'
+const KETJS_VERSION = '1.1.0-rc.5'
 const TEMPLATES = new URL('./templates/', import.meta.url)
 
 const LAYOUT: Array<[string, string]> = [

@@ -7,6 +7,7 @@
 import { Code, CountBadge, Icon, Inline } from 'faifo-design'
 import { each } from '@faifoapp/ketjs-view'
 import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
+import { iconX } from 'faifo-design/icons'
 
 /** The data-ui names this file emits. See ui/hooks.ts. */
 export const HOOKS = [
@@ -90,7 +91,7 @@ export const tag = (o: {
     {o.label}
     {!!o.removeHref && (
       <a data-ui="tag-remove" href={o.removeHref} aria-label={o.removeLabel ?? `Bỏ ${o.label}`}>
-        <Icon name="x" size="small" />
+        <Icon icon={iconX} size="small" />
       </a>
     )}
   </span>

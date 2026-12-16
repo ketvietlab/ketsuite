@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell, AppTopbar, MediaLabel, NavigationToggle, Text, searchFilterRuleLabel } from 'faifo-design'
+import { iconPackage } from 'faifo-design/icons'
 
 test('topbar exposes a compact dialog launcher and a native GET fallback', () => {
   const output = renderToString(
@@ -68,11 +69,11 @@ test('media labels preserve alignment only when requested and hide decorative im
   assert.doesNotMatch(reserved, /<img/)
   // A reserved slot without a photo draws a placeholder icon, the default or the one asked for.
   assert.match(reserved, /data-ui="media-label-image"[^>]*>(?:<!--[^>]*-->)*<svg data-ui="icon"/)
-  const named = renderToString(<MediaLabel label="Empty" reserveImage placeholder="package" />)
+  const named = renderToString(<MediaLabel label="Empty" reserveImage placeholder={iconPackage} />)
   assert.notEqual(named, reserved)
   assert.match(named, /<svg data-ui="icon"/)
   const photo = renderToString(
-    <MediaLabel label="Photo" src="/photo.png" reserveImage placeholder="package" />,
+    <MediaLabel label="Photo" src="/photo.png" reserveImage placeholder={iconPackage} />,
   )
   assert.doesNotMatch(photo, /data-ui="icon"|data-empty/)
   assert.match(renderToString(<MediaLabel label="Product" src="/photo.png" />), /alt=""/)

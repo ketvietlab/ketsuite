@@ -14,6 +14,7 @@ import type { Context } from '../order/shared.tsx'
 import { canCollectPayment, canRequestRefund, label, methodLabel } from './dialogs.tsx'
 import { paymentDay, paymentMoney } from './display.ts'
 import type { PaymentRow } from './types.ts'
+import { iconCheck, iconPlus, iconUndo2, iconX } from 'faifo-design/icons'
 
 const trigger = (
   c: Context,
@@ -36,8 +37,8 @@ const trigger = (
 
 export function paymentActions(c: Context) {
   return [
-    canCollectPayment(c) ? trigger(c, 'collectPayment', 'collect', 'plus', true) : null,
-    canRequestRefund(c) ? trigger(c, 'requestRefund', 'refund', 'undo-2') : null,
+    canCollectPayment(c) ? trigger(c, 'collectPayment', 'collect', iconPlus, true) : null,
+    canRequestRefund(c) ? trigger(c, 'requestRefund', 'refund', iconUndo2) : null,
   ]
 }
 
@@ -55,10 +56,10 @@ function rowActions(c: Context, row: PaymentRow) {
     <ActionGroup
       actions={[
         pending && !row.own && c.data.permissions.approveOrderRefund
-          ? trigger(c, 'approveRefund', 'approve', 'check', true, row.id)
+          ? trigger(c, 'approveRefund', 'approve', iconCheck, true, row.id)
           : null,
         (pending || row.state === 'recorded') && row.own && c.data.permissions.cancelOrderPayment
-          ? trigger(c, 'cancelPayment', 'cancel', 'x', false, row.id)
+          ? trigger(c, 'cancelPayment', 'cancel', iconX, false, row.id)
           : null,
       ]}
     />

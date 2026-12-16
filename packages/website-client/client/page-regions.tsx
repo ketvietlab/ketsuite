@@ -12,6 +12,7 @@ import { tr } from './i18n.ts'
 import { html, signal, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { ListPageProps, RecordPageProps, WorkspacePageProps } from 'faifo-design'
+import { iconInfo } from 'faifo-design/icons'
 type ModalSheetProps = Parameters<typeof NativeModalSheet>[0]
 
 export type RegionPlacement = (id: string, value: JSXChild, loading: boolean) => JSXChild
@@ -56,7 +57,7 @@ export function pageRegions<P extends { body: JSXChild }>(
 const helpAction = () => (
   <IconButton
     label={tr('website.help.open')}
-    icon={<Icon name="info" />}
+    icon={<Icon icon={iconInfo} />}
     name="screen-help"
     value="website-screen-help"
     controls="website-screen-help"

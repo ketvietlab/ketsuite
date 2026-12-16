@@ -1,5 +1,5 @@
 import { Badge, createFaifoTableView, Inline, MediaLabel, Text } from 'faifo-design'
-import type { IconName, FaifoTableConfig, FaifoTableExtensions, FaifoTableGroup } from 'faifo-design'
+import type { FaifoTableConfig, FaifoTableExtensions, FaifoTableGroup } from 'faifo-design'
 import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 
 // A thin, shared registration point — not a reimplementation like
@@ -42,22 +42,15 @@ export const faifoTable = (props: IslandProps): IslandController =>
       const collect = (groups: FaifoTableGroup[]): Record<string, unknown>[] =>
         groups.flatMap((group) => [...(group.rows ?? []), ...collect(group.children ?? [])])
       const rows = [...(config.rows ?? []), ...collect(config.groups ?? [])]
-      // A column that names a placeholder always shows one, so an imageless page keeps its icons
-      // instead of dropping the slot.
-      const placeholder = options?.placeholder as IconName | undefined
+      // A column that asks for a placeholder always shows one, so an imageless page keeps its icons
+      // instead of dropping the slot. Island options are JSON, so the slot draws MediaLabel's own
+      // placeholder icon rather than one named here.
       const reserveImage =
-        placeholder !== undefined ||
+        options?.placeholder !== undefined ||
         rows.some((entry) =>
           Boolean((entry[String(options?.imageField ?? 'image')] as { src?: string } | null)?.src),
         )
-      return (
-        <MediaLabel
-          label={String(value ?? '')}
-          src={image?.src}
-          reserveImage={reserveImage}
-          placeholder={placeholder}
-        />
-      )
+      return <MediaLabel label={String(value ?? '')} src={image?.src} reserveImage={reserveImage} />
     },
     ...ketTableCellRenderers,
   })

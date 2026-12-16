@@ -22,6 +22,10 @@ packages/ketsuite/src/ui/client/live-doc.mjs
 packages/ketsuite/src/ui/client/live-doc.mjs.map
 # Typed backend islands are authored under src/ui/client and emitted into the
 # backend asset root by tools/build-backend-client.mjs.
+# The chunks its entries share, and the brotli and gzip copies of every output.
+packages/ketsuite/src/modules/backend/design/client/ket-chunk-*.mjs*
+packages/ketsuite/src/**/*.mjs.br
+packages/ketsuite/src/**/*.mjs.gz
 packages/ketsuite/src/ui/client/mail-bundle.mjs
 packages/ketsuite/src/ui/client/mail-bundle.mjs.map
 packages/ketsuite/src/ui/client/activity-bundle.mjs
@@ -217,3 +221,6 @@ packages/ketsuite/src/modules/sale_promotion_backend/client/promotion-list.mjs*
 .test-build/
 packages/ketsuite/src/modules/purchase_backend/client/supplier-import-modal.mjs*
 packages/ketsuite/src/modules/purchase_backend/client/bill-grid-modal.mjs*
+
+# The KetJS client compiler stages its copies here (tools/build-backend-client.mjs).
+.ket-client-build/

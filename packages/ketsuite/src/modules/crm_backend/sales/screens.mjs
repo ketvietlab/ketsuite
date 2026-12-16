@@ -2,6 +2,7 @@
 // Every CRM sales screen, drawn whole by the `crm.sales-screen` island: title, header commands, controls,
 // body, aside and dialogs. `frame` is the page before its read lands (or when it cannot); `page` is the
 // page from the read. Render-pure: the island owns the browser (history, drag, live quote totals).
+import { iconPlus } from 'faifo-design/icons'
 import { createSalesKit, salesTitles } from './kit.mjs'
 import { createSalesDialogs } from './dialogs.mjs'
 
@@ -590,7 +591,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                 label: t('Tạo lead', 'Create lead'),
                 href: k.href('lead-new'),
                 variant: 'primary',
-                icon: 'plus',
+                icon: iconPlus,
               })
             : null,
         ]),
@@ -866,7 +867,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                 label: t('Tạo lead', 'Create lead'),
                 href: k.href('lead-new'),
                 variant: 'primary',
-                icon: 'plus',
+                icon: iconPlus,
               })
             : null,
         ]),
@@ -924,7 +925,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                 label: t('Tạo lead', 'Create lead'),
                 href: k.href('lead-new'),
                 variant: 'primary',
-                icon: 'plus',
+                icon: iconPlus,
               })
             : null,
           admin
@@ -1283,7 +1284,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                       label: t('Lên lịch', 'Schedule'),
                       href: dialogHref('activity'),
                       variant: 'tertiary',
-                      icon: 'plus',
+                      icon: iconPlus,
                     }),
                     LinkButton({
                       label: t('Áp dụng kế hoạch', 'Apply plan'),
@@ -1560,7 +1561,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                         label: t('Tạo báo giá', 'Create quote'),
                         href: dialogHref('quote-create'),
                         variant: 'tertiary',
-                        icon: 'plus',
+                        icon: iconPlus,
                       }),
                     ].filter(Boolean),
                   })
@@ -2395,7 +2396,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
             label,
             href: k.here({ dialog: 'config', group: groupName }),
             variant: 'tertiary',
-            icon: 'plus',
+            icon: iconPlus,
           })
         : undefined
     const active = (row) =>
@@ -2806,7 +2807,7 @@ export const createSalesScreens = ({ view, ds, routes }) => {
                 label: t('Thêm thành viên', 'Add member'),
                 href: k.here({ dialog: 'member' }),
                 variant: 'primary',
-                icon: 'plus',
+                icon: iconPlus,
               })
             : null,
         ]),
