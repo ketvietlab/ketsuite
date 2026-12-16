@@ -29,16 +29,12 @@ function fakeDriver() {
     const h = {
       unsafe(text: string, params: unknown[] = []) {
         calls.push({ text: `${tag}${text}`, params })
-        return Promise.resolve(Object.assign([] as unknown[], { count: 1 }))
+        if (tag === '[tx] ' && (text === 'COMMIT' || text === 'ROLLBACK')) {
+          // postgres.js returns the session to the pool when the server ends the transaction.
+          calls.push({ text: '[tx] RELEASE', params: [] })
+        }
+        return Promise.resolve(Object.assign([] as unknown[], { count: 1, command: text.split(' ')[0] }))
       },
-      reserve: () =>
-        Promise.resolve(
-          Object.assign(handle('[tx] '), {
-            release() {
-              calls.push({ text: '[tx] RELEASE', params: [] })
-            },
-          }),
-        ),
       end: () => Promise.resolve(),
       async listen(channel: string, onMessage: (payload: string) => void, onReady?: () => void) {
         calls.push({ text: `${tag}LISTEN ${channel}`, params: [] })
@@ -56,7 +52,14 @@ function fakeDriver() {
   }
   return {
     calls,
-    connect: () => handle('') as never,
+    connect: () =>
+      Object.assign(handle(''), {
+        async begin(body: (held: ReturnType<typeof handle>) => Promise<unknown>) {
+          const held = handle('[tx] ')
+          await held.unsafe('BEGIN')
+          return body(held)
+        },
+      }) as never,
     notify: (channel: string, payload: string) => listeners.get(channel)?.(payload),
   }
 }
@@ -128,7 +131,7 @@ test('postgres: one schema, two dialects, from the same manifest', async () => {
   await adapter.close()
 })
 
-test('postgres: a transaction runs BEGIN and the body on one reserved connection', async () => {
+test('postgres: a transaction runs BEGIN and the body on one connection', async () => {
   const { adapter, calls } = await pg()
   await adapter.tx(async (tx) => {
     await tx.run('UPDATE t SET a = $1', [1])
@@ -144,11 +147,13 @@ test('postgres: a transaction runs BEGIN and the body on one reserved connection
 
 test('postgres: a failing transaction rolls back and still releases', async () => {
   const { adapter, calls } = await pg()
-  await assert.rejects(() =>
-    adapter.tx(async (tx) => {
-      await tx.run('X')
-      throw new Error('boom')
-    }),
+  await assert.rejects(
+    () =>
+      adapter.tx(async (tx) => {
+        await tx.run('X')
+        throw new Error('boom')
+      }),
+    /boom/,
   )
   assert.deepEqual(
     calls.map((c) => c.text),
