@@ -15,6 +15,7 @@ import {
 } from './einvoice.tsx'
 import type { ElectronicInvoice } from './einvoice.tsx'
 import { invoiceView } from './view.tsx'
+import { iconArrowUpRight } from 'faifo-design/icons'
 
 const sendInvoice = 'sale.sendCustomerInvoice'
 const readElectronicInvoice = 'ketviet_einvoice.getIssueDraft'
@@ -170,7 +171,7 @@ export const invoiceRoute: RouteEntry =
           actions: ActionGroup({
             actions: [
               canSend ? (
-                <LinkButton label={label('send')} href={dialogHref('send')} icon="arrow-up-right" />
+                <LinkButton label={label('send')} href={dialogHref('send')} icon={iconArrowUpRight} />
               ) : null,
               canPrint ? (
                 <Link

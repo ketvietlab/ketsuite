@@ -22,7 +22,7 @@ details.
 | `@faifoapp/create-view` | Runnable static Ket view project generator. |
 | `@faifoapp/ketjs-postgres` | Optional PostgreSQL adapter. |
 
-The KetJS 1.1.0-rc.4 packages require Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later
+The KetJS 1.1.0-rc.5 packages require Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later
 for server and tooling use. `@faifoapp/ketjs-view` has no runtime dependencies and its browser-facing
 entrypoint avoids Node APIs.
 

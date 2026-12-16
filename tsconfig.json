@@ -16,6 +16,11 @@
     "tools/**/*",
     "bench/**/*"
   ],
-  // The bundled Mermaid for screen help is generated, minified output (tools/build-backend-mermaid.mjs).
-  "exclude": ["node_modules", "packages/ketsuite/src/modules/backend/design/client/mermaid"]
+  // Generated, minified output: the bundled Mermaid for screen help (tools/build-backend-mermaid.mjs)
+  // and the chunks the backend client entries share (tools/build-backend-client.mjs).
+  "exclude": [
+    "node_modules",
+    "packages/ketsuite/src/modules/backend/design/client/mermaid",
+    "packages/ketsuite/src/modules/backend/design/client/ket-chunk-*.mjs"
+  ]
 }

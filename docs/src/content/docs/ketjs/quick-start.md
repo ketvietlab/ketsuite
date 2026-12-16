@@ -22,7 +22,7 @@ Run the `ket` binary from the `@faifoapp/ketjs` package:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @faifoapp/ketjs@1.1.0-rc.4 new notes
+npx -y @faifoapp/ketjs@1.1.0-rc.5 new notes
 cd notes
 npm install
 npm run dev
@@ -34,7 +34,7 @@ the app identifier from its directory name:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @faifoapp/ketjs@1.1.0-rc.4 new my_app --dir ./my-app
+npx -y @faifoapp/ketjs@1.1.0-rc.5 new my_app --dir ./my-app
 ```
 
 Keep the explicit version when scaffolding from inside an existing KetJS project, where `npx`

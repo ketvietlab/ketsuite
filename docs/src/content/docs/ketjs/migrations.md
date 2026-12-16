@@ -165,7 +165,7 @@ Install the separate adapter and its optional driver:
 
 ```bash
 # Run from: /path/to/ketjs
-npm install @faifoapp/ketjs-postgres@1.1.0-rc.4 postgres
+npm install @faifoapp/ketjs-postgres@1.1.0-rc.5 postgres
 ```
 
 Wire it at the application boundary:

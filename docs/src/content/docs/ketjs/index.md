@@ -19,13 +19,13 @@ Create a new SQLite-backed application directly from npm:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @faifoapp/ketjs@1.1.0-rc.4 new my_app --dir ./my-app
+npx -y @faifoapp/ketjs@1.1.0-rc.5 new my_app --dir ./my-app
 cd my-app
 npm install
 npm run dev
 ```
 
-For an existing project, install the framework with `npm install @faifoapp/ketjs@1.1.0-rc.4`. Add
+For an existing project, install the framework with `npm install @faifoapp/ketjs@1.1.0-rc.5`. Add
 `@faifoapp/ketjs-postgres` and its `postgres` peer only when the application uses PostgreSQL.
 
 ## Design goals

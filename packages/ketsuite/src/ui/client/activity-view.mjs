@@ -1,5 +1,6 @@
 // @ts-nocheck Shared dependency-free browser/SSR activity view.
 import { DatePicker, Icon } from 'faifo-design'
+import { iconClock } from 'faifo-design/icons'
 const LABELS = {
   vi: {
     title: 'Hoạt động đã lên kế hoạch',
@@ -390,7 +391,7 @@ export function createActivityIndicatorView(runtime, props, initial = { count: 0
   }
   return {
     view: () => html`<a data-ui="activity-indicator" data-overdue=${overdue() > 0} href="/admin/activities" title=${failed() ? labels.unavailable : labels.myActivities} aria-label=${failed() ? labels.unavailable : labels.myActivities}>
-    <span data-ui="activity-indicator-icon" aria-hidden="true">${Icon({ name: 'clock', size: 'small' })}</span>
+    <span data-ui="activity-indicator-icon" aria-hidden="true">${Icon({ icon: iconClock, size: 'small' })}</span>
     ${failed() ? html`<span data-ui="activity-indicator-count">!</span>` : count() > 0 ? html`<span data-ui="activity-indicator-count">${count()}</span>` : ''}
   </a>`,
     mount: () => {

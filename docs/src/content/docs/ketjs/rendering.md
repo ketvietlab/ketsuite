@@ -13,7 +13,7 @@ template structure, so updates touch only changed holes.
 
 ```bash
 # Run from: /path/to/ketjs
-npm install @faifoapp/ketjs-view@1.1.0-rc.4
+npm install @faifoapp/ketjs-view@1.1.0-rc.5
 ```
 
 ```ts
