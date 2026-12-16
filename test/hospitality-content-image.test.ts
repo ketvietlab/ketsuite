@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import sharp from 'sharp'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { validateHospitalityImage } from '../packages/ketsuite/src/modules/hospitality_core/screens/content-image-validation.ts'
 
 test('Hospitality uploads verify actual raster headers before the trusted route records evidence', async () => {

@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { dateKeyIn } from '../calendar.ts'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
 

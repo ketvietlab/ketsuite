@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { dataTable, formatMoney, formatNumber } from '../../../../ui/client/kit.ts'
 import { percentText } from '../period/format.ts'
 import { groupLabel } from './chart.tsx'

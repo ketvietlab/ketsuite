@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { RecordPage } from 'faifo-design'
 import { recordPageFrame } from '../packages/ketsuite/src/ui/record-islands.tsx'
 import { saleLineGridConfig } from '../packages/ketsuite/src/modules/sale_backend/screens/order/line-grid.tsx'

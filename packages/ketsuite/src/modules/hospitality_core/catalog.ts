@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { resolveAddress } from '../address/format.ts'
 
 const page = (limit: unknown, offset: unknown) => ({

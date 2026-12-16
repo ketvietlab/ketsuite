@@ -3,8 +3,8 @@
 
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
-import { callFn, compose, renderSql, planMigration, schemaFromManifest } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { callFn, compose, renderSql, planMigration, schemaFromManifest } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { partner as shippedPartner } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

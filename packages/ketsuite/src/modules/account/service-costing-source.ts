@@ -1,5 +1,5 @@
-import { and, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { and, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 /** Every entry point invoking source reversal must declare its claim and fence access. */
 export const serviceCostReversalEffects = [

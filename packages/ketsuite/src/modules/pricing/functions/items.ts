@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export function listPricelistItemsHandler(ctx: Ctx, args: Row) {
   return ctx.db.select('pricing.PricelistItem', { pricelistId: args.pricelistId })

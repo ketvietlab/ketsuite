@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import {
   saleOrderModalDefinition as definition,
   type SaleOrderModalData,

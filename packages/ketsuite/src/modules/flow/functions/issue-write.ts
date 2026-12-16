@@ -1,8 +1,8 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { readableRow } from '../membership.ts'
 import { archiveIssue, assignSprint, moveIssue, restoreIssue, saveIssue } from '../domain/issue-write.ts'
 import { n } from '../domain/command.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { issueWriteEffects, membershipEffects, timelineEntryEffects } from './effects.ts'
 
 export async function issueEditDescriptionHandler(ctx: Ctx, args: Record<string, unknown>) {

@@ -11,8 +11,8 @@ import { changeTemplateState, lifecycleEffects } from '../../product/record/life
 import { productCodeFailure, productCodePatch } from '../../product/identity/codes.ts'
 import { TRACKING } from '../types.ts'
 import { invalid, n, companyKey, InventoryRefused, claimInventoryRevision } from '../inventory-validation.ts'
-import { defineFn, KetError, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, KetError, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { ours } from '../scope.ts'
 
 export async function listStorableProductsHandler(ctx: Ctx) {

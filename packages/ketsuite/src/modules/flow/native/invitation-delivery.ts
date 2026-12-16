@@ -1,5 +1,5 @@
-import { asc, eq, from, gt } from '@ketvietlab/ketjs'
-import type { JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt } from '@faifoapp/ketjs'
+import type { JobSpec, Row } from '@faifoapp/ketjs'
 import { queueTemplate } from '../../mail_transport/delivery-service.ts'
 import { hash, now } from './command.ts'
 import type { NativeServerExtension } from './command.ts'

@@ -5,7 +5,7 @@ import { installBulkSelection } from './bulk-selection.ts'
 import { installFormInPlace } from './form-in-place.ts'
 import { installUserWorkflow } from './user-workflow.ts'
 import { NAVIGATE_EVENT, type NavigateDetail } from './soft-navigate.ts'
-import type { BrowserBehavior, BrowserNavigation } from '@ketvietlab/ketjs'
+import type { BrowserBehavior, BrowserNavigation } from '@faifoapp/ketjs'
 import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design'
 import type { SearchFilterNavigateDetail } from 'faifo-design'
 

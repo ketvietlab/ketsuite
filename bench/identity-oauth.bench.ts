@@ -2,8 +2,8 @@
 // Migration, fixture creation and password hashing during setup are excluded.
 
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { company, oauth, partner, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

@@ -1,5 +1,5 @@
 import { DescriptionList, EmptyState, Stack } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
+import type { JSXChild } from '@faifoapp/ketjs-view/jsx-runtime'
 
 export type BuilderRecordColumn<Row> = { key: string; label: string; cell: (row: Row) => JSXChild }
 export type BuilderRecordsProps<Row> = {

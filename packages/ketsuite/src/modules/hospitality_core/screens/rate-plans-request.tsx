@@ -12,7 +12,7 @@ import {
   text,
 } from './request-shared.tsx'
 import type { PropertyRow, RatePlanRow, RoomTypeRow, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestRatePlans: RouteEntry =
   (ctx: ServeContext): Route =>

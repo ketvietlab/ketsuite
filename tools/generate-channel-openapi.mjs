@@ -1,7 +1,7 @@
 // @ts-nocheck -- this runtime deliberately composes emitted package artifacts.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import { ketsuite } from '../packages/ketsuite/dist/deployment.js'
 import { openApiDocument } from '../packages/ketsuite/dist/index.js'
 

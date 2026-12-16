@@ -1,5 +1,5 @@
-import type { Ctx } from '@ketvietlab/ketjs'
-import { eq, from, isNotNull } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
+import { eq, from, isNotNull } from '@faifoapp/ketjs'
 import { n } from '../domain/command.ts'
 
 /**

@@ -1,8 +1,8 @@
 import { minorText, multiplyToMinor, scaleOf } from '../account/money.ts'
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext, Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   actionGroup as actions,
   badge,

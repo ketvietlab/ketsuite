@@ -7,8 +7,8 @@
 // the URL state and keep favourites.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
-import type { Scope } from '@ketvietlab/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
+import type { Scope } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const scope: Scope = { company: 'default', companies: ['default'], branches: null }

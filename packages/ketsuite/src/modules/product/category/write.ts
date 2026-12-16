@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { categoryNameKey, categoryRefusal, lockCategories } from './policy.ts'
 
 /** One caller-owned transaction for category identity, reusable by the record command. */

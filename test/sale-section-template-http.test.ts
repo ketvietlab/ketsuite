@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 async function seeded(t: Parameters<typeof setup>[0]) {
   const r = await setup(t)

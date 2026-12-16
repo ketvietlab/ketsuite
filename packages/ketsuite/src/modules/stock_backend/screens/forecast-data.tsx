@@ -1,5 +1,5 @@
-import { json, text, parseListState, encodeListState } from '@ketvietlab/ketjs'
-import type { Route, ServeContext, Row } from '@ketvietlab/ketjs'
+import { json, text, parseListState, encodeListState } from '@faifoapp/ketjs'
+import type { Route, ServeContext, Row } from '@faifoapp/ketjs'
 import { readForm } from '../../backend/forms.ts'
 import { applyRowListState, rowListGroups } from '../../backend/row-list.ts'
 import { loadListFavorites } from '../../backend/search-filter.ts'

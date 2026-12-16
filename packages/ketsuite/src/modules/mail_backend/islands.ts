@@ -1,6 +1,6 @@
 import { communicationCollection } from '../../ui/client/communication-collections.tsx'
 import type { CommunicationProps } from '../../ui/client/communication-collections.tsx'
-import { defineIsland, each, html, signal } from '@ketvietlab/ketjs-view'
+import { defineIsland, each, html, signal } from '@faifoapp/ketjs-view'
 import { createChatterView, createInboxIndicatorView } from '../../ui/client/mail-view.mjs'
 
 const runtime = { each, html, signal }

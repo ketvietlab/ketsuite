@@ -1,7 +1,7 @@
 // What the Variants list's read answers and its islands show: no server code, so the
 // islands' bundle carries only these names and types.
 
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import type { FaifoTableLabels } from 'faifo-design'
 import type { SavedFilter } from '../list/filters/state.ts'
 

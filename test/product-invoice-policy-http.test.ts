@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot, setup } from './fixtures/sale/commerce.ts'
 
 test('P14 policy fact is scoped, minimal and current for goods, services and archived records', async (t) => {

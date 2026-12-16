@@ -1,7 +1,7 @@
 // The record modal's one read: the unit (or the defaults of a new one), the units it may count
 // in, what uses it, what the viewer may do and the words the modal needs.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { formIssueMessages } from '../../../backend/forms.ts'
 import { formatNumber } from '../../../../ui/number-format.ts'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../../user/authorization.ts'

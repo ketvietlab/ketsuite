@@ -30,11 +30,11 @@ import * as esbuild from 'esbuild'
 const ketViewRuntime = {
   name: 'ket-view-runtime',
   setup(build) {
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view$/ }, () => ({
       path: '/_ket/view/index.js',
       external: true,
     }))
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/jsx-runtime$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view\/jsx-runtime$/ }, () => ({
       path: '/_ket/view/jsx-runtime.js',
       external: true,
     }))

@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { civilDate } from '../../company/civil-date.ts'
 import { minorText } from '../../account/money.ts'
 import {

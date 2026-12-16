@@ -1,5 +1,5 @@
-import { asc, deleteFrom, desc, eq, from, gt, gte, inArray, isNotNull, ne } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, deleteFrom, desc, eq, from, gt, gte, inArray, isNotNull, ne } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { isReservedPath, reservedPrefixes } from '../website/paths.ts'
 
 /**

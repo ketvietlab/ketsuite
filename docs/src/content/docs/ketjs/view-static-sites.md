@@ -9,11 +9,11 @@ not leave hydration comments. Only explicit islands retain markers and receive b
 
 ## Create a project
 
-Node.js 24 or later is required.
+The static-site generator requires Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later.
 
 ```bash
 # Run from: /path/to/projects
-npm create @ketvietlab/view@latest my-site
+npm create @faifoapp/view@1.1.0-rc.4 my-site
 cd my-site
 npm install
 npm run dev
@@ -61,8 +61,8 @@ A page supplies document metadata and a body view. Its path normally comes from 
 
 ```ts
 // File: src/pages/contact.ts
-import { html } from '@ketvietlab/ketjs-view'
-import { definePage } from '@ketvietlab/ketjs-view-tools'
+import { html } from '@faifoapp/ketjs-view'
+import { definePage } from '@faifoapp/ketjs-view-tools'
 
 export default definePage({
   head: {
@@ -89,8 +89,8 @@ browser. Keep props JSON-serializable so both sides receive exactly the same inp
 
 ```ts
 // File: src/islands/counter.ts
-import { html, signal } from '@ketvietlab/ketjs-view'
-import type { IslandFactory } from '@ketvietlab/ketjs-view'
+import { html, signal } from '@faifoapp/ketjs-view'
+import type { IslandFactory } from '@faifoapp/ketjs-view'
 
 const counter: IslandFactory<{ initial: number }> = (props) => {
   const count = signal(props.initial)
@@ -108,7 +108,7 @@ Register the browser entry once:
 
 ```ts
 // File: ket-view.config.ts
-import { defineConfig } from '@ketvietlab/ketjs-view-tools'
+import { defineConfig } from '@faifoapp/ketjs-view-tools'
 
 export default defineConfig({
   styles: ['src/styles/main.css'],
@@ -123,8 +123,8 @@ Then place it in any page:
 
 ```ts
 // File: src/pages/index.ts
-import { html } from '@ketvietlab/ketjs-view'
-import { definePage, island } from '@ketvietlab/ketjs-view-tools'
+import { html } from '@faifoapp/ketjs-view'
+import { definePage, island } from '@faifoapp/ketjs-view-tools'
 import counter from '../islands/counter.ts'
 
 export default definePage({
@@ -148,7 +148,7 @@ prefix, use an absolute path ending in a slash:
 
 ```ts
 // File: ket-view.config.ts
-import { defineConfig } from '@ketvietlab/ketjs-view-tools'
+import { defineConfig } from '@faifoapp/ketjs-view-tools'
 
 export default defineConfig({
   base: '/company-site/',

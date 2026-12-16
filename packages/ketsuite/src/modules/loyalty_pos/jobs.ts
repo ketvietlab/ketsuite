@@ -1,5 +1,5 @@
-import { defineJob } from '@ketvietlab/ketjs'
-import type { FnSpec, JobContext, JobSpec } from '@ketvietlab/ketjs'
+import { defineJob } from '@faifoapp/ketjs'
+import type { FnSpec, JobContext, JobSpec } from '@faifoapp/ketjs'
 import { orderFunctions } from '../loyalty/order-functions.ts'
 import { reconcileOrder } from './functions.ts'
 

@@ -10,8 +10,8 @@
 // a screen that reached for a global would answer the wrong language the moment two
 // requests overlapped.
 
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { badge, code, dataTable, emptyState, ListScreen } from '../../ui/index.ts'
 import type { Column, DataTable, Frame } from '../../ui/index.ts'
 

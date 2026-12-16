@@ -1,5 +1,5 @@
-import { defineFn, isDateText } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, isDateText } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 export const PERIOD_LOCK_SCOPES = ['sales', 'purchases', 'tax', 'all', 'hard'] as const
 export type PeriodLockScope = (typeof PERIOD_LOCK_SCOPES)[number]

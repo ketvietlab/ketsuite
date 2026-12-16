@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { writeTemplate } from '../delivery-service.ts'
 import type { TemplateInput } from '../delivery-service.ts'
 import { actor, saveEffects } from './shared.ts'

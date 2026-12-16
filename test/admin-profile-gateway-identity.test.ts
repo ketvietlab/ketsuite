@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import { routes } from '../packages/ketsuite/src/modules/user_backend/routes.ts'
 
 // A gateway login: the request carries a verified identity, but no KetJS cookie session.

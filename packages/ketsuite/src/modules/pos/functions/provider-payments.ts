@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { atomic, claimDraftRevision, decimal, invalid, n, now, recompute } from './helpers.ts'
 
 async function providerSettlementReplay(ctx: Ctx, args: Row): Promise<Row | null> {

@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { exportVariantList } from './export.ts'
 import { VARIANT_EXPORT_PATH, VARIANT_LIST_PATH } from './paths.ts'

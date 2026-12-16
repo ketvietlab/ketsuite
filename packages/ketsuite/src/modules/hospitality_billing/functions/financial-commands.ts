@@ -1,6 +1,6 @@
 import { folioBalanceEvidence } from './folio-balances.ts'
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as accountFunctions } from '../../account/functions.ts'
 import { addDecimals, canonicalDecimalText, compareDecimals, subtractDecimals } from '../../account/money.ts'
 import { isExactCurrencyValue } from '../../hospitality_core/functions/currency-value.ts'

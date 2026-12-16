@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 import {

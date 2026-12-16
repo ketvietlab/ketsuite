@@ -1,5 +1,5 @@
-import { defineModule } from '@ketvietlab/ketjs'
-import type { JsonSchema, Row, Route, ServeContext } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
+import type { JsonSchema, Row, Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

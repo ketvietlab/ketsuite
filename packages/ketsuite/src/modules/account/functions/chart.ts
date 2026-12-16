@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { recordChange } from '../audit.ts'
 import { ACCOUNT_SETUP_EFFECTS, ensureCompanyAccounting } from '../setup.ts'
 import { ACCOUNT_TYPES, JOURNAL_TYPES } from '../vocabulary.ts'

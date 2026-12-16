@@ -6,8 +6,8 @@
 //
 // The frame these sit in belongs to `screen.ts`, which every other module uses too.
 
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { MenuNode, Route, ServeContext } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { MenuNode, Route, ServeContext } from '@faifoapp/ketjs'
 import { globalSearch } from './global-search.tsx'
 import { settings } from './settings.tsx'
 

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { createHash } from 'node:crypto'
 import { functions as accountFunctions } from '../../account/functions.ts'
 import { minorText, moneyMinor, scaleOf, sumMoneyMinor } from '../../account/money.ts'

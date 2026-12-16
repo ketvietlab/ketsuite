@@ -1,5 +1,5 @@
-import { defineListSearch, isNull } from '@ketvietlab/ketjs'
-import type { FilterFieldSpec, ListState, Row, Table } from '@ketvietlab/ketjs'
+import { defineListSearch, isNull } from '@faifoapp/ketjs'
+import type { FilterFieldSpec, ListState, Row, Table } from '@faifoapp/ketjs'
 
 /** The prefix that marks a filter key as one project's own field rather than Flow's. */
 export const FIELD_FILTER_PREFIX = 'field:'

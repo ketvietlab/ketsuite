@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 
 /** A module whose functions another module wraps with effects of its own. */
 export type WrappedModule = {

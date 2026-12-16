@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../account/money.ts'
 import { at } from './validation.ts'
 

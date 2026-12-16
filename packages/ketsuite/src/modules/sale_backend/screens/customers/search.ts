@@ -1,7 +1,7 @@
 // What the list's search bar and table say: the filter facets read from the address, and the
 // labels of the table. Server only; the browser gets both inside the island props and the answers.
 
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { searchFilterLabels } from '../../../backend/search-filter.ts'
 import type { CustomerProps } from './types.ts'
 

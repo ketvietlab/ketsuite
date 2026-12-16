@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { defineModule, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineModule, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { sitePublicOrigin } from '../website/public-origin.ts'
 import { queueTemplate, templateKeys, writeTemplate } from '../mail_transport/index.ts'
 

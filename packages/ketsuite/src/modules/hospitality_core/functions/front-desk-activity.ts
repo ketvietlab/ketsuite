@@ -1,5 +1,5 @@
-import { desc, eq, from, gte, inArray, lt } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { desc, eq, from, gte, inArray, lt } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { auditActorNames } from './audit-actors.ts'
 
 // An explicit projection: audit details may contain identity or financial data.

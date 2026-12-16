@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, gt, gte, inArray, lt } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gt, gte, inArray, lt } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { addCalendarDays, zonedMidnight } from '../../hospitality_core/calendar.ts'
 import {

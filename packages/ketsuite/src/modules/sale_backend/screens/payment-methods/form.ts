@@ -5,7 +5,7 @@
 // journal again (an active cash or bank journal with a default account), because a request does
 // not have to come from the modal.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export type PaymentMethodFormValues = { method: string; expectedRevisionId?: string; journalId: string }
 

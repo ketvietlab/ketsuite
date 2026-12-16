@@ -1,5 +1,5 @@
 import { EmptyState, Notice, Stack, Text } from 'faifo-design'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { IslandRegion, PoliteStatus } from '../../../../ui/client/island-markup.tsx'
 import { productCardGroups, productCards } from './cards.tsx'
 import { viewOf } from './query.ts'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { readHospitalityQueueNeighbor } from '../packages/ketsuite/src/modules/hospitality_core/functions/queue-neighbor.ts'
 
 const base = 'http://hospitality.local'

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { quantityText } from '../quantity-text.ts'
 import { claimPostingPeriod } from '../../account/period.ts'
 import { InventoryRefused } from '../inventory-validation.ts'

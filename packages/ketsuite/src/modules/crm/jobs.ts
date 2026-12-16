@@ -1,4 +1,4 @@
-import type { FnSpec, JobContext, JobSpec } from '@ketvietlab/ketjs'
+import type { FnSpec, JobContext, JobSpec } from '@faifoapp/ketjs'
 import { applyCaseScore, gamificationProfile } from './operations.ts'
 import { importWriteEffects } from './import-policy.ts'
 import { runImportChunk } from './import-execution.ts'

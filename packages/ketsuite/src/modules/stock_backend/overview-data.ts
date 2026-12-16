@@ -1,5 +1,5 @@
-import { encodeListState } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { lotCondition } from './screens/lots-list.tsx'
 
 const DAY = 86_400_000

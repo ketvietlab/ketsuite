@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { optionalRead } from '../../../backend/optional-read.ts'
 import type { AnyRow } from '../../../backend/screen.ts'
 

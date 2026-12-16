@@ -1,5 +1,5 @@
 import { tr } from './i18n.mjs'
-import { html } from '@ketvietlab/ketjs-view'
+import { html } from '@faifoapp/ketjs-view'
 import { FlowIcon, FlowInput, FlowButton } from './index.mjs'
 /** Compact date value opens the same DS calendar adapter used by record forms.
  * With `menu`, the input and actions are built only while the consumer reports it open.

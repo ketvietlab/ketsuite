@@ -1,5 +1,5 @@
 import { chargeRuleContextRequest } from './screens/charge-rule-context-request.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { billingRequestBillingRulesRequest } from './screens/billing-rules-request.tsx'
 import { billingRequestBillingRequest } from './screens/billing-request.tsx'
 export const routes: Record<string, RouteEntry> = {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { minorText } from '../../account/money.ts'
 import { joinAccountingTransaction } from '../../account/transaction-stages.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'

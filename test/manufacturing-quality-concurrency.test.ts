@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { qualityTemplateFunctions } from '../packages/ketsuite/src/modules/manufacturing/quality.ts'
 
 // Deterministic interleaving: another connection commits after the first read but before this

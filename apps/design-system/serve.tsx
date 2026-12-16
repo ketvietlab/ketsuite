@@ -4,8 +4,8 @@
 // It consumes the public package exactly as another application would and renders
 // every component specimen from the package-owned catalogue.
 
-import { compose, createKetServer, cspNonce, document, json, page, sqliteAdapter } from '@ketvietlab/ketjs'
-import { html } from '@ketvietlab/ketjs-view'
+import { compose, createKetServer, cspNonce, document, json, page, sqliteAdapter } from '@faifoapp/ketjs'
+import { html } from '@faifoapp/ketjs-view'
 import {
   ActionGroup,
   BulkActions,

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ledgerOf } from '../account/ledger.ts'
 import { minorText, moneyMinor } from '../account/money.ts'
 import { companyCivilDate } from '../company/civil-date.ts'

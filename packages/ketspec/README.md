@@ -39,7 +39,7 @@ const html = renderSpecPage({
 ```
 
 The browser bundle is self-contained: it carries its own copy of
-`@ketvietlab/ketjs-view` and the design-system runtime, so it needs no
+`@faifoapp/ketjs-view` and the design-system runtime, so it needs no
 `/_ket/view/` route. `mountSpec` is exported for hosts that render their own
 page around it.
 

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { DraftMoveBoundaryError, insertDraftMove } from '../../account/draft-moves.ts'
 import { ledgerOf } from '../../account/ledger.ts'
 import { minorText } from '../../account/money.ts'

@@ -4,7 +4,7 @@
 // they effectively hold where they land, a role template by what it grants. Both
 // answer the same question the same way, so the two modals never disagree.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { permissionArea, permissionGroupOrder } from './permission-areas.ts'
 
 type Lang = 'vi' | 'en'

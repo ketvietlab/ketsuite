@@ -11,7 +11,7 @@
 // Tiers are a small complete collection, so they get the full row filter.
 import { defineRowList } from '../backend/row-list.ts'
 import { LEDGER_OPERATIONS, PROGRAM_TYPES } from '../loyalty/types.ts'
-import type { ListSearchShape } from '@ketvietlab/ketjs'
+import type { ListSearchShape } from '@faifoapp/ketjs'
 
 const PROGRAM_STATES = ['draft', 'running', 'upcoming', 'archived', 'ended'] as const
 

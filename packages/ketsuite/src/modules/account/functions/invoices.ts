@@ -1,6 +1,6 @@
 import { companyTaxPriceMode, taxesWithPriceMode } from '../tax-price-policy.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountingDateText } from '../date.ts'
 import {
   canonicalDecimalText,

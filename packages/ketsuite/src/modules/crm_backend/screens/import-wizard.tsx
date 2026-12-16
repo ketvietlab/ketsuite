@@ -16,10 +16,10 @@ import {
   Surface,
   Text,
 } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { defaultImportRules, importFields, importNameKey } from '../../crm/import-contract.ts'
 import type { ImportRules } from '../../crm/import-contract.ts'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import {
   Errors,
   Hidden,

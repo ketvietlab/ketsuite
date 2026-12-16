@@ -1,5 +1,5 @@
-import { encodeListState, validateListState } from '@ketvietlab/ketjs'
-import type { Ctx, ListSearchSpec, ListState, Row } from '@ketvietlab/ketjs'
+import { encodeListState, validateListState } from '@faifoapp/ketjs'
+import type { Ctx, ListSearchSpec, ListState, Row } from '@faifoapp/ketjs'
 import { savedFilters } from './filters/read.ts'
 import { productFilterState } from './filters/state.ts'
 import { PRODUCT_LIST_PATH } from './paths.ts'

@@ -1,6 +1,6 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { followThread, postMessage, unfollowThread } from '../../mail/index.ts'
-import { from, inArray } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
 import type { FlowResult } from './command.ts'
 import { actorRequired, commandKey, invalid, issue } from './command.ts'
 import { readableRow } from '../membership.ts'

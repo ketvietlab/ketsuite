@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { PARTNER_ROLES } from '../types.ts'
 import { issue, invalid, invalidatePartnerCountCache } from './helpers.ts'
 

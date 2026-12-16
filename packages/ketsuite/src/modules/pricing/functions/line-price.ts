@@ -1,6 +1,6 @@
 import { quantityBreaks } from '../rule-selection.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { sellableProduct } from '../../product/variant/sellable.ts'
 import { VARIANT_PRICE_EFFECTS } from '../../product/variant/price.ts'

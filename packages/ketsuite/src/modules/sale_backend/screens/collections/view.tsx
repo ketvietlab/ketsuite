@@ -1,4 +1,4 @@
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { screenIsland } from '../../../../ui/client/screen-island.tsx'
 import { workspaceBody } from './workspace.tsx'
 import type { CollectionsAnswer, CollectionsProps } from './types.ts'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setMaxListeners } from 'node:events'
-import * as view from '@ketvietlab/ketjs-view'
+import * as view from '@faifoapp/ketjs-view'
 import * as ds from 'faifo-design'
 import { createSalesRead } from '../packages/ketsuite/src/modules/crm_backend/sales/read.mjs'
 import { createSalesScreens } from '../packages/ketsuite/src/modules/crm_backend/sales/screens.mjs'

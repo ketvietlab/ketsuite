@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 /** A confirmed order of two boxes (2 × 100) to Buyer, with the books a sales invoice needs. */

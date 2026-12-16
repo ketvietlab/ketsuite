@@ -1,5 +1,5 @@
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { civilDate } from '../company/civil-date.ts'
 import { lotAvailable } from './lot-policy.ts'
 import { companyToday } from './reservation-policy.ts'

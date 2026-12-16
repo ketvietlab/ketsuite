@@ -7,8 +7,8 @@ import {
   prepareCollectionTable,
   shell,
 } from '../../../ui/index.ts'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import type { Frame } from '../../../ui/index.ts'
 import { localized } from '../../backend/screen.ts'
 import type { AnyRow } from './shared.tsx'

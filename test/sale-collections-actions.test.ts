@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Row, ServeContext, Translator } from '@faifoapp/ketjs'
 import { collectionFunctions } from '../packages/ketsuite/src/modules/sale/collection/collections-functions.ts'
 import { deliveryFunctions } from '../packages/ketsuite/src/modules/stock/functions/delivery.ts'
 import { branchFundFunctions } from '../packages/ketsuite/src/modules/pos/functions/branch-fund.ts'

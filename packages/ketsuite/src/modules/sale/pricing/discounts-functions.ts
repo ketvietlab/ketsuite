@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals, moneyMinor, minorText, percentOfMinor, scaleOf } from '../../account/money.ts'
 import { quoteTaxLine } from '../../account/tax-quote.ts'
 import { ours } from '../shared/scope.ts'

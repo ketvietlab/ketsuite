@@ -5,7 +5,7 @@
 // durably reconcilable. Electronic-invoice provider actions remain outside this
 // public standard module.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { compareDecimals } from '../account/money.ts'
 import {
   channelError,

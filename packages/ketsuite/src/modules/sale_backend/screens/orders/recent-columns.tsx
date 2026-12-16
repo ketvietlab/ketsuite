@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { badge, designSystem, formatMoney } from '../../../../ui/index.ts'
 import type { Column } from '../../../../ui/index.ts'
 import { labelOf } from '../shared.tsx'

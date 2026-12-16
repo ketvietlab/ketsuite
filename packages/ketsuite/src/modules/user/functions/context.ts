@@ -1,5 +1,5 @@
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 import { advanceAuthorizationRevision, recordAuthorizationAudit } from '../authorization.ts'
 import { issue, invalid, AUTHORIZATION_SCOPE_EFFECTS, liveIdentity, contextFor } from './shared.ts'

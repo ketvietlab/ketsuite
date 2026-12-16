@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import type { Frame } from './layout.tsx'
 import { bulkActions, listChrome } from './chrome.tsx'
 import { inline } from './primitives.tsx'

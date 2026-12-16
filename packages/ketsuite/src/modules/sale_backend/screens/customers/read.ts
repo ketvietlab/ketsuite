@@ -1,8 +1,8 @@
 // The paged read behind the list: scope and origin checks, one `sale.listCustomers` call, the
 // page clamped to what exists, and the rows as the table shows them (money through formatMoney).
 
-import { json, text } from '@ketvietlab/ketjs'
-import type { Row, Route, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Row, Route, ServeContext } from '@faifoapp/ketjs'
 import { readForm } from '../../../backend/forms.ts'
 import { formatMoney } from '../../../../ui/format.ts'
 import { CUSTOMER_LIST_FN, LIST_PATH, customerPath } from './paths.ts'

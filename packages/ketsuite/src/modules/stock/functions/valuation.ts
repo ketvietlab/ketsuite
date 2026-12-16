@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { ours } from '../scope.ts'
 import {
   accountingSettingKey,

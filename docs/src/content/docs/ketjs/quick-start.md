@@ -13,32 +13,32 @@ deployment contracts may still change before 1.0.
 
 ## Requirements
 
-- Node.js 24 or later
+- Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later
 - npm bundled with Node.js
 
 ## Scaffold an application
 
-Run the `ket` binary from the `@ketvietlab/ketjs` package:
+Run the `ket` binary from the `@faifoapp/ketjs` package:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @ketvietlab/ketjs@latest new notes
+npx -y @faifoapp/ketjs@1.1.0-rc.4 new notes
 cd notes
 npm install
 npm run dev
 ```
 
-Use an exact version such as `@ketvietlab/ketjs@0.1.3` when the scaffold must be reproducible. App
+The command pins the KetJS release candidate for reproducible scaffolding. App
 names accept lowercase letters, digits, and underscores and must start with a letter. To separate
 the app identifier from its directory name:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @ketvietlab/ketjs@latest new my_app --dir ./my-app
+npx -y @faifoapp/ketjs@1.1.0-rc.4 new my_app --dir ./my-app
 ```
 
-Keep `@latest` even though npm normally defaults to the latest tag. When invoked inside an existing
-KetJS project, `npx` can reuse that project's locally installed older CLI when no tag is present.
+Keep the explicit version when scaffolding from inside an existing KetJS project, where `npx`
+can reuse a locally installed CLI if the version is omitted.
 
 The generated deployment listens on `http://127.0.0.1:3000`. Its first boot creates
 `.ket/deployment.db`, applies the composed schema, and serves the workspace's first deployment.
@@ -63,8 +63,8 @@ notes/
 
 :::note[Projects generated with 0.1.1]
 The `0.1.1` scaffold wrote the old unscoped CLI path into `tools/dev.mjs`. Upgrade the dependency to
-`@ketvietlab/ketjs@^0.1.3` and replace `node_modules/ketjs/dist/cli.js` with
-`node_modules/@ketvietlab/ketjs/dist/cli.js`, or scaffold the project again with the current release.
+`@ketvietlab/ketjs@^0.1.3` (the previous npm scope) and replace `node_modules/ketjs/dist/cli.js`
+with `node_modules/@ketvietlab/ketjs/dist/cli.js`, or scaffold the project again with the current release.
 :::
 
 ## The module
@@ -73,7 +73,7 @@ The `0.1.1` scaffold wrote the old unscoped CLI path into `tools/dev.mjs`. Upgra
 
 ```ts
 // File: src/modules/notes/index.ts
-import { defineModule, from } from '@ketvietlab/ketjs'
+import { defineModule, from } from '@faifoapp/ketjs'
 
 export default defineModule({
   name: 'notes',
@@ -107,7 +107,7 @@ function cannot read another model unless its effects declare that model.
 
 ```ts
 // File: ket.workspace.ts
-import { defineDeployment, defineWorkspace, json } from '@ketvietlab/ketjs'
+import { defineDeployment, defineWorkspace, json } from '@faifoapp/ketjs'
 import notes from './modules/notes.ts'
 
 export const deployment = defineDeployment({

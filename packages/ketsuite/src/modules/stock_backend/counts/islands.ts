@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { CountProps } from './shared.ts'
 import { countControls, countResults, countFooter } from './island.tsx'
 const props = { key: 'text', source: 'text', query: 'json', labels: 'json', search: 'json' } as const

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Escape the owning transaction before returning a business refusal to the caller. */
 export class AccountingCommandRefused extends Error {

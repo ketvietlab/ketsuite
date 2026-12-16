@@ -15,7 +15,7 @@
 // up for that, stated rather than pretended away.
 //
 // Runtime-agnostic on purpose: `html` comes from the caller so the same code
-// renders server-side (flow_backend/islands.ts, importing @ketvietlab/ketjs-view
+// renders server-side (flow_backend/islands.ts, importing @faifoapp/ketjs-view
 // directly) and client-side (editor-client.mjs, importing the framework's
 // browser-served /_ket/view/index.js) — the same split mail_backend's own
 // chatter view uses.
@@ -24,7 +24,7 @@ import { createLiveDocTransport } from './live-doc-transport.ts'
 import type { LiveDocSyncState } from './live-doc-transport.ts'
 import { ensureTrailingParagraph } from './live-doc-tail.ts'
 import { floatingToolbarPosition } from './live-doc-floating.ts'
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps, TemplateResult } from '@faifoapp/ketjs-view'
 // The shell's markup and the document serializer, which belong to the kit and
 // not to a module — see the header of that file, and tools/ui-audit.ts for the
 // rule it answers.

@@ -1,5 +1,5 @@
-import { eq, from, inArray, isNull, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, isNull, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 
 /** Projects and labels have already passed the bootstrap capability/scope filter. */

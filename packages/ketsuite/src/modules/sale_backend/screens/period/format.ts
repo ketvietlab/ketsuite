@@ -1,6 +1,6 @@
 // How a period, a month and a share read. Client-safe: the overview and the analysis draw them in the browser.
 
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { formatDateTime } from '../../../../ui/client/kit.ts'
 
 /** A period's name: "Tháng 10 năm 2026", "Quý 4 năm 2026", "Năm 2026". */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { TAG_NAME_MAX } from '../packages/ketsuite/src/modules/product_backend/screens/tags/form.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 const tags = async (call: Awaited<ReturnType<typeof boot>>['call']) =>

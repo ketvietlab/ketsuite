@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { address, company, paperTheme, partner, storage, website } from '@ketvietlab/ketsuite'
 import {
   mediaFieldsOf,

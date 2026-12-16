@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as Y from 'yjs'
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import { flatten } from '../packages/ketsuite/src/modules/livedoc/documents.ts'
 import { forget, getOrCreateLive } from '../packages/ketsuite/src/modules/livedoc/sync.ts'
 

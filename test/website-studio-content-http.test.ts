@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 
 test('Studio authors real page trees and LiveDoc revisions with CAS, history and lifecycle', async (t) => {

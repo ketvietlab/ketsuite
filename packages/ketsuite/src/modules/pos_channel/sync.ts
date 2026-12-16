@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec, ModelDef, Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec, ModelDef, Route, Row, ServeContext } from '@faifoapp/ketjs'
 import {
   CHANNEL_API_VERSION,
   channelCommandId,

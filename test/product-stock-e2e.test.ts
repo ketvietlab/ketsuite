@@ -2,7 +2,7 @@ import { createCommerceTestDeployment as createTestDeployment } from './commerce
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const SCOPE = { company: 'acme', branches: null }

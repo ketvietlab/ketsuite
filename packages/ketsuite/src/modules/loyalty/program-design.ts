@@ -1,5 +1,5 @@
-import { defineFn, isDateText } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, isDateText } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../account/date.ts'
 import { adminFunctions } from './admin-functions.ts'
 import { evaluate, invalid, issue, n, now, snapshotOf } from './engine.ts'

@@ -1,5 +1,5 @@
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { accountingDateText } from './date.ts'
 import { canonicalDecimalText, minorText, MONEY_POLICY_VERSION, moneyMinor } from './money.ts'
 import { claimMoveRevision, rowMatches } from './validation.ts'

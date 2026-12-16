@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, sqliteAdapter, schemaFromManifest } from '@ketvietlab/ketjs'
-import type { Adapter, Manifest, Scope } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, schemaFromManifest } from '@faifoapp/ketjs'
+import type { Adapter, Manifest, Scope } from '@faifoapp/ketjs'
 import { partner, company, user, hashPassword, verifyPassword, needsRehash } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

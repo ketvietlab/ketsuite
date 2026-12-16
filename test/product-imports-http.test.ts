@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 const sheet = (rows: string[]) => ['Product code\tProduct name\tUnit\tSales price', ...rows].join('\n')
 test('P52 creates one immutable receipt; no-op and replay preserve product revision', async (t) => {

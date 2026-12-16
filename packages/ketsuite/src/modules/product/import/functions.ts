@@ -1,7 +1,7 @@
 import { readProductImports, readProductImport } from './history.ts'
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import {
   ProductImportRefused,

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { categoryPaths } from '../../product/category/tree.ts'
 import { salesConfiguration, soldInvoicePolicy } from '../configuration/configuration.ts'
 import { saleRecordResult } from '../order/record-result.ts'

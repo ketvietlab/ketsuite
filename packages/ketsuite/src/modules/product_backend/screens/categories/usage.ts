@@ -1,7 +1,7 @@
 // What the categories and the things that use them look like to the reads: the tree, the
 // accounts each category maps to, and the products, children and pricelists that depend on one.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { categoryDescendants } from '../../../product/category/tree.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../../../user/authorization.ts'
 

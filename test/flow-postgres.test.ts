@@ -18,9 +18,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { callFn, compose, migrateOne } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { address, company, mail, partner, storage, user } from '@ketvietlab/ketsuite'
 import flow from '../packages/ketsuite/src/modules/flow/index.ts'
 import { adminUrl, live } from './postgres-live.ts'

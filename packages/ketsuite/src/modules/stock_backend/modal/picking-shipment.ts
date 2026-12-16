@@ -1,4 +1,4 @@
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
 import { recipientDivisions } from '../../stock/recipient.ts'
 import { SHIPMENT_TONES, shipmentHref } from '../delivery/shared.ts'

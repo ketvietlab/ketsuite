@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { compileThemeFrame } from '../frame.ts'
 import { THEME_FRAME_FILES } from '../types.ts'
 import type { ThemeFrameTemplates } from '../types.ts'

@@ -2,7 +2,7 @@
 // do with it and the words the modal needs.
 
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../../../user/authorization.ts'
 import type { TagModalData } from './types.ts'
 import { TAG_READ_EFFECTS, tagData, text } from './usage.ts'

@@ -6,7 +6,7 @@ import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
 
 const builtImport = (path) => import(pathToFileURL(resolve(path)).href)
-const { createTestDeployment } = await import('@ketvietlab/ketjs/testing')
+const { createTestDeployment } = await import('@faifoapp/ketjs/testing')
 const { ketsuite } = await builtImport('.build/apps/ketsuite/deployment.js')
 const { SSR_NAVIGATION_PARTNER_COUNTS, seedSsrNavigationFixture } = await builtImport(
   '.build/bench/ssr-navigation-fixture.js',

@@ -1,9 +1,9 @@
 import { cpus, platform, release } from 'node:os'
 import { performance } from 'node:perf_hooks'
-import { tableNameFor } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { tableNameFor } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const driver = process.env.KET_BENCH_DRIVER ?? 'sqlite'

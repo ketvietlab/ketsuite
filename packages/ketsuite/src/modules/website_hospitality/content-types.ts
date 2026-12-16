@@ -1,4 +1,4 @@
-import type { ContentTypeDef } from '@ketvietlab/ketjs'
+import type { ContentTypeDef } from '@faifoapp/ketjs'
 
 export const contentTypes: Record<string, ContentTypeDef> = {
   stay: {

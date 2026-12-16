@@ -3,7 +3,7 @@
 // Unlike the suite's islands, a Spec page is not served by the framework: the
 // `ketspec` command writes a static site that any file server can host. There
 // is no `/_ket/view/` URL to resolve the view runtime against, so the bundle
-// carries its own copy of @ketvietlab/ketjs-view, the design-system components
+// carries its own copy of @faifoapp/ketjs-view, the design-system components
 // it renders and the design-system runtime — the same reason
 // tools/build-design-system-atlas-runtime.mjs gives for a KetAtlas mock.
 //

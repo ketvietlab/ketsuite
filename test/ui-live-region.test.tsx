@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { liveRegion } from '@ketvietlab/ketsuite/backend'
 
 const island = readFileSync('packages/ketsuite/src/ui/client/table-selection-view.tsx', 'utf8')

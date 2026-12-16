@@ -1,5 +1,5 @@
-import { and, asc, defineFn, eq, from, gt, ilike, likeLiteral, or, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, eq, from, gt, ilike, likeLiteral, or, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 import { amenityProperties } from './amenity-access.ts'
 import { foldLookupText } from './lookup-text.ts'

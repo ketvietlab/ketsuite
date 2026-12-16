@@ -1,5 +1,5 @@
 import { Badge, DataTable, FormattedMoney, Stack, Text } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 
 type Fee = Record<string, unknown>
 

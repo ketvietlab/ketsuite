@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { seed } from './fixtures/stock/delivery.ts'
+import {
+  planSelfDeliveryCarrier,
+  selfDeliveryCarrierId,
+} from '../packages/ketsuite/src/modules/stock/self-delivery-carrier.ts'
 import { sql } from './fixtures/stock/landed-costs.ts'
 
 test('K45 carriers have a fixed code, a unique name, rates and exactly one default in use; each is a partner', async (t) => {
@@ -89,6 +93,102 @@ test('K45 carriers have a fixed code, a unique name, rates and exactly one defau
   ])
   r.done(await r.call('stock.activateCarrier', { id: 'ghn' }))
   r.done(await r.call('stock.saveShipment', { id: 'parcel', carrierId: 'ghn' }))
+})
+
+test("K45 a company's self-delivery carrier is never archived; its other carriers archive as before", async (t) => {
+  const r = await seed(t)
+  const plan = planSelfDeliveryCarrier('acme', [], 'vi')
+  assert.equal(plan.status, 'create')
+  if (plan.status !== 'create') return
+  r.done(await r.call('stock.saveCarrier', plan.carrier))
+  const id = selfDeliveryCarrierId('acme')
+  const listed = (await r.call('stock.listCarriers', {})) as unknown as Row[]
+  assert.deepEqual(
+    listed.map((row) => [row.id, row.isDefault, row.selfDelivery]),
+    [
+      ['ghn', true, false],
+      [id, false, true],
+    ],
+  )
+  // Not the default: archiving it is still refused, and nothing changes.
+  assert.deepEqual(r.refusal(await r.call('stock.archiveCarrier', { id })), [
+    'id',
+    'stock.error.carrierSelfDeliveryArchive',
+  ])
+  // As the default too, where the default refusal would otherwise answer.
+  r.done(await r.call('stock.saveCarrier', { id, isDefault: true }))
+  // Its parcels are held by the employee who delivers, though the company's default is the carrier's.
+  r.done(await r.make())
+  const parcel = (await r.shipment()) as Row
+  assert.deepEqual([parcel.carrierId, parcel.codMode], [id, 'staff'])
+  assert.deepEqual(r.refusal(await r.call('stock.archiveCarrier', { id })), [
+    'id',
+    'stock.error.carrierSelfDeliveryArchive',
+  ])
+  assert.equal(((await r.call('stock.getCarrier', { id })) as Row).state, 'active')
+  // Its other carriers archive as before.
+  r.done(await r.call('stock.archiveCarrier', { id: 'ghn' }))
+  assert.equal(((await r.call('stock.getCarrier', { id: 'ghn' })) as Row).state, 'archived')
+  // A plan for a company that has it, or a carrier with its code or name, adds nothing.
+  assert.deepEqual(planSelfDeliveryCarrier('acme', [{ id }], 'vi'), { status: 'exists' })
+  assert.deepEqual(planSelfDeliveryCarrier('acme', [{ id: 'x', code: 'tugiao' }], 'vi'), {
+    status: 'conflict',
+    field: 'code',
+  })
+  assert.deepEqual(planSelfDeliveryCarrier('acme', [{ id: 'x', code: 'X', name: 'SELF DELIVERY' }], 'en'), {
+    status: 'conflict',
+    field: 'name',
+  })
+})
+
+test('K46 a self-delivery parcel that collects nothing goes out without a branch fund', async (t) => {
+  const r = await seed(t, { onDelivery: false })
+  const plan = planSelfDeliveryCarrier('acme', [], 'vi')
+  if (plan.status !== 'create') throw new Error(plan.status)
+  r.done(await r.call('stock.saveCarrier', { ...plan.carrier, isDefault: true }))
+  r.done(await r.make())
+  let parcel = await r.shipment()
+  assert.deepEqual(
+    [parcel.carrierId, parcel.cod, parcel.codMode, parcel.collectionFundId ?? null],
+    [plan.carrier.id, '0', 'staff', null],
+  )
+  r.done(await r.call('stock.bookShipment', { id: 'parcel' }))
+  await r.reserve()
+  // Nothing to hold, so nobody hands anything in: the employee takes it without the branch's fund.
+  r.done(await r.call('stock.handOverShipment', { id: 'parcel' }))
+  r.done(await r.call('stock.deliverShipment', { id: 'parcel' }))
+  parcel = await r.shipment()
+  assert.deepEqual([parcel.state, parcel.codEntryId ?? null], ['delivered', null])
+})
+
+test('K46 a draft moved to the self-delivery carrier collects as it does; the cash then waits for the branch fund', async (t) => {
+  const r = await seed(t)
+  const plan = planSelfDeliveryCarrier('acme', [], 'vi')
+  if (plan.status !== 'create') throw new Error(plan.status)
+  r.done(await r.call('stock.saveCarrier', plan.carrier))
+  const mode = async () => {
+    const parcel = await r.shipment()
+    return [parcel.carrierId, parcel.codMode]
+  }
+  // The default carrier collects the 300,000 itself.
+  r.done(await r.make())
+  assert.deepEqual(await mode(), ['ghn', 'carrier'])
+  // Saved with the self-delivery carrier, the employee who delivers holds it; back to GHN, GHN does again.
+  r.done(await r.call('stock.saveShipment', { id: 'parcel', carrierId: plan.carrier.id }))
+  assert.deepEqual(await mode(), [plan.carrier.id, 'staff'])
+  r.done(await r.call('stock.saveShipment', { id: 'parcel', carrierId: 'ghn' }))
+  assert.deepEqual(await mode(), ['ghn', 'carrier'])
+  // Booked straight onto it too.
+  r.done(await r.call('stock.bookShipment', { id: 'parcel', carrierId: plan.carrier.id }))
+  assert.deepEqual(await mode(), [plan.carrier.id, 'staff'])
+  assert.equal((await r.shipment()).codFee, '0')
+  await r.reserve()
+  // The cash is the employee's to hand in, so the parcel does not leave without the branch's fund.
+  assert.deepEqual(r.refusal(await r.call('stock.handOverShipment', { id: 'parcel' })), [
+    'collectionFundId',
+    'sale.collection.error.fund',
+  ])
+  assert.equal((await r.shipment()).state, 'booked')
 })
 
 test('K46 a parcel collects what is left of an order paid on delivery, books its fees, hands its delivery over whole and posts the cash on delivery', async (t) => {

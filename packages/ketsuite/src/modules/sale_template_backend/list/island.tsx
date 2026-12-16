@@ -1,5 +1,5 @@
-import { effect } from '@ketvietlab/ketjs-view'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import { effect } from '@faifoapp/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import {
   Badge,
   Button,

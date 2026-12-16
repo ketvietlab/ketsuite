@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelCommandId, channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 import type { ChannelIdentity } from '../channel_api/core.ts'
 import { channelRealmContext } from '../channel_api/customer.ts'

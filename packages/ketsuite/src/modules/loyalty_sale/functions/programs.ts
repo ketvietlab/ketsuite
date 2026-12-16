@@ -1,4 +1,4 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { getProgram, listPrograms, saveProgram, setProgramActive, generateCoupons } from '../programs.ts'
 export const programReadEffects = [
   'loyalty.Program',
@@ -56,7 +56,7 @@ export const programFunctions = {
   }),
   saveProgram: defineFn({
     idempotent: true,
-    input: { id: 'id?', expectedRevision: 'int?', values: 'json' },
+    input: { id: 'id?', createId: 'id?', expectedRevision: 'int?', values: 'json' },
     output,
     effects: writeEffects,
     handler: saveProgram,

@@ -1,5 +1,5 @@
-import { createIslandManager, domHost } from '@ketvietlab/ketjs-view'
-import type { IslandElement } from '@ketvietlab/ketjs-view'
+import { createIslandManager, domHost } from '@faifoapp/ketjs-view'
+import type { IslandElement } from '@faifoapp/ketjs-view'
 import { uploadImage } from './image-upload.tsx'
 import {
   createWebsiteStudio,

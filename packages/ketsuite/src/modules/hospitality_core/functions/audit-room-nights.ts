@@ -1,5 +1,5 @@
-import { eq, from, gt, lte } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, gt, lte } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addDecimals, canonicalDecimalText } from '../../account/money.ts'
 import { addCalendarDays, dateKeyIn, zonedDateTime } from '../calendar.ts'
 import { readRecord } from './command.ts'

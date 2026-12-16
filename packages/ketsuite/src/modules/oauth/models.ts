@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** Provider configuration is vendor-neutral. ZITADEL is one OIDC issuer, not a schema choice. */
 export const models: Record<string, ModelDef> = {

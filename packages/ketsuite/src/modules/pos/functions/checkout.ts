@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { createHash } from 'node:crypto'
 import { functions as accountFunctions, insertDraftMove } from '../../account/functions.ts'
 import { absDecimalText, minorText, moneyMinor, scaleOf } from '../../account/money.ts'

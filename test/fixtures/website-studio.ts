@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import type { KetModule, ModulePermissionsDef, Row, OpenStorage } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import type { KetModule, ModulePermissionsDef, Row, OpenStorage } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { websiteBackendWith } from '@ketvietlab/ketsuite'
 import type { StudioOptions } from '@ketvietlab/ketsuite'
 import { createCommerceDeployment } from '@ketvietlab/ketsuite/deployment'

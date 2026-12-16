@@ -1,7 +1,7 @@
 import { salesConfigurationDefinition } from '../packages/ketsuite/src/modules/sale_backend/record/configuration-view.tsx'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, html as template } from '@ketvietlab/ketjs-view'
+import { renderToString, html as template } from '@faifoapp/ketjs-view'
 import {
   saleOrderModalDefinition,
   type SaleOrderModalData,

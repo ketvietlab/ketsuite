@@ -1,4 +1,4 @@
-import { type Manifest, SESSION_COOKIE } from '@ketvietlab/ketjs'
+import { type Manifest, SESSION_COOKIE } from '@faifoapp/ketjs'
 import { type ChannelAuth, type ChannelProfile, demands, resolves } from './core.ts'
 
 /**

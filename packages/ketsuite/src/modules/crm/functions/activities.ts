@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray, isNull } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray, isNull } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import {
   applyCasePlan,
   cancelCaseActivity,

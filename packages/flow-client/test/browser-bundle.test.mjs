@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile, writeFile, unlink } from 'node:fs/promises'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { createFlowWorkspace, routes } from '../dist/workspace.mjs'
 import { flowShellData } from '../dist/shell-model.mjs'
 import { createOrganizationSession } from '../atlas/organization-store.mjs'
@@ -10,8 +10,8 @@ import { registerFlowExtension } from '../dist/extensions.mjs'
 test('the canonical browser bundle preserves SSR hydration markers and the extension singleton', async () => {
   const target = new URL('../dist/.browser-contract-' + process.pid + '.mjs', import.meta.url)
   const body = (await readFile(new URL('../dist/workspace.browser.mjs', import.meta.url), 'utf8'))
-    .replaceAll('"/_ket/view/index.js"', '"@ketvietlab/ketjs-view"')
-    .replaceAll('"/_ket/view/jsx-runtime.js"', '"@ketvietlab/ketjs-view/jsx-runtime"')
+    .replaceAll('"/_ket/view/index.js"', '"@faifoapp/ketjs-view"')
+    .replaceAll('"/_ket/view/jsx-runtime.js"', '"@faifoapp/ketjs-view/jsx-runtime"')
   await writeFile(target, body)
   try {
     assert.match(

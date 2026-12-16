@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray, isNotNull, ne } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray, isNotNull, ne } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canAccessSite, canManageStructure } from '../website/access.ts'
 import { isReservedPath, reservedPrefixes, safeOgImage, sameSiteCanonical } from './projection.ts'
 

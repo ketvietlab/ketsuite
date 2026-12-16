@@ -1,4 +1,4 @@
-import { effect, type IslandController } from '@ketvietlab/ketjs-view'
+import { effect, type IslandController } from '@faifoapp/ketjs-view'
 import {
   createSearchFilterView,
   Button,

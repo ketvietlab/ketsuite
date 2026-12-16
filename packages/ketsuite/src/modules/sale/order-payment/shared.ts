@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { registerPaymentFunction } from '../../account/functions/payments.ts'
 import { AccountingCommandRefused, joinAccountingTransaction } from '../../account/transaction-stages.ts'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'

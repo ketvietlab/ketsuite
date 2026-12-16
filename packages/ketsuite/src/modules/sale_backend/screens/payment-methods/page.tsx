@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { Badge, FaifoTable, Notice, Stack } from 'faifo-design'
 import { ListPage, shell } from '../../../../ui/index.ts'
 import type { Frame } from '../../../../ui/index.ts'

@@ -898,16 +898,20 @@
     padding: 0;
   }
 
-  [data-ui="app-main"]:has(
-      > [data-ket-slot="backend.topbar"] > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
+  /* The topbar's state reaches the content through the sibling combinator, from a :has() on the topbar
+     slot. A :has() on app-main above a selector for its content made Chromium restyle everything under
+     app-main whenever anything in it changed, such as a chat message drawn or a photo shown (T-6).
+     Each rewrite keeps the old selector's specificity. */
+  [data-ui="app-main"]
+    > [data-ket-slot="backend.topbar"]:has(
+      > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
     )
-    > [data-ui="content"] {
+    ~ [data-ui="content"] {
     padding: 0 var(--admin-gap-lg) var(--admin-gap-lg);
   }
 
-  [data-ui="app-main"]:has(
-      > [data-ket-slot="backend.topbar"] > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
-    )
+  [data-ket-slot="backend.topbar"]:has(> [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"])
+    ~ [data-ui="content"]
     [data-ui="table-scroll"][data-gutter="compact"] {
     margin: 0;
   }
@@ -992,25 +996,22 @@
     white-space: nowrap;
   }
 
-  [data-ui="app-main"]:has(
-      > [data-ket-slot="backend.topbar"] > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
-    )
+  [data-ket-slot="backend.topbar"]:has(> [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"])
+    ~ [data-ui="content"]
     [data-ui="table"]
     th {
     block-size: var(--table-header-height);
     background: var(--admin-table-header);
   }
 
-  [data-ui="app-main"]:has(
-      > [data-ket-slot="backend.topbar"] > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
-    )
+  [data-ket-slot="backend.topbar"]:has(> [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"])
+    ~ [data-ui="content"]
     [data-ui="row"] {
     block-size: var(--table-row-height);
   }
 
-  [data-ui="app-main"]:has(
-      > [data-ket-slot="backend.topbar"] > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
-    )
+  [data-ket-slot="backend.topbar"]:has(> [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"])
+    ~ [data-ui="content"]
     [data-ui="row"]
     td {
     padding-block: var(--admin-gap-sm);

@@ -1,5 +1,5 @@
-import { and, defineFn, eq, from, ilike, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, ilike, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountingFilterDateText, accountingDateText, moveAccountingDate } from '../date.ts'
 import {
   compareDecimals,

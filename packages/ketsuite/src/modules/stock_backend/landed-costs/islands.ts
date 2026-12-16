@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { LandedCostProps } from './shared.ts'
 import { landedCostControls, landedCostResults, landedCostFooter } from './island.tsx'
 const props = { key: 'text', source: 'text', query: 'json', labels: 'json', search: 'json' } as const

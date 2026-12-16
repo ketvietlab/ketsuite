@@ -1,5 +1,5 @@
-import { eq, from, ne, walkPlacements } from '@ketvietlab/ketjs'
-import type { Ctx, Manifest, Placement, Row } from '@ketvietlab/ketjs'
+import { eq, from, ne, walkPlacements } from '@faifoapp/ketjs'
+import type { Ctx, Manifest, Placement, Row } from '@faifoapp/ketjs'
 import { layoutOf } from './renderable.ts'
 
 /**

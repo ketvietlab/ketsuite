@@ -5,9 +5,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { accessPolicyModalDefinition } from '../packages/ketsuite/src/modules/user_backend/modal/access-policy-modal-view.tsx'
 import type { AccessPolicyModalData } from '../packages/ketsuite/src/modules/user_backend/modal/access-policy-modal-view.tsx'
 import type { SurfaceAccess } from '../packages/ketsuite/src/modules/user_backend/modal/access-surfaces.tsx'

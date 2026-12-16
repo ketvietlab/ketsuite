@@ -1,4 +1,4 @@
-import type { Row, Schema } from '@ketvietlab/ketjs'
+import type { Row, Schema } from '@faifoapp/ketjs'
 import {
   catalogueIdentityResolver,
   companyCatalogueModels,

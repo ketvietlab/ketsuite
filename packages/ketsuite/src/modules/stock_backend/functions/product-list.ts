@@ -5,8 +5,8 @@
 // the out-of-stock preset. They belong here because only an installation with stock has
 // them: without stock the list has no stock column at all.
 
-import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { readProductList } from '../../product_backend/screens/list/read.ts'
 import { PRODUCT_LIST_EFFECTS, PRODUCT_LIST_OUTPUT } from '../../product_backend/screens/list/shape.ts'
 import type { ProductListStock } from '../../product_backend/screens/list/types.ts'

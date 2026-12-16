@@ -19,14 +19,14 @@ Create a new SQLite-backed application directly from npm:
 
 ```bash
 # Run from: /path/to/projects
-npx -y @ketvietlab/ketjs@latest new my_app --dir ./my-app
+npx -y @faifoapp/ketjs@1.1.0-rc.4 new my_app --dir ./my-app
 cd my-app
 npm install
 npm run dev
 ```
 
-For an existing project, install the framework with `npm install @ketvietlab/ketjs`. Add
-`@ketvietlab/ketjs-postgres` and its `postgres` peer only when the application uses PostgreSQL.
+For an existing project, install the framework with `npm install @faifoapp/ketjs@1.1.0-rc.4`. Add
+`@faifoapp/ketjs-postgres` and its `postgres` peer only when the application uses PostgreSQL.
 
 ## Design goals
 
@@ -38,7 +38,7 @@ KetJS is organized around six constraints:
    theme contract, and agent descriptor.
 3. **Declared effects.** A function or job can access only the models, queues, storage, and transports
    named in its effects.
-4. **Safe presentation.** First-party UI uses `@ketvietlab/ketjs-view`; third-party themes use restricted KTL and
+4. **Safe presentation.** First-party UI uses `@faifoapp/ketjs-view`; third-party themes use restricted KTL and
    cannot execute JavaScript.
 5. **Operational durability.** Migrations, idempotency, queues, streams, storage, and multitenancy are
    framework contracts rather than application conventions.
@@ -50,16 +50,16 @@ KetJS is organized around six constraints:
 
 | Package | Use it for |
 | --- | --- |
-| `@ketvietlab/ketjs` | Modules, workspaces, data, functions, HTTP, jobs, storage, sessions, and composition. |
-| `@ketvietlab/ketjs/pdf` | Constrained report markup, HTML preview, Inter font assets, and deterministic PDF rendering. |
-| `@ketvietlab/ketjs/theme` | KTL compilation, theme runtime helpers, view models, and design tokens. |
-| `@ketvietlab/ketjs/testing` | Isolated headless end-to-end applications and an HTTP test client. |
-| `@ketvietlab/ketjs-view` | Browser-safe signals, HTML templates, SSR, hydration, JSX, and islands. |
-| `@ketvietlab/ketjs-view-tools` | File-based static pages, asset bundling, live development, preview, and validation. |
-| `@ketvietlab/create-view` | A runnable static Ket view project scaffold. |
-| `@ketvietlab/ketjs-postgres` | The optional PostgreSQL adapter. SQLite remains the built-in default. |
+| `@faifoapp/ketjs` | Modules, workspaces, data, functions, HTTP, jobs, storage, sessions, and composition. |
+| `@faifoapp/ketjs/pdf` | Constrained report markup, HTML preview, Inter font assets, and deterministic PDF rendering. |
+| `@faifoapp/ketjs/theme` | KTL compilation, theme runtime helpers, view models, and design tokens. |
+| `@faifoapp/ketjs/testing` | Isolated headless end-to-end applications and an HTTP test client. |
+| `@faifoapp/ketjs-view` | Browser-safe signals, HTML templates, SSR, hydration, JSX, and islands. |
+| `@faifoapp/ketjs-view-tools` | File-based static pages, asset bundling, live development, preview, and validation. |
+| `@faifoapp/create-view` | A runnable static Ket view project scaffold. |
+| `@faifoapp/ketjs-postgres` | The optional PostgreSQL adapter. SQLite remains the built-in default. |
 
-`@ketvietlab/ketjs` depends only on `@ketvietlab/ketjs-view`. The core package has no required database driver or service SDK.
+`@faifoapp/ketjs` depends only on `@faifoapp/ketjs-view`. The core package has no required database driver or service SDK.
 
 ## How an application is assembled
 
@@ -113,10 +113,10 @@ KetSuite applies these contracts but adds its own module ownership and security 
 
 ## Current runtime requirements
 
-- Node.js 24 or later.
+- Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later.
 - ESM (`"type": "module"`).
 - TypeScript for authored applications; production executes emitted JavaScript only.
-- SQLite by default, or PostgreSQL through `@ketvietlab/ketjs-postgres` and the optional `postgres` driver.
+- SQLite by default, or PostgreSQL through `@faifoapp/ketjs-postgres` and the optional `postgres` driver.
 
 KetJS does not execute TypeScript in production. The development scaffold uses `tsx` only as an
 in-memory compiler and watcher.

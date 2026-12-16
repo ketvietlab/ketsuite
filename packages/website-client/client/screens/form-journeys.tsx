@@ -13,7 +13,7 @@ import {
 } from 'faifo-design'
 import { CommandButton } from '../ui.tsx'
 import { destinationStatus, formatDate, formatTime, newId, noticeStatus } from './format.ts'
-import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
+import type { JSXChild } from '@faifoapp/ketjs-view/jsx-runtime'
 import type { FormField, Screen, StudioContext } from '../types.ts'
 
 /** Where an ERP-routed submission went and where it stands there. */

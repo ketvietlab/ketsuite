@@ -1,5 +1,5 @@
-import { desc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { desc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { actor } from '../functions/shared.ts'
 
 export async function outboxRows(ctx: Ctx, args: Record<string, unknown>) {

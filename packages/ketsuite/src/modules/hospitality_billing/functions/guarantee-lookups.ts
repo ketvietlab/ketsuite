@@ -11,8 +11,8 @@ import {
   likeLiteral,
   lt,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { compareDecimals, subtractDecimals } from '../../account/money.ts'
 import {
   hasPropertyScope,

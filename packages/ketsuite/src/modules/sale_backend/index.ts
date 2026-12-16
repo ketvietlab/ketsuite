@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { catalogueGroup } from './screens/catalogue/register.ts'
 import { collectionsGroup } from './screens/collections/register.ts'
 import { configurationGroup } from './configuration/register.ts'

@@ -7,7 +7,7 @@
 // query lives in the URL: the read parses it and answers with every link the list shows,
 // so following a filter, a sort header, a group toggle or the pager is a `pushState` and
 // one read, never a page load. Back reads the URL and writes nothing.
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { listControls } from './controls.tsx'
 import { listFooter } from './footer.tsx'
 import { listResults } from './results.tsx'

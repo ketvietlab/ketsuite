@@ -16,7 +16,7 @@ import {
   EmptyState,
 } from 'faifo-design'
 import type { FieldOption } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
+import type { JSXChild } from '@faifoapp/ketjs-view/jsx-runtime'
 import { CommandButton } from '../ui.tsx'
 import { ArchiveActions } from '../archive-actions.tsx'
 import { formFields } from '../content-schema.ts'

@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 
 /** A sales state or status in the reader's language; the value survives as data. */
 export const saleGroupLabel = (_: Translator, key: string, value: unknown): string => {

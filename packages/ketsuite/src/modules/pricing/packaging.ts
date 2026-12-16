@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { unitRatio } from '../uom/unit-ratio.ts'
 
 export const PACKAGING_EFFECTS = ['read:product.TemplateUom', 'read:product.ProductUom', 'read:uom.Unit']

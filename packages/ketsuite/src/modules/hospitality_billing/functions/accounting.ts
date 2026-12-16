@@ -15,8 +15,8 @@
  */
 
 import { hasPropertyScope, readRecord } from '../../hospitality_core/functions/command.ts'
-import { asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as accountFunctions } from '../../account/functions.ts'
 import {
   canonicalDecimalText,

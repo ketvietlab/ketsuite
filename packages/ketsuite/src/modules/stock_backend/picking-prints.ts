@@ -1,4 +1,4 @@
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import type { Req } from '../backend/screen.ts'
 import { PICKING_PRINTS } from '../stock/reports.ts'
 

@@ -1,5 +1,5 @@
-import { and, asc, defineFn, eq, from, gt, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, eq, from, gt, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { contentImageFunctions } from './functions/content-images.ts'
 import { propertyAccess } from './functions/command.ts'
 export { appendContentChange } from './content-change.ts'

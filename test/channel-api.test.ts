@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, defineModule, text, type Row } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, text, type Row } from '@faifoapp/ketjs'
 import { channelCommandId, defineChannelRoute, openApiDocument } from '@ketvietlab/ketsuite'
 import type { PosIdentity } from '@ketvietlab/ketsuite'
 import { ketsuite } from '@ketvietlab/ketsuite/deployment'
-import { migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 
 const route = () => () => async () => text('ok')
 

@@ -9,8 +9,8 @@ import { userModalMessages } from './modal-messages.ts'
 // role is this deployment's own policy: it is not edited here, it is copied. A
 // custom role is a local decision, so its areas are editable.
 
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys, managedRoleHealthIssues } from './authorization.ts'
 import { authorizationRevisionOf } from './authorization.ts'
 import { surfaceRows, templateTier } from './access-surfaces.ts'

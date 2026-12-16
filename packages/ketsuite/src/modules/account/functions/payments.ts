@@ -1,6 +1,6 @@
 import { reconcileLinesInTransaction } from '../reconcile-lines.ts'
-import { and, asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountingDateText, moveAccountingDate } from '../date.ts'
 import { minorText, MONEY_POLICY_VERSION, moneyMinor, sumMoneyMinor } from '../money.ts'
 import { PAYMENT_TYPES, PARTNER_TYPES, PAYMENT_SETTLEMENT_KINDS } from '../vocabulary.ts'

@@ -5,8 +5,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
-import type { Row, Scope } from '@ketvietlab/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
+import type { Row, Scope } from '@faifoapp/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 
 // Each record, opened when the role's shell links to the list it sits on.

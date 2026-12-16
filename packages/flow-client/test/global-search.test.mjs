@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createOrganizationSession } from '../atlas/organization-store.mjs'
 import { createGlobalSearch } from '../dist/global-search.mjs'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 const results = (fixture, query, companyId = 'demo') =>
   fixture.call('flow.search', { companyId, query }).value
 
@@ -134,7 +134,7 @@ test('a late search response cannot replace a newer query or survive a tenant ch
     groups: [{ id: 'old', label: 'Old', items: [{ id: 'old', title: 'Old', icon: 'list' }] }],
   })
   await Promise.resolve()
-  const { renderToStaticString } = await import('@ketvietlab/ketjs-view')
+  const { renderToStaticString } = await import('@faifoapp/ketjs-view')
   assert.doesNotMatch(renderToStaticString(search.view()), />Old</)
   tenant = 'two'
   search.contextChanged()

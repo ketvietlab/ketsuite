@@ -46,7 +46,7 @@ remains readable as the complete declaration, even for small modules:
 
 ```ts
 // File: packages/ketsuite/src/modules/example/index.ts
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { functions } from './functions/index.ts'
 import { models } from './models.ts'
 
@@ -89,8 +89,8 @@ A domain function declares input, output, effects, and idempotency before its ha
 
 ```ts
 // File: packages/ketsuite/src/modules/example/functions/entry.ts
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 
 export async function saveExampleHandler(ctx: Ctx, args: Record<string, unknown>) {
   // Validate domain invariants, build a changeset, then commit.
@@ -113,7 +113,7 @@ first loses evidence of overwritten keys, so a check on the finished object is t
 
 ```ts
 // File: packages/ketsuite/src/modules/example/functions/index.ts
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { entryFunctions } from './entry.ts'
 
 export const functions: Record<string, FnSpec> = {}

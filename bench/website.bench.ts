@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, createTheme, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, createTheme, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import {
   address,
   paperTheme,

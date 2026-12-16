@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { ledgerOf } from './functions.ts'
 import { minorText, moneyMinor } from './money.ts'
 

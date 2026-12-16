@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { createLiveDocView } from '@ketvietlab/ketsuite/livedoc'
 import { FlowLiveDoc, FlowLiveDocBlocks, FlowLiveDocText, FlowLiveDocLegacyBlocks } from '../src/live-doc.mjs'
 import { readFile } from 'node:fs/promises'

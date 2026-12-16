@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { type Row, tableNameFor } from '@ketvietlab/ketjs'
+import { type Row, tableNameFor } from '@faifoapp/ketjs'
 import { type App, boot, login, read } from './helpers/crm-sales.ts'
 
 type Reply = {

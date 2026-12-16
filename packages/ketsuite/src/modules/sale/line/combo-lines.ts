@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { exactDecimal, minorText, moneyMinor, scaleOf } from '../../account/money.ts'
 import { comboItems, lockCombos } from '../../product/combo/policy.ts'
 import { templateComboIds } from '../../product/combo/template-combos.ts'

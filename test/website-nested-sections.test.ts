@@ -9,8 +9,8 @@ import {
   migrateOne,
   sqliteAdapter,
   validateLayout,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest, Placement } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest, Placement } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
 const SCOPE = { company: 'acme', branches: null }

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { asc, desc, defineFn, defineJob, eq, from, gt } from '@ketvietlab/ketjs'
-import type { Ctx, JobSpec } from '@ketvietlab/ketjs'
+import { asc, desc, defineFn, defineJob, eq, from, gt } from '@faifoapp/ketjs'
+import type { Ctx, JobSpec } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { readInventoryWorkbench, inventoryWorkbenchReads } from './inventory-workbench.ts'
 import { hasPropertyScope, readRecord, recordChange, reject, runCommand } from './command.ts'

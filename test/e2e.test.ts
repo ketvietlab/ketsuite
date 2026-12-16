@@ -14,7 +14,7 @@ import {
   schemaFromManifest,
   sqliteAdapter,
   streamed,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { catalog, checkout, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 const mods = [catalog, inventory, checkout, theme]
@@ -268,8 +268,14 @@ test('e2e: malformed HTTP inputs stay inside the client-error boundary', async (
   }
 })
 
-test('e2e: SSE stream resumes from a cursor after a reload', async () => {
+test('e2e: SSE stream resumes from a cursor after a reload', async (t) => {
   const { app, adapter, base } = await boot()
+  const ac = new AbortController()
+  t.after(async () => {
+    ac.abort()
+    await app.close()
+    await adapter.close()
+  })
   const w = await app.streams.open('tenant:e2e:gen1')
   w.write('Xin')
   w.write(' chào')
@@ -279,33 +285,35 @@ test('e2e: SSE stream resumes from a cursor after a reload', async () => {
   assert.equal(refused.status, 404, 'the endpoint is closed until its resolver authorizes the request')
 
   // first client reads what exists, then "reloads" (aborts)
-  const ac = new AbortController()
   const res1 = await fetch(`${base}/_ket/stream/gen1?from=0`, {
     headers: { authorization: 'Bearer e2e-stream' },
     signal: ac.signal,
   })
+  assert.equal(res1.status, 200)
   const reader = res1.body!.getReader()
+  const decoder = new TextDecoder()
   let seen = ''
-  while (!seen.includes('chào')) {
-    const { value } = await reader.read()
-    seen += new TextDecoder().decode(value)
+  while (!seen.includes('data: " chào"\n\n')) {
+    const { done, value } = await reader.read()
+    assert.equal(done, false, 'the first client must receive both chunks before disconnecting')
+    seen += decoder.decode(value, { stream: true })
   }
-  const lastId = Number([...seen.matchAll(/^id: (\d+)$/gm)].pop()![1])
+  const lastId = [...seen.matchAll(/^id: (\d+\.\d+)$/gm)].at(-1)?.[1]
+  assert.ok(lastId, 'the server must provide a cursor including its batch position')
   ac.abort()
 
   // generation continues while nobody is listening
   w.write(' bạn')
   await w.end()
 
-  const res2 = await fetch(`${base}/_ket/stream/gen1?from=${lastId + 1}`, {
+  const res2 = await fetch(`${base}/_ket/stream/gen1?${new URLSearchParams({ from: lastId })}`, {
     headers: { authorization: 'Bearer e2e-stream' },
   })
+  assert.equal(res2.status, 200)
   const text = await res2.text()
   assert.match(text, /bạn/)
-  assert.ok(!text.includes('Xin'), 'a resumed stream must not replay chunks the client already had')
+  assert.doesNotMatch(text, /Xin|chào/, 'a resumed stream must not replay either received chunk')
   assert.match(text, /event: done/)
-  await app.close()
-  await adapter.close()
 })
 
 test('e2e: a page renders through the theme, joint fills included', async () => {

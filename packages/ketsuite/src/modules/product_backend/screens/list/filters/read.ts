@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readVisibleSearches } from '../../../../backend/saved-search-policy.ts'
 import type { SavedFilter } from './state.ts'
 export async function savedFilters(

@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { SearchProps } from './shared.ts'
 import { searchControls, searchResults, searchFooter } from './island.tsx'
 const props = { key: 'text', source: 'text', query: 'json', labels: 'json' } as const

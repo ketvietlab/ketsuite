@@ -1,6 +1,6 @@
 // The overview's one read: counters, the two order tables and the month's figures, for one address.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { localeQuery, timezoneOf } from '../../../backend/screen.ts'
 import type { AnyRow } from '../../../backend/screen.ts'
 import { orderPageHref } from '../order/href.ts'

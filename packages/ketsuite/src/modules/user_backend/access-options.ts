@@ -1,6 +1,6 @@
 // Compatibility helpers for deployment-owned account creation workflows.
 // Reads retain the caller's authorization and tenant/company scope.
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 type Req = Parameters<Route>[1]
 type Row = Record<string, any>
 const messages: Record<'vi' | 'en', Record<string, string>> = {

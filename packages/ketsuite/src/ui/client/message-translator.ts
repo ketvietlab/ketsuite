@@ -2,7 +2,7 @@
 // in as the server's translator does. A key it does not have reads as the key itself, so a gap
 // shows in a test rather than as an empty cell.
 
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 
 export function messageTranslator(messages: Readonly<Record<string, string>>, locale: string): Translator {
   const translate = ((key: string, params?: Record<string, unknown>) => {

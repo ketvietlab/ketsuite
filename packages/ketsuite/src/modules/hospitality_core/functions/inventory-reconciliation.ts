@@ -1,5 +1,5 @@
-import { eq, from, gte, inArray, isNull, lt, lte, not, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, gte, inArray, isNull, lt, lte, not, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, zonedMidnight } from '../calendar.ts'
 
 export type InventoryComparison = {

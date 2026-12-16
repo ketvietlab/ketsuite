@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { ConfirmDialog, DescriptionList, LinkButton, Notice, Stack, Surface, Text } from 'faifo-design'
 import { badge, formatMoney, RecordForm } from '../../../../ui/index.ts'
 import type { CustomerInvoice } from '../../../sale/invoice/invoice-read.ts'

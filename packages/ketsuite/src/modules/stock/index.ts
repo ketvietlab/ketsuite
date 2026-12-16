@@ -1,6 +1,6 @@
 import { shelfLifeInput } from './lot-policy.ts'
 import { inventoryPreviewFunctions } from './functions/inventory-preview.ts'
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { functions } from './functions/index.ts'
 import { models } from './models.ts'
 import { reservationJobs } from './reservation-jobs.ts'
@@ -94,6 +94,7 @@ export default defineModule({
       'error.carrierDefaultRequired': 'Luôn có một hãng mặc định; chọn hãng khác làm mặc định trước.',
       'error.carrierDefaultArchive': 'Không ngừng dùng hãng mặc định; chọn hãng khác làm mặc định trước.',
       'error.carrierDefaultArchived': 'Hãng ngừng dùng không làm mặc định được.',
+      'error.carrierSelfDeliveryArchive': 'Hãng tự giao của công ty luôn được dùng, không ngừng dùng được.',
       'error.deliveryAccountMissing':
         'Chưa đặt tài khoản giao hàng (chi phí vận chuyển, phải trả hãng, tiền hãng giữ hộ, phải thu khách) trong Kế toán kho.',
       'error.deliveryChanged': 'Chứng từ vừa được người khác thay đổi. Mở lại rồi thử lại.',
@@ -378,6 +379,8 @@ export default defineModule({
       'error.carrierDefaultArchive':
         'The default carrier cannot be archived; make another carrier the default first.',
       'error.carrierDefaultArchived': 'An archived carrier cannot be the default.',
+      'error.carrierSelfDeliveryArchive':
+        "The company's self-delivery carrier is always in use and cannot be archived.",
       'error.deliveryAccountMissing':
         'Stock accounting has no shipping accounts (carrying cost, carrier payable, cash held by carriers, customer receivable) yet.',
       'error.deliveryChanged': 'Someone else just changed this document. Reopen it and try again.',

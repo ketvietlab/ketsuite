@@ -17,8 +17,8 @@ import {
 // the product catalogue is product's `view` permission, not an internal
 // backend one, and `backend` is a headless module with no bundles to grant.
 import { randomUUID } from 'node:crypto'
-import { defineFn, encodeListState, eq, from, parseListState, validateListState } from '@ketvietlab/ketjs'
-import type { Ctx, FilterOperator, FnSpec, ListSearchShape, ListState } from '@ketvietlab/ketjs'
+import { defineFn, encodeListState, eq, from, parseListState, validateListState } from '@faifoapp/ketjs'
+import type { Ctx, FilterOperator, FnSpec, ListSearchShape, ListState } from '@faifoapp/ketjs'
 
 /** One list the search-filter bar can drive: its key, its page, and its spec. */
 export type ListSearchBinding = {

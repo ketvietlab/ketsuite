@@ -1,5 +1,5 @@
-import { deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { scheduleActivity } from '../activity/index.ts'
 import { addTimeline, audienceHolds, caseAudience, crmActivityType, now, saveCase } from './operations.ts'
 import { importNameKey, mapImportRow } from './import-format.ts'

@@ -1,6 +1,6 @@
 import { Badge, createFaifoTableView, Inline, MediaLabel, Text } from 'faifo-design'
 import type { IconName, FaifoTableConfig, FaifoTableExtensions, FaifoTableGroup } from 'faifo-design'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 
 // A thin, shared registration point — not a reimplementation like
 // `relation-select-view.tsx` — so a screen that ever needs a `custom` cell

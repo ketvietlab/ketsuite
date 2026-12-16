@@ -5,8 +5,8 @@ import {
   saveOwnedSearch,
   removeOwnedSearch,
 } from './saved-search-policy.ts'
-import { asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec, ModelDef, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { FnSpec, ModelDef, Row } from '@faifoapp/ketjs'
 
 export const savedSearchModels: Record<string, ModelDef> = {
   SavedSearch: {

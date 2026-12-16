@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { invalid, issue, n, normalized, seedCompanyRow, seededId, stageKinds } from '../operations.ts'
 import { defaultLostReasons, LOST_REASON_CODES } from '../reporting.ts'
 import { ASSIGNMENT_MODES, CASE_KINDS, SCORE_RULE_OPERATORS, TERMINAL_STATES } from '../types.ts'

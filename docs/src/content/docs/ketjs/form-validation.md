@@ -5,7 +5,7 @@ description: Share form schemas between server and browser, manage field state, 
 
 KetJS form validation is a browser-safe contract rather than a component convention. A schema casts native
 form values, applies field and cross-field constraints, and returns machine-readable issues. The same schema
-runs in `@ketvietlab/ketjs-view` and on the server through `@ketvietlab/ketjs`.
+runs in `@faifoapp/ketjs-view` and on the server through `@faifoapp/ketjs`.
 
 Client validation improves feedback but is never an authorization boundary. Validate again on the server
 before calling a function or writing data.
@@ -14,7 +14,7 @@ before calling a function or writing data.
 
 ```ts
 // File: src/modules/example/forms.ts
-import { defineFormSchema, validationIssue } from '@ketvietlab/ketjs'
+import { defineFormSchema, validationIssue } from '@faifoapp/ketjs'
 
 type Signup = {
   email: string
@@ -59,7 +59,7 @@ Unknown fields are dropped by default, matching the allow-list behavior of chang
 
 ```ts
 // File: src/modules/example/forms.ts
-import { validateForm, valuesFromFormData } from '@ketvietlab/ketjs-view'
+import { validateForm, valuesFromFormData } from '@faifoapp/ketjs-view'
 
 const raw = valuesFromFormData(new FormData(form))
 const result = validateForm(signupForm, raw)
@@ -95,7 +95,7 @@ use `params` for interpolation. Do not branch on translated text.
 
 ```ts
 // File: src/modules/example/forms.ts
-import { createForm } from '@ketvietlab/ketjs-view'
+import { createForm } from '@faifoapp/ketjs-view'
 
 const formState = createForm(signupForm)
 
@@ -124,7 +124,7 @@ Use `assertForm()` when a route should stop immediately on invalid input:
 
 ```ts
 // File: src/modules/example/forms.ts
-import { assertForm, json } from '@ketvietlab/ketjs'
+import { assertForm, json } from '@faifoapp/ketjs'
 
 const values = assertForm(signupForm, rawBody)
 await createAccount(values)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineModule, defineTheme, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Manifest, Placement } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, defineTheme, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Manifest, Placement } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
 const SCOPE = { company: 'acme', branches: null }

@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, desc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, desc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { rescheduleCaseActivity } from '../crm/index.ts'
 import { activityEffects } from '../crm/functions/shared.ts'
 import {

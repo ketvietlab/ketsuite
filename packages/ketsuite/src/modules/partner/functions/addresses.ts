@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { ADDRESS_USES } from '../types.ts'
 import { validateAddress } from '../../address/format.ts'
 import {

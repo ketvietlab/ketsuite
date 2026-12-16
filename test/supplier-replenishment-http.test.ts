@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, schemaFromManifest, tableNameFor, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest, tableNameFor, type Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 
 async function seed(t: TestContext) {

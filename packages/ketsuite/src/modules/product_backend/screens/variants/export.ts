@@ -1,5 +1,5 @@
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { exportProductImportCsv } from '../../../product/import/format.ts'
 import { variantQuery } from './query.ts'
 import type { VariantAnswer, VariantRow } from './types.ts'

@@ -3,7 +3,7 @@
  * browser runtime renders, so a page is readable before (and without) the
  * script, and links work as ordinary navigation.
  */
-import { escapeHtml, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { escapeHtml, renderToStaticString } from '@faifoapp/ketjs-view'
 import { specTranslator } from './messages.ts'
 import { findOperation, readSpec } from './model.ts'
 import { initialValues } from './request.ts'

@@ -1,4 +1,4 @@
-import { desc, eq, from, gte, lte, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { desc, eq, from, gte, lte, type Ctx, type Row } from '@faifoapp/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../../account/money.ts'
 import { depositsOf } from '../invoice/deposits-functions.ts'
 import { company, ours, oursIn } from '../shared/scope.ts'

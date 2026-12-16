@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /**
  * The registry of themes one company owns. Bundled themes are not rows: they ship in code, so a fix to

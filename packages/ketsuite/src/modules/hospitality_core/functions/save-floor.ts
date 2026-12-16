@@ -1,8 +1,8 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { result } from './catalogue-shared.ts'
 import { catalogueCommand } from './catalogue-shared.ts'
-import { asc, eq, from, gt } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { claimVersion } from './command.ts'
 import {
   catalogueTransaction,

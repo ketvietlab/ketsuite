@@ -3,9 +3,9 @@
 // included in request latency samples.
 
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { address, partner } from '@ketvietlab/ketsuite'
 
 const url = process.env.KET_BENCH_PG

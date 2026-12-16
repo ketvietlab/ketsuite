@@ -1,5 +1,5 @@
 import { adminPage, readForm, seeOther, text } from './request-shared.tsx'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { inventoryWorkbenchScreen } from './inventory-workbench.tsx'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import type { InventoryWorkbench, InventoryError } from './inventory-workbench.tsx'

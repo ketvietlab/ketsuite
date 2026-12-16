@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { PACKAGING_EFFECTS, pricingPackaging } from '../packaging.ts'
 
 export async function listRuleUnitsHandler(ctx: Ctx, args: Row) {

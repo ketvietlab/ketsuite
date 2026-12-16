@@ -9,7 +9,7 @@ import {
   type Ctx,
   type FnSpec,
   type Row,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { quantityText, wildcard, productContext } from './shared.ts'
 import { billedQuantity, receivedQuantity, invoiceStatus } from '../order-amounts.ts'
 import { approvalSummary } from '../approval.ts'

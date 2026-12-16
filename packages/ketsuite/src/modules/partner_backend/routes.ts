@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { readForm, seeOther } from '../backend/forms.ts'
 import { optionalRead } from '../backend/optional-read.ts'
 import { PAGE_SIZE, colsHref, colsOf, pageOf, pager, searchOf } from '../backend/paging.ts'
@@ -210,7 +210,7 @@ export const renderPartnerForm = async (
   req: Req,
   id: string,
   errors?: string[],
-  overlay?: import('@ketvietlab/ketjs-view').JSXChild,
+  overlay?: import('@faifoapp/ketjs-view').JSXChild,
 ) => {
   const lang = ctx.localeOf(url, req)
   const _ = ctx.translate(lang)

@@ -1,5 +1,5 @@
 import { companyTaxPriceMode, taxesWithPriceMode } from './tax-price-policy.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   canonicalDecimalText,
   compareDecimals,

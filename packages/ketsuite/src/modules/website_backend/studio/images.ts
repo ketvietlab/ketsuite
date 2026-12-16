@@ -1,5 +1,5 @@
-import { json, text, streamed, withHeaders } from '@ketvietlab/ketjs'
-import type { Row, RouteEntry } from '@ketvietlab/ketjs'
+import { json, text, streamed, withHeaders } from '@faifoapp/ketjs'
+import type { Row, RouteEntry } from '@faifoapp/ketjs'
 import { receiveAttachment } from '../../storage/routes.ts'
 import type { Attachment } from '../../storage/routes.ts'
 

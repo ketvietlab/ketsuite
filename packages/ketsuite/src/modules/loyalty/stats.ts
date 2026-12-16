@@ -13,8 +13,8 @@ import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../account/date.ts'
  * operator asked.
  */
 
-import { and, defineFn, eq, from, gt, gte, inArray, isNull, lt, lte, or } from '@ketvietlab/ketjs'
-import type { Col, Ctx, Expr, FnSpec, Query, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, gt, gte, inArray, isNull, lt, lte, or } from '@faifoapp/ketjs'
+import type { Col, Ctx, Expr, FnSpec, Query, Row } from '@faifoapp/ketjs'
 import { n, now } from './engine.ts'
 
 /** The conditions the caller actually supplied, as one filter or none at all. */

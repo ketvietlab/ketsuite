@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { decimal, invalid, issue, n, now } from './engine.ts'
 import { InsufficientBalance, LoyaltyConflict, postDelta } from './ledger.ts'
 

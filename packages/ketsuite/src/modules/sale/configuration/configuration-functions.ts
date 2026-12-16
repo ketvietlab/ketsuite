@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { configurationEffects, lockSalesConfiguration, salesConfiguration } from './configuration.ts'
 import { saleRecordResult } from '../order/record-result.ts'
 import { invalid } from '../functions/shared.ts'

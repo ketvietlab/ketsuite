@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { convertQty, type Unit } from '../uom/convert.ts'
 import { lotAvailable } from './lot-policy.ts'
 import { ours } from './scope.ts'

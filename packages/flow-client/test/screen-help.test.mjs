@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { routes } from '../client/workspace.mjs'
 import { organizationRoutes } from '../client/organization.mjs'
 import { screenHelp, hasFlowHelp, loadScreenHelp, createScreenHelp } from '../client/screen-help.mjs'

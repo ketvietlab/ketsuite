@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readableProject } from '../membership.ts'
 import type { FlowIssue } from './command.ts'
 import type { FieldKind } from '../types.ts'

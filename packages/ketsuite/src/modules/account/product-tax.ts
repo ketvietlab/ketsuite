@@ -1,5 +1,5 @@
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { invalid } from './validation.ts'
 
 const saleTax = async (ctx: Ctx, field: string, id: unknown) => {

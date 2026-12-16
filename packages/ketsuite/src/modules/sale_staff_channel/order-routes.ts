@@ -4,7 +4,7 @@
 // channel joins only the bounded customer label needed by a native list and
 // never invents an aggregate version or a write action.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import {
   channelError,
   defineChannelRoute,

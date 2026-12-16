@@ -1,4 +1,4 @@
-import { html, each, createRoot, domHost } from '@ketvietlab/ketjs-view'
+import { html, each, createRoot, domHost } from '@faifoapp/ketjs-view'
 import {
   FlowIcon,
   FlowButton,
@@ -67,6 +67,7 @@ import {
   FlowEntryPage,
 } from '../src/workspace.mjs'
 import { FlowDocTree, FlowDocEditor } from '../src/documents.mjs'
+import { tr } from '../src/i18n.mjs'
 import { attachFlowUI } from '../src/runtime.mjs'
 import { initialTasks } from './fixtures.mjs'
 

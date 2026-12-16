@@ -1,6 +1,6 @@
 {
   "name": "@ketvietlab/ketspec",
-  "version": "0.1.46",
+  "version": "0.2.0-rc.0",
   "description": "Spec: an API reference and try-it console for OpenAPI 3 documents, built on the K\u00e9t design system.",
   "type": "module",
   "license": "MIT",
@@ -22,7 +22,7 @@
     "ketjs"
   ],
   "engines": {
-    "node": ">=24.0.0"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "scripts": {
     "prepack": "npm run build --prefix ../.."
@@ -42,8 +42,8 @@
     "./assets/mark.svg": "./dist/assets/mark.svg"
   },
   "dependencies": {
-    "faifo-design": "0.5.5",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.2"
+    "faifo-design": "0.6.0-rc.0",
+    "@faifoapp/ketjs-view": "1.1.0-rc.4"
   },
   "publishConfig": {
     "access": "public",

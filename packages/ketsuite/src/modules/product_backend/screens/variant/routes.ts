@@ -1,7 +1,7 @@
 // The variant page's routes: the document, its context read, its save and its pictures.
 // Declarations and adapters only; the screen is ../page-shell.tsx (server) and page.tsx (client).
 
-import { json, text, type Route, type RouteEntry, type ServeContext } from '@ketvietlab/ketjs'
+import { json, text, type Route, type RouteEntry, type ServeContext } from '@faifoapp/ketjs'
 import { backendPage } from '../../../../ui/index.ts'
 import { formRefusal, formRefusalIssues, readForm } from '../../../backend/forms.ts'
 import { frameOf, inLocale } from '../../../backend/screen.ts'

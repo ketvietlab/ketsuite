@@ -1,6 +1,6 @@
 // Read-only purchasable-product directory for staff clients.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

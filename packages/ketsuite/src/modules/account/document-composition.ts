@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { createInvoiceHandler, invoicesFunctions } from './functions/invoices.ts'
 import { addMoveLineHandler, movesFunctions } from './functions/moves.ts'
 

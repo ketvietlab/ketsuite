@@ -1,6 +1,6 @@
 import { Disclosure } from 'faifo-design'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { actionGroup, button, linkButton } from './actions.tsx'
 import type { ActionSize, ActionVariant } from './actions.tsx'
 

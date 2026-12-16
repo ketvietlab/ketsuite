@@ -1,8 +1,8 @@
 // Reusable operational surfaces. These own hierarchy and spacing; a module owns
 // only the content and the business meaning placed inside them.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { CardGrid, ContentCard, type ContentCardProps, Stack } from 'faifo-design'
 import { rendersSomething } from './primitives.tsx'
 

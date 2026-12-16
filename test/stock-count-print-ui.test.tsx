@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { CountPrint } from '../packages/ketsuite/src/modules/stock_backend/screens/count-print.tsx'
 const _ = ((key: string) => key) as Translator
 const data = {

@@ -18,7 +18,7 @@
 //
 // and the server renders only the page's loading state.
 
-import type { IslandDefinition, JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { IslandDefinition, JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { Breadcrumbs, Inline, LoadingState, RecordPage, Stack } from 'faifo-design'
 
 export const HOOKS = ['record-modal-host'] as const

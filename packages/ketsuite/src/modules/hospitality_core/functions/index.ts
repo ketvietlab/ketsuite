@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { listPropertiesFunction } from './list-properties.ts'
 import { getPropertyFunction } from './get-property.ts'
 import { savePropertyFunction } from './save-property.ts'

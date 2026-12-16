@@ -5,8 +5,8 @@
 // screen counts arrives through the read. State lives in the controller this function returns,
 // created per island: nothing here is held at module level.
 
-import type { Translator } from '@ketvietlab/ketjs'
-import type { IslandController, JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { IslandController, JSXChild } from '@faifoapp/ketjs-view'
 import { Button, Notice } from 'faifo-design'
 import { loadingState } from '../state.tsx'
 import { IslandRegion } from './island-markup.tsx'

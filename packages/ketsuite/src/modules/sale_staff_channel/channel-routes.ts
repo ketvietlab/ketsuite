@@ -5,7 +5,7 @@
 // raw contact PII; create/update commands retain it only with explicit consent.
 
 import { createHash } from 'node:crypto'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

@@ -1,5 +1,5 @@
-import { defineFn, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { reconcileFunction, registerPaymentHandler } from '../../account/functions/payments.ts'
 import { AccountingCommandRefused } from '../../account/transaction-stages.ts'
 import { compareDecimals, minorText, moneyMinor, percentOfMinor, scaleOf } from '../../account/money.ts'

@@ -14,8 +14,8 @@ import {
   lt,
   lte,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec } from '@faifoapp/ketjs'
 import {
   invalid,
   issue,

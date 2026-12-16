@@ -1,6 +1,6 @@
 // What one product sold, a row per variant (P32), opened from the product page: one read for one address.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { inLocale } from '../../../backend/screen.ts'
 import type { AnyRow } from '../../../backend/screen.ts'
 import { optionalRead } from '../../../backend/optional-read.ts'

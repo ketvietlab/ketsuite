@@ -1,6 +1,6 @@
 // Isolated Commerce forecast fixture for #1866; loopback-only authentication, never a product route.
 import { createServer } from 'node:http'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { createCommerceDeployment } from '../../../.build/packages/ketsuite/src/deployment.js'
 
 export async function forecastFixture(port = 4318) {

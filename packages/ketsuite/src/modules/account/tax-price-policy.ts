@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export type TaxPriceMode = 'included' | 'excluded'
 export const TAX_PRICE_POLICY_EFFECTS = ['read:account.Defaults', 'read:account.Tax'] as const

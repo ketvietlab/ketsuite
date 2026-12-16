@@ -11,8 +11,8 @@ import {
   fragment,
   page,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { KetError } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { KetError } from '@faifoapp/ketjs'
 import {
   ISLAND_TAG,
   ISLAND_HOST_ATTRIBUTE,
@@ -23,8 +23,8 @@ import {
   hydrateIslands,
   renderIsland,
   signal,
-} from '@ketvietlab/ketjs-view'
-import type { IslandDefinition, IslandProps } from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
+import type { IslandDefinition, IslandProps } from '@faifoapp/ketjs-view'
 import { address, partner, website, websiteSearch } from '@ketvietlab/ketsuite'
 
 // A module provides behaviour...

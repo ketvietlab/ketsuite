@@ -2,7 +2,7 @@ import { exampleApplications } from '#faifo-design/catalogue/application-switche
 import { withoutGlobalSearchDialog } from './helpers/shell.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell, AppTopbar, MediaLabel, NavigationToggle, Text, searchFilterRuleLabel } from 'faifo-design'
 
 test('topbar exposes a compact dialog launcher and a native GET fallback', () => {

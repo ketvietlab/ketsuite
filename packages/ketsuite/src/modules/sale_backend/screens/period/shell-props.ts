@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import type { ScreenProps } from '../../../../ui/client/screen-island.tsx'
 
 /**

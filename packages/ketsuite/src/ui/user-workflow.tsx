@@ -11,8 +11,8 @@ import {
   StagePath,
   Surface,
 } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 
 export type UserRoleOption = { id: string; name: string; description?: string }
 export type UserWorkflowValues = Record<string, string>

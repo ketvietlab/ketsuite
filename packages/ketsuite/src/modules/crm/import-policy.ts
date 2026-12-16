@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../user/authorization.ts'
 import { activityEffects, caseWriteEffects } from './functions/shared.ts'
 import { canAssignCase, caseAudience, now } from './operations.ts'

@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { teamContext } from './context.ts'
 import { TEAM_LIST_FN, TEAM_PATH, TEAM_READ_PATH, TEAM_SAVE_FN, teamContextPath } from './paths.ts'

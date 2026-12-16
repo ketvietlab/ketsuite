@@ -1,6 +1,6 @@
 import { deleteLineCosts, LINE_COST_EFFECTS } from '../sale/line/line-cost.ts'
-import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   addTimeline,
   canEditCase,

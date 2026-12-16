@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { COLLECTION_ISLAND } from './paths.ts'
 import type { CollectionsProps } from './types.ts'
 import { collectionsIsland } from './view.tsx'

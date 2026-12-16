@@ -7,14 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  callFn,
-  compose,
-  localStorage,
-  migrateOne,
-  namespacedStorage,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
+import { callFn, compose, localStorage, migrateOne, namespacedStorage, sqliteAdapter } from '@faifoapp/ketjs'
 import { ketsuite } from '../../../.build/apps/ketsuite/deployment.js'
 import { commerce } from '../../../packages/ketsuite/dist/deployment.js'
 import { PASSWORD, PORT } from './users.mjs'
@@ -1053,7 +1046,7 @@ await seed()
 const serveArgs =
   deployment === commerce
     ? ['packages/ketsuite/dist/cli.js', 'serve', '--deployment', 'commerce']
-    : ['node_modules/@ketvietlab/ketjs/dist/cli.js', 'serve', '--workspace', '.build/ket.workspace.js']
+    : ['node_modules/@faifoapp/ketjs/dist/cli.js', 'serve', '--workspace', '.build/ket.workspace.js']
 const child = spawn(process.execPath, [...serveArgs, '--port', String(PORT)], {
   cwd: root,
   stdio: 'inherit',

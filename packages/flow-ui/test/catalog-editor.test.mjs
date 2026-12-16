@@ -2,7 +2,7 @@ import { setFlowLocale } from '../src/i18n.mjs'
 setFlowLocale('vi')
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowColorPicker, FlowCatalogEditor, FLOW_TAG_COLORS } from '../src/workspace.mjs'
 
 test('fixed palette exposes named native radio choices, one selection and a form value', () => {

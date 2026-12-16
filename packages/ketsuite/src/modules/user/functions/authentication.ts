@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import { asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { hashPassword, needsRehash, verifyPassword } from '../password.ts'
 
 import {

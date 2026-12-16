@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compileReportTemplate, renderReportHtml, type Row } from '@ketvietlab/ketjs'
+import { compileReportTemplate, renderReportHtml, type Row } from '@faifoapp/ketjs'
 import stock from '../packages/ketsuite/src/modules/stock/index.ts'
 import { REPORT_FILTERS } from '../packages/ketsuite/src/modules/report/routes.ts'
 import { amountWords } from '../packages/ketsuite/src/ui/amount-words.ts'

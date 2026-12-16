@@ -1,8 +1,8 @@
 import { propertyReadScope } from './functions/property-read-scope.ts'
 import { readRecord, propertyAccess } from './functions/command.ts'
 import { createHash } from 'node:crypto'
-import { asc, dateTimeFormatter, defineFn, defineJob, desc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, JobContext, JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, dateTimeFormatter, defineFn, defineJob, desc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, JobContext, JobSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedDateTime } from './calendar.ts'
 import { STAY_NOTICE_CHANNELS, STAY_NOTICE_REASONS } from './types.ts'
 

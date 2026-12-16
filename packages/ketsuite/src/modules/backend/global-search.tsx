@@ -1,6 +1,6 @@
 import { NavList, Section, Stack, Text } from 'faifo-design'
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { MenuNode, Route, ServeContext } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { MenuNode, Route, ServeContext } from '@faifoapp/ketjs'
 import { workspaceScreen } from '../../ui/layout.tsx'
 import { adminPage, inLocale } from './screen.ts'
 

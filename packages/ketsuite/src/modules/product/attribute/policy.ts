@@ -1,5 +1,5 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { KetError } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
+import { KetError } from '@faifoapp/ketjs'
 
 /** Lock definitions before either editing their policy or attaching product values. */
 export async function lockAttributes(ctx: Ctx, ids: unknown[]) {

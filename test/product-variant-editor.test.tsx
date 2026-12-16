@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { countingHost, mount, renderToString } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { countingHost, mount, renderToString } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { createVariantAttributeForm } from '../packages/ketsuite/src/ui/client/variant-attribute-create.tsx'
 import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import {
   createVariantEditorView,
   type VariantEditorSetup,

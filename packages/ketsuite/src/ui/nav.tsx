@@ -1,8 +1,8 @@
 // The sidebar: permitted root sections, the active section's menu, operational indicators and viewer.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { MenuNode, Translator } from '@ketvietlab/ketjs'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
+import type { MenuNode, Translator } from '@faifoapp/ketjs'
 import {
   AppNavigation,
   IconButton,
@@ -231,6 +231,26 @@ export const sidebarMain = (_: Translator, options: SidebarOptions): TemplateRes
     />
   )
 }
+
+/** An app-owned navigation surface in the same shell drawer and fragment slot as the menu. */
+export type SidebarNavigation = { label: string; content: JSXChild }
+
+export const sidebarNavigation = (_: Translator, navigation: SidebarNavigation): TemplateResult => (
+  <AppNavigation
+    id={NAVIGATION_ID}
+    label={navigation.label}
+    externalTrigger
+    groups={[]}
+    supplementary={navigation.content}
+    menuLabel={_('backend.nav.open')}
+    closeLabel={_('backend.nav.close')}
+    navigationSlot="backend.sidebar-main"
+  />
+)
+
+export const sidebarNavigationSlot = (navigation: SidebarNavigation): TemplateResult => (
+  <div data-ui="navigation-supplementary">{navigation.content}</div>
+)
 
 export const sidebarFoot = (
   _: Translator,

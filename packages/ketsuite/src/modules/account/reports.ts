@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec, ReportDef, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec, ReportDef, Row } from '@faifoapp/ketjs'
 import { accountingDateText, DEFAULT_ACCOUNTING_TIMEZONE } from './date.ts'
 import { minorText, moneyMinor, scaleOf } from './money.ts'
 

@@ -1,5 +1,5 @@
-import { asc, dateBucket, defineFn, eq, from, inArray, lt } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, dateBucket, defineFn, eq, from, inArray, lt } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addDecimals, compareDecimals } from '../../account/money.ts'
 import {
   ANALYSIS_GROUPS,

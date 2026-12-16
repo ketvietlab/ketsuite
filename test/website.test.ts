@@ -10,8 +10,8 @@ import {
   formatLayoutErrors,
   agentDescriptor,
   compositionSchema,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 import {
   address,
   partner,

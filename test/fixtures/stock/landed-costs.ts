@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from '../sale/commerce.ts'
 
 // PostgreSQL numbers its placeholders; SQLite takes `?`.

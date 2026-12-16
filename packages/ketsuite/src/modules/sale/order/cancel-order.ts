@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { cancelMove } from '../../stock/move-demand.ts'
 import { offerFreedGoods } from '../../stock/reservation-policy.ts'
 import { ours } from '../shared/scope.ts'

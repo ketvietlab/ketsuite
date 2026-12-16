@@ -1,8 +1,8 @@
 // The modal's one read: the product's invoicing policy, what the viewer may do with it and
 // the words the modal needs.
 
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { POLICY_SETTINGS } from './paths.ts'
 import type { PolicyModalData, PolicySetting } from './types.ts'
 

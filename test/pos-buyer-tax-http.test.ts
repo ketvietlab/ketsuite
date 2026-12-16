@@ -4,7 +4,7 @@
 // (C23), and the posted invoice carries each line's tax. Runs on PostgreSQL with KET_COMMERCE_PG.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 async function counter(t: TestContext) {

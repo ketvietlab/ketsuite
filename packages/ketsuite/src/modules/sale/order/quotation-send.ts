@@ -2,7 +2,7 @@
 // whether a quotation may go out: what it holds, until when it stands and to whom it goes.
 // This records the sending. Delivery is the caller's responsibility.
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { companyKey, ours } from '../shared/scope.ts'
 
 /** The channels a quotation goes out on. Without one, the quotation is only marked as sent (handed over). */

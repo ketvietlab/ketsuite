@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { prepareReceiptLot, RECEIPT_LOT_EFFECTS } from '../receipt-lots.ts'
 
 export const prepareReceiptLotHandler = (ctx: Ctx, args: Row) => prepareReceiptLot(ctx, args)

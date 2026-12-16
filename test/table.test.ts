@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import { compose, translator } from '@ketvietlab/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
+import { compose, translator } from '@faifoapp/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 import {
   badge,

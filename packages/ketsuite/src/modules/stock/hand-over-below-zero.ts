@@ -1,4 +1,4 @@
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   getShipmentHandler,
   handOverShipmentHandler,

@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, isNull, like } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, isNull, like } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { availableCatalogs, loadCatalog } from './loader.ts'
 import { divisionPath, resolveAddress, snapshotAddress, validateAddress } from './format.ts'
 

@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readCatalogueSearch, SEARCH_EFFECTS } from '../screens/search/read.ts'
 export const searchCatalogueHandler = (ctx: Ctx, args: Row) => readCatalogueSearch(ctx, args)
 export const searchFunctions = {

@@ -1,5 +1,5 @@
-import { KetError } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 const failure = (message: string) => (): never => {
   throw new KetError({ code: 'E_WEBSITE_DOCUMENT', message })

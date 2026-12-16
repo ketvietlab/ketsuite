@@ -9,7 +9,7 @@
 
 import { ActionGroup, Field, FormGrid, ImageDropZone, Link, LinkButton } from 'faifo-design'
 import type { FieldOption, FieldProps, MenuItem } from 'faifo-design'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { RECORD_COMMAND_FIELD, RECORD_STATE_ITEM_PREFIX } from './record-runtime.tsx'
 
 /** Related work and Back share the owning record's discard question. */

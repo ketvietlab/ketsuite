@@ -1,5 +1,5 @@
 import { RecordPage } from '../page-regions.tsx'
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 import {
   Surface,
   Stack,

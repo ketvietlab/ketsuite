@@ -1,6 +1,6 @@
 import { GUARANTEE_READS, reservationGuaranteeValid } from './guarantee-source.ts'
-import { defineFn, eq, from, lte, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, lte, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../calendar.ts'
 import {
   claimVersion,

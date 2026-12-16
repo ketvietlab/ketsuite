@@ -13,7 +13,7 @@ import {
   callFn,
   migrateOne,
   sqliteStore,
-} from '../../../node_modules/@ketvietlab/ketjs/dist/index.js'
+} from '../../../node_modules/@faifoapp/ketjs/dist/index.js'
 import { faifosuiteDeployments } from '../../../packages/ketsuite/dist/deployment.js'
 import { PASSWORD, PORT } from '../../product_backend/fixtures/users.mjs'
 import { seedOrderPayments } from './sale-payments.mjs'

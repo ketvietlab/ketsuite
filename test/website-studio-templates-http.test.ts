@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { templateLayout } from '../packages/website-client/client/screens/template-layout.ts'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 

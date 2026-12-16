@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { createTaskExchange } from '../dist/task-exchange.mjs'
 import { encodeExchange } from '../dist/exchange-contract.mjs'
 import { setFlowLocale } from '../dist/i18n.mjs'

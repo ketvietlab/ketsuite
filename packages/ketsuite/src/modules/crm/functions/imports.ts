@@ -1,5 +1,5 @@
-import { asc, desc, defineFn, eq, from, ilike } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, desc, defineFn, eq, from, ilike } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { caseAudience, ensureCrmDefaults, now } from '../operations.ts'
 import {
   defaultImportRules,

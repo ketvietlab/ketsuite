@@ -9,7 +9,7 @@ import {
   Surface,
   Text,
 } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { formatMoney } from '../../../ui/format.ts'
 import { standalonePage } from '../../../ui/layout.tsx'
 type Row = Record<string, unknown>

@@ -1,5 +1,5 @@
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Col, Ctx, Expr } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Col, Ctx, Expr } from '@faifoapp/ketjs'
 
 /** Apply before counting, ordering, paging or preloading any property-owned rows. */
 export async function propertyReadScope(ctx: Ctx, column: Col, selected?: unknown): Promise<Expr> {

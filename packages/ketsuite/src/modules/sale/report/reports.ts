@@ -1,11 +1,11 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import {
   customerInvoiceReportData,
   reportFunctions as accountReportFunctions,
   reports as accountReports,
 } from '../../account/reports.ts'
 import { findSalesInvoice } from '../invoice/invoice-read.ts'
-import type { FnSpec, ReportDef, Row } from '@ketvietlab/ketjs'
+import type { FnSpec, ReportDef, Row } from '@faifoapp/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../../account/money.ts'
 import { ours } from '../shared/scope.ts'
 

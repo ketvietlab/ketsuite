@@ -1,5 +1,5 @@
-import { and, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { toProductUnit } from '../../stock/units.ts'
 import { MOVE_DEMAND_EFFECTS } from '../../stock/move-demand.ts'

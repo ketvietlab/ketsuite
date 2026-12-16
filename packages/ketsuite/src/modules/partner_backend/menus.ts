@@ -1,4 +1,4 @@
-import type { MenuDef } from '@ketvietlab/ketjs'
+import type { MenuDef } from '@faifoapp/ketjs'
 
 export const menus: Record<string, MenuDef> = {
   partner: { label: 'menu.app', icon: 'users', sequence: 12 },

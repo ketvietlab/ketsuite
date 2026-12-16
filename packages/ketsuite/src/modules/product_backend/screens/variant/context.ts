@@ -2,7 +2,7 @@
 // One answer carries the record, the choices its form offers, its pictures and the islands
 // other modules place on the page, each already decided for this viewer.
 
-import { json, text, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { json, text, type Route, type ServeContext } from '@faifoapp/ketjs'
 import { mayFor, recordIslandsFor } from '../../../../ui/fill-needs.ts'
 import { formIssueMessages } from '../../../backend/forms.ts'
 import { mayCall, optionalRead } from '../../../backend/optional-read.ts'

@@ -1,4 +1,4 @@
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { deliveriesFunctions, syncDeliveriesHandler } from './deliveries-functions.ts'
 
 /** What syncing an order's deliveries reads and writes, on top of the wrapped function's own effects. */

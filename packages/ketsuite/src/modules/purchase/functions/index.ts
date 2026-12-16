@@ -1,6 +1,6 @@
 import { supplierImportFunctions } from './supplier-import.ts'
 import { billLineGridFunctions } from './bill-line-grid.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { suppliersFunctions } from './suppliers.ts'
 import { queriesFunctions } from './queries.ts'
 import { ordersFunctions } from './orders.ts'

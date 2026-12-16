@@ -4,7 +4,7 @@
 // Product Media owns image presence. This facade composes their checked domain
 // functions into the bounded catalogue, lifecycle, and stock-adjustment API.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import {
   channelError,
   defineChannelRoute,

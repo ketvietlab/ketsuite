@@ -1,6 +1,6 @@
 // The page of one action: what the reader should know, the record it is about, and the form.
 
-import type { Row, Translator } from '@ketvietlab/ketjs'
+import type { Row, Translator } from '@faifoapp/ketjs'
 import { Link, Notice, QrCode, Stack, Text } from 'faifo-design'
 import { RecordForm, RecordScreen, Surface } from '../../../../ui/index.ts'
 import type { Frame, FormField } from '../../../../ui/index.ts'

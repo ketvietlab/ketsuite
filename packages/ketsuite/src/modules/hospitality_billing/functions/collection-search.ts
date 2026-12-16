@@ -1,6 +1,6 @@
 import { normalizeHospitalityCollectionQuery } from '../../hospitality_core/functions/collection-search.ts'
-import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import type { HospitalityCollectionDefinition } from '../../hospitality_core/functions/collection-search.ts'
 import { foldText } from '../../hospitality_core/stay-book-query.ts'
 import { CHARGE_TYPES } from '../../hospitality_core/types.ts'

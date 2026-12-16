@@ -1,7 +1,7 @@
 // Who changed the order and how (D7), newest first; documents link where the viewer may open them.
 // Server only.
 
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { dateTime, lookup } from './read.ts'
 import type { OrderRead } from './read.ts'
 import type { OrderHistoryRow } from './types.ts'

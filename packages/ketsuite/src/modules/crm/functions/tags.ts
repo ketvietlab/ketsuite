@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addTimeline, audienceHolds, caseAudience, caseQuery, now, serializeCaseList } from '../operations.ts'
 import { importNameKey } from '../import-format.ts'
 import { addImportTags } from '../import-execution.ts'

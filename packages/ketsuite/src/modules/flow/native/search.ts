@@ -1,6 +1,6 @@
 import { listSavedViews } from './saved-views.ts'
-import { and, asc, eq, from, ilike, inArray, isNull, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, ilike, inArray, isNull, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 import { visibleScope } from './queries.ts'
 import { projectDefaultView } from './project-view.ts'

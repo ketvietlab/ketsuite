@@ -5,8 +5,8 @@ import {
   invoiceToOrganisationByDefault,
 } from '../../account/buyer-tax.ts'
 import { companyTaxPriceMode } from '../../account/tax-price-policy.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   appendAudit,
   atomic,

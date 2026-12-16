@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Whether the deployment keeps this catalogue model per company (Commerce) rather than shared. */
 export function companyScoped(ctx: Ctx, model: string) {

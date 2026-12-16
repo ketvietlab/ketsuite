@@ -7,7 +7,7 @@ import {
   text,
 } from './request-shared.tsx'
 import type { BuildingDetail, OperationResult, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestBuildingsId: RouteEntry =

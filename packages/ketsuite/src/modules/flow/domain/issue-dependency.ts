@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import type { FlowResult } from './command.ts'
 import { actorRequired, commandKey, invalid, issue } from './command.ts'
 import { DEPENDENCY_RELATIONS } from '../types.ts'

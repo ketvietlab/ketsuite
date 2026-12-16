@@ -1,8 +1,8 @@
 import { dependencyEffects, lockPricing, validateDependency, pricingRefusal } from '../dependency-policy.ts'
 import { compareDecimals, exactDecimal } from '../../account/money.ts'
 import { PACKAGING_EFFECTS, pricingPackaging } from '../packaging.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { APPLIED_ON, COMPUTE_PRICE, PRICE_BASES, at } from '../validation.ts'
 import { categoryFailure, requireActiveCategory } from '../../product/category/policy.ts'
 

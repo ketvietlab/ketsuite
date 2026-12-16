@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Schema } from '@ketvietlab/ketjs'
+import type { Schema } from '@faifoapp/ketjs'
 
 import { companyCatalogueModels } from './catalogue.ts'
 

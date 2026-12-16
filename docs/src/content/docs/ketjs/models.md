@@ -11,7 +11,7 @@ generated declarations from the same model definitions.
 
 ```ts
 // File: src/modules/sales/index.ts
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 
 export const sales = defineModule({
   name: 'sales',
@@ -189,7 +189,7 @@ event means:
 
 ```ts
 // File: src/modules/pos/functions.ts
-import { auditHash, auditId } from '@ketvietlab/ketjs'
+import { auditHash, auditId } from '@faifoapp/ketjs'
 
 await ctx.db.insertIfAbsent('pos.AuditEvent', {
   id: auditId('pos', ['shift.close', shiftId, ctx.correlationId ?? '']),

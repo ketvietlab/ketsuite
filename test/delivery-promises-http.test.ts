@@ -1,8 +1,8 @@
 import { civilDate } from '../packages/ketsuite/src/modules/company/civil-date.ts'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 
 async function seed(t: TestContext, policy = 'direct', commitmentDate?: string) {

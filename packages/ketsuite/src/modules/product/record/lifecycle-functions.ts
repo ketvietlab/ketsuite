@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { changeTemplateState, lifecycleEffects } from './lifecycle.ts'
 
 export async function archiveTemplateHandler(ctx: Ctx, args: Row) {

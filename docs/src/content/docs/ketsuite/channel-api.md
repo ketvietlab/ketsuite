@@ -34,7 +34,7 @@ that claim the same path rather than letting the later one silently win.
 
 ```ts
 // File: packages/ketsuite/src/modules/booking_extension/index.ts
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { defineChannelRoute } from '@ketvietlab/ketsuite'
 
 export default defineModule({

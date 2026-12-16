@@ -1,4 +1,4 @@
-import { html } from '@ketvietlab/ketjs-view'
+import { html } from '@faifoapp/ketjs-view'
 import { FlowInput } from '@ketvietlab/flow-ui'
 import { FlowEntryPage, FlowHint } from '@ketvietlab/flow-ui/workspace'
 import { PASSWORD_MIN } from '@ketvietlab/flow-client/first-run.mjs'

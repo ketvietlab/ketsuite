@@ -12,8 +12,8 @@ import {
   sqliteAdapter,
   text,
   websocket,
-} from '@ketvietlab/ketjs'
-import type { Adapter, WebSocketPeer } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, WebSocketPeer } from '@faifoapp/ketjs'
 // The same module instances the context uses: the hub is per module instance.
 import { createContext, notificationHub as sourceHub } from './helpers/ketjs-internals.ts'
 import { catalog, checkout, defaultTheme, inventory } from '@ketvietlab/ketsuite'

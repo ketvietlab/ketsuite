@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { COMBO_DEMAND_EFFECTS } from '../line/combo-demand.ts'
 import { linesFunctions } from '../line/lines-functions.ts'
 import { lineEditFunctions } from '../line/line-edit-functions.ts'

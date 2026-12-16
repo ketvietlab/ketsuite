@@ -574,7 +574,10 @@ export const stockConfigurationDefinition = (key: string): RecordDefinition<Data
                     label={lang() === 'vi' ? 'Hướng dẫn' : 'Help'}
                     variant="secondary"
                   />,
-                  ...(c.data.save && !c.creating
+                  // The company's self-delivery carrier is never archived, so its page offers no archive.
+                  ...(c.data.save &&
+                  !c.creating &&
+                  !(c.data.record.selfDelivery === true && c.data.record.state !== 'archived')
                     ? [
                         <RecordActionForm
                           kind={c.kind}

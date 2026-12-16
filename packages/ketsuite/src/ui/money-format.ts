@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 
 const DEFAULT_CURRENCY = 'VND'
 const formatters = new Map<string, Intl.NumberFormat>()

@@ -1,5 +1,5 @@
-import { asc, eq, from, gt, gte, inArray, lt } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, gte, inArray, lt } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, zonedMidnight } from '../calendar.ts'
 
 /** Return only preparation times, never guest identities, for at most one room batch. */

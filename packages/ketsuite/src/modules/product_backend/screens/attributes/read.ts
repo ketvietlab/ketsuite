@@ -1,7 +1,7 @@
 // The paged list read: filter, count, sort and slice the company's attributes.
 // Every reader of the list goes through it; the context and the saves are the domain's.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'
 import { fold } from '../../../product/search/text-fold.ts'
 import { ATTRIBUTE_FILTERS, attributeFilterValues, attributeHref, attributeQuery } from './query.ts'

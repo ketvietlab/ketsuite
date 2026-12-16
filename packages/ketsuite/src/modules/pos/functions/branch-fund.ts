@@ -1,4 +1,4 @@
-import { and, defineFn, deleteFrom, eq, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq, type Ctx, type Row } from '@faifoapp/ketjs'
 import { collectionCommand, refuseCollection } from '../../sale/collection/ledger.ts'
 import { fundOf } from '../../sale/collection/collections.ts'
 import { COLLECTION_EFFECTS } from '../../sale/collection/collections-functions.ts'

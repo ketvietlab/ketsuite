@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, from, ilike, inArray, isNull, likeLiteral, not, or } from '@ketvietlab/ketjs'
-import type { Ctx, Expr, Row } from '@ketvietlab/ketjs'
+import { and, asc, desc, eq, from, ilike, inArray, isNull, likeLiteral, not, or } from '@faifoapp/ketjs'
+import type { Ctx, Expr, Row } from '@faifoapp/ketjs'
 import { auditActorNames } from './audit-actors.ts'
 import { propertyReadScope } from './property-read-scope.ts'
 import { foldLookupText } from './lookup-text.ts'

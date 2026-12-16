@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import type { TemplateModalData } from '../packages/ketsuite/src/modules/product_backend/screens/template/types.ts'
 import { productWithRecordSave } from '../packages/ketsuite/src/modules/product/record/save-extension.ts'
 import productModule from '../packages/ketsuite/src/modules/product/index.ts'

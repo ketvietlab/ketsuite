@@ -10,7 +10,7 @@
 // every key the command sends is listed here. The name is absent from the input of a viewer who
 // may set accounts but not rename (an accountant); absent is allowed, blank is not.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const CATEGORY_NAME_MAX = 40
 

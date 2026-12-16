@@ -1,5 +1,5 @@
-import { callFn } from '@ketvietlab/ketjs'
-import type { SessionContext, SessionResolveContext } from '@ketvietlab/ketjs'
+import { callFn } from '@faifoapp/ketjs'
+import type { SessionContext, SessionResolveContext } from '@faifoapp/ketjs'
 
 /**
  * Rebuild the session's scope from live rows on every request.

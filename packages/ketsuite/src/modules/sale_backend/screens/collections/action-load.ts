@@ -2,7 +2,7 @@
 // and the form's first values.
 
 import { randomUUID } from 'node:crypto'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import type { CollectionAction } from './forms.ts'
 
 type Req = Parameters<Route>[1]

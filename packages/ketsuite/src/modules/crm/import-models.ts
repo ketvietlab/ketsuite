@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** The upload is a draft; only a worker may turn its frozen plan into CRM records. */
 export const importModels: Record<string, ModelDef> = {

@@ -2,8 +2,8 @@
 // what the viewer may do, and the messages the modal needs.
 
 import { randomUUID } from 'node:crypto'
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { TEAM_LIST_FN, TEAM_SAVE_FN } from './paths.ts'
 import { teamTarget } from './read.ts'
 import type { TeamModalData } from './types.ts'

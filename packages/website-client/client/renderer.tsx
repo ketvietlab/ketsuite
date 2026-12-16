@@ -3,9 +3,9 @@
 // same function, so what an editor sees is what a visitor gets. It never fetches, never reads the
 // DOM and never executes content. Unknown sections are kept and shown as a placeholder: dropping
 // them would lose data on the next save.
-import { each, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { each, trustedMarkup } from '@faifoapp/ketjs-view'
 import { documentHtml } from '@ketvietlab/ketsuite/livedoc/render'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import type { FormField, Placement, ResponsiveSettings, SectionSettings, View, Viewport } from './types.ts'
 
 /** What `website_form.publicForm` answered for one form placement, with the visitor's last try. */

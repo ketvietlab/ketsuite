@@ -1,4 +1,4 @@
-import { deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { reachedModules, type WrappedModule } from '../account/module-reach.ts'
 import {
   absDecimalText,

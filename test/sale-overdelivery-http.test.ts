@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { invoiceQuantities } from '../packages/ketsuite/src/modules/sale/invoice/invoice-quantities.ts'
 import { setup } from './fixtures/sale/commerce.ts'
 async function seed(t: TestContext, policy = 'delivery') {

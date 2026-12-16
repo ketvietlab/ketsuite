@@ -1,4 +1,4 @@
-import { defineIsland, each, html, signal } from '@ketvietlab/ketjs-view'
+import { defineIsland, each, html, signal } from '@faifoapp/ketjs-view'
 import { createFlowBoardView } from '../../ui/client/flow-board-view.mjs'
 import { createFlowMapView } from '../../ui/client/flow-map-view.mjs'
 import { projectNav } from './screens/index.ts'

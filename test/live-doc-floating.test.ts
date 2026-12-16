@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { floatingToolbarPosition } from '../packages/ketsuite/src/ui/client/live-doc-floating.ts'
 import { liveDocShell } from '../packages/ketsuite/src/ui/client/live-doc-shell.tsx'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 
 test('floating formatting stays above a selection without moving document content', () => {
   assert.deepEqual(

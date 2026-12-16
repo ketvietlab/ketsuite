@@ -22,8 +22,8 @@ import {
   inArray,
   isNull,
   parseListState,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Expr, ListState, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, Expr, ListState, Row } from '@faifoapp/ketjs'
 import { compileCategoryListFilter, hasCategoryFilter } from '../../../product/category/tree.ts'
 import { compareNames } from '../../../product/search/text-fold.ts'
 import { COLLECTION_PAGE_SIZE } from '../../../../ui/collection-state.ts'

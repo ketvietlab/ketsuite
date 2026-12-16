@@ -16,7 +16,7 @@ import {
   text,
 } from './request-shared.tsx'
 import type { PolicyRow, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestPolicies: RouteEntry =
   (ctx: ServeContext): Route =>

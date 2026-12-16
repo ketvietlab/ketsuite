@@ -1,6 +1,6 @@
 # Releasing KetSuite
 
-KetSuite is developed in `ketviet/ketsuite/`. This public repository receives
+KetSuite is developed in `ketviet/faifosuite/`. This public repository receives
 committed snapshots; its source is not an independent development branch.
 `UPSTREAM.json` records the source commit, public subtree hash and version.
 
@@ -18,8 +18,8 @@ committed snapshots; its source is not an independent development branch.
 
 ```sh
 # Run from: /path/to/ketviet
-node tools/ketsuite/export.mjs --ref <source-commit> --target /path/to/ketsuite
-node tools/ketsuite/export.mjs --ref <source-commit> --target /path/to/ketsuite --apply --stage
+node tools/faifosuite/export.mjs --ref <source-commit> --target /path/to/ketsuite
+node tools/faifosuite/export.mjs --ref <source-commit> --target /path/to/ketsuite --apply --stage
 ```
 
 The exporter copies only committed files under `faifosuite/`, refuses private content

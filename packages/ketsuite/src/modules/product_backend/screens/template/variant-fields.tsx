@@ -7,7 +7,7 @@
 
 import { Field, FormGrid, MoneyField, Stack, Text } from 'faifo-design'
 import type { FieldProps } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { can, domId, money, parseNumber, plain, present, t, typed } from './shared.ts'
 import type { Context, WorkspaceVariant } from './types.ts'
 

@@ -6,7 +6,7 @@
 // travels as the plain decimal the design system's number field puts in the form; the route
 // reads it (and a typed one, in the reader's language) with `parseLocaleNumber`.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 import { UNIT_NAME_MAX } from '../../../uom/limits.ts'
 

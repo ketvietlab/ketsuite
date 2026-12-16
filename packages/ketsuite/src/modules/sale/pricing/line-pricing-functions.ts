@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals, multiplyDecimals } from '../../account/money.ts'
 import { sellableProduct } from '../../product/variant/sellable.ts'
 import { linePriceFunctions } from '../../pricing/functions/line-price.ts'

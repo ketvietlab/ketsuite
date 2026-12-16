@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Expr, Row } from '@ketvietlab/ketjs'
+import { and, asc, desc, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Expr, Row } from '@faifoapp/ketjs'
 import { readByIds } from './stay-book.ts'
 
 /** Bound every related-key lookup; a truncated search is never reported as exhaustive. */

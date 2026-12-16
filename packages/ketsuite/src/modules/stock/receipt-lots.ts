@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { isDateText } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { isDateText } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { civilDate, companyCivilDate } from '../company/civil-date.ts'
 import { zonedToUtc } from '../calendar/recurrence.ts'
 import { claimStockConfiguration } from '../product/record/stock-policy.ts'

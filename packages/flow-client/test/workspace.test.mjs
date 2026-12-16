@@ -3,7 +3,7 @@ setFlowLocale('vi')
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { renderToStaticString, renderIsland } from '@ketvietlab/ketjs-view'
+import { renderToStaticString, renderIsland } from '@faifoapp/ketjs-view'
 import { createFlowWorkspace, routes } from '@ketvietlab/flow-client/workspace.mjs'
 import { contentWidths, contentWidthFor } from '@ketvietlab/flow-client/content-layout.mjs'
 import { createFnClient, FlowApiError } from '@ketvietlab/flow-client/api.mjs'

@@ -2,8 +2,8 @@ import { deploymentRoomFixture } from './helpers/hospitality-room-fixture.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import sharp from 'sharp'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
-import type { Row, Scope } from '@ketvietlab/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
+import type { Row, Scope } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const scope: Scope = { company: 'default', companies: ['default'], branches: null }

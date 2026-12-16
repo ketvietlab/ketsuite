@@ -4,7 +4,7 @@ import { attributeFailure } from '../attribute/policy.ts'
 import { VariantPolicyRefused } from '../variant/policy.ts'
 import { importCatalogue, importCategoryPath } from './catalogue.ts'
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   ProductImportRefused,
   importIssue,

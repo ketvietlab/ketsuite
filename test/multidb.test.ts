@@ -16,7 +16,7 @@ import {
   planMigration,
   schemaFromManifest,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { catalog, checkout, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 const mods = [catalog, inventory, checkout, theme]
@@ -559,19 +559,26 @@ test('migration: a PostgreSQL expression index cannot masquerade as a model inde
     name: 'postgres',
     transaction: true,
     introspect: async () => ({ ket_migration: { schema: 'TEXT' } }),
-    all: async (sql) => {
+    all: async (sql, params) => {
       // KetJS serialises migrations with a transaction-scoped advisory lock.
       if (sql.includes('pg_advisory_xact_lock')) return [{}]
       if (sql.includes('SELECT schema FROM ket_migration'))
         return [{ schema: JSON.stringify(schemaFromManifest(before)) }]
-      if (sql.includes('information_schema.columns'))
+      // Legacy confirmation is allowed because this fixture has no artifact history.
+      if (sql.startsWith('SELECT 1 FROM pg_catalog.pg_class c')) {
+        assert.deepEqual(params, ['ket_migration_history'])
+        return []
+      }
+      if (sql.includes('pg_catalog.format_type')) {
+        assert.deepEqual(params, ['pg_expression_entry'])
         return [
-          { column_name: 'id', data_type: 'text', is_nullable: 'NO' },
-          { column_name: 'value', data_type: 'text', is_nullable: 'NO' },
+          { column_name: 'id', data_type: 'text', is_nullable: false, is_writable: true },
+          { column_name: 'value', data_type: 'text', is_nullable: false, is_writable: true },
         ]
-      if (sql.includes('information_schema.table_constraints')) return [{ column_name: 'id' }]
-      if (sql.includes('FROM pg_class table_class')) {
-        assert.match(sql, /LEFT JOIN pg_attribute/)
+      }
+      if (sql.includes('FROM pg_catalog.pg_class table_class')) {
+        assert.deepEqual(params, ['pg_expression_entry'])
+        assert.match(sql, /LEFT JOIN pg_catalog\.pg_attribute/)
         const index = {
           index_name: 'pg_expression_entry__value',
           is_unique: true,
@@ -579,8 +586,19 @@ test('migration: a PostgreSQL expression index cannot masquerade as a model inde
           is_valid: true,
           is_ready: true,
           is_live: true,
+          is_immediate: true,
+          default_collation: true,
+          default_order: true,
+          default_operators: true,
         }
         return [
+          {
+            ...index,
+            index_name: 'pg_expression_entry_pkey',
+            is_primary: true,
+            column_name: 'id',
+            position: 1,
+          },
           { ...index, is_expression: false, column_name: 'value', position: 1 },
           { ...index, is_expression: true, column_name: null, position: 2 },
         ]

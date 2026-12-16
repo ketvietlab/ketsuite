@@ -3,7 +3,7 @@ import { folioBalanceEvidence } from '../packages/ketsuite/src/modules/hospitali
 import { earlyArrivalAmount } from '../packages/ketsuite/src/modules/hospitality_core/functions/arrival-fee.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import {
   account,
   address,

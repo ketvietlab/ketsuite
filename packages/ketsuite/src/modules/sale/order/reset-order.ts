@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ours } from '../shared/scope.ts'
 import { invalid, externalOrder, authorityRefusal, n } from '../functions/shared.ts'
 

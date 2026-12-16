@@ -1,5 +1,5 @@
-import { each, html, signal } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { createActivityIndicatorView, createRecordActivityView } from './client/activity-view.mjs'
 
 // The controls inside these are `form-control`, the same hook the kit's forms use,

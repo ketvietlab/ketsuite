@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  html,
-  renderIsland,
-  renderToString,
-  renderToStaticString,
-  trustedMarkup,
-} from '@ketvietlab/ketjs-view'
+import { html, renderIsland, renderToString, renderToStaticString, trustedMarkup } from '@faifoapp/ketjs-view'
 import { createFlowWorkspace, routes } from '../dist/workspace.mjs'
 import { routeScope } from '../dist/navigation.mjs'
 import { flowShellData } from '../dist/shell-model.mjs'

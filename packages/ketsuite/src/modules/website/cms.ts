@@ -19,8 +19,8 @@ import {
   placementIdErrors,
   validateLayout,
   withPlacementIds,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Placement, PlacementChange, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Placement, PlacementChange, Row } from '@faifoapp/ketjs'
 import { studioAppearance } from './studio-style.ts'
 import { VISIT_NOTICE_LIMIT, visitConsentOf } from './visits.ts'
 

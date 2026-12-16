@@ -5,9 +5,9 @@
 // would otherwise fetch, and links written for the old modal land on the page.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { defineDeployment, defineModule } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import type { Row } from '@faifoapp/ketjs'
+import { defineDeployment, defineModule } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { userPageRoute } from '../packages/ketsuite/src/modules/user_backend/index.ts'
 

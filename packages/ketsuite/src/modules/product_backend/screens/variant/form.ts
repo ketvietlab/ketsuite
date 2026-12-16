@@ -4,7 +4,7 @@
 // refused on its field before anything is sent; the route checks the same schema again
 // (routes.ts), because a request does not have to come from the page.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 /** An empty field is sent as it is: the route reads it as "clear" or as zero. */
 const text = { type: 'text', empty: 'keep' } as const

@@ -7,7 +7,7 @@ import { entryProjection } from './context.ts'
 import { CUSTOMER_SIGNIN_PATH } from './public.ts'
 import { selectedThemeOf, themeStylesheet } from '../../website_theme/snapshot.ts'
 import { renderThemeFrames } from '../../website_theme/frame.ts'
-import type { Route, ServeContext, Row } from '@ketvietlab/ketjs'
+import type { Route, ServeContext, Row } from '@faifoapp/ketjs'
 type Req = Parameters<Route>[1]
 /** What a deployment decides about its Studio. */
 export type StudioOptions = {

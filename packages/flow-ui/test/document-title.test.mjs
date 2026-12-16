@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowDocEditor } from '../src/documents.mjs'
 
 test('an editable document preserves its page heading and a separately named input', () => {

@@ -2,7 +2,7 @@
 // accounts it may use, what the viewer may do with it and the words the modal needs.
 
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { categoryDescendants } from '../../../product/category/tree.ts'
 import { categoryRevision } from '../../../product/category/policy.ts'
 import { effectiveFunctionKeys } from '../../../user/authorization.ts'

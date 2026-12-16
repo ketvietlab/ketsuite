@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { ReplenishmentProps } from './shared.ts'
 import { replenishmentControls, replenishmentResults, replenishmentFooter } from './island.tsx'
 const props = { key: 'text', source: 'text', query: 'json', labels: 'json', search: 'json' } as const

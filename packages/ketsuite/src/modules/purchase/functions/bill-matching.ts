@@ -1,4 +1,4 @@
-import { deleteFrom, eq, defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { BILL_MATCH_READS, billMatch } from '../bill-matching.ts'
 import { now } from './shared.ts'
 

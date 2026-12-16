@@ -1,6 +1,6 @@
 import { auditActorNames } from './audit-actors.ts'
 import { noticeLocations } from './notice-location.ts'
-import { desc, defineFn, eq, from } from '@ketvietlab/ketjs'
+import { desc, defineFn, eq, from } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 export const noticeRecordFunctions = {
   getStayNoticeRecord: defineFn({

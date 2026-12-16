@@ -3,8 +3,8 @@
 
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
-import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { callFn, compose, planMigration, renderSql, schemaFromManifest } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import * as shippedSuite from '@ketvietlab/ketsuite'
 
 const url = process.env.KET_BENCH_PG

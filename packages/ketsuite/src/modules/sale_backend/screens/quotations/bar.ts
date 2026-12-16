@@ -1,4 +1,4 @@
-import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, ServeContext, Translator } from '@faifoapp/ketjs'
 import type { RowListSearchOptions } from '../../../backend/row-list-read.ts'
 import { saleSearchFunctions } from '../search/bar-functions.ts'
 import { orderFilterChoices } from '../search/choices.ts'

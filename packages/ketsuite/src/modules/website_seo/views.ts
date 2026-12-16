@@ -1,4 +1,4 @@
-import type { ViewDef } from '@ketvietlab/ketjs'
+import type { ViewDef } from '@faifoapp/ketjs'
 
 export const views: Record<string, ViewDef> = {
   meta: { of: 'website.Page', fields: ['title', 'metaDescription', 'canonical', 'noindex', 'ogImage'] },

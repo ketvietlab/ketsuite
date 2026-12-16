@@ -1,7 +1,7 @@
 import { compareDecimals } from '../../account/money.ts'
 import { comboRefusal } from '../combo/policy.ts'
 import { claimStockConfiguration, hasPhysicalStock, stockLocked } from './stock-policy.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { productExists, companyKey } from '../functions/shared.ts'
 
 class CostRefused extends Error {

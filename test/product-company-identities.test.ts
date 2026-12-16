@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, schemaFromManifest } from '@ketvietlab/ketjs'
+import { compose, schemaFromManifest } from '@faifoapp/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 import { sharedCatalogueModules } from '../packages/ketsuite/src/modules/product/company/catalogue.ts'
 import {

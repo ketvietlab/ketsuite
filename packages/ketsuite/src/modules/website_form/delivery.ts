@@ -1,5 +1,5 @@
-import { asc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Manifest, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Manifest, Row } from '@faifoapp/ketjs'
 
 /**
  * Handing a submission to the module that owns the work it asks for.

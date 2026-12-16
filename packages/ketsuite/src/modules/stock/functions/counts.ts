@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quantityText } from '../quantity-text.ts'
 import { minorText } from '../../account/money.ts'
 import { civilDate } from '../../company/civil-date.ts'

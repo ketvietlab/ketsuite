@@ -1,4 +1,4 @@
-import { desc, eq, from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { desc, eq, from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 import { savePartnerRecord } from '../../partner/functions/partners.ts'
 import { ledgerOf } from '../../account/ledger.ts'
 import { minorText, moneyMinor } from '../../account/money.ts'

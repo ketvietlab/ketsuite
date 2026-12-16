@@ -1,5 +1,5 @@
-import { dateBucket, eq, from, gte, inArray, isNull, localDayRange, lt } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { dateBucket, eq, from, gte, inArray, isNull, localDayRange, lt } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addDecimals, multiplyDecimals, subtractDecimals } from '../../account/money.ts'
 import { company } from '../shared/scope.ts'
 

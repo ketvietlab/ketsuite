@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { ImportBatch } from './screens/import-batch.tsx'
 import { ImportBatches } from './screens/import-batches.tsx'
 import { ImportRecords } from './screens/import-records.tsx'

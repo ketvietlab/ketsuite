@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { functions } from '../packages/ketsuite/src/modules/partner_backend/functions.ts'
 
 test('partner filter changes retain visible columns and locale while replacing filters and resetting paging', async () => {

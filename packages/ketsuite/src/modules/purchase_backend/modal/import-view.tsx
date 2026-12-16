@@ -10,7 +10,7 @@ import {
   DataTable,
   Text,
 } from 'faifo-design'
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import { createRecordModal, type RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import { RecordCloseTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import { PRODUCT_RECORD_LABELS } from '../../product_backend/record-labels.ts'

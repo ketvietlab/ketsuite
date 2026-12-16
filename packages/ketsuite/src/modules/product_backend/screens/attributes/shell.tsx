@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import { ListPage, shell } from '../../../../ui/index.ts'
 import type { Frame } from '../../../../ui/index.ts'
 import { AttributeHelp } from './help.tsx'

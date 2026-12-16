@@ -1,4 +1,4 @@
-import { defineTheme, loadTemplates } from '@ketvietlab/ketjs'
+import { defineTheme, loadTemplates } from '@faifoapp/ketjs'
 import { tokens } from './tokens.ts'
 
 /**

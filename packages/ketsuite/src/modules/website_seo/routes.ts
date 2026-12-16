@@ -1,5 +1,5 @@
-import { raw, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, RouteResult, ServeContext } from '@ketvietlab/ketjs'
+import { raw, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, RouteResult, ServeContext } from '@faifoapp/ketjs'
 import { reservedPrefixes, robotsTxt, sitemapXml } from './projection.ts'
 
 type Req = Parameters<Route>[1]

@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys } from '../user/authorization.ts'
 
 /** Whether the viewer may see costs, and so margins; product screens show no margin without it. */

@@ -1,7 +1,7 @@
 // The "download products to edit" route: the catalogue as the CSV the import reads back.
 
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 const EXPORT_NAMES = 5
 

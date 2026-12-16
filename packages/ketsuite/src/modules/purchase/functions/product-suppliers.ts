@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { holdsFunction } from '../../product/functions/shared.ts'
 import { canonicalDecimalText, minorText, multiplyToMinor, scaleOf } from '../../account/money.ts'

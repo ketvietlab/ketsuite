@@ -7,7 +7,7 @@ import {
   collectionReplacementHref,
   isHospitalityCollectionNavigation,
 } from '../packages/ketsuite/src/modules/hospitality_core/collections/view.tsx'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import type { HospitalityCollectionProps } from '../packages/ketsuite/src/modules/hospitality_core/collections/view.tsx'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, gt, inArray, isNull, or } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gt, inArray, isNull, or } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 
 const LIMIT = 20

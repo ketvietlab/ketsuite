@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { guardedAdminFunctions, programDesignFunctions } from './program-design.ts'
 import { jobs, maintenanceFunctions } from './jobs.ts'
 import { membershipFunctions } from './membership-functions.ts'

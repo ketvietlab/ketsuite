@@ -1,6 +1,6 @@
 import { effectiveFunctionKeys } from '../user/authorization.ts'
-import { asc, eq, from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { postMessage } from '../mail/index.ts'
 import { ACTIVITY_CATEGORIES, ASSIGNEE_STRATEGIES, CHAINING_POLICIES } from './types.ts'
 import type { ActivityState } from './types.ts'

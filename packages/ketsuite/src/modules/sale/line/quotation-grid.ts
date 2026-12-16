@@ -1,7 +1,7 @@
 import { applyConfirmedGrid } from './confirmed-grid.ts'
 import { validSaleLine } from './free-lines.ts'
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { exactDecimal } from '../../account/money.ts'
 import { defaultSaleTaxId } from '../../account/buyer-tax.ts'
 import { ours } from '../shared/scope.ts'

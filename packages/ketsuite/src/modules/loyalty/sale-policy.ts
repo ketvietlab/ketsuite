@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { exactDecimal, moneyMinor, roundedQuotient, scaleOf } from '../account/money.ts'
 import type { OrderSnapshot } from './types.ts'
 

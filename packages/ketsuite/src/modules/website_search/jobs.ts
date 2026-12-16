@@ -1,5 +1,5 @@
-import { defineJob, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, JobSpec, Row } from '@ketvietlab/ketjs'
+import { defineJob, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, JobSpec, Row } from '@faifoapp/ketjs'
 import { isCurrent, rebuildPass, stateFor } from './rebuild.ts'
 
 /**

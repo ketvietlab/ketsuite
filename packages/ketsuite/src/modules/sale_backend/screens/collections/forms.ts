@@ -1,4 +1,4 @@
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const collectionActions = {
   undoMatch: { fn: 'sale.reverseCollectionBankMatch', fields: 'transactionId reason date?' },

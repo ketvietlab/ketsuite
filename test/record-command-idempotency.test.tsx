@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import type { RecordDefinition } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { attributeModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/modal.tsx'

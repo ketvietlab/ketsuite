@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compileKtl } from '@ketvietlab/ketjs/theme'
+import { compileKtl } from '@faifoapp/ketjs/theme'
 import {
   compose,
   createKetServer,
@@ -11,7 +11,7 @@ import {
   sealScope,
   sqliteAdapter,
   tokensToCss,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { catalog, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 const render = (src: string, scope: Record<string, unknown> = {}) =>

@@ -1,4 +1,4 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { categoryContextHandler, CATEGORY_CONTEXT_EFFECTS } from '../screens/categories/context.ts'
 import { CATEGORY_READ_EFFECTS, searchCategoriesHandler } from '../screens/categories/read.ts'
 export const categoryFunctions = {

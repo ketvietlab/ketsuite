@@ -1,7 +1,7 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { canReadProject, readableRow } from '../membership.ts'
 import { invalid, issue, n } from '../domain/command.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { membershipEffects } from './effects.ts'
 import { saveEntity } from './entity-save.ts'
 

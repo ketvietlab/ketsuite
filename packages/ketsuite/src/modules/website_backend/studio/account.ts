@@ -1,5 +1,5 @@
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { cspNonce, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { CUSTOMER_SIGNIN_PATH, customerReturnPath, renderStudioPublic } from './public.ts'
 import { publicSiteOf } from './public-site.ts'
 
@@ -32,6 +32,7 @@ const signinPage =
       renderStudioPublic({
         site,
         locale: publicSite.locale,
+        customerScriptNonce: cspNonce(req),
         menu: publicSite.menu,
         page: { id: 'customer-signin', path: CUSTOMER_SIGNIN_PATH, title, type: 'website.customerSignin' },
         fields: {
@@ -82,6 +83,7 @@ const customerPage =
       renderStudioPublic({
         site,
         locale: publicSite.locale,
+        customerScriptNonce: cspNonce(req),
         menu: publicSite.menu,
         page: { id: `customer-${view}`, path, title, type: 'website.customerAccount' },
         fields: {

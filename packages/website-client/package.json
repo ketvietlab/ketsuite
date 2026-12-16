@@ -1,6 +1,6 @@
 {
   "name": "@ketvietlab/website-client",
-  "version": "0.1.46",
+  "version": "0.2.0-rc.0",
   "type": "module",
   "license": "MIT",
   "description": "Website Studio CSR client and server extension contracts for KetSuite.",
@@ -24,14 +24,14 @@
     "README.md"
   ],
   "dependencies": {
-    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
-    "faifo-design": "0.5.5",
-    "@ketvietlab/ketsuite": "0.1.46"
+    "@faifoapp/ketjs-view": "1.1.0-rc.4",
+    "faifo-design": "0.6.0-rc.0",
+    "@ketvietlab/ketsuite": "0.2.0-rc.0"
   },
   "main": "./dist/client/index.js",
   "types": "./dist/client/index.d.ts",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "repository": {
     "type": "git",

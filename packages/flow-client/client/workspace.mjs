@@ -21,7 +21,7 @@ import {
   isDone,
   taskTypeIcons,
 } from './project-catalogs.mjs'
-import { html, each, signal, batch, effect, hydrateRoot, domHost } from '@ketvietlab/ketjs-view'
+import { html, each, signal, batch, effect, hydrateRoot, domHost } from '@faifoapp/ketjs-view'
 import { flowPreferenceKey, readFlowAppearance, writeFlowAppearance } from './preferences.mjs'
 import { normalizeBulkOutcome, selectionAfterBulk, bulkReasonKey, bulkCatalogOptions } from './bulk.mjs'
 import { createFormLeaveGuard } from './form-leave.mjs'

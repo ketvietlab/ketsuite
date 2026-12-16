@@ -2,8 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { json, KetError, localStorage, multipart, streamed, text, withHeaders } from '@ketvietlab/ketjs'
-import type { MultipartPart, Route, RouteEntry, ServeContext, Row } from '@ketvietlab/ketjs'
+import { json, KetError, localStorage, multipart, streamed, text, withHeaders } from '@faifoapp/ketjs'
+import type { MultipartPart, Route, RouteEntry, ServeContext, Row } from '@faifoapp/ketjs'
 import { inlineTypes, isRenditionSize, renderableTypes, renditionKey } from './policy.ts'
 
 export type Attachment = {

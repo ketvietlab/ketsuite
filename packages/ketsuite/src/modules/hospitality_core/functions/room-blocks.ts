@@ -1,5 +1,5 @@
-import { eq, from, inArray, lte } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, lte } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { dateKeyIn } from '../calendar.ts'
 
 /** The day a room's status speaks for: the property's open business day, or its calendar day if it has none. */

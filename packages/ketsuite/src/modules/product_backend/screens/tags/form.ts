@@ -5,7 +5,7 @@
 // again (name required, at most TAG_NAME_MAX characters), because a request does not have
 // to come from the modal.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const TAG_NAME_MAX = 30
 

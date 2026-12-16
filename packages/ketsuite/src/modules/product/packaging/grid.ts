@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { deleteFrom, eq, from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { BARCODE_EFFECTS, barcodeValue, claimBarcode, releaseBarcodeClaims } from '../identity/barcodes.ts'
 import { claimProductCodeRevision } from '../identity/codes.ts'

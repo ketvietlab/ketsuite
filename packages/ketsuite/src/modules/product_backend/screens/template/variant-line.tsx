@@ -5,7 +5,7 @@
 
 import { Badge, DescriptionList, Field, FormGrid, formatLocaleNumber, Link, Stack, Text } from 'faifo-design'
 import type { FieldProps, RelationManager, RelationSelectConfig } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { recordIsland } from '../../../../ui/client/record-runtime.tsx'
 import { pictureGrid } from '../picture-grid.tsx'
 import { can, domId, parseNumber, plain, t } from './shared.ts'

@@ -1,7 +1,7 @@
 // The paged list read: filter, count and slice the import receipts into one answer.
 
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readProductImports } from '../../../product/import/history.ts'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'
 import { importTimezone, importPermissions } from './access.ts'

@@ -2,7 +2,7 @@ import { createPagedOptions } from './paged-options.mjs'
 import { auditChange } from './audit-display.mjs'
 import { FlowInput, FlowLiveDoc, FlowLiveDocLegacyBlocks } from '@ketvietlab/flow-ui'
 import { tr, flowLocaleTag } from './i18n.mjs'
-import { html, each, signal } from '@ketvietlab/ketjs-view'
+import { html, each, signal } from '@faifoapp/ketjs-view'
 import { FlowShell, FlowButton, FlowSelect, FlowSegmented, FlowAvatar, FlowEmpty } from '@ketvietlab/flow-ui'
 import {
   FlowUserPicker,

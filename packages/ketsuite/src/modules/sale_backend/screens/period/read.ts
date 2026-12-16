@@ -1,8 +1,8 @@
 // What the overview and the analysis both read on the server: the period in the address, the
 // recent periods to offer, and the margin for readers who may see costs.
 
-import { dateBucket } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { dateBucket } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { periodKind, previousPeriod } from '../../../sale/report/analysis.ts'
 import { timezoneOf } from '../../../backend/screen.ts'
 

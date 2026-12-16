@@ -1,4 +1,4 @@
-import { eq, from, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { eq, from, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import {
   AccountingCommandRefused as InvoiceCommandRefused,
   joinAccountingTransaction,

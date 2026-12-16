@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 /** Preserve millisecond boundaries when an adapter returns native Date values. */
 export const temporaryRoleTime = (value: unknown): number =>

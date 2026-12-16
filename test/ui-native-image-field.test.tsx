@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { NativeImageField } from '../packages/ketsuite/src/ui/native-image-field.tsx'
 import { installNativeImageFields } from '../packages/ketsuite/src/ui/client/native-image-field.ts'
 

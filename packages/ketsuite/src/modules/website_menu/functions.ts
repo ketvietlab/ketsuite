@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, eq, from, isNotNull, ne } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, isNotNull, ne } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { canAccessSite, canManageStructure } from '../website/access.ts'
 import { validHref } from './href.ts'
 import { touchMenu } from './studio-menu.ts'

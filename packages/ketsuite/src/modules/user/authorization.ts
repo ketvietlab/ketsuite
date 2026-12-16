@@ -14,8 +14,8 @@ import {
   isNotNull,
   KetError,
   permissionDigest,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Manifest, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Manifest, Row } from '@faifoapp/ketjs'
 import { temporaryRoleApplies } from './temporary-role-window.ts'
 
 type Issue = { field: string; code: string; params?: Record<string, unknown> }

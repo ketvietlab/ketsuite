@@ -1,4 +1,4 @@
-import type { BrowserNavigation } from '@ketvietlab/ketjs'
+import type { BrowserNavigation } from '@faifoapp/ketjs'
 
 /**
  * Submits a native POST form without loading a new document.

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export async function resolveSnapshotKey(ctx: Ctx, args: Row) {
   if (!args.attachmentId) return { storeKey: null }

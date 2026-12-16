@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 
 const workflow = readFileSync(join(process.cwd(), '.github/workflows/verify.yml'), 'utf8')
 const match = workflow.match(/node --input-type=module <<'JS'\n([\s\S]*?)\n\s+JS/u)
@@ -42,4 +43,14 @@ test('release gate requires its planner, quality and applicable permission check
   assert.notEqual(gate({ 'permission-coverage': 'skipped' }).status, 0)
   // Develop owns a separate permission-coverage workflow and required check.
   assert.equal(gate({ 'permission-coverage': 'skipped' }, true, 'develop').status, 0)
+})
+
+test('npm publish uses next for prereleases and latest for stable releases', async () => {
+  const releaseTool = pathToFileURL(join(process.cwd(), 'tools/release.mjs')).href
+  const { npmPublishArgs } = await import(releaseTool)
+  const tarball = 'package.tgz'
+  const args = ['publish', tarball, '--access', 'public', '--provenance', '--tag']
+  assert.deepEqual(npmPublishArgs(tarball, '0.2.0-rc.0'), [...args, 'next'])
+  assert.deepEqual(npmPublishArgs(tarball, '0.2.0-beta.1'), [...args, 'next'])
+  assert.deepEqual(npmPublishArgs(tarball, '0.2.0'), [...args, 'latest'])
 })

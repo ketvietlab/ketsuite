@@ -1,5 +1,5 @@
-import { defineJob, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { JobSpec } from '@ketvietlab/ketjs'
+import { defineJob, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { JobSpec } from '@faifoapp/ketjs'
 
 export const jobs: Record<string, JobSpec> = {
   purgeCache: defineJob({

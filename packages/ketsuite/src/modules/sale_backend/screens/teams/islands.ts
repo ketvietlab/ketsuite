@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { TeamProps } from './types.ts'
 import { teamControls, teamResults, teamFooter } from './list.tsx'
 const props = { key: 'text', source: 'text', query: 'json', labels: 'json' } as const

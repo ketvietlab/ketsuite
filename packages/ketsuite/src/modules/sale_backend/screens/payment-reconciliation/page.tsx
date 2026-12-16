@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { ActionGroup, DataTable, LinkButton, Notice, Stack } from 'faifo-design'
 import { type Frame, ListPage, RecordForm, RecordScreen, Surface, shell } from '../../../../ui/index.ts'
 import { PAYMENT_METHODS } from '../payment-methods/paths.ts'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { coreRoutes } from '../packages/website-client/client/routes.ts'
 import { tr } from '../packages/website-client/client/i18n.ts'

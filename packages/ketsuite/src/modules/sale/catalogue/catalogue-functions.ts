@@ -1,6 +1,6 @@
 import { cataloguePrices } from './prices.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { listVariantsHandler, variantsFunctions } from '../../product/variant/functions.ts'
 import { linePriceFunctions } from '../../pricing/functions/line-price.ts'
 import { lineUnitsFunctions } from '../line/line-units-functions.ts'

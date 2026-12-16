@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { Link } from 'faifo-design'
 import { badge, dataTable, type emptyState, formatMoney } from '../../../../ui/client/kit.ts'
 import type { Column } from '../../../../ui/client/kit.ts'

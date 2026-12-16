@@ -1,5 +1,5 @@
-import { defineListSearch, eq, ne, or, isNull, and, inArray } from '@ketvietlab/ketjs'
-import type { ListState, Table } from '@ketvietlab/ketjs'
+import { defineListSearch, eq, ne, or, isNull, and, inArray } from '@faifoapp/ketjs'
+import type { ListState, Table } from '@faifoapp/ketjs'
 
 export const emptyProductListState = (): ListState => ({
   presets: [],

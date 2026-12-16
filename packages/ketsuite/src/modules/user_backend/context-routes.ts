@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext, SessionContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext, SessionContext } from '@faifoapp/ketjs'
 import { readForm, seeOther } from '../backend/forms.ts'
 import { adminPage, inLocale } from '../backend/screen.ts'
 import type { Req } from '../backend/screen.ts'

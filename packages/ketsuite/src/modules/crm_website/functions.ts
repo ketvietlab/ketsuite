@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { caseWriteEffects, commandKey, invalid, issue, now, saveCase } from '../crm/index.ts'
 import type { CrmResult } from '../crm/operations.ts'
 
