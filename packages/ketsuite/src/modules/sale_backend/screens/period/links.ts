@@ -1,5 +1,5 @@
-import { encodeListState } from '@ketvietlab/ketjs'
-import type { FilterNode, ListState } from '@ketvietlab/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
+import type { FilterNode, ListState } from '@faifoapp/ketjs'
 import { periodDays } from '../../../sale/report/analysis.ts'
 
 /** What a figure narrows the sales order list to (D19); `teamId: ''` is the orders outside every team. */

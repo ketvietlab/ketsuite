@@ -10,8 +10,8 @@ import {
   localDateTimeToUtc,
   lt,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCivilDays } from '../../account/date.ts'
 import { ledgerOf } from '../../account/functions.ts'
 import { minorText, moneyMinor, scaleOf, sumMoneyMinor } from '../../account/money.ts'

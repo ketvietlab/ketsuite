@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { createFlowServerExtensions } from '@ketvietlab/flow-client/server'
 import { FlowRefusal, owned, refuse, requireCapability, string } from './policy.ts'
 import { ledgerContext } from './ledger.ts'

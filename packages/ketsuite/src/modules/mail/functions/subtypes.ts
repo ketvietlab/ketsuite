@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { subtypeOutput } from './shared.ts'
 
 export function listSubtypesHandler(ctx: Ctx) {

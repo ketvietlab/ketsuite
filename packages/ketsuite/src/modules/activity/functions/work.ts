@@ -1,8 +1,8 @@
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'
 import { reassignActivity } from '../activity-service.ts'
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { actorId, cancelActivity, completeActivity, rescheduleActivity } from '../activity-service.ts'
 import { activityReadEffects, myActivities, mutationEffects } from './shared.ts'
 

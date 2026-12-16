@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { projectFunctions } from './project.ts'
 import { columnFunctions } from './column.ts'
 import { issueTypeFunctions } from './issueType.ts'

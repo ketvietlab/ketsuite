@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { saleCatalogue } from '../../../../ui/client/sale-catalogue-view.tsx'
 import type { SaleCatalogueProps } from '../../../../ui/client/sale-catalogue-view.tsx'
 

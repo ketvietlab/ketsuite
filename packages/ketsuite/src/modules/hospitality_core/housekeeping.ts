@@ -2,8 +2,8 @@ import { propertyReadScope } from './functions/property-read-scope.ts'
 import { auditActorNames } from './functions/audit-actors.ts'
 import { declineCleaningTaskHandler } from './functions/decline-cleaning-task.ts'
 import { completeCleaningTaskHandler } from './functions/complete-cleaning-task.ts'
-import { asc, defineFn, desc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   CLEANING_TASK_PRIORITIES,
   CLEANING_TASK_STATES,

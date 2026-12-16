@@ -1,4 +1,4 @@
-import { text, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { text, type Route, type ServeContext } from '@faifoapp/ketjs'
 
 export type MediaRow = {
   id: string

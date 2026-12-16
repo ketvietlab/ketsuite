@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { ANALYSIS_ISLAND, PRODUCT_ANALYSIS_ISLAND } from './paths.ts'
 import { productAnalysisIsland } from './product-view.tsx'
 import type { AnalysisProps } from './types.ts'

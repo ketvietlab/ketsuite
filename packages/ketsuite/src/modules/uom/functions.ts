@@ -1,5 +1,5 @@
-import { KetError, asc, defineFn, eq, from, inArray, translator } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { KetError, asc, defineFn, eq, from, inArray, translator } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { compareQty, convertQty, roundTo, type Unit, type UomError } from './convert.ts'
 import { UNIT_NAME_MAX } from './limits.ts'
 

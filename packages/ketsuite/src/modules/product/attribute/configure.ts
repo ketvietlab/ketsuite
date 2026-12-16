@@ -16,8 +16,8 @@ import { lockAttributes } from './policy.ts'
 // new variants, and a variant whose combination left the setup is archived, never deleted.
 
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { applyVariantSetup } from '../variant/setup.ts'
 import { variantSetupOf } from '../variant/setup-read.ts'
 import { FIELD_GROUP_FUNCTIONS, holdsFunction } from '../functions/shared.ts'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { seed } from './fixtures/stock/delivery.ts'
 
 async function setup(t: TestContext, mode = 'carrier', handOver = true, deposit = '0', pickup = false) {

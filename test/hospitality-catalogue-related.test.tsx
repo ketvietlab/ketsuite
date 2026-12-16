@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { catalogueRelated } from '../packages/ketsuite/src/modules/hospitality_core/records/catalogue-related.tsx'
 import { messages } from '../packages/ketsuite/src/modules/hospitality_core/messages.ts'
 import { hospitalityRecordBack } from '../packages/ketsuite/src/modules/hospitality_core/screens/scoped-href.ts'

@@ -1,5 +1,5 @@
 import { companyTaxPriceMode } from '../account/tax-price-policy.ts'
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { invalid, now, currency, nextName } from './functions/shared.ts'
 import { planLine } from './line-plan.ts'
 import { totals } from './order-amounts.ts'

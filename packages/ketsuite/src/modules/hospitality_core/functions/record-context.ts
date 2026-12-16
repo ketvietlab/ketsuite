@@ -1,5 +1,5 @@
-import { asc, defineFn, desc, eq, from, inArray, isTimezone } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, inArray, isTimezone } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { catalogueRecords } from '../records/config.ts'
 import { hasPropertyScope, readRecord } from './command.ts'
 import { rateChangesForRead } from './rate-change-details.ts'

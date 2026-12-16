@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose } from '@ketvietlab/ketjs'
-import type { DeploymentSpec } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
+import type { DeploymentSpec } from '@faifoapp/ketjs'
 import {
   createCommerceDeployment,
   createHospitalityDeployment,

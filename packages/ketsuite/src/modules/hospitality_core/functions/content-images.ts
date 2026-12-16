@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { appendContentChange } from '../content-change.ts'
 import { CONTENT_IMAGE_CATEGORIES } from '../types.ts'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'

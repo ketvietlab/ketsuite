@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { VariantListProps } from './types.ts'
 import { variantControlsView, variantFooterView, variantResultsView } from './list.tsx'
 

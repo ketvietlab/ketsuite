@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import { viewerOf } from '../packages/ketsuite/src/modules/backend/screen.ts'
 
 type Identity = Awaited<ReturnType<ServeContext['requestIdentityOf']>>

@@ -6,7 +6,7 @@
 
 import { DropZone } from 'faifo-design'
 import type { DropZonePictureItem, DropZonePictureLabels } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { productImageUrl } from '../../../ui/client/product-image.ts'
 import { RecordFieldForm } from '../../../ui/client/record-form.tsx'
 import type { RecordContext } from '../../../ui/client/record-runtime.tsx'

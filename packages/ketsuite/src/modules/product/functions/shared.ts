@@ -1,5 +1,5 @@
-import { KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys } from '../../user/authorization.ts'
 import { fold } from '../search/text-fold.ts'
 

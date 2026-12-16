@@ -1,5 +1,5 @@
-import { json, text, type Route, type ServeContext, type Row } from '@ketvietlab/ketjs'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { json, text, type Route, type ServeContext, type Row } from '@faifoapp/ketjs'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { recordPanelLoading } from '../../../ui/record-islands.tsx'
 import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 export const warningPreviewIsland = defineIsland<{ id: string; title: string; loading?: string }>()({

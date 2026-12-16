@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { each, html, signal } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
 import { stockEditorBehavior } from '../packages/ketsuite/src/modules/stock_backend/client/editor-view.mjs'
 import { createRecordActivityView } from '../packages/ketsuite/src/ui/client/activity-view.mjs'
 import { createChatterView } from '../packages/ketsuite/src/ui/client/mail-view.mjs'

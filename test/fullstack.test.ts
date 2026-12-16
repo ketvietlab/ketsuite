@@ -13,8 +13,8 @@ import {
   renderSql,
   schemaFromManifest,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 import { catalog, checkout, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 /** Every request acts as some company; these tests act as one. */

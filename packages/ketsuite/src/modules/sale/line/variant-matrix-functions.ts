@@ -1,6 +1,6 @@
 import { saleRecordResult } from '../order/record-result.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { catalogueFunctions } from '../catalogue/catalogue-functions.ts'
 import { catalogueQuantityFunctions } from '../catalogue/quantity-functions.ts'
 import { variantMatrixTemplates, variantMatrix, saveVariantMatrix } from './variant-matrix.ts'

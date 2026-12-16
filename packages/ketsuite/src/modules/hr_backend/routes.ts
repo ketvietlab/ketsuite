@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext, Translator } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext, Translator } from '@faifoapp/ketjs'
 import { modalWorkspace } from '../../ui/index.ts'
 import type { FormOption, Frame } from '../../ui/index.ts'
 import { readForm, seeOther } from '../backend/forms.ts'

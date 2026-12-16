@@ -1,5 +1,5 @@
-import { trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
+import { trustedMarkup } from '@faifoapp/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view/jsx-runtime'
 import type { SiteTheme } from '../types.ts'
 import { safeImage } from '../renderer.tsx'
 

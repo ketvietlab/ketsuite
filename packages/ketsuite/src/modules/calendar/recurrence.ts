@@ -1,5 +1,5 @@
-import { dateTimeFormatter, isTimezone, KetError } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { dateTimeFormatter, isTimezone, KetError } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { RECURRENCE_FREQUENCIES, WEEKDAYS } from './types.ts'
 
 const calendarError = (code: string, message: string): never => {

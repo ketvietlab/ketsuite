@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 
 /** Once a durable CRDT exists, metadata writers may not replace its projection

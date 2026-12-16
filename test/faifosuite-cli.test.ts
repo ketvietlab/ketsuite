@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { sqliteAdapter } from '@ketvietlab/ketjs'
+import { sqliteAdapter } from '@faifoapp/ketjs'
 import { verifyPassword } from '@ketvietlab/ketsuite'
 import { ensureDevelopmentAdmin } from '../packages/ketsuite/src/development.ts'
 import { VERSION, scaffoldKetsuite } from '../packages/ketsuite/src/scaffold/index.ts'
@@ -19,13 +19,15 @@ test('KetSuite scaffold writes the packaged app and safe development scripts', a
     // that is belongs in package.json, not in a literal here that a release has
     // to remember to move.
     const shipped = JSON.parse(await readFile('package.json', 'utf8')).version
-    assert.equal(pkg.dependencies['@ketvietlab/ketsuite'], `^${shipped}`)
     // `ketsuite --version` prints the same constant, so it cannot fall behind the release.
     assert.equal(VERSION, shipped)
     // KetJS has its own version line, so the app asks for the KetJS release the package
     // itself depends on rather than reusing the KetSuite number.
     const suite = JSON.parse(await readFile('packages/ketsuite/package.json', 'utf8'))
-    assert.equal(pkg.dependencies['@ketvietlab/ketjs'], `^${suite.dependencies['@ketvietlab/ketjs']}`)
+    assert.deepEqual(pkg.dependencies, {
+      '@faifoapp/ketjs': suite.dependencies['@faifoapp/ketjs'],
+      '@ketvietlab/ketsuite': `^${shipped}`,
+    })
     // A generated app is one product, commerce unless asked, and every command it
     // runs names that product, so `ket` and `ketsuite serve` reach the same database.
     assert.equal(pkg.scripts.dev, 'ketsuite serve --deployment commerce --dev-admin')

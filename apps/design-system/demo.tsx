@@ -1,10 +1,10 @@
 // biome-ignore-all lint/plugin/no-markup-in-html: pending kit work — the public catalogue and sales demo; its chrome is not a product screen
 // biome-ignore-all lint/plugin/no-raw-jsx-tag: pending kit work — the public catalogue and sales demo; its chrome is not a product screen
-import { document, navigablePage, text, withHeaders } from '@ketvietlab/ketjs'
+import { document, navigablePage, text, withHeaders } from '@faifoapp/ketjs'
 import { demoHelp } from './help.tsx'
-import { html, renderIsland, renderToString, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
-import type { RouteResult } from '@ketvietlab/ketjs'
+import { html, renderIsland, renderToString, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
+import type { RouteResult } from '@faifoapp/ketjs'
 import { placeholderApplications } from '@ketvietlab/ketsuite/ui'
 import { formatMoney, icon } from '@ketvietlab/ketsuite/ui'
 import {

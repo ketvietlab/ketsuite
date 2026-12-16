@@ -1,4 +1,4 @@
-import type { KetModule } from '@ketvietlab/ketjs'
+import type { KetModule } from '@faifoapp/ketjs'
 import { withProductVariantReferences } from '../variant/references.ts'
 
 /** Shared catalogue records that acquire a company during the catalogue migration. */

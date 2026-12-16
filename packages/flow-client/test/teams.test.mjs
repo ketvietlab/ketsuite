@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString, signal } from '@ketvietlab/ketjs-view'
+import { renderToStaticString, signal } from '@faifoapp/ketjs-view'
 import { setFlowLocale } from '@ketvietlab/flow-client/i18n.mjs'
 import { createOrganization } from '@ketvietlab/flow-client/organization.mjs'
 import { accessFor } from '@ketvietlab/flow-client/access-model.mjs'

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { ketsuite } from '../../../.build/apps/ketsuite/deployment.js'
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
@@ -124,7 +124,7 @@ await seed()
 const child = spawn(
   process.execPath,
   [
-    'node_modules/@ketvietlab/ketjs/dist/cli.js',
+    'node_modules/@faifoapp/ketjs/dist/cli.js',
     'serve',
     '--workspace',
     '.build/ket.workspace.js',

@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quantityText } from '../quantity-text.ts'
 import { PickingConflict } from '../inventory-validation.ts'
 import { nextPickingNameOfType, PICKING_NAME_EFFECTS } from '../picking-names.ts'

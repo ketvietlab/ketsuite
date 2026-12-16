@@ -1,4 +1,4 @@
-import { html } from '@ketvietlab/ketjs-view'
+import { html } from '@faifoapp/ketjs-view'
 import { flowLocale } from './i18n.mjs'
 
 /** What the editor reports on change: the whole Yjs state and its blocks.

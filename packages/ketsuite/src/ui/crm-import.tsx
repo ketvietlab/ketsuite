@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 
 // The CRM import screens' own markup, kept in the kit like every other screen's: the native forms their
 // commands post, the hidden values those forms carry, and the rule fields the import island reveals.

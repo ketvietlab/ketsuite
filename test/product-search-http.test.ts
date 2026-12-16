@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 type Run = Awaited<ReturnType<typeof boot>>
 const search = (r: Run, q: string, extra: Row = {}) =>

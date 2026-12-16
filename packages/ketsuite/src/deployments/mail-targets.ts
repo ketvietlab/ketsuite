@@ -3,8 +3,8 @@
 // deployment names the records its collaboration lands on, so each product here
 // binds the ones its modules post to.
 
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, KetModule } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, KetModule } from '@faifoapp/ketjs'
 import { canReadCase, ownsKind } from '../modules/crm/index.ts'
 import { canReadProject } from '../modules/flow/membership.ts'
 import { mailWithTargets } from '../modules/mail/index.ts'

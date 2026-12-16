@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { subtractDecimals } from '../../account/money.ts'
 import { occupancyDates } from '../inventory.ts'
 import { planReservation, planStayDeparture, reservationQuoteEffects } from '../operations.ts'

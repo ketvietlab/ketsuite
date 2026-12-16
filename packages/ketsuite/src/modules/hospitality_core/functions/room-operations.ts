@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { auditActorNames } from './audit-actors.ts'
-import { defineFn, eq, from, inArray, lt, gte, desc } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray, lt, gte, desc } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight, zonedDateTime } from '../calendar.ts'
 import { ensureLedgerRows, adjustBlockedRooms, recordInventoryChange } from '../inventory.ts'
 import {

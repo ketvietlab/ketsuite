@@ -7,8 +7,8 @@
 // every link the list shows (sort headers, pager, group toggles and group pagers) and the
 // search bar for the query as applied. The list-state codec runs only here, so the island
 // never guesses how a query is spelled.
-import { encodeListState, parseListState } from '@ketvietlab/ketjs'
-import type { ListState, Route, ServeContext } from '@ketvietlab/ketjs'
+import { encodeListState, parseListState } from '@faifoapp/ketjs'
+import type { ListState, Route, ServeContext } from '@faifoapp/ketjs'
 import type { FaifoTableGroup, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import type { TableGroup } from '../../ui/index.ts'
 import { COLLECTION_PAGE_SIZE } from '../../ui/collection-state.ts'

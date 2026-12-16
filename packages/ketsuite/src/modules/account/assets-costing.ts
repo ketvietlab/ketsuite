@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { and, defineFn, eq, from, gt, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, gt, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as coreFunctions, ledgerOf } from './functions.ts'
 import { minorText, moneyMinor } from './money.ts'
 import { postDepreciationSchedule, runAssetBatchFunction } from './asset-depreciation.ts'

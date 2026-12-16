@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
 
 /**

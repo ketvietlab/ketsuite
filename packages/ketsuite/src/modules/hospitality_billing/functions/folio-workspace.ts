@@ -11,8 +11,8 @@ import {
   ne,
   not,
   or,
-} from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { billingFolio, chargeRuleConfigured } from './accounting.ts'
 import { folioBalances } from './folio-balances.ts'
 import { readRecord } from '../../hospitality_core/functions/command.ts'

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { deleteFrom, eq, from, ilike } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, ilike } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const BARCODE_EFFECTS = [
   'read:product.Product',

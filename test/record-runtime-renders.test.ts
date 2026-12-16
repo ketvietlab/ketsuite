@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test, type TestContext } from 'node:test'
-import { effect, signal } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@faifoapp/ketjs-view'
 import { createRecordPageRuntime } from '../packages/ketsuite/src/ui/client/record-page-runtime.ts'
 import {
   adoptRecordContext,

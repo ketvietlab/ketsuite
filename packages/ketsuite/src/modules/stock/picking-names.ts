@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { ours } from './scope.ts'
 
 /** What a transfer's number says it does: comes in, goes out or moves inside (K17, mock `pickingCodes`). */

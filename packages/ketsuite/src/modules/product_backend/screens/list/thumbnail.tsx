@@ -1,5 +1,5 @@
 import { Inline, Stack, Text, Thumbnail } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { productImageUrl } from '../../../../ui/client/product-image.ts'
 import type { ProductListProps, ProductListRow } from './types.ts'
 

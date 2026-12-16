@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { CardGrid, formatMoney, formatNumber, Metric } from '../../../../ui/client/kit.ts'
 import type { OverviewAnswer } from './types.ts'
 

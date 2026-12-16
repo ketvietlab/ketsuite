@@ -1,6 +1,6 @@
 // The shapes of the collections workspace: what the read answers and what the island is given. No runtime.
 
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import type { ScreenProps } from '../../../../ui/client/screen-island.tsx'
 import type { CollectionAction } from './forms.ts'
 

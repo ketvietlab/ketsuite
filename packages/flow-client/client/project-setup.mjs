@@ -1,5 +1,5 @@
 import { tr, flowLocaleTag } from './i18n.mjs'
-import { html, each, signal } from '@ketvietlab/ketjs-view'
+import { html, each, signal } from '@faifoapp/ketjs-view'
 import { FlowInput, FlowButton, FlowTag, FlowEmpty } from '@ketvietlab/flow-ui'
 import {
   FlowDisclosure,

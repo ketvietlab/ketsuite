@@ -1,4 +1,4 @@
-import { asc, defineFn, eq, from, isNull } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, isNull } from '@faifoapp/ketjs'
 import { divisionPath } from '../../address/format.ts'
 import { foldLookupText as foldSearch } from './lookup-text.ts'
 

@@ -1,7 +1,7 @@
 import { saleRewardBases } from './sale-policy.ts'
 import { functions as stockFunctions } from '../stock/functions.ts'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../account/date.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   canonicalDecimalText,
   minorText,

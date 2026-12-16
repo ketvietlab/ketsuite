@@ -1,4 +1,4 @@
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quantityText } from '../stock/quantity-text.ts'
 import type { MakeReplenishment, PlannedSupply } from '../stock/replenishment-policy.ts'
 import { functions } from './functions/index.ts'

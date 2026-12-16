@@ -52,7 +52,7 @@ Programmatic construction:
 
 ```ts
 // File: src/modules/integration/index.ts
-import { localStorage } from '@ketvietlab/ketjs'
+import { localStorage } from '@faifoapp/ketjs'
 
 const storage = localStorage({ dir: '.ket/storage' })
 ```
@@ -197,7 +197,7 @@ Job storage is additionally wrapped by `storage:read`, `storage:write`, and `sto
 
 ```ts
 // File: src/modules/integration/index.ts
-import { multipart } from '@ketvietlab/ketjs'
+import { multipart } from '@faifoapp/ketjs'
 
 const contentType = String(request.headers['content-type'] ?? '')
 
@@ -273,7 +273,7 @@ Streams persist ordered batches for clients that disconnect and resume:
 
 ```ts
 // File: src/modules/integration/index.ts
-import { createStreams, dbStreamStore } from '@ketvietlab/ketjs'
+import { createStreams, dbStreamStore } from '@faifoapp/ketjs'
 
 const streams = await createStreams(dbStreamStore(adapter))
 const writer = await streams.open('generation:42')

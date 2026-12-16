@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { asc, defineFn, defineJob, deleteFrom, from, inArray, isNotNull, lte } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, defineJob, deleteFrom, from, inArray, isNotNull, lte } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, JobSpec, Row } from '@faifoapp/ketjs'
 
 /**
  * Visits of visitors who agreed to be tracked.

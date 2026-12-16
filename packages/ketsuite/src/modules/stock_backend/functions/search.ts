@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readStockSearch, SEARCH_EFFECTS } from '../search/read.ts'
 export const searchStockHandler = (ctx: Ctx, args: Row) => readStockSearch(ctx, args)
 export const searchFunctions = {

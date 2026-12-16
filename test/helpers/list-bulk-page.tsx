@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { ListPage } from '../../packages/ketsuite/src/ui/list-page.tsx'
 import { bulkActions } from '../../packages/ketsuite/src/ui/chrome.tsx'
 import { inline } from '../../packages/ketsuite/src/ui/primitives.tsx'

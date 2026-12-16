@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { createLiveDocView } from '../../ui/client/live-doc-view.tsx'
 
 type LiveDocProps = { docId: string; base: string; lang?: string }

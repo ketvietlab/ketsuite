@@ -8,7 +8,7 @@
 // rather than whenever a credential happens to expire, and a caller cannot name
 // a company they were not already granted.
 
-import { SESSION_COOKIE, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { SESSION_COOKIE, type Route, type ServeContext } from '@faifoapp/ketjs'
 import {
   authorizedChannelCapabilities,
   channelError,

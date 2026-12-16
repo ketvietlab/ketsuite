@@ -1,4 +1,4 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { matchingProjects } from '../queries/project-list.ts'
 import { invalid, issue, n } from '../domain/command.ts'
 import {
@@ -10,7 +10,7 @@ import {
   visibleProjects,
 } from '../membership.ts'
 import { command } from '../domain/command-check.ts'
-import { defineFn, deleteFrom, desc, eq, from } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, desc, eq, from } from '@faifoapp/ketjs'
 import { projectStateOf, projectStats } from '../projects.ts'
 import { randomUUID } from 'node:crypto'
 import { membershipEffects } from './effects.ts'

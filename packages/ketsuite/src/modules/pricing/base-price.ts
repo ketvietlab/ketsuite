@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { linePrice } from './line-price.ts'
 /** Compatibility API returns one base-unit net price and never matches package-only rules. */
 export async function priceFor(

@@ -1,6 +1,6 @@
 import { isExactCurrencyValue } from './currency-value.ts'
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addDecimals, compareDecimals } from '../../account/money.ts'
 import { readRecord } from './command.ts'
 

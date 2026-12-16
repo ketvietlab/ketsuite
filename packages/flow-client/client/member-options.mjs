@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 /** A single live picker read, scoped to the current Company/project. Responses
  * from a closed picker or a former Company never update the next picker. */
 export function createMemberOptions({

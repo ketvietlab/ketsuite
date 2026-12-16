@@ -2,8 +2,8 @@
 // The target must be an explicit, new SQLite file; this tool never replaces data.
 
 import { existsSync } from 'node:fs'
-import { bootWorker, callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+import { bootWorker, callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const path = process.env.KET_VISUAL_SQLITE

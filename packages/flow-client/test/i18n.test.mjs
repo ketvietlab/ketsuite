@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { missingMessages, translator } from '@ketvietlab/ketjs'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { missingMessages, translator } from '@faifoapp/ketjs'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import {
   FLOW_LANGUAGES,
   flowLocale,

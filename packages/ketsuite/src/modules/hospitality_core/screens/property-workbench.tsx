@@ -6,8 +6,8 @@ import { propertyReadiness } from './property-readiness.tsx'
 import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { hospitalityRecordBack, hospitalityScopedHref } from './scoped-href.ts'
 import { randomUUID } from 'node:crypto'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import {
   ActionGroup,
   Badge,

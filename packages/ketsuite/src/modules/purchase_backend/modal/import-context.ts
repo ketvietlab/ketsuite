@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'
 export const supplierImportContext =
   (ctx: ServeContext): Route =>

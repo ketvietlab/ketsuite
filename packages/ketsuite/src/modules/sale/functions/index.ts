@@ -21,7 +21,7 @@ import { deliveryPromiseFunctions } from '../delivery/delivery-promise-functions
 import { lineCostsFunctions } from '../line/line-costs-functions.ts'
 import { lineGridFunctions } from '../line/line-grid-functions.ts'
 import { lineUnitsFunctions } from '../line/line-units-functions.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { policiesFunctions } from '../invoice/policies-functions.ts'
 import { queriesFunctions } from '../order/queries-functions.ts'
 import { ordersFunctions } from '../order/orders-functions.ts'

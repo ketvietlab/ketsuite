@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { DraftMoveBoundaryError, replaceDraftMove } from '../../account/draft-moves.ts'
 import { canonicalDecimalText, compareDecimals } from '../../account/money.ts'
 import { BILL_MATCH_READS, billMatch } from '../bill-matching.ts'

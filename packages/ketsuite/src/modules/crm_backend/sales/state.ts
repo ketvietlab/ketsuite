@@ -2,8 +2,8 @@
 // activities and configuration (see `read.mjs`). This loads it from the database for the calling user. A
 // record is in it only when the user may see it (`caseAudience`); each says whether the user may edit it.
 // Times become the company's local wall time, which is what the screens compare and print.
-import { asc, desc, eq, from, gte, inArray, isNull } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, desc, eq, from, gte, inArray, isNull } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { audienceHolds, caseAudience, liveSuperuser, ownedKinds } from '../../crm/index.ts'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { messages } from '../../crm/messages.ts'

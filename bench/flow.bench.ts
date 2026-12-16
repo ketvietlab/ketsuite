@@ -9,9 +9,9 @@
 // reading and useless for an absolute one.
 
 import { performance } from 'node:perf_hooks'
-import { defineDeployment, tableNameFor } from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { defineDeployment, tableNameFor } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import * as suite from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 import { openStore } from '../apps/ketsuite/config.ts'

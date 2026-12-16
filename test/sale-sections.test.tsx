@@ -32,7 +32,7 @@ test('D25 native optional dialog blocks pending parent edits and preserves check
   const { saleOrderModalDefinition } = await import(
     '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'
   )
-  const { renderToString, html: template } = await import('@ketvietlab/ketjs-view')
+  const { renderToString, html: template } = await import('@faifoapp/ketjs-view')
   const c = {
     kind: 'sale.order',
     id: 'order',

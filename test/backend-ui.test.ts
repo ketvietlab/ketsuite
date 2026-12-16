@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
-import { html as html2, renderToString } from '@ketvietlab/ketjs-view'
+import { html as html2, renderToString } from '@faifoapp/ketjs-view'
 import {
   buildMenu,
   compose,
@@ -9,10 +9,10 @@ import {
   statusForError,
   translator,
   wantsHtml,
-} from '@ketvietlab/ketjs'
-import { LAYER_ORDER_CSS } from '@ketvietlab/ketjs/theme'
+} from '@faifoapp/ketjs'
+import { LAYER_ORDER_CSS } from '@faifoapp/ketjs/theme'
 import { FileUpload, HOOKS as PUBLIC_HOOKS } from 'faifo-design'
-import type { MenuNode, Route, ServeContext } from '@ketvietlab/ketjs'
+import type { MenuNode, Route, ServeContext } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import backend from '@ketvietlab/ketsuite/backend'
 import { sidebarMain } from '../packages/ketsuite/src/ui/nav.tsx'
@@ -1493,10 +1493,15 @@ test('backend layout: canonical screen wrappers leave context to the shell and f
 test('record workspace: collaboration aligns with the sheet when the topbar collapses', () => {
   const css = ADMIN_CSS
   assert.match(css, /\[data-ui="record-aside"\][\s\S]*?inset-block-start: 0/)
+  // A filled topbar reaches the aside through its content sibling, so the
+  // aside's height drops by exactly the topbar and stays level with the sheet.
   assert.match(
     css,
-    /\[data-ui="app-main"\]:has\(> \[data-ket-slot="backend\.topbar"\] > \[data-ui="topbar"\] > \*\)[\s\S]*?\[data-ui="record-aside"\][\s\S]*?max-block-size: calc\(100dvh - var\(--admin-topbar-height\)/,
+    /\[data-ket-slot="backend\.topbar"\]:has\(> \[data-ui="topbar"\] > \*\)\s+~ \[data-ui="content"\]\s+\[data-ui="record-aside"\] \{[^}]*?max-block-size: calc\(100dvh - var\(--admin-topbar-height\) - 2 \* var\(--admin-gap\)\)/,
   )
+  // Non-subject :has() on app-main restyles the whole page on every change
+  // under the main area; the topbar anchor must not come back there.
+  assert.doesNotMatch(css, /\[data-ui="app-main"\]:has\(> \[data-ket-slot="backend\.topbar"\]/)
 })
 
 test('record workspace: stacked collaboration keeps the same page gutter as the record body', () => {

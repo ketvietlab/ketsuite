@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { countryScreen } from '../packages/ketsuite/src/modules/address_backend/screens/index.ts'
 
 const translate = ((key: string) => key) as Translator

@@ -1,7 +1,7 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import type { FlowIssue, FlowResult } from './command.ts'
 import { actorRequired, commandKey, commandRecordId, invalid, issue, n, now } from './command.ts'
-import { deleteFrom, eq, inArray } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, inArray } from '@faifoapp/ketjs'
 import { readableProject, readableRow } from '../membership.ts'
 import { saveIssue } from './issue-write.ts'
 

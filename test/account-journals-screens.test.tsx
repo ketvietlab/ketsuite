@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { journalFormScreen } from '../packages/ketsuite/src/modules/account_backend/screens/journal-form.tsx'
 import { journalsListScreen } from '../packages/ketsuite/src/modules/account_backend/screens/journals-list.tsx'
 

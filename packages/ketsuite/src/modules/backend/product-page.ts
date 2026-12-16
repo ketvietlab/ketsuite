@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { inLocale } from './screen.ts'
 
 type Req = Parameters<Route>[1]

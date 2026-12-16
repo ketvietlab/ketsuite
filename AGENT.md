@@ -25,7 +25,7 @@
 
 - The public `faifo-design` package (repository `ketvietlab/faifo-design`, installed from npm at an exact version) is the single source of truth for KetSuite UI tokens, typography, primitives, layouts, patterns, and `data-ui` contracts. Use `npm run design:system` to inspect the canonical catalogue.
 - Every new or modified KetSuite UI must consume the design system before introducing local components or CSS. Inter is the canonical UI typeface; colour, spacing, density, radius, shadow, and motion must come from design-system tokens.
-- KetSuite modules own business data, translated labels, routes, and domain behaviour. Reusable presentation belongs in faifo-design, which must remain domain-neutral and depend only on `@ketvietlab/ketjs-view`.
+- KetSuite modules own business data, translated labels, routes, and domain behaviour. Reusable presentation belongs in faifo-design, which must remain domain-neutral and depend only on `@faifoapp/ketjs-view`.
 - Do not create or retain parallel token scales, generic primitives, or copied component styles. When a reusable capability is missing, add it to the design system first, expose its states in the catalogue, and then migrate the consuming UI.
 - Group content with unframed `Section`, `Stack` and `Grid`. `DataTable`, `Metric` and `ContentCard` already own their surfaces; do not nest them inside `Surface` or another card. Record context belongs in one aside, not duplicated in the shell rail.
 - Section headings have no bottom border or divider padding in any page pattern. Separate sections with layout gaps, not implicit section borders or page-specific heading overrides. Dividers must be explicit where content requires them.

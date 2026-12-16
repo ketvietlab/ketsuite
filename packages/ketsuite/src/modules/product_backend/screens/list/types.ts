@@ -1,6 +1,6 @@
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import type { FaifoTableLabels, FaifoTableServerProps, SearchFilterConfig } from 'faifo-design'
-import type { Ctx, ListState } from '@ketvietlab/ketjs'
+import type { Ctx, ListState } from '@faifoapp/ketjs'
 import type { ProductListLabels } from './words.ts'
 import type { SavedFilter } from './filters/state.ts'
 

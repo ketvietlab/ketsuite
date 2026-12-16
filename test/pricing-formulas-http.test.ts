@@ -1,7 +1,7 @@
 import { pricelistRevision } from '../packages/ketsuite/src/modules/pricing/record-revision.ts'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, type Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 async function priced(t: TestContext) {
   const r = await setup(t)

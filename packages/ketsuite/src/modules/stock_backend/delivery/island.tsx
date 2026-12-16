@@ -1,4 +1,4 @@
-import { effect, signal, type IslandController } from '@ketvietlab/ketjs-view'
+import { effect, signal, type IslandController } from '@faifoapp/ketjs-view'
 import {
   createSearchFilterView,
   Badge,

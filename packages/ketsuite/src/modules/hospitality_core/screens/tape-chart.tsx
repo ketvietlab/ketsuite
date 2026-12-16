@@ -1,7 +1,7 @@
 // biome-ignore-all lint/plugin/no-raw-jsx-tag: pending kit work — the tape-chart legend of the #1044 room plan, which draws its own grid — needs a kit timeline board
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { EmptyState, LinkButton, PeekLayout } from 'faifo-design'
 import { shell, WorkspacePage } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'

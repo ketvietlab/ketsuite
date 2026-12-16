@@ -1,5 +1,5 @@
-import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { userNames } from '../customer/customers.ts'
 import { company, ours } from '../shared/scope.ts'
 import { salespeople } from '../team/teams.ts'

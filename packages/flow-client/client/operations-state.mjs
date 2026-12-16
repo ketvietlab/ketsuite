@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 import { calendarPeriod } from './operations-model.mjs'
 import { todayDate } from './timeline.mjs'
 

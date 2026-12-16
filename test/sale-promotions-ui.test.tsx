@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { html, renderToString } from '@ketvietlab/ketjs-view'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { html, renderToString } from '@faifoapp/ketjs-view'
+import type { Ctx } from '@faifoapp/ketjs'
 import { searchProgramReferences } from '../packages/ketsuite/src/modules/loyalty_sale/functions/program-readers.ts'
 import {
   promotionDefinition,

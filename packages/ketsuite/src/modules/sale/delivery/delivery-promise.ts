@@ -1,8 +1,8 @@
-import { isDateText } from '@ketvietlab/ketjs'
+import { isDateText } from '@faifoapp/ketjs'
 import { zonedToUtc } from '../../calendar/recurrence.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { defineFormSchema, validateForm } from '@ketvietlab/ketjs-view'
+import type { Ctx, Row } from '@faifoapp/ketjs'
+import { defineFormSchema, validateForm } from '@faifoapp/ketjs-view'
 
 export const deliveryFormSchema = defineFormSchema({
   fields: {

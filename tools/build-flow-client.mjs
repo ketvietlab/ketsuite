@@ -23,18 +23,18 @@ import { buildFlowHelp } from './build-flow-help.mjs'
  * whole child list stringified to `[object Object]` and hydration died on
  * "expected a text node". This file used to say `external: ['/_ket/view/index.js']`,
  * which was right while the entry was hand-written `.mjs` importing that URL
- * literally; once it became `.tsx` importing `@ketvietlab/ketjs-view`, the
+ * literally; once it became `.tsx` importing `@faifoapp/ketjs-view`, the
  * pattern matched nothing and the runtime came along silently.
  */
 /** @type {import('esbuild').Plugin} */
 const ketViewRuntime = {
   name: 'ket-view-runtime',
   setup(build) {
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view$/ }, () => ({
       path: '/_ket/view/index.js',
       external: true,
     }))
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/jsx-runtime$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view\/jsx-runtime$/ }, () => ({
       path: '/_ket/view/jsx-runtime.js',
       external: true,
     }))
@@ -75,7 +75,7 @@ export async function buildFlowClient() {
   mkdirSync(vendor, { recursive: true })
   // Native delivery and Atlas use the same public editor; only transport differs.
   cpSync(OUTFILE, join(vendor, 'live-doc.mjs'))
-  const ket = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs')))
+  const ket = dirname(fileURLToPath(import.meta.resolve('@faifoapp/ketjs')))
   await esbuild.build({
     entryPoints: [join(ket, 'kernel/i18n.js')],
     outfile: join(vendor, 'ketjs-i18n.mjs'),
@@ -123,7 +123,7 @@ export async function buildFlowClient() {
     legalComments: 'linked',
     sourcemap: 'external',
     logLevel: 'warning',
-    external: ['@ketvietlab/ketjs'],
+    external: ['@faifoapp/ketjs'],
     banner: { js: '// @ts-nocheck Generated from the canonical Flow client; do not edit.' },
     plugins: [
       ketViewRuntime,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import type { TestClient } from '@ketvietlab/ketjs/testing'
+import type { Row } from '@faifoapp/ketjs'
+import type { TestClient } from '@faifoapp/ketjs/testing'
 import { websiteBackend, websiteRoleTemplates } from '@ketvietlab/ketsuite'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 

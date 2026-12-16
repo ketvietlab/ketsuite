@@ -12,9 +12,9 @@ import {
   sha256,
   signRequest,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
-import type { Adapter, BootedDeployment } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
+import type { Adapter, BootedDeployment } from '@faifoapp/ketjs'
 import { company, partner, storage as storageModule } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

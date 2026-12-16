@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createQueue } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { createQueue } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import sharp from 'sharp'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 

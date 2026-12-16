@@ -1,5 +1,5 @@
 import { createPurchaseDraft, insertPurchaseLine } from '../draft-write.ts'
-import { defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { VARIANT_NAME_EFFECTS } from '../../product/variant/functions.ts'
 import { invalid, n, PurchaseRefused, claimRevision } from './shared.ts'
 

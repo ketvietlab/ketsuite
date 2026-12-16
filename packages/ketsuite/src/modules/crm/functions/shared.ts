@@ -1,7 +1,7 @@
 // Helpers and effect lists shared by the CRM function groups.
 import { randomUUID } from 'node:crypto'
-import { defineFn, defineFormSchema } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn, defineFormSchema } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   actorRequired,
   addTimeline,

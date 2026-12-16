@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const out = fileURLToPath(new URL('./vendor/', import.meta.url))
-const ket = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs')))
+const ket = dirname(fileURLToPath(import.meta.resolve('@faifoapp/ketjs')))
 await build({
   entryPoints: [resolve(ket, 'kernel/i18n.js')],
   outfile: resolve(out, 'ketjs-i18n.mjs'),
@@ -21,5 +21,5 @@ await build({
   format: 'esm',
   platform: 'browser',
   target: 'es2023',
-  external: ['@ketvietlab/ketjs-view', '@ketvietlab/ketjs-view/*'],
+  external: ['@faifoapp/ketjs-view', '@faifoapp/ketjs-view/*'],
 })

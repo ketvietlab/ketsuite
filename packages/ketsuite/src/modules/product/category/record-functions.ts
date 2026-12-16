@@ -1,5 +1,5 @@
-import { defineFn, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { writeCategoryAccounts } from '../../account/category-accounting.ts'
 import { writeCategory } from './write.ts'

@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { catalogFunctions } from './catalog.ts'
 import { readerFunctions } from './reader.ts'
 import { registryFunctions } from './registry.ts'

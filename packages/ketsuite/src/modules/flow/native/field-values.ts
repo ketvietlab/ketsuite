@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 // JSON columns accept structured values. Keep text/number/boolean answers inside
 // an object so a text answer is never interpreted as pre-serialized JSON.

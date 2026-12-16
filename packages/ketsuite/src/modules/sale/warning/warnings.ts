@@ -1,4 +1,4 @@
-import { eq, from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 import { company, companyKey, ours } from '../shared/scope.ts'
 import { lockSalesConfiguration, salesConfiguration } from '../configuration/configuration.ts'
 import { invalid } from '../functions/shared.ts'

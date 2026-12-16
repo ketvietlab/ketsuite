@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { emptyState, icon, linkButton, Section, stack } from '../../../../ui/client/kit.ts'
 import { counters } from './counters.tsx'
 import { monthReport } from './month.tsx'

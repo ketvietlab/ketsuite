@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /**
  * What a branch spends on running itself (#1966 "Khoản chi"): a category that names

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { DatePicker, DateTimePicker } from '#faifo-design/forms/date-time/index.js'
 
 // The browser lane (browser.yml), not the HTTP and unit gate: this drives a headless Chrome. A native

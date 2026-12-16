@@ -9,7 +9,7 @@ import {
   text,
 } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestFoliosId: RouteEntry =
   (ctx: ServeContext): Route =>

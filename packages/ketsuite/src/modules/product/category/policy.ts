@@ -1,6 +1,6 @@
-import { KetError } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { categoryDescendants } from './tree.ts'
 
 export const categoryRefusal = (field: string, reason: string) => ({

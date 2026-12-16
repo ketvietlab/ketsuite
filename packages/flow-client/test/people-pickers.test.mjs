@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { setFlowLocale } from '@ketvietlab/flow-client/i18n.mjs'
 import { createOperations } from '@ketvietlab/flow-client/operations.mjs'
 import { createTaskComposer } from '@ketvietlab/flow-client/task-composer.mjs'

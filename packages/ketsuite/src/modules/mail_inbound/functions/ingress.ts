@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { receiveInbound } from '../inbound-service.ts'
 import { inboundMutationEffects, inboundInput, inboundOutput } from './shared.ts'
 

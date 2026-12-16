@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, defineModule } from '@ketvietlab/ketjs'
+import { compose, defineModule } from '@faifoapp/ketjs'
 import { surfaceRows } from '../packages/ketsuite/src/modules/user/access-surfaces.ts'
 
 const probe = defineModule({

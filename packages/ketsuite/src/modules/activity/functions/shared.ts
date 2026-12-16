@@ -1,6 +1,6 @@
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
-import { asc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { actorId, stateOf } from '../activity-service.ts'
 
 export const typeShape = {

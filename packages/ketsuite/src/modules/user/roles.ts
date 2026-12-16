@@ -6,8 +6,8 @@
 // permissions unanswerable, because granting read on a table grants it everywhere
 // the table is used.
 
-import { asc, defineFn, deleteFrom, eq, from, isNull, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Manifest } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, isNull, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Manifest } from '@faifoapp/ketjs'
 import {
   AUTHORIZATION_READ_EFFECTS,
   advanceAuthorizationRevision,

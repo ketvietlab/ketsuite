@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /** Independent, bounded task previews. A route/bootstrap replacement is an
  * epoch boundary: even a transport that ignores abort cannot install stale rows. */

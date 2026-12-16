@@ -1,8 +1,8 @@
 import { isExactCurrencyValue } from '../../hospitality_core/functions/currency-value.ts'
 import { folioMoney } from './financial-commands.ts'
 import { paymentCommitments, GUARANTEE_READS } from '../../hospitality_core/functions/guarantee-source.ts'
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { addDecimals, canonicalDecimalText, subtractDecimals, compareDecimals } from '../../account/money.ts'
 import {
   claimVersion,

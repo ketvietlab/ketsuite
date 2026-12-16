@@ -1,5 +1,5 @@
-import { and, defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { quantityText } from '../../stock/quantity-text.ts'
 import { InventoryRefused } from '../../stock/inventory-validation.ts'

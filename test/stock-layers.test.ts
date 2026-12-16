@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { agingBucket, stockLayers } from '../packages/ketsuite/src/modules/stock/analysis.ts'
 
 /** Just enough of a context for the layer read: company-scoped rows matched on every field asked for. */

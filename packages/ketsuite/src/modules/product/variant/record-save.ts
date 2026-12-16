@@ -5,7 +5,7 @@
 // packaging barcodes for its barcode in each packaging. Each group is opened by the function that
 // edits it alone, so a role is refused here exactly where it would be refused by that function.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { barcodeFailure } from '../identity/barcodes.ts'
 import { productCodeFailure, productCodeOf, ProductCodeRefused } from '../identity/codes.ts'

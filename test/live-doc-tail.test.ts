@@ -15,7 +15,7 @@ import {
   topicFor,
 } from '../packages/ketsuite/src/modules/livedoc/sync.ts'
 import { flatten, hydrate } from '../packages/ketsuite/src/modules/livedoc/documents.ts'
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import type { IncomingMessage } from 'node:http'
 
 test('snapshot metadata and preview stay at the written revision during a concurrent storage write', async () => {

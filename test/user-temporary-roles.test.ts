@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { address, company, partner, user } from '@ketvietlab/ketsuite'
 import { AUTHORIZATION_EFFECTS } from '../packages/ketsuite/src/modules/user/authorization.ts'
 import { reconcileTemporaryRoles } from '../packages/ketsuite/src/modules/user/temporary-roles.ts'

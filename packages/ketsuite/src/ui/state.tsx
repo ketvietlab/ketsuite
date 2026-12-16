@@ -5,8 +5,8 @@
 
 import { EmptyState } from 'faifo-design'
 import type { EmptyVisual } from 'faifo-design'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 
 /** The data-ui names this file emits. See ui/hooks.ts. */
 export const HOOKS = [

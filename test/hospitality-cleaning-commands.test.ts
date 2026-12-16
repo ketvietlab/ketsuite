@@ -1,7 +1,7 @@
 import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom, user } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 const modules = [address, partner, company, storage, backend, uom, product, user, hospitalityCore]

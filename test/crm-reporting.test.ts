@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { salesReport, type SalesReportInput } from '../packages/ketsuite/src/modules/crm/reporting.ts'
 import { closingValues } from '../packages/ketsuite/src/modules/crm/operations.ts'
 

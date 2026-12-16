@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { defineFn, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Row } from '@faifoapp/ketjs'
 import { postMoveById } from '../../account/posting.ts'
 import { minorText } from '../../account/money.ts'
 import { InventoryRefused } from '../inventory-validation.ts'

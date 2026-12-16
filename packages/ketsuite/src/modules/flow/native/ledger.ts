@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { refuse } from './policy.ts'
 
 /** Mutable at the storage layer only so the separately authorized retention job can purge them. */

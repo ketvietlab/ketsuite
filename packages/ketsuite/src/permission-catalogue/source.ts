@@ -1,4 +1,4 @@
-import type { PermissionExemptionReason, PermissionPosture, PermissionRisk } from '@ketvietlab/ketjs'
+import type { PermissionExemptionReason, PermissionPosture, PermissionRisk } from '@faifoapp/ketjs'
 
 /**
  * One public KetSuite module's permission declarations, as `permission-catalogue.ts`

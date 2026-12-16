@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Row, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Row, Route, ServeContext, Translator } from '@faifoapp/ketjs'
 import { readForm } from '../../backend/forms.ts'
 import { searchFilterLabels } from '../../backend/search-filter.ts'
 import { LIST_PATH, queryFromUrl, type Props, type Answer } from './shared.ts'

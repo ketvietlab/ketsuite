@@ -1,5 +1,5 @@
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { RouteEntry, Row } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { RouteEntry, Row } from '@faifoapp/ketjs'
 import { publicSiteOf } from '../website_backend/studio/public-site.ts'
 import { renderStudioPublic } from '../website_backend/studio/public.ts'
 

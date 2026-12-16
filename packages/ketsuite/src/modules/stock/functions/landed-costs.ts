@@ -1,4 +1,4 @@
-import { and, defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { SPLIT_METHODS } from '../landed-cost-split.ts'
 import { minorText } from '../../account/money.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'

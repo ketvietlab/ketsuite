@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { defineRecordModalIsland } from '../../ui/record-islands.tsx'
 import type { BillingBookProps } from './collections/billing-book.tsx'
 import { billingBookControls, billingBookFooter, billingBookResults } from './collections/billing-book.tsx'

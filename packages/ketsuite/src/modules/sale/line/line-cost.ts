@@ -1,5 +1,5 @@
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals, multiplyDecimals } from '../../account/money.ts'
 import { companyKey, ours } from '../shared/scope.ts'
 import { companyCurrency, now } from '../functions/shared.ts'

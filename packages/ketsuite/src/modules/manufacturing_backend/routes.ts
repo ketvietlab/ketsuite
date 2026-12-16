@@ -8,9 +8,9 @@ import {
   workCenterListSearch,
   workOrderListSearch,
 } from './search.ts'
-import { encodeListState, parseListState, text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
-import type { Translator } from '@ketvietlab/ketjs'
+import { encodeListState, parseListState, text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { modalWorkspace } from '../../ui/index.ts'
 import type { FormField, Frame } from '../../ui/index.ts'
 import { readForm, seeOther } from '../backend/forms.ts'

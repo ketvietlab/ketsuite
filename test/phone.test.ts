@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { tableNameFor, type Row } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { tableNameFor, type Row } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { normalizePhone, phoneKey, phoneSearchFragment } from '../packages/ketsuite/src/phone.ts'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 

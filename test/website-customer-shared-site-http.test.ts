@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row, Scope } from '@ketvietlab/ketjs'
-import { createTestDeployment, type TestDeployment } from '@ketvietlab/ketjs/testing'
+import type { Row, Scope } from '@faifoapp/ketjs'
+import { createTestDeployment, type TestDeployment } from '@faifoapp/ketjs/testing'
 import { clientAddressOf } from '../packages/ketsuite/src/modules/channel_api/core.ts'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 

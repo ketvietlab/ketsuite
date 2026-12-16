@@ -1,5 +1,5 @@
 import { FaifoTable, Text } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { format } from './format.ts'
 import type { Wording } from './present.ts'
 import { dash, statusBadge } from './row-parts.tsx'

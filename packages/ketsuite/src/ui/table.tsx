@@ -4,9 +4,9 @@
 // whether it is on by default. It does not write a <table>. Optional columns and
 // sorting live in the URL, so the back button and shared links keep their meaning.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { icon } from './icons.ts'
 import { FaifoTable } from 'faifo-design'
 

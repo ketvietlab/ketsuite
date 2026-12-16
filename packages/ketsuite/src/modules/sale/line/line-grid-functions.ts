@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { lineEditFunctions } from './line-edit-functions.ts'
 import { linesFunctions } from './lines-functions.ts'
 import { applyQuotationGrid } from './quotation-grid.ts'

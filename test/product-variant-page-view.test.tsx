@@ -4,8 +4,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { variantPageDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/variant/page.tsx'
 import type {
   VariantMedia,

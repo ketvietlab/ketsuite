@@ -13,7 +13,7 @@ import {
   Stack,
 } from 'faifo-design'
 import type { FieldProps, RelationSelectConfig } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { createRecordPage, recordIsland } from '../../../ui/client/record-runtime.tsx'
 import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import {

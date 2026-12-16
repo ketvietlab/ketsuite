@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseListState } from '@ketvietlab/ketjs'
+import { parseListState } from '@faifoapp/ketjs'
 import { listSearchFilterConfig } from '../packages/ketsuite/src/modules/backend/search-filter.ts'
 import { listLabels } from '../packages/ketsuite/src/modules/pricing_backend/list/read.ts'
 import { pricelistListSearch } from '../packages/ketsuite/src/modules/pricing_backend/search.ts'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import {
   pricelistCreateModal,
   pricelistDetailScreen,

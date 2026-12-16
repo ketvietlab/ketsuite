@@ -28,8 +28,8 @@ import {
   lt,
   not,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec, Row } from '@faifoapp/ketjs'
 import { CLEANING_TASK_STATES, ROOM_STATUSES, STAY_NOTICE_STATES } from '../types.ts'
 
 export type HospitalityCollectionDefinition = {

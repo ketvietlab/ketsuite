@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray, isTimezone as isKetTimezone } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { resolveAddress, validateAddress } from '../../address/format.ts'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { appendContentChange } from '../content.ts'

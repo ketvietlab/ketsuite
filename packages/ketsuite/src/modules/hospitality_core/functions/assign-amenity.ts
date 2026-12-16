@@ -1,5 +1,5 @@
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { appendContentChange } from '../content.ts'
 import { amenityTarget, lockAmenity } from './amenity-access.ts'
 import { catalogueCommand, failure, issue, record, result, success } from './catalogue-shared.ts'

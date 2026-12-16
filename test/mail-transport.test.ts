@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bootWorker, defineDeployment, defineModule, memoryTransport } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row, WorkerLog } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { bootWorker, defineDeployment, defineModule, memoryTransport } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row, WorkerLog } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import {
   calendar,
   calendarMailTransport,

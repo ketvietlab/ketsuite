@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defineDeployment, defineModule, defineFn, from } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { defineDeployment, defineModule, defineFn, from } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { currentCompanyContext } from '../packages/ketsuite/src/modules/backend/current-company.ts'
 const app = defineDeployment({
   name: 'current_company_contract',

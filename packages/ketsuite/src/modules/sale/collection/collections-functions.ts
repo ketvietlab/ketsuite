@@ -6,7 +6,7 @@ import {
   countBranchFundHandler,
   transferBranchFundHandler,
 } from './funds.ts'
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { collectionCommand, refuseCollection, COLLECTION_LEDGER_EFFECTS } from './ledger.ts'
 import {
   reverseCollectionBankMatchHandler,

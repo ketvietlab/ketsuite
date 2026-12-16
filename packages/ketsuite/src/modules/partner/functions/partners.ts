@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { asc, defineFn, desc, eq, from, gt, like, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, gt, like, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { sharedCache } from '../../../cache.ts'
 import { phoneSearchFragments } from '../../../phone.ts'
 import { PARTNER_KINDS, PARTNER_ROLES } from '../types.ts'

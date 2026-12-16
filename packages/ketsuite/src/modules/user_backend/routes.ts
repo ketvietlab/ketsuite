@@ -6,9 +6,9 @@ import { rowListIslands, rowListReadRoute } from '../backend/row-list-islands.ts
 import { optionalRead } from '../backend/optional-read.ts'
 import { userListSearch } from './search.ts'
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext, SessionContext, Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext, SessionContext, Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { readForm, seeOther } from '../backend/forms.ts'
 import {
   profileScreen,

@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import type { FaifoTableRow } from 'faifo-design'
 import type { RowListColumn } from '../../../../ui/client/row-list-island.tsx'
 import { formatMoney } from '../../../../ui/index.ts'

@@ -9,8 +9,8 @@
 // data has. A record carries dates, not datetimes, and a bar claiming to start
 // at 14:32 would be inventing precision nobody entered.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { formatDateTime } from './format.ts'
 
 export const HOOKS = [

@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, gte, inArray, lte, not } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gte, inArray, lte, not } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareInventory } from './inventory-reconciliation.ts'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { OUT_OF_SERVICE_ROOM_STATUSES } from '../types.ts'

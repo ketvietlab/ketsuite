@@ -8,7 +8,7 @@ import { claimRevision, recompute, refreshStatus, SaleRefused } from '../functio
 import { captureLineCost } from './line-cost.ts'
 import { refreshDeliveredCosts } from '../delivery/delivered-cost.ts'
 import { saleUnitRatio } from './unit-ratio.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { quoteSaleLine as quoteTaxLine } from '../pricing/tax-quote.ts'
 import { compareDecimals, minorText, scaleOf, sumMoneyMinor } from '../../account/money.ts'
 import { ours } from '../shared/scope.ts'

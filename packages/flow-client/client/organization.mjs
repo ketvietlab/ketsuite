@@ -1,6 +1,6 @@
 import { routes } from './routes.mjs'
 import { tr } from './i18n.mjs'
-import { html, each, signal } from '@ketvietlab/ketjs-view'
+import { html, each, signal } from '@faifoapp/ketjs-view'
 import { FlowButton, FlowInput, FlowStatus, FlowSelect, FlowEmpty, FlowTag } from '@ketvietlab/flow-ui'
 import {
   FlowChoiceField,

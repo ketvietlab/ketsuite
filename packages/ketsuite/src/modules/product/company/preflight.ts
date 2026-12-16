@@ -1,4 +1,4 @@
-import type { Adapter, Schema } from '@ketvietlab/ketjs'
+import type { Adapter, Schema } from '@faifoapp/ketjs'
 import { companyCatalogueModels, planCatalogueCompanyIdentities } from './identities.ts'
 import type { CatalogueIdentityPlan } from './identities.ts'
 

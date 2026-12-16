@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { asc, defineFn, desc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canAccessSite, canPublishEntry } from './access.ts'
 import { frozenMeta } from './cms.ts'
 import { layoutOf, missingSectionTypes, preflightEntry, sectionTypesIn } from './renderable.ts'

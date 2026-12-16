@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { readRecord, reject } from './command.ts'
 
 import { CLEANING_CHECKS } from '../cleaning-checklist.ts'

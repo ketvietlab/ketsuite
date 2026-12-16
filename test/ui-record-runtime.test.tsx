@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { countingHost, effect, mount, renderToString, signal } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { countingHost, effect, mount, renderToString, signal } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { ModalSheet } from 'faifo-design'
 import {
   RECORD_NEW_ID,

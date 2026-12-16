@@ -1,5 +1,5 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
-import { table } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
+import { table } from '@faifoapp/ketjs'
 import { issueListSearch } from '../flow/search.ts'
 import { listSearchFilterFunctions } from '../backend/search-filter-state.ts'
 import { epicListSearch, pageListSearch, projectListSearch, sprintListSearch } from './search.ts'

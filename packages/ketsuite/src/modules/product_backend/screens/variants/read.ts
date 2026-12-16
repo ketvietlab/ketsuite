@@ -16,8 +16,8 @@ import { categoryDescendants, categoryPaths } from '../../../product/category/tr
 // `stock_backend.searchProductVariants` answers through this same read and adds the
 // on-hand and available figures of the rows on the page.
 
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { describeVariants } from '../../../product/variant/functions.ts'
 import { VARIANT_PRICE_EFFECTS, variantSalePrice } from '../../../product/variant/price.ts'
 import { canSeeMoney } from '../../money.ts'

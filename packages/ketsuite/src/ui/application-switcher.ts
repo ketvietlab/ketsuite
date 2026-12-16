@@ -1,5 +1,5 @@
 import type { AppSwitcherProps } from 'faifo-design'
-import type { MenuNode } from '@ketvietlab/ketjs'
+import type { MenuNode } from '@faifoapp/ketjs'
 
 const destination = (node?: MenuNode): string | undefined =>
   node?.path ?? node?.children.map(destination).find(Boolean)

@@ -1,4 +1,4 @@
-import { dateBucket, isDateText, isTimezone } from '@ketvietlab/ketjs'
+import { dateBucket, isDateText, isTimezone } from '@faifoapp/ketjs'
 
 export const DEFAULT_ACCOUNTING_TIMEZONE = 'Asia/Ho_Chi_Minh'
 

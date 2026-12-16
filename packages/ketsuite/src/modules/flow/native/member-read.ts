@@ -1,5 +1,5 @@
-import { and, asc, eq, from, gt, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, gt, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { authority, owned, rank, refuse, requireCapability, scopeRoles, string } from './policy.ts'
 import { hash, revision } from './command.ts'
 import { limitOf } from './queries.ts'

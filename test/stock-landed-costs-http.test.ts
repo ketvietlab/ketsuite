@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { seed } from './fixtures/stock/landed-costs.ts'
 
 test('K64 a landed cost raises the goods still held, sends the share already sold to cost of sales, owes the vendor', async (t) => {

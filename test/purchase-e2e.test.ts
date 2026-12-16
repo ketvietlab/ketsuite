@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { createCommerceTestDeployment as createTestDeployment } from './commerce-test-deployment.ts'
 
 /** A `purchase_backend.*` key where the reader would see it, rather than in props. */

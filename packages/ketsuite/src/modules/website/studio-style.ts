@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { canAdministerSite } from './access.ts'
 import { claimSiteImages, imageClaimEffects } from './image-assets.ts'
 

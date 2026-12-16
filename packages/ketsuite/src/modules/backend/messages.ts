@@ -1,4 +1,4 @@
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 /**
  * Every string the backend shows. Keys are prefixed with the module name by the

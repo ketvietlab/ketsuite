@@ -1,5 +1,5 @@
-import { desc, eq, from, inArray, isNull } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { desc, eq, from, inArray, isNull } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../user/authorization.ts'
 
 /** A deployment supplies target owners; mail never guesses another domain's record policy. */

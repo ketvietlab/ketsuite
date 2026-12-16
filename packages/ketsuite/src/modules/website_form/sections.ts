@@ -1,4 +1,4 @@
-import type { SectionDef } from '@ketvietlab/ketjs'
+import type { SectionDef } from '@faifoapp/ketjs'
 
 export const sections: Record<string, SectionDef> = {
   'website_form.form': {

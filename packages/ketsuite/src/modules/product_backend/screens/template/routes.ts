@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { backendPage } from '../../../../ui/index.ts'
 import { RECORD_NEW_ID } from '../../../../ui/record-islands.tsx'
 import { serveAttachment } from '../../../storage/routes.ts'

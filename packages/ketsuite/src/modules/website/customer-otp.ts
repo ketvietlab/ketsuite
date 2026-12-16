@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { and, asc, defineJob, deleteFrom, desc, eq, from, inArray, isNull, lt, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, JobSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineJob, deleteFrom, desc, eq, from, inArray, isNull, lt, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, JobSpec, Row } from '@faifoapp/ketjs'
 import { normalizePhone, phoneKey } from '../../phone.ts'
 import {
   accountByPhone,

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Reads a company's fallback accounts, whether or not a row has been written yet. */
 export async function defaultsOf(ctx: Ctx): Promise<Row> {

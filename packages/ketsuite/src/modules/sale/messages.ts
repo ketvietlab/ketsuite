@@ -13,7 +13,7 @@ import { orderPaymentMessages } from './order-payment/messages.ts'
 import { tagMessages } from './tag/messages.ts'
 import { teamMessages } from './team/messages.ts'
 import { warningMessages } from './warning/messages.ts'
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 // Shared strings and the assembly of each concern's messages (kept beside its code).
 export const messages: Record<string, Record<string, Message>> = {

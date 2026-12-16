@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { policyChangedFields } from '../packages/ketsuite/src/modules/hospitality_core/functions/policy-history.ts'
 import { catalogueDefinition } from '../packages/ketsuite/src/modules/hospitality_core/records/catalogue-modal.tsx'
 import { policySnapshotItems } from '../packages/ketsuite/src/modules/hospitality_core/records/policy-snapshot.ts'

@@ -26,5 +26,5 @@ if (check.status !== 0) {
     const serve = process.argv.indexOf('serve')
     if (serve >= 0) process.argv[serve] = 'all'
   }
-  await import(new URL('./cli.js', import.meta.resolve('@ketvietlab/ketjs')).href)
+  await import(new URL('./cli.js', import.meta.resolve('@faifoapp/ketjs')).href)
 }

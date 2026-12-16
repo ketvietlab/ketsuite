@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { html, renderToStaticString } from '@ketvietlab/ketjs-view'
-import type { MenuNode, Translator } from '@ketvietlab/ketjs'
+import { html, renderToStaticString } from '@faifoapp/ketjs-view'
+import type { MenuNode, Translator } from '@faifoapp/ketjs'
 import { shell } from '../packages/ketsuite/src/ui/layout.tsx'
 import { sidebarMain, sidebarNavigationContent } from '../packages/ketsuite/src/ui/nav.tsx'
 

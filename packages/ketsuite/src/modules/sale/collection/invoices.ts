@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { ledgerOf } from '../../account/ledger.ts'
 import { moneyMinor, minorText } from '../../account/money.ts'
 import { reconcileLinesInTransaction } from '../../account/reconcile-lines.ts'

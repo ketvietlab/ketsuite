@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { ingressFunctions } from './ingress.ts'
 import { tokensFunctions } from './tokens.ts'
 import { aliasesFunctions } from './aliases.ts'

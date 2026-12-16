@@ -25,8 +25,8 @@ import {
   sqliteAdapter,
   table,
   dateBucket,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 import { catalog, checkout, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 const mods = [catalog, inventory, checkout, theme]

@@ -1,5 +1,5 @@
-import { eq, from, inArray, ne } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, ne } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { authority, refuse } from './policy.ts'
 import { hasReadableDocument } from './documents.ts'
 

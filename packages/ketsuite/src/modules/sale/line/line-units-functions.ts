@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { sellableProduct } from '../../product/variant/sellable.ts'
 import { VARIANT_PRICE_EFFECTS } from '../../product/variant/price.ts'
 

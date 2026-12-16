@@ -1,5 +1,5 @@
 import { supplierPrice, SUPPLIER_SELECTION_EFFECTS } from './supplier-selection.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { quoteTaxLineForPosting } from '../account/functions.ts'
 import { compareDecimals } from '../account/money.ts'
 import { describeVariantName, VARIANT_NAME_EFFECTS } from '../product/variant/functions.ts'

@@ -3,7 +3,7 @@
 // what they set is what the product's Accounting card shows and what an organisation's order charges.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 async function seed(t: TestContext) {

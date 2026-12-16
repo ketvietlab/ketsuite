@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { DescriptionList } from 'faifo-design'
 import { Surface } from '../../../../ui/client/kit.ts'
 import type { Tools } from './tools.tsx'

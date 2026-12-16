@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { renderStudioPublic } from '@ketvietlab/ketsuite'
 import { embedAssetPath } from '../packages/ketsuite/src/modules/website_backend/studio/public.ts'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'

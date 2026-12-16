@@ -1,5 +1,5 @@
-import { desc, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { desc, defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { actor } from './shared.ts'
 
 export async function listEventsHandler(ctx: Ctx, args: Record<string, unknown>) {

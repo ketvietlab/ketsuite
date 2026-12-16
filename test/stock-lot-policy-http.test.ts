@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, schemaFromManifest, sqliteStore } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { compose, migrateOne, schemaFromManifest, sqliteStore } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import {
   addShelfLifeMonths,
   lotDatePatch,

@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { propertyFormRelationConfigs } from './shared.tsx'
 import type { PropertyAddressOptions, PropertyFormValues, PolicyRow, BranchChoice } from './shared.tsx'
 

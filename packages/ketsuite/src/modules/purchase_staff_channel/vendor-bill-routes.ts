@@ -4,7 +4,7 @@
 // journal accounts and posting lines; posting, matching, payment, and e-invoice
 // maintenance remain back-office operations.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { MOVE_STATES, PAYMENT_STATES } from '../account/functions.ts'
 import { channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 

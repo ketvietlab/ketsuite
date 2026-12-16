@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compose, createJoints, defineModule } from '@ketvietlab/ketjs'
-import { html, renderToString } from '@ketvietlab/ketjs-view'
+import { compose, createJoints, defineModule } from '@faifoapp/ketjs'
+import { html, renderToString } from '@faifoapp/ketjs-view'
 
 /**
  * Extension points in first-party screens.

@@ -1,5 +1,5 @@
-import { asc, defineJob, deleteFrom, eq, from, gt, lte } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, defineJob, deleteFrom, eq, from, gt, lte } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { hash, now } from './command.ts'
 import type { NativeServerExtension } from './command.ts'
 import { MAX_DOCUMENT_PRESENCE_INDEX, readLiveDocument, documentKind } from './live-document.ts'

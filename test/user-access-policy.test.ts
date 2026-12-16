@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, defineModule, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, defineModule, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { address, company, partner, user } from '@ketvietlab/ketsuite'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { adminUrl, live } from './postgres-live.ts'
 
 const probe = defineModule({

@@ -1,5 +1,5 @@
-import { and, defineFn, desc, eq, from, gte, lt } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, desc, eq, from, gte, lt } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { n } from './helpers.ts'
 
 export async function listAuditEventsHandler(ctx: Ctx, args: Row) {

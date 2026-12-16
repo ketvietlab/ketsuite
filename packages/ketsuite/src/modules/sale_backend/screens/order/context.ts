@@ -5,8 +5,8 @@
 // history-rows.ts.
 
 import { randomUUID } from 'node:crypto'
-import { dateBucket, json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { dateBucket, json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { mayFor, recordIslandsFor } from '../../../../ui/fill-needs.ts'
 import { formatMoney } from '../../../../ui/format.ts'
 import { addDecimals } from '../../../account/money.ts'

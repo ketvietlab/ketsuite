@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { formatDateTime } from '../../../ui/format.ts'
 import { badge, collectionTable, formatMoney } from '../../../ui/index.ts'
 import type { Column, DataTable } from '../../../ui/index.ts'

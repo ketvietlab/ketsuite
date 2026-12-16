@@ -1,5 +1,5 @@
-import { asc, defineJob, deleteFrom, eq, from, gt, inArray, isNull } from '@ketvietlab/ketjs'
-import type { JobContext, JobSpec } from '@ketvietlab/ketjs'
+import { asc, defineJob, deleteFrom, eq, from, gt, inArray, isNull } from '@faifoapp/ketjs'
+import type { JobContext, JobSpec } from '@faifoapp/ketjs'
 import { inlineTypes, publicationKey, RENDITION_SIZES, renderableTypes, renditionKey } from './policy.ts'
 import type { RenditionSize } from './policy.ts'
 

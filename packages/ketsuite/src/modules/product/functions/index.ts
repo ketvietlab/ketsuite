@@ -1,6 +1,6 @@
 import { bulkEditFunctions } from '../bulk/functions.ts'
 // Assemble the product capabilities without allowing a later group to hide an earlier key.
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { importExportFunctions } from '../import/export-functions.ts'
 import { importFunctions } from '../import/functions.ts'
 import { comboFunctions } from '../combo/functions.ts'

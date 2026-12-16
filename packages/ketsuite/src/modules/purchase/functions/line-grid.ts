@@ -1,5 +1,5 @@
-import { defineFn, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { holdsFunction } from '../../product/functions/shared.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { editableOrder } from '../line-plan.ts'

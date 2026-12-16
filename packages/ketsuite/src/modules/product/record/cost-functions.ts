@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { saveProductCost } from './save-cost.ts'
 import { stockPositionEffects } from './stock-policy.ts'
 export async function setCostHandler(ctx: Ctx, args: Record<string, unknown>) {

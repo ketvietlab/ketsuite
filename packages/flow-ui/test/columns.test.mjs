@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { html, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { html, renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowQualityColumns } from '../src/workspace.mjs'
 
 test('shared main/aside columns preserve content and own their responsive styles', async () => {

@@ -1,8 +1,8 @@
 import { RECEPTION_STEPS, DELIVERY_STEPS } from '../types.ts'
 import { RESERVATION_METHODS } from '../reservation-policy.ts'
 import { invalid } from '../inventory-validation.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { company, ours } from '../scope.ts'
 import { assignWarehouseUsers, warehousePeople, withWarehouseUsers } from '../warehouse-users.ts'
 

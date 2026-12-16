@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { runAssetBatchHandler } from '../packages/ketsuite/src/modules/account/asset-depreciation.ts'
 
 test('monthly preparation claims the asset-period mutex before the shared posting policy', async () => {

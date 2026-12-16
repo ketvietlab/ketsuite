@@ -1,5 +1,5 @@
-import { from, ilike, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { from, ilike, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { validGtin } from '../../../product/identity/barcodes.ts'
 import { fold } from '../../../product/search/text-fold.ts'
 

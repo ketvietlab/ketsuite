@@ -5,8 +5,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderIsland, renderToString } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { renderIsland, renderToString } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import type { SearchFilterConfig } from 'faifo-design'
 import {
   ROW_LIST_KEY,

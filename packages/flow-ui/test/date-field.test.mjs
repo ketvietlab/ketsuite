@@ -2,7 +2,7 @@ import { setFlowLocale } from '../src/i18n.mjs'
 setFlowLocale('vi')
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowDateField } from '../src/workspace.mjs'
 test('compact due dates keep year in accessible name, DS calendar and civil-date bounds', () => {
   const out = renderToStaticString(

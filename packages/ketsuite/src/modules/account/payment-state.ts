@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { moneyMinor, scaleOf } from './money.ts'
 import { accountsById } from './ledger.ts'
 

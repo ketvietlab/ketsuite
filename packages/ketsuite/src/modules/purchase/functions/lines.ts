@@ -1,5 +1,5 @@
 import { insertPurchaseLine } from '../draft-write.ts'
-import { defineFn, deleteFrom, eq, type Ctx, type FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, type Ctx, type FnSpec } from '@faifoapp/ketjs'
 import { invalid } from './shared.ts'
 import { totals } from '../order-amounts.ts'
 import { lineEffects, editableOrder, planLine } from '../line-plan.ts'

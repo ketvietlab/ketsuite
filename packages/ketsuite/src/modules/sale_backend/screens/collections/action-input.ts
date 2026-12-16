@@ -5,7 +5,7 @@
 // the record id and revision where the command wants them, the form's own fields, and the keys the
 // form turns into the command's shapes (the grids into rows, the carrier into its id and modes).
 
-import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext, Translator } from '@faifoapp/ketjs'
 import { postedGridRows } from '../../../backend/edit-grid.ts'
 import { collectionActions, type CollectionAction } from './forms.ts'
 

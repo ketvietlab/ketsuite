@@ -10,8 +10,8 @@ import {
   productCodeOf,
   productCodePatch,
 } from '../identity/codes.ts'
-import { defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { barcodeOf, narrow, requireFieldGroup } from '../functions/shared.ts'
 import { compareNames, fold } from '../search/text-fold.ts'

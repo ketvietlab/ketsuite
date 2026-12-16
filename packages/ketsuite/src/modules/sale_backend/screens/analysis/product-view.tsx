@@ -1,4 +1,4 @@
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { screenIsland } from '../../../../ui/client/screen-island.tsx'
 import { productAnalysisBody } from './product-body.tsx'
 import type { AnalysisProps, ProductAnalysisAnswer } from './types.ts'

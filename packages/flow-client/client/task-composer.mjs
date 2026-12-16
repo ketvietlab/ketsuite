@@ -5,7 +5,7 @@ import { tr } from './i18n.mjs'
 import { assignableSelf, taskUsers } from './task-assignees.mjs'
 import { usesSprints } from './sprint-cadence.mjs'
 import { taskColumns, taskTags, statusForKind } from './project-catalogs.mjs'
-import { each, html, signal } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
 import { FlowInput, FlowTag, FlowLiveDoc, FlowLiveDocText, FlowButton } from '@ketvietlab/flow-ui'
 import {
   FlowChoiceField,

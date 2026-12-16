@@ -1,5 +1,5 @@
 import { copyOrderInTransaction } from '../order/copy-order.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { resetOrder } from '../order/reset-order.ts'
 import { createOrder } from '../order/create-order.ts'
 import { writeQuotationLine, removeQuotationLine, saveDraftInTransaction } from './lines-functions.ts'

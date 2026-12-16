@@ -1,5 +1,5 @@
 import { ListChrome } from 'faifo-design'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { IslandRegion } from '../../../../ui/client/island-markup.tsx'
 import { format } from './format.ts'
 import { rangeOf } from './states.tsx'

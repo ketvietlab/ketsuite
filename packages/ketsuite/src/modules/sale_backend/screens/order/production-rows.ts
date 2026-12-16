@@ -2,7 +2,7 @@
 // the others get none, and a reader who may not open an order gets its number without a link.
 // Server only.
 
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { formatNumber } from '../../../../ui/number-format.ts'
 import { optionalRead } from '../../../backend/optional-read.ts'
 import { dateTime, lookup } from './read.ts'

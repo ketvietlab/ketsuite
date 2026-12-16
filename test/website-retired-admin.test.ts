@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 import {
   address,

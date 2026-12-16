@@ -1,6 +1,6 @@
 import { claimSaleProgramNamespace } from './programs.ts'
 import { InventoryRefused } from '../stock/inventory-validation.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { confirm, SaleRefused } from '../sale/functions/shared.ts'
 import { cancelOrder } from '../sale/order/cancel-order.ts'
 import { ours } from '../sale/shared/scope.ts'

@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 
 /**
  * Whether this viewer may call `fn` here: the deployment composes it and the viewer is allowed it.

@@ -1,4 +1,4 @@
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 export async function collaborationEvidenceDeployment(

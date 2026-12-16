@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { n, normalized } from '../domain/command.ts'
 
 /** Small pickers read this shape: active first, filtered by name, capped to a page. */

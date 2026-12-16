@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, ServeContext } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, ServeContext } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website, websiteForm } from '@ketvietlab/ketsuite'
 
 /**

@@ -9,7 +9,7 @@ import {
   ModalSheet,
   Stack,
 } from 'faifo-design'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ImportForm } from '../../../ui/crm-import.tsx'
 import { ListPage } from '../../../ui/list-page.tsx'
 import {

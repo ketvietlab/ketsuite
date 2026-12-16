@@ -9,7 +9,7 @@ import {
   ListPage as DesignSystemListPage,
   type ListPageProps as DesignSystemListPageProps,
 } from 'faifo-design'
-import { renderToString, type JSXChild, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type JSXChild, type TemplateResult } from '@faifoapp/ketjs-view'
 import type { Frame } from './layout.tsx'
 import { icon } from './icons.ts'
 

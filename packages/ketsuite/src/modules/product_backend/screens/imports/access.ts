@@ -1,6 +1,6 @@
 // What the viewer may do with imports, and the company clock the list and the modal show.
 
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../../../user/authorization.ts'
 
 export const IMPORT_READ_EFFECTS = [

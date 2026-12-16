@@ -1,7 +1,7 @@
 // CSR list data is read through the authenticated Studio transport.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const PAGES = '/website/pages'

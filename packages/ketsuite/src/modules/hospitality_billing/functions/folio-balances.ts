@@ -1,5 +1,5 @@
-import { asc, eq, from, gt, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addDecimals, canonicalDecimalText, compareDecimals, subtractDecimals } from '../../account/money.ts'
 
 export function folioBalanceEvidence(

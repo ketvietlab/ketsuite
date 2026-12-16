@@ -10,8 +10,8 @@ import {
   Surface,
   Text,
 } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { amountWords } from '../../../ui/amount-words.ts'
 import { formatMoney } from '../../../ui/format.ts'
 import { standalonePage } from '../../../ui/layout.tsx'

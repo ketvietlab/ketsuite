@@ -7,8 +7,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bootDeployment, callFn, defineDeployment } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, defineDeployment } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const deployment = defineDeployment({ ...ketsuite, name: 'user_workplaces' })

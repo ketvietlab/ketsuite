@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { encodeListState } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
 import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search/search.ts'
 import { boot, setup } from './fixtures/sale/commerce.ts'
 

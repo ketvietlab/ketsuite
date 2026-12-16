@@ -3,7 +3,7 @@
 // Partner remains the source of truth for vendor eligibility and scope. The
 // channel projection deliberately excludes raw contact and address fields.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

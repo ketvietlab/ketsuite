@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { minorText, multiplyToMinor, scaleOf } from '../account/money.ts'
 import { currency, inUnit } from './functions/shared.ts'
 

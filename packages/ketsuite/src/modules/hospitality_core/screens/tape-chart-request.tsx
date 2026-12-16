@@ -1,4 +1,4 @@
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { adminPage } from './request-shared.tsx'
 import type { Route, ServeContext } from './request-shared.tsx'
 import { roomPlanScreen } from './tape-chart.tsx'

@@ -6,8 +6,8 @@
 // the folded names of one catalogue version are built once and searched in memory
 // instead of asking the database to fold every name on every keystroke.
 
-import { asc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const WARD_COUNTRY = 'VN'
 const MAX_RESULTS = 50

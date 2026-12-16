@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import type { CommunicationProps } from '../../ui/client/communication-collections.tsx'
 import { requestedPage } from '../../ui/client/collection-query.ts'
 

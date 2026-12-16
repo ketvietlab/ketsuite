@@ -1,6 +1,6 @@
 import { comboRefusal } from '../combo/policy.ts'
-import { asc, defineFn, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { narrow } from '../functions/shared.ts'
 import {
   assertVariantCanRetire,

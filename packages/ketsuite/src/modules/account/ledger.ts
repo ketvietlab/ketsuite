@@ -1,5 +1,5 @@
-import { and, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   accountingFilterDateText,
   assertAccountingTimezone,

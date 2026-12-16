@@ -1,4 +1,4 @@
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { saleOrderCommand } from '../../record/workflow.ts'
 import { saleOrderContext } from './context.ts'
 import { newQuotationRoute } from './new-quotation-route.ts'

@@ -1,7 +1,7 @@
 // The workspace's one read: the queues and totals for one address, what the reader may do with them
 // and the words the island needs.
 
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { messagesOf } from '../period/read.ts'
 import { collectionActions, type CollectionAction } from './forms.ts'
 import { COLLECTION_MESSAGE_PREFIXES } from './paths.ts'

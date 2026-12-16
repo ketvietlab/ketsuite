@@ -3,7 +3,7 @@
 // it. Reads are answered by `answerFor`, and every read and history write is recorded.
 import { setMaxListeners } from 'node:events'
 import type { TestContext } from 'node:test'
-import { effect, renderToString } from '@ketvietlab/ketjs-view'
+import { effect, renderToString } from '@faifoapp/ketjs-view'
 import {
   rowList,
   rowListControls,

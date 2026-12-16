@@ -1,5 +1,5 @@
-import { eq, from, inArray, isNull, not, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, isNull, not, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 
 export const relationProjection = (source: Row, target: Row) => ({

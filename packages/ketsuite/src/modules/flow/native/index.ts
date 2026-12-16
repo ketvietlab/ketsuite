@@ -11,8 +11,8 @@ import { createFlowMailGuard, nativeNotifications } from './notifications.ts'
 import { createMailTransportJobs } from '../../mail_transport/jobs.ts'
 import type { FlowNotificationMail } from './notifications.ts'
 import type { FlowInvitationMail } from './invitation-delivery.ts'
-import { defineFn, defineModule } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, ModulePermissionsDef, Row } from '@ketvietlab/ketjs'
+import { defineFn, defineModule } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, ModulePermissionsDef, Row } from '@faifoapp/ketjs'
 import {
   favoriteProject,
   moveProject,

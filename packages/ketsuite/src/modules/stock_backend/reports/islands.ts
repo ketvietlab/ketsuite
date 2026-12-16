@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { ReportProps } from './shared.ts'
 import { stockReportControls, stockReportResults, stockReportFooter } from './island.tsx'
 const props = {

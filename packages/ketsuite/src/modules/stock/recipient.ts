@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { loadCatalog } from '../address/loader.ts'
 
 export const RECIPIENT_FIELDS = [

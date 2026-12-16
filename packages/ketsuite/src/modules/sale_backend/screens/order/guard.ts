@@ -1,4 +1,4 @@
-import type { Route } from '@ketvietlab/ketjs'
+import type { Route } from '@faifoapp/ketjs'
 import type { AnyRow } from '../../../backend/screen.ts'
 import { seeOther } from '../../../backend/forms.ts'
 

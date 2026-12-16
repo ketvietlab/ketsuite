@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { ListPage as PublicListPage } from '#faifo-design/patterns/list-page/index.js'
 import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list/shell.tsx'
 import { page, selection, translate } from './helpers/list-bulk-page.tsx'

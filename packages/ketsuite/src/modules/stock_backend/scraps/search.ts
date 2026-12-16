@@ -1,4 +1,4 @@
-import type { ListState, Translator } from '@ketvietlab/ketjs'
+import type { ListState, Translator } from '@faifoapp/ketjs'
 import { listSearchFilterConfig, type ListFavorite } from '../../backend/search-filter.ts'
 import { SCRAP_REASONS } from '../../stock/scrap-reasons.ts'
 import { scrapListSearch } from '../search.ts'

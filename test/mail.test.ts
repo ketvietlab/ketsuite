@@ -1,8 +1,8 @@
 import { mailWithTargets } from '@ketvietlab/ketsuite'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Ctx, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Ctx, Row } from '@faifoapp/ketjs'
 import { company, partner, storage, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 import {

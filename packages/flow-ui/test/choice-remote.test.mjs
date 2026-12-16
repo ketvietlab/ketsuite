@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowChoiceField } from '../src/choice-field.mjs'
 const render = (remote, open = true) =>
   renderToStaticString(

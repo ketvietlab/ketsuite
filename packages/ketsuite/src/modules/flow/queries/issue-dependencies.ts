@@ -1,6 +1,6 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { restrictToVisible, visibleProjects } from '../membership.ts'
-import { eq, from, inArray } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
 
 /**
  * Blocking dependencies leading into a given set of issues, batched — the map

@@ -1,5 +1,5 @@
 import { defineRecordModalIsland } from '../../../../ui/record-islands.tsx'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { PolicyProps } from './types.ts'
 import { policyControls, policyResults, policyFooter } from './list.tsx'
 import { POLICY_KIND } from './paths.ts'

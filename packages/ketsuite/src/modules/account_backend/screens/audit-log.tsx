@@ -1,6 +1,6 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { DescriptionList, Link } from 'faifo-design'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import {
   badge,
   collectionActions,

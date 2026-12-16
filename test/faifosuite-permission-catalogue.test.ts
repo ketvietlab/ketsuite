@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import { faifosuitePermissionModuleNames, faifosuitePermissionModules } from '@ketvietlab/ketsuite'
 import { createKetsuiteDeployment } from '../packages/ketsuite/src/deployment.ts'
 

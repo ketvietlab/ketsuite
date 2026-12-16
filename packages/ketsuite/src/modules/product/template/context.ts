@@ -15,8 +15,8 @@ import { hasPhysicalStock, stockPositionEffects } from '../record/stock-policy.t
 // Media (the gallery, uploads) and the description's rich-text controller stay on
 // the server-rendered detail page for now — this context does not answer for them.
 
-import { defineFn, desc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, desc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { templateContextPresentation } from './context-presentation.ts'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { PRODUCT_TYPES } from '../types.ts'

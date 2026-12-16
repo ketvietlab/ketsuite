@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compose, translator } from '@ketvietlab/ketjs'
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { compose, translator } from '@faifoapp/ketjs'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 import backend from '@ketvietlab/ketsuite/backend'
 import { formRefusal } from '@ketvietlab/ketsuite/backend'
 

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { evaluate, invalid, issue, normalizeCode, snapshotOf } from '../loyalty/engine.ts'
 import { ours } from '../sale/shared/scope.ts'
 

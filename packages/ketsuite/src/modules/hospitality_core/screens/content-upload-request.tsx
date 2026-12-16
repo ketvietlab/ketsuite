@@ -1,4 +1,4 @@
-import { KetError } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
 import { validateHospitalityImage } from './content-image-validation.ts'
 import {
   contentRedirect,
@@ -10,7 +10,7 @@ import {
 } from './request-shared.tsx'
 import type { Route, ServeContext } from './request-shared.tsx'
 import type { Attachment } from '../../storage/routes.ts'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestContentUpload: RouteEntry =
   (ctx: ServeContext): Route =>

@@ -1,6 +1,6 @@
-import { encodeListState, text, parseListState } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { encodeListState, text, parseListState } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext, Translator } from '@faifoapp/ketjs'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import { EmptyState, LinkButton } from 'faifo-design'
 import {
   CardGrid,

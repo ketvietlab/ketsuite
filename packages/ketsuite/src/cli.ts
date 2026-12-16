@@ -61,7 +61,7 @@ try {
       await watchKetsuite(args)
     } else {
       // Watch mode must build before loading the deployment or touching its database.
-      const { serveDeployment } = await import('@ketvietlab/ketjs')
+      const { serveDeployment } = await import('@faifoapp/ketjs')
       const { faifosuiteDeployments } = await import('./deployment.ts')
       const deployment = faifosuiteDeployments[chosenDeployment()]!
       if (flag('demo-data') && !['commerce', 'dev'].includes(chosenDeployment()))

@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** the domain contract models UoMs as relative trees, not categories. */
 export const models: Record<string, ModelDef> = {

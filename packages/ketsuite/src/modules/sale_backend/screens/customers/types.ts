@@ -1,6 +1,6 @@
 // The shapes the customers group passes between its server read, its list islands and its page.
 
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import type { SearchFilterConfig, FaifoTableLabels, FaifoTableServerProps } from 'faifo-design'
 import type { PaymentTermAccess } from '../order/payment-term-picker.ts'
 import type { PagedQuery, PagedAnswer } from '../../../../ui/client/paged-collection-store.ts'

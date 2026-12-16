@@ -3,7 +3,7 @@ setFlowLocale('vi')
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { html, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { html, renderToStaticString } from '@faifoapp/ketjs-view'
 import * as ui from '../src/index.mjs'
 import { FlowEvidenceValue, FlowHint } from '../src/workspace.mjs'
 

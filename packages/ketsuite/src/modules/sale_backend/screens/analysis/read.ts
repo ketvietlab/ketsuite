@@ -1,6 +1,6 @@
 // The company analysis (D19): sales of a period grouped as the reader chooses, for one address.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { ANALYSIS_GROUPS } from '../../../sale/report/analysis.ts'
 import type { AnalysisGroup } from '../../../sale/report/analysis.ts'
 import { ordersHref, scopeOf } from '../period/links.ts'

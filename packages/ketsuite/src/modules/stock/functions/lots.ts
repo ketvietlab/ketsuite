@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { invalid, InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'
 import { claimStockConfiguration } from '../../product/record/stock-policy.ts'

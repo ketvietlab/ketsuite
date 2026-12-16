@@ -1,7 +1,7 @@
 import { followUpErrors } from './follow-up-messages.ts'
 import { serviceCostingMessages } from './service-costing-messages.ts'
 import { followUpFunctions } from './follow-ups.ts'
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { analyticsFunctions } from './analytics.ts'
 import { serviceCostingFunctions } from './service-costing.ts'
 import { assetCostingFunctions } from './assets-costing.ts'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import {
   bomDefinition,

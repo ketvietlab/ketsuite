@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 
 const PAST = '2000-01-01T00:00:00.000Z'

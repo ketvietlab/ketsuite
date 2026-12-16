@@ -1,5 +1,5 @@
 import { tr } from './i18n.mjs'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowAvatar, FlowAvatarGroup, FlowIcon, FlowButton } from './index.mjs'
 /** @typedef {{id:string,name:string,email?:string,avatarUrl?:string,disabled?:boolean,description?:string}} FlowUserOption */
 /** Controlled multi-user field. Identity, eligibility and persistence belong to the consumer.

@@ -1,6 +1,6 @@
 import { selectAssignmentMember } from './assignment-policy.ts'
-import { eq, from, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { audienceHolds, caseAudience, dialled } from './operations.ts'
 import type { CaseAudience } from './operations.ts'
 import { importNameKey, mapImportRow } from './import-format.ts'

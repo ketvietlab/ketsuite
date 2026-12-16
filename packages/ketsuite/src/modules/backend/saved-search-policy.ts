@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { and, asc, deleteFrom, eq, from, isNull, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, deleteFrom, eq, from, isNull, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const isCatalogueSearch = (key: unknown) =>
   ['product.templates', 'product.variants'].includes(String(key))

@@ -1,5 +1,5 @@
-import { eq, from, inArray, isNull, lt, not, or } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from, inArray, isNull, lt, not, or } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 
 /** IDs must already be authorized by visibleScope. Aggregate indexed assignments;

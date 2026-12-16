@@ -1,7 +1,7 @@
 import { saleRecordBack } from '../packages/ketsuite/src/modules/sale_backend/record/routes.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row, ServeContext, Route } from '@ketvietlab/ketjs'
+import type { Row, ServeContext, Route } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 import { orderWorkflowFunction } from '../packages/ketsuite/src/modules/sale_backend/record/workflow.ts'
 

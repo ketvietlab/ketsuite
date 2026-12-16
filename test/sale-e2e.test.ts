@@ -1,7 +1,7 @@
 import { createCommerceTestDeployment as createTestDeployment } from './commerce-test-deployment.ts'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 async function bootSale(t: TestContext) {

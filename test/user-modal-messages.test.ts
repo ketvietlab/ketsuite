@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { userModalMessages } from '../packages/ketsuite/src/modules/user/modal-messages.ts'
 

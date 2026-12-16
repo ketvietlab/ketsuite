@@ -1,7 +1,7 @@
 // The shapes the combo group passes between its server read, its list island and its modal.
 
-import type { IslandProps } from '@ketvietlab/ketjs-view'
-import type { Row } from '@ketvietlab/ketjs'
+import type { IslandProps } from '@faifoapp/ketjs-view'
+import type { Row } from '@faifoapp/ketjs'
 import type { FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../../ui/client/paged-collection-store.ts'
 export type ComboRow = Row & {

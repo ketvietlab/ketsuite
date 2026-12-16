@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { setMaxListeners } from 'node:events'
 import { Readable } from 'node:stream'
 import { test, type TestContext } from 'node:test'
-import { bootDeployment, callFn, translator } from '@ketvietlab/ketjs'
-import type { Row, ServeContext } from '@ketvietlab/ketjs'
-import { effect, renderToString } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { bootDeployment, callFn, translator } from '@faifoapp/ketjs'
+import type { Row, ServeContext } from '@faifoapp/ketjs'
+import { effect, renderToString } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { uomModalDefinition } from '../packages/ketsuite/src/modules/product_backend/screens/units/modal.tsx'
@@ -26,7 +26,7 @@ import type {
   UnitModalData,
   UnitProps,
 } from '../packages/ketsuite/src/modules/product_backend/screens/units/types.ts'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 
 // Units of measure (Sản phẩm › Đơn vị tính): the domain rules behind the record, the list's
 // read, the record's read and save, the list island and the record modal.

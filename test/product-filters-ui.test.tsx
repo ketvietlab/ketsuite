@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { validateForm } from '@ketvietlab/ketjs-view'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { filterModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/list/filters/modal.tsx'
 import {
   filterForm,

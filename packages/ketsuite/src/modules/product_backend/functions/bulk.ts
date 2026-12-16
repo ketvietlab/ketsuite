@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { BULK_CLEAR, bulkClearLabels, bulkFields, bulkFieldLabels } from '../../product/bulk/edit.ts'
 import { importCatalogue, importCategoryPath } from '../../product/import/catalogue.ts'

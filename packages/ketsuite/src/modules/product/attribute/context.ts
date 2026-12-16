@@ -1,6 +1,6 @@
 import { attributeContextPresentation } from '../template/context-presentation.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 
 export async function attributeModalContextHandler(ctx: Ctx, args: Row) {

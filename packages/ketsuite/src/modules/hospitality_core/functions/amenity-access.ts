@@ -1,5 +1,5 @@
-import { asc, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { appendContentChange } from '../content.ts'
 import { claimVersion, hasPropertyScope, readRecord, reject } from './command.ts'
 

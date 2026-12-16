@@ -1,5 +1,5 @@
 import { compareDecimals } from '../../account/money.ts'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 export const isStructuralLine = (line: Row): boolean =>
   line.displayType === 'section' || line.displayType === 'note'

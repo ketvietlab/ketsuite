@@ -2,7 +2,7 @@ import { setFlowLocale } from '../src/i18n.mjs'
 setFlowLocale('vi')
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowFileDropzone } from '../src/workspace.mjs'
 test('file picker names native multiple chooser and exposes removable file names and sizes', () => {
   const output = renderToStaticString(

@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 /** Unrounded conversion: money per package must not be rounded as a stock quantity. */
 export async function unitRatio(ctx: Ctx, fromId: unknown, toId: unknown): Promise<number | null> {

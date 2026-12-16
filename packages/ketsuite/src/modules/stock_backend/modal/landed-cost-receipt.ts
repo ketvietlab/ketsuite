@@ -1,4 +1,4 @@
-import type { Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Row, ServeContext } from '@faifoapp/ketjs'
 import { optionalRead } from '../../backend/optional-read.ts'
 import { formatMoney } from '../../../ui/money-format.ts'
 import { sumAmounts } from '../landed-costs/shared.ts'

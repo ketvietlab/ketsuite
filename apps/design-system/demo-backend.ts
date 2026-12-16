@@ -1,4 +1,4 @@
-import { KetError, defineFn, defineModule } from '@ketvietlab/ketjs'
+import { KetError, defineFn, defineModule } from '@faifoapp/ketjs'
 
 // The one piece of server state this demo app owns: a customer list shared
 // between demo.tsx's own rendering (seeding orders, the closed relation-select's

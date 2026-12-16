@@ -1,5 +1,5 @@
 import { saveCollectionBankReconciliation } from './bank.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { cashReceivableFunctions } from '../../account/cash-receivables.ts'
 import { ledgerOf } from '../../account/ledger.ts'
 import { minorText, moneyMinor } from '../../account/money.ts'

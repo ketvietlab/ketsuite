@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /**
  * Another module's answer for the rows on screen (what a stay or a folio still owes): one read per page, asked after

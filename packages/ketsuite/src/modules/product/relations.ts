@@ -1,4 +1,4 @@
-import type { RelationDef } from '@ketvietlab/ketjs'
+import type { RelationDef } from '@faifoapp/ketjs'
 
 /**
  * Every relation is declared in both directions where both are useful, and each is

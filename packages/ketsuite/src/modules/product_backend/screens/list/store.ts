@@ -1,7 +1,7 @@
 // The product list's store: the query in the URL, the answer read for it, the selection and
 // the dialog that asks before a bulk archive or delete. The three islands (controls, results,
 // footer) draw from it and share it by the island key; nothing here is module state.
-import { batch, signal } from '@ketvietlab/ketjs-view'
+import { batch, signal } from '@faifoapp/ketjs-view'
 import {
   createSearchFilterView,
   rememberRowAnchor,

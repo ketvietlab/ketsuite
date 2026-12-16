@@ -8,8 +8,8 @@ import {
   migrateOne,
   schemaFromManifest,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import {
   account,
   channelApi,

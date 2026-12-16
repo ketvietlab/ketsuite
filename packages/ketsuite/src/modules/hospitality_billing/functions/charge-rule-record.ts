@@ -1,7 +1,7 @@
 import { auditActorNames } from '../../hospitality_core/functions/audit-actors.ts'
 import { randomUUID } from 'node:crypto'
-import { asc, desc, defineFn, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, desc, defineFn, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { CHARGE_TYPES } from '../../hospitality_core/types.ts'
 import { claimVersion, readRecord, reject, runCommand } from '../../hospitality_core/functions/command.ts'
 const ruleId = (ctx: Ctx, type: unknown) => `charge-rule:${String(ctx.scope.company ?? '')}:${type}`

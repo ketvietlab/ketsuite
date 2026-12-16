@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { hash } from './command.ts'
 import { owned, refuse, requireCapability } from './policy.ts'
 

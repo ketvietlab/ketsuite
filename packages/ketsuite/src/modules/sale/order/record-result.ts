@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 /** Domain validation uses message identifiers; native record forms distinguish them from literal text. */
 export const saleRecordResult = (result: Row): Row =>
   !Array.isArray(result.errors)

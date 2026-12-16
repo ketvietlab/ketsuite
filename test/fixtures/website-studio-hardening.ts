@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { coreRoutes, buildHref } from '../../packages/website-client/client/routes.ts'
 import { bootWebsiteStudio } from './website-studio.ts'
 

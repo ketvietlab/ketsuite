@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
+import { text, type Route, type Row, type ServeContext } from '@faifoapp/ketjs'
 import { Notice, Stack, type FaifoGridPosted } from 'faifo-design'
 import { RecordScreen, RecordForm, Surface, type FormField } from '../../../ui/index.ts'
 import { adminPage } from '../../backend/screen.ts'

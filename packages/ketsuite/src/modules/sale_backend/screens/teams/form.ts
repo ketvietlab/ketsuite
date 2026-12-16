@@ -9,7 +9,7 @@
 // every key `save` sends is listed here: the id, the revision (absent while creating) and the
 // four fields the reader edits.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 /** The most characters a team's name keeps (`saveTeam` counts the trimmed, NFC form). */
 export const TEAM_NAME_MAX = 60

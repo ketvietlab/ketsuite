@@ -8,12 +8,12 @@
 // So the split is: `user.authenticate` decides whether the password is right and
 // what the account may see, and this decides what to do about it.
 
-import { json, page, sha256, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { json, page, sha256, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { loginScreen } from './login.ts'
 import { authTokenScreen } from '../../ui/auth.tsx'
 import { applicationIcon } from '../../ui/brand.ts'
-import { html as viewHtml } from '@ketvietlab/ketjs-view'
+import { html as viewHtml } from '@faifoapp/ketjs-view'
 
 type Verdict = {
   ok: boolean

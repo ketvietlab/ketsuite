@@ -2,7 +2,7 @@
 // who may assign roles on the partner form can have one assigned this way.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 
 const rolesOf = async (r: Awaited<ReturnType<typeof boot>>, id: string) =>

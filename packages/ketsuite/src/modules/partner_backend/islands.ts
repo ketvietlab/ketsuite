@@ -1,4 +1,4 @@
-import { defineIsland, each, html, signal } from '@ketvietlab/ketjs-view'
+import { defineIsland, each, html, signal } from '@faifoapp/ketjs-view'
 import { createAddressFormView } from './client/address-view.mjs'
 
 const runtime = { each, html, signal }

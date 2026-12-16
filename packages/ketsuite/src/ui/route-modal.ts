@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 
 /**
  * How a finished shell takes a URL-owned modal into its content slot.

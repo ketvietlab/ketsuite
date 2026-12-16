@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { auditFunctions } from './audit.ts'
 import { branchFundFunctions } from './branch-fund.ts'
 import { reportsFunctions } from './reports.ts'

@@ -1,6 +1,6 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { optionRows } from '../queries/options.ts'
-import { defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
 import { invalid, issue, n } from '../domain/command.ts'
 
 export async function tagListHandler(ctx: Ctx, args: Record<string, unknown>) {

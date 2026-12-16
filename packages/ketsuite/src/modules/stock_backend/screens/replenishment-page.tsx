@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { backendPage, shell } from '../../../ui/index.ts'
 import { adminPage, frameOf, inLocale } from '../../backend/screen.ts'
 import { readForm, seeOther, formRefusal } from '../../backend/forms.ts'

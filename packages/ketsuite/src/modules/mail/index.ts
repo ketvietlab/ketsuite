@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { scopedInboxFunctions } from './functions/inbox.ts'
 import type { InboxTargetPolicy } from './inbox-access.ts'
 import { functions } from './functions/index.ts'

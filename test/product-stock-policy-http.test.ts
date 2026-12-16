@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { sqliteStore } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { sqliteStore } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { createCommerceDeployment } from '../packages/ketsuite/src/deployment.ts'
 import { createCommerceTestDeployment } from './commerce-test-deployment.ts'
 

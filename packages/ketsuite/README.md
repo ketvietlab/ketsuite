@@ -61,17 +61,19 @@ Open `http://127.0.0.1:3000/admin/login` and sign in with `admin` / `admin`. Tha
 only by the generated development script against an empty local database. It is intentionally
 insecure; `npm start` does not create it.
 
-To consume selected modules instead of the complete application:
+KetSuite 0.2.0-rc.0 requires Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later.
+
+To install the release candidate for use with selected modules:
 
 ```bash
-npm install @ketvietlab/ketsuite @ketvietlab/ketjs
+npm install @ketvietlab/ketsuite@0.2.0-rc.0 @faifoapp/ketjs@1.1.0-rc.4 @faifoapp/ketjs-view@1.1.0-rc.4
 ```
 
 ```ts
 import { product, sale, stock } from '@ketvietlab/ketsuite'
 ```
 
-KetSuite is intentionally a normal third-party consumer of `@ketvietlab/ketjs`; repository audits prevent it
+KetSuite is intentionally a normal third-party consumer of `@faifoapp/ketjs`; repository audits prevent it
 from importing framework internals.
 
 See the [KetSuite quick start](https://github.com/ketvietlab/ketjs/blob/develop/docs/src/content/docs/ketsuite/quick-start.md)

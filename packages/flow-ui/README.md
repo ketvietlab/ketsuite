@@ -16,7 +16,8 @@ is scoped to list rows and does not change task cards.
 
 ## Run the demo
 
-From the repository root, using Node 24 or newer:
+The demo requires Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later.
+Run from the repository root:
 
 ```sh
 npm install
@@ -36,7 +37,7 @@ Open `http://127.0.0.1:4190/`. Set `PORT` to change the port. The server binds o
 
 `@ketvietlab/flow-ui` is a public MIT package in Két Việt's `faifosuite/packages/flow-ui`. Product data, persistence, routing and paid features belong to consumers; see `AGENTS.md` for agent-facing rules.
 
-The shared foundations are `@ketvietlab/ketjs-view` and `faifo-design/tokens.css` from this repository. Colors, typography, spacing, radius, elevation, focus and motion inherit KétJS tokens. Flow owns its component structure and compact density, with `--flow-*` aliases to shared semantic tokens. It does not load Suite page layouts or Suite's document-wide runtime. Token names are checked against the design-system source in the same repository, so there is no pinned copy to drift.
+The shared foundations are `@faifoapp/ketjs-view` and `faifo-design/tokens.css` from this repository. Colors, typography, spacing, radius, elevation, focus and motion inherit KétJS tokens. Flow owns its component structure and compact density, with `--flow-*` aliases to shared semantic tokens. It does not load Suite page layouts or Suite's document-wide runtime. Token names are checked against the design-system source in the same repository, so there is no pinned copy to drift.
 
 Below 768px or on a coarse pointer, controls and navigation targets use at least
 44px. This includes project/scope tabs, their picker, and scope-menu summaries;
@@ -83,7 +84,7 @@ the existing implementation; visual decisions are maintained only in the skill.
 Prop types are authored in JSDoc, checked by TypeScript and emitted as `.d.mts` declarations by `build`. The same component functions work in SSR and browser rendering. Consumers own localization: the first review version currently has Vietnamese status/priority vocabulary.
 
 ```js
-import { html, createRoot, domHost } from "@ketvietlab/ketjs-view";
+import { html, createRoot, domHost } from "@faifoapp/ketjs-view";
 import { FlowButton, FlowStatus } from "@ketvietlab/flow-ui";
 import { attachFlowUI } from "@ketvietlab/flow-ui/runtime";
 import "faifo-design/tokens.css";

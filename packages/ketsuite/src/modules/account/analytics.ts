@@ -19,8 +19,8 @@
  * balance run over the same window agree.
  */
 
-import { and, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountsById, ledgerOf, linesOfMoves, postedMoves } from './functions.ts'
 import type { ACCOUNT_TYPES } from './functions.ts'
 import { accountingFilterDateText, civilDateAt } from './date.ts'

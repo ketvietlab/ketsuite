@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 
 // The few elements a client island draws around its design-system patterns:
 // the region its runtime and tests find it by, the polite announcement of

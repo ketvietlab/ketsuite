@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/no-markup-in-html: pending kit work — the design harness; its own chrome is not a product screen
-import { html, each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { pagesScreen } from './screens.tsx'
 import {
   actionGroup,
@@ -45,7 +45,7 @@ import { loginScreen } from '../user/login.ts'
  * a broken image in the one place the brand is reviewed.
  */
 const BRAND = '/design/brand'
-import type { MenuNode, Translator } from '@ketvietlab/ketjs'
+import type { MenuNode, Translator } from '@faifoapp/ketjs'
 
 /**
  * Every screen in every state, on one page.

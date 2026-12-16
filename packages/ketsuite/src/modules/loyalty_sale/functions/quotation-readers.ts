@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { evaluate, normalizeCode, snapshotOf } from '../../loyalty/engine.ts'
 import { orderFunctions } from '../../loyalty/order-functions.ts'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../../account/date.ts'

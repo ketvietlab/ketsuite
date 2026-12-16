@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter, tableNameFor } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, tableNameFor } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { createCommerceDeployment } from '@ketvietlab/ketsuite/deployment'
 
 const deployment = createCommerceDeployment()

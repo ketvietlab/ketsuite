@@ -1,4 +1,4 @@
-import { defineFn, defineModule } from '@ketvietlab/ketjs'
+import { defineFn, defineModule } from '@faifoapp/ketjs'
 
 export default defineModule({
   name: 'checkout',

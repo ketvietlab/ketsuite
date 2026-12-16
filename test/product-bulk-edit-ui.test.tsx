@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { bulkModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/list/bulk/modal.tsx'
 import type { BulkModalData } from '../packages/ketsuite/src/modules/product_backend/screens/list/bulk/types.ts'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'

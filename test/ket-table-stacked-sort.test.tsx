@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { FaifoTable } from '#faifo-design/interactions/faifo-table/index.js'
 import { faifoTableDemoConfig } from '#faifo-design/interactions/faifo-table/demo.js'
 

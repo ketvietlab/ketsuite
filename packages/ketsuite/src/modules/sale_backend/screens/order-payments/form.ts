@@ -1,4 +1,4 @@
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 const required = { type: 'text', required: true } as const
 

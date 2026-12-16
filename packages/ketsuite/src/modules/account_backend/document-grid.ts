@@ -1,5 +1,5 @@
 import { addDecimals } from '../account/money.ts'
-import type { Route, ServeContext, Row } from '@ketvietlab/ketjs'
+import type { Route, ServeContext, Row } from '@faifoapp/ketjs'
 import type { FaifoGridIslandColumn } from 'faifo-design'
 import { editGridControl } from '../backend/edit-grid.ts'
 import { ketGridLocale } from '../../ui/ket-grid-locale.ts'

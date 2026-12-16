@@ -1,5 +1,5 @@
 import { renderHospitalityCollection } from '../../hospitality_core/screens/collection-page.tsx'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { chargeRuleCollection } from '../functions/collection-search.ts'
 // Every charge type is a row, so a rule is set up by opening its row: the list has no create button (HOS-DEC-034).
 // The old `?create=1` link still opens the rule modal on a type of the reader's choosing.

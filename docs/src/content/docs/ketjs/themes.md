@@ -3,7 +3,7 @@ title: Themes and KTL
 description: Build installable KetJS themes with restricted KTL templates, tokens, regions, joints, sections, and islands.
 ---
 
-KetJS has two presentation languages. First-party behavior uses `@ketvietlab/ketjs-view`, where trusted application
+KetJS has two presentation languages. First-party behavior uses `@faifoapp/ketjs-view`, where trusted application
 code may run. Installable themes use KTL, a restricted template language that reads data and invokes
 named rendering contracts but cannot call JavaScript.
 
@@ -15,8 +15,8 @@ the server process. See [Company themes](/ketsuite/website/#company-themes) and 
 
 ```ts
 // File: src/themes/paper/index.ts
-import { defineTheme } from '@ketvietlab/ketjs'
-import { loadTemplates } from '@ketvietlab/ketjs/theme'
+import { defineTheme } from '@faifoapp/ketjs'
+import { loadTemplates } from '@faifoapp/ketjs/theme'
 
 export const paper = defineTheme({
   name: 'theme_paper',

@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 /** Names always come from the session, never a browser-provided identity. */
 export async function readViewer(ctx: Ctx) {

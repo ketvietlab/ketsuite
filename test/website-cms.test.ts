@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, createTheme, defineTheme, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+import { callFn, compose, createTheme, defineTheme, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 import {
   address,
   paperTheme,

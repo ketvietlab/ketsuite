@@ -1,5 +1,5 @@
-import { json, withHeaders } from '@ketvietlab/ketjs'
-import type { RouteEntry, SessionContext } from '@ketvietlab/ketjs'
+import { json, withHeaders } from '@faifoapp/ketjs'
+import type { RouteEntry, SessionContext } from '@faifoapp/ketjs'
 
 /** A session boundary, not a Flow authentication system. */
 export const selectFlowContext: RouteEntry = {

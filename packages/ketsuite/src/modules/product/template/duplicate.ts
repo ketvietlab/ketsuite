@@ -16,8 +16,8 @@ import {
 // lets that step address it.
 
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row, FnSpec } from '@faifoapp/ketjs'
 import { categoryFailure, requireActiveCategory } from '../category/policy.ts'
 
 const COPIED = [

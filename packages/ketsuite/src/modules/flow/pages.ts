@@ -10,8 +10,8 @@
 // routine, which updates them as plain columns outside the CAS path — see
 // `commitPageContent` in flow_backend and the note on the model.
 
-import { asc, desc, eq, from, ilike, inArray, isNull, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, desc, eq, from, ilike, inArray, isNull, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { actorRequired, commandKey, invalid, issue, n, now } from './domain/command.ts'
 import type { FlowResult } from './domain/command.ts'
 import { canReadProject, readableProject, restrictToVisible, visibleProjects } from './membership.ts'

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { setMaxListeners } from 'node:events'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { effect, renderToString } from '@ketvietlab/ketjs-view'
+import type { Row } from '@faifoapp/ketjs'
+import { effect, renderToString } from '@faifoapp/ketjs-view'
 import productBackend from '../packages/ketsuite/src/modules/product_backend/index.ts'
 import { variantMessages } from '../packages/ketsuite/src/modules/product_backend/screens/variants/words.ts'
 import type {

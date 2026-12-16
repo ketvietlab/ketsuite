@@ -1,7 +1,7 @@
 // What every section of the workspace draws with: the words, the money, the action links and the table.
 
-import type { Translator } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { LinkButton, Text } from 'faifo-design'
 import { dataTable, formatMoney, Surface } from '../../../../ui/client/kit.ts'
 import type { Column } from '../../../../ui/client/kit.ts'

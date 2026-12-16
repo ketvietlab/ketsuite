@@ -1,5 +1,5 @@
-import { encodeListState, parseListState, table, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { encodeListState, parseListState, table, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { PRODUCT_LIST_PATH } from './paths.ts'
 import { productListShape } from './shape.ts'
 import type { ProductListAnswer, ProductListRow } from './types.ts'

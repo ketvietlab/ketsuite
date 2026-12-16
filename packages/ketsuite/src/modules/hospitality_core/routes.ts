@@ -4,7 +4,7 @@ import { cleaningTaskWorkspaceRequest } from './screens/cleaning-task-workspace-
 import { reservationCommandRequest } from './screens/reservation-command-request.tsx'
 import { reservationWorkspaceRequest } from './screens/reservation-workspace-request.tsx'
 import { hospitalityRecordContextRequest } from './screens/record-context-request.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { hospitalityRequestFrontDesk } from './screens/front-desk-request.tsx'
 import { hospitalityRequestReservations } from './screens/reservations-request.tsx'
 import { hospitalityRequestReservationsId } from './screens/reservations-id-request.tsx'

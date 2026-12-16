@@ -18,8 +18,8 @@ import {
   ne,
   not,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Query, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Query, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn } from '../calendar.ts'
 import { OUT_OF_SERVICE_ROOM_STATUSES } from '../types.ts'
 import { hasPropertyScope, readRecord } from './command.ts'
@@ -299,7 +299,7 @@ export const lookupReservationRoomsHandler: FnSpec['handler'] = async (ctx, args
 
 /** Shared candidate policy for booked arrivals, room moves and walk-in intake. */
 export async function availableRoomsForPeriod(
-  ctx: import('@ketvietlab/ketjs').Ctx,
+  ctx: import('@faifoapp/ketjs').Ctx,
   property: Row,
   period: {
     roomTypeId: unknown
@@ -321,7 +321,7 @@ export async function availableRoomsForPeriod(
 }
 
 export async function countAvailableRoomsForPeriod(
-  ctx: import('@ketvietlab/ketjs').Ctx,
+  ctx: import('@faifoapp/ketjs').Ctx,
   property: Row,
   period: {
     roomTypeId: unknown
@@ -339,7 +339,7 @@ export async function countAvailableRoomsForPeriod(
 }
 
 async function* availableRoomBatches(
-  ctx: import('@ketvietlab/ketjs').Ctx,
+  ctx: import('@faifoapp/ketjs').Ctx,
   property: Row,
   period: {
     roomTypeId: unknown

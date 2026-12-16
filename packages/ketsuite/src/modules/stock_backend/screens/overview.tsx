@@ -1,4 +1,4 @@
-import type { Translator, Row } from '@ketvietlab/ketjs'
+import type { Translator, Row } from '@faifoapp/ketjs'
 import {
   WorkspacePage,
   CardGrid,

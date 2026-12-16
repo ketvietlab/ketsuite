@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { test } from 'node:test'
-import { defineDeployment, defineModule } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
-import { createTestDeployment, TestHttpError } from '@ketvietlab/ketjs/testing'
+import { defineDeployment, defineModule } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
+import { createTestDeployment, TestHttpError } from '@faifoapp/ketjs/testing'
 import {
   address,
   company,

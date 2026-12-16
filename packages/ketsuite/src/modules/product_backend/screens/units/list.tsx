@@ -2,9 +2,9 @@
 // one read, `product_backend.searchUnits`. The server renders the frame and the loading state;
 // the first client render is the same markup, then the store reads the first page. The URL is
 // the list's only state: `q`, `status`, `kind`, `page`, and `closed` for a folded family.
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { Badge, Button, FaifoTable, Inline, ListChrome, Menu, Notice, Stack, Text } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { IslandRegion, PoliteStatus } from '../../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../../ui/client/paged-collection-store.ts'
 import { formatNumber } from '../../../../ui/number-format.ts'
