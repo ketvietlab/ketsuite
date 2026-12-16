@@ -1,5 +1,5 @@
-import { validateLayout, walkPlacements } from '@ketvietlab/ketjs'
-import type { Ctx, LayoutError, Manifest, Placement, Row } from '@ketvietlab/ketjs'
+import { validateLayout, walkPlacements } from '@faifoapp/ketjs'
+import type { Ctx, LayoutError, Manifest, Placement, Row } from '@faifoapp/ketjs'
 
 /**
  * Whether the deployment can still draw what is about to go live.

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { multiplyDecimals, subtractDecimals } from '../../account/money.ts'
 import { linePriceFunctions } from '../../pricing/functions/line-price.ts'
 import { sellableProduct } from '../../product/variant/sellable.ts'

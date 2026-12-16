@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { company } from './scope.ts'
 
 export const invalid = (field: string, message: string) => ({ ok: false, errors: [{ field, message }] })

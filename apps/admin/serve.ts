@@ -19,9 +19,9 @@ import {
   PSEUDO_LOCALE,
   page,
   document,
-} from '@ketvietlab/ketjs'
-import { html, each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs'
+import { html, each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   address,
   company,

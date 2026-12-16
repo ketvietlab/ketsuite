@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { BoardPage, Gantt, listChrome, Notice, shell, stack } from '../../../ui/index.ts'
 import type { Frame, GanttItem } from '../../../ui/index.ts'
 import type { AnyRow } from './shared.tsx'

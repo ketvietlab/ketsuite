@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   badge,
   dataTable,

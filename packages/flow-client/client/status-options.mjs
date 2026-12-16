@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 export function createStatusOptions({ call, companyId, onItems = () => {}, onRefusal = () => {} }) {
   const state = signal({ id: '', projectId: '', items: [], loading: false, error: null })

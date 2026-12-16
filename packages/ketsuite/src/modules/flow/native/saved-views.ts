@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { and, asc, eq, from, gt, ilike, inArray, isNull, likeLiteral, ne, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, gt, ilike, inArray, isNull, likeLiteral, ne, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { permittedFor } from '../../user/roles.ts'
 import { advanceRevision, cas, hash, mutate, revision } from './command.ts'
 import type { NativeServerExtension } from './command.ts'

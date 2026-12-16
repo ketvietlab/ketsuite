@@ -25,8 +25,8 @@
 //
 // See FLW-DEC-012 and FLW-DEC-021.
 
-import { deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /**
  * Answered once per call, not once per query.

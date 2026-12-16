@@ -433,16 +433,16 @@ const entries = [
 const ketViewRuntime = {
   name: 'ket-view-runtime',
   setup(build) {
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view$/ }, () => ({
       path: '/_ket/view/index.js',
       external: true,
     }))
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/jsx-runtime$/ }, () => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view\/jsx-runtime$/ }, () => ({
       path: '/_ket/view/jsx-runtime.js',
       external: true,
     }))
     // Store and Mirror import the same signal module as the root view runtime.
-    build.onResolve({ filter: /^@ketvietlab\/ketjs-view\/(store|mirror)$/ }, (args) => ({
+    build.onResolve({ filter: /^@faifoapp\/ketjs-view\/(store|mirror)$/ }, (args) => ({
       path: `/_ket/view/${args.path.slice(args.path.lastIndexOf('/') + 1)}.js`,
       external: true,
     }))

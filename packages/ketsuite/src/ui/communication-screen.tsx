@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import type { MarkdownToken } from 'faifo-design'
 import { ListPage, shell } from './index.ts'

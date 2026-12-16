@@ -1,5 +1,5 @@
-import { desc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { desc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { advanceRevision, revision } from './command.ts'
 import { refuse } from './policy.ts'
 

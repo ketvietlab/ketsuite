@@ -1,4 +1,4 @@
-import { effect, type IslandController } from '@ketvietlab/ketjs-view'
+import { effect, type IslandController } from '@faifoapp/ketjs-view'
 import { createSearchFilterView, Button, FaifoTable, ListChrome, Notice, Stack, Text } from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../ui/client/paged-collection-store.ts'

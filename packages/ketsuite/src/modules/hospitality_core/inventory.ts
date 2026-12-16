@@ -1,8 +1,8 @@
 import { propertyReadScope } from './functions/property-read-scope.ts'
 import { randomUUID } from 'node:crypto'
 import { claimVersion, hasPropertyScope, readRecord, runCommand } from './functions/command.ts'
-import { and, asc, defineFn, eq, from, gt, gte, inArray, lte, not, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, eq, from, gt, gte, inArray, lte, not, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn } from './calendar.ts'
 import { MEAL_PLANS, OUT_OF_SERVICE_ROOM_STATUSES, RATE_TYPES } from './types.ts'
 

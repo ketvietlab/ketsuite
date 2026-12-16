@@ -7,8 +7,8 @@ import {
   releaseBarcodeClaims,
 } from '../identity/barcodes.ts'
 import { claimProductCodeRevision } from '../identity/codes.ts'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { productExists, companyKey } from '../functions/shared.ts'
 
 const uomRoot = (row: Row): string => String(row.parentPath).split('/').filter(Boolean)[0] ?? ''

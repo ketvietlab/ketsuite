@@ -1,6 +1,6 @@
 import { writeCategory } from './write.ts'
-import { asc, defineFn, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { narrow } from '../functions/shared.ts'
 import { categoryFailure, categoryInUse, categoryRefusal, lockCategories } from './policy.ts'
 

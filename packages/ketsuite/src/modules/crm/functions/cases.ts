@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, eq, from, gt, inArray } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, gt, inArray } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import {
   activeStage,
   addCaseMessage,

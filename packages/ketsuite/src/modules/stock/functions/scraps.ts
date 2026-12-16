@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quantityText } from '../quantity-text.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'

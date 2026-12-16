@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { brotliDecompressSync, gunzipSync } from 'node:zlib'
 import type { IncomingMessage } from 'node:http'
-import { raw, withHeaders } from '@ketvietlab/ketjs'
+import { raw, withHeaders } from '@faifoapp/ketjs'
 import { compressFlowDocument } from '../packages/ketsuite/src/modules/flow_workspace/compression.ts'
 
 test('Flow document compression preserves status, content and navigation variation', () => {

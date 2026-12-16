@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { MenuNode } from '@ketvietlab/ketjs'
+import type { MenuNode } from '@faifoapp/ketjs'
 import { queryEntryActive } from '../packages/ketsuite/src/modules/backend/screen.ts'
 import { setup } from './fixtures/sale/commerce.ts'
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
-import { countingHost, mount } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { countingHost, mount } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { createRelationSelectView } from 'faifo-design'
 import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
 

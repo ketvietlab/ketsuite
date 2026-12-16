@@ -1,6 +1,6 @@
 import { materializeSaleReward } from '../reward-lines.ts'
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quoteTaxLine } from '../../account/functions.ts'
 import {
   absDecimalText,

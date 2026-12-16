@@ -1,5 +1,5 @@
-import { asc, eq, from, gt, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { dateKeyIn } from '../calendar.ts'
 import { commandIssue, hasPropertyScope, readRecord, reject } from './command.ts'
 

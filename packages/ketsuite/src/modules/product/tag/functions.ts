@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { KetError, defineFn, translator } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError, defineFn, translator } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { lockTags, tagFailure, tagNameKey, tagRefusal } from './policy.ts'
 import { fold } from '../search/text-fold.ts'
 export async function saveTagHandler(ctx: Ctx, args: Row) {

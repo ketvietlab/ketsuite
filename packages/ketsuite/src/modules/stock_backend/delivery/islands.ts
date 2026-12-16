@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { DeliveryProps } from './shared.ts'
 import { deliveryControls, deliveryResults, deliveryFooter } from './island.tsx'
 const props = {

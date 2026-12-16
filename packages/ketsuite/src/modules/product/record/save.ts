@@ -27,8 +27,8 @@ import { hasPhysicalStock, stockLocked } from './stock-policy.ts'
 // and a changed value in a group the caller does not hold is refused with 403 before
 // anything is written.
 
-import { KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { barcodeOf, companyKey, holdsFunction } from '../functions/shared.ts'
 import { saveTemplateFunction } from '../template/functions.ts'
 import { setProductAccountsFunction } from '../../account/functions/product-accounts.ts'

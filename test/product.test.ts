@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, defineModule, migrateOne, sqliteAdapter, translator } from '@ketvietlab/ketjs'
-import type { Adapter, KetError, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter, translator } from '@faifoapp/ketjs'
+import type { Adapter, KetError, Row } from '@faifoapp/ketjs'
 import { product, uom } from '@ketvietlab/ketsuite'
 
 /** Products are shared master data, so the company in scope should not matter. */

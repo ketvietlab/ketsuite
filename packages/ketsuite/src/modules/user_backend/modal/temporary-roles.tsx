@@ -1,6 +1,6 @@
 import { Badge, Button, DescriptionList, Disclosure, Notice, Section, Stack, Text } from 'faifo-design'
 import type { FieldProps } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { RecordFieldForm, recordStateSelectControl } from '../../../ui/client/record-form.tsx'
 import type { RecordCommand, RecordContext } from '../../../ui/client/record-runtime.tsx'
 import type { UserModalData } from './user-modal-view.tsx'

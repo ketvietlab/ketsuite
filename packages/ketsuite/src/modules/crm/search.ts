@@ -1,5 +1,5 @@
-import { defineListSearch, eq } from '@ketvietlab/ketjs'
-import type { ListState, Table } from '@ketvietlab/ketjs'
+import { defineListSearch, eq } from '@faifoapp/ketjs'
+import type { ListState, Table } from '@faifoapp/ketjs'
 
 export const emptyCaseListState = (): ListState => ({
   presets: [],

@@ -1,4 +1,4 @@
-import type { RelationDef } from '@ketvietlab/ketjs'
+import type { RelationDef } from '@faifoapp/ketjs'
 
 export const relations: Record<string, Record<string, RelationDef>> = {
   'mail_inbound.InboundEvent': {

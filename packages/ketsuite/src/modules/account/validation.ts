@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /**
  * Every way this module can say no, in one place.

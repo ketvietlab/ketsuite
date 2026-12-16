@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { canonicalDecimalText, minorText, moneyMinor, roundedQuotient } from '../account/money.ts'
 import { functions as stockFunctions } from '../stock/functions.ts'
 import { PICKING_NAME_EFFECTS } from '../stock/picking-names.ts'

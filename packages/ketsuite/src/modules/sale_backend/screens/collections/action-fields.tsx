@@ -1,6 +1,6 @@
 // The fields of an action form: the ones its spec lists, each drawn for what it is.
 
-import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext, Translator } from '@faifoapp/ketjs'
 import type { FormField } from '../../../../ui/index.ts'
 import { ketGridLocale } from '../../../../ui/ket-grid-locale.ts'
 import { editGridControl } from '../../../backend/edit-grid.ts'

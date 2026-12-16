@@ -1,5 +1,5 @@
-import { asc, defineJob, from, inArray } from '@ketvietlab/ketjs'
-import type { JobSpec } from '@ketvietlab/ketjs'
+import { asc, defineJob, from, inArray } from '@faifoapp/ketjs'
+import type { JobSpec } from '@faifoapp/ketjs'
 import { pickingsFunctions, reservePickingsHandler } from './functions/pickings.ts'
 
 const hourStamp = (now: Date): string => now.toISOString().slice(0, 13)

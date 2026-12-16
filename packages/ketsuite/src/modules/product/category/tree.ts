@@ -1,5 +1,5 @@
-import { and, or, not, inArray, compileListFilter, validateListState } from '@ketvietlab/ketjs'
-import type { FilterNode, FilterRule, Row, ListSearchSpec, ListState, Expr } from '@ketvietlab/ketjs'
+import { and, or, not, inArray, compileListFilter, validateListState } from '@faifoapp/ketjs'
+import type { FilterNode, FilterRule, Row, ListSearchSpec, ListState, Expr } from '@faifoapp/ketjs'
 
 /**
  * Each category's full name from the top ("Chăm sóc da / Làm sạch"), by id. Two branches may

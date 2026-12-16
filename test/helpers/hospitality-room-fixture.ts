@@ -1,5 +1,5 @@
-import { callFn, type Adapter } from '@ketvietlab/ketjs'
-import type { TestFixtures } from '@ketvietlab/ketjs/testing'
+import { callFn, type Adapter } from '@faifoapp/ketjs'
+import type { TestFixtures } from '@faifoapp/ketjs/testing'
 
 /** The fixture's SQL is written with `?`; PostgreSQL numbers its parameters. */
 const portable = (adapter: Adapter, sql: string) => {

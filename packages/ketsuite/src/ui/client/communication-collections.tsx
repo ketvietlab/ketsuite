@@ -1,5 +1,5 @@
-import { html, signal } from '@ketvietlab/ketjs-view'
-import type { IslandMountContext, JSXChild } from '@ketvietlab/ketjs-view'
+import { html, signal } from '@faifoapp/ketjs-view'
+import type { IslandMountContext, JSXChild } from '@faifoapp/ketjs-view'
 import { requestedPage } from './collection-query.ts'
 import {
   ActionGroup,

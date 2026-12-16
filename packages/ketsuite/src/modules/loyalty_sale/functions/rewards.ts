@@ -1,6 +1,6 @@
 import { refreshQuotationBenefits } from '../quotation-benefits.ts'
 import { claimSaleProgramNamespace } from '../programs.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { invalid, issue } from '../../loyalty/engine.ts'
 import { applyOrderReward, removeOrderReward } from '../../loyalty/order-functions.ts'
 import { ours } from '../../sale/shared/scope.ts'

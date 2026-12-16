@@ -1,7 +1,7 @@
 import { categoryFailure } from '../../product/category/policy.ts'
 import { writeCategoryAccounts } from '../category-accounting.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { ACCOUNT_RESOLUTION_EFFECTS, resolveAccounts } from '../account-resolution.ts'
 
 export async function listCategoryAccountsHandler(ctx: Ctx) {

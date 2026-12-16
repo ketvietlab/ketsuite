@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { DescriptionList, EmptyState, Link, RecordPage, Surface } from 'faifo-design'
 import { badge, dataTable, formatMoney, formatNumber, shell, stack, Tabs } from '../../../../ui/index.ts'
 import type { Frame } from '../../../../ui/index.ts'

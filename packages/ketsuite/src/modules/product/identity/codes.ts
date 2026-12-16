@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { from, ilike, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, ilike, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const productCodeOf = (value: unknown): string | null =>
   value == null || String(value).trim() === '' ? null : String(value).trim()

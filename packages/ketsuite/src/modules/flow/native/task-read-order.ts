@@ -1,5 +1,5 @@
-import { and, asc, eq, gt, isNull, not, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, Query, Row, Table } from '@ketvietlab/ketjs'
+import { and, asc, eq, gt, isNull, not, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, Query, Row, Table } from '@faifoapp/ketjs'
 import { refuse, string } from './policy.ts'
 
 const priorities = ['urgent', 'high', 'normal']

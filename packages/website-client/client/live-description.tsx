@@ -1,5 +1,5 @@
-import { createRoot, domHost } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { LiveImage } from './live-image.tsx'
 import { descriptionBlocks, descriptionText } from './rich-description.ts'
 import type { LiveDocProps } from '@ketvietlab/ketsuite/livedoc'

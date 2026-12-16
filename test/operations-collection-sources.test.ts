@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import accountBackend from '../packages/ketsuite/src/modules/account_backend/index.ts'
 
 const stopAfterRead = new Error('Collection read observed')

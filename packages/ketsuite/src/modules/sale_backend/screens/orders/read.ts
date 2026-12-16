@@ -1,5 +1,5 @@
-import { encodeListState, parseListState } from '@ketvietlab/ketjs'
-import type { ListState, Route, ServeContext } from '@ketvietlab/ketjs'
+import { encodeListState, parseListState } from '@faifoapp/ketjs'
+import type { ListState, Route, ServeContext } from '@faifoapp/ketjs'
 import type { FaifoTableGroup } from 'faifo-design'
 import { LIST_PAGE_SIZE, loadListGroups } from '../../../backend/list-search.ts'
 import { optionalRead } from '../../../backend/optional-read.ts'

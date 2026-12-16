@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { minorText, multiplyToMinor, scaleOf } from '../account/money.ts'
 import { currency, inUnit, n, productContext } from './functions/shared.ts'
 import { companyCalendar, SUPPLIER_VALIDITY_EFFECTS, supplierValidity } from './supplier-validity.ts'

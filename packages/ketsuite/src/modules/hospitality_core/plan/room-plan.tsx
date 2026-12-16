@@ -7,8 +7,8 @@
 // out here without a reload. The grid draws only the rows near the scroll, so a tower of several hundred
 // rooms scrolls as lightly as one floor.
 
-import { batch, computed, each, effect, html, signal } from '@ketvietlab/ketjs-view'
-import type { IslandMountContext, TemplateResult } from '@ketvietlab/ketjs-view'
+import { batch, computed, each, effect, html, signal } from '@faifoapp/ketjs-view'
+import type { IslandMountContext, TemplateResult } from '@faifoapp/ketjs-view'
 import {
   ActionGroup,
   attachPeekInteractions,

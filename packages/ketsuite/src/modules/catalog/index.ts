@@ -1,4 +1,4 @@
-import { defineFn, defineModule, desc, eq, from, gte } from '@ketvietlab/ketjs'
+import { defineFn, defineModule, desc, eq, from, gte } from '@faifoapp/ketjs'
 
 export default defineModule({
   name: 'catalog',

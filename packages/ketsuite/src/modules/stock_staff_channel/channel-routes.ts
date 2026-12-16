@@ -4,7 +4,7 @@
 // the company/product/unit labels required by the native projection; claim and
 // execution commands remain absent until their ownership and version models exist.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, routesOf, sha256 } from '../channel_api/core.ts'
 import { PICKING_TYPE_CODES, TRACKING } from '../stock/functions.ts'
 

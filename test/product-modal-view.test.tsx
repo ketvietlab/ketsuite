@@ -3,8 +3,8 @@ import { packagingGridConfig } from '../packages/ketsuite/src/modules/product_ba
 import { recordDraftHasChanges } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import type { VariantEditorSetup } from '../packages/ketsuite/src/ui/client/variant-editor-view.tsx'
 import {

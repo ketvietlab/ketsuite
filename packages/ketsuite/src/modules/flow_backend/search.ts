@@ -13,7 +13,7 @@
 //   - Sprints: one project's sprints, read whole, so the spec covers exactly
 //     the columns its table renders.
 import { defineRowList } from '../backend/row-list.ts'
-import type { ListSearchShape } from '@ketvietlab/ketjs'
+import type { ListSearchShape } from '@faifoapp/ketjs'
 
 /** Projects, as `flow.project.list` can answer them. */
 export const projectListSearch: ListSearchShape = {

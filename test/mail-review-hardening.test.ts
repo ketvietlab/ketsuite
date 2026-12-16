@@ -1,8 +1,8 @@
 // Focused regressions from the mail/activity review. Run after building KetSuite.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineModule, eq, from, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Ctx, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, eq, from, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Ctx, Row } from '@faifoapp/ketjs'
 import { address, partner, company, storage, user, mail, mailTransport, activity } from '@ketvietlab/ketsuite'
 import {
   dispatchNotification,

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import { tableNameFor } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { tableNameFor } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const boot = async (t: TestContext) => {

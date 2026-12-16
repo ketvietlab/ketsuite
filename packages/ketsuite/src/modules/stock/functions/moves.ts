@@ -11,8 +11,8 @@ import {
   reserveMoveInContext,
   reserveEffects,
 } from '../stock-ledger.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { compareQty } from '../../uom/convert.ts'
 import { ours } from '../scope.ts'
 import { boundPicking } from './returns.ts'

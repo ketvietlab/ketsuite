@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { encodeListState, parseListState } from '@ketvietlab/ketjs'
+import { encodeListState, parseListState } from '@faifoapp/ketjs'
 import type { Answer } from '../packages/ketsuite/src/modules/pricing_backend/list/shared.ts'
 import { recordBack } from '../packages/ketsuite/src/modules/pricing_backend/list/shared.ts'
 import { pricelistListSearch } from '../packages/ketsuite/src/modules/pricing_backend/search.ts'

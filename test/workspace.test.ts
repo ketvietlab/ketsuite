@@ -9,7 +9,7 @@ import {
   compositionSchema,
   defineDeployment,
   defineModule,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { catalog, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 test('umbrella: one codebase composes several deployments from overlapping modules', () => {

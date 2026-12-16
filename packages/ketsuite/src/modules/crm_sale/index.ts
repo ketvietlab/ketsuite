@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { messages } from './messages.ts'
 import { models } from './models.ts'
 import { saleFunctionsPublic } from './sale-functions.ts'

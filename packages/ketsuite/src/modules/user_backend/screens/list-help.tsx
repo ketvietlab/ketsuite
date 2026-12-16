@@ -1,7 +1,7 @@
 // The Help drawer of the people, roles and access-rules lists. The guides it shows are in
 // ./list-help-content.ts.
 import { marked } from 'marked'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { LIST_HELP_WORDS } from './list-help-content.ts'
 

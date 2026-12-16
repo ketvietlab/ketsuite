@@ -1,4 +1,4 @@
-import { html, signal } from '@ketvietlab/ketjs-view'
+import { html, signal } from '@faifoapp/ketjs-view'
 import { FlowLiveDoc, FlowTag } from '@ketvietlab/flow-ui'
 import { tr } from './i18n.mjs'
 

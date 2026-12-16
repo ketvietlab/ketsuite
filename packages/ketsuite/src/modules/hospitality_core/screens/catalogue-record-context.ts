@@ -1,6 +1,6 @@
-import { text } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
 import { randomUUID } from 'node:crypto'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import type { CatalogueRecord } from '../records/config.ts'
 import { HOSPITALITY_RECORD_LABELS } from '../records/config.ts'
 import { messages } from '../messages.ts'

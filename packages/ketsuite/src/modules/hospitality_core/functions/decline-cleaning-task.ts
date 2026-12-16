@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { readRecord, reject } from './command.ts'
 
 /** The operational wrapper owns scope, assignment authority, version and receipt. */

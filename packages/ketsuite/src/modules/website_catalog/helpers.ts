@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { asc, deleteFrom, eq, from, inArray, KetError, validateLayout } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, deleteFrom, eq, from, inArray, KetError, validateLayout } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 type SectionPlacement = {
   id: string
   type: string

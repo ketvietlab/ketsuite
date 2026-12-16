@@ -1,9 +1,9 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { canReadProject } from '../membership.ts'
 import { invalid, issue, n } from '../domain/command.ts'
 import { command } from '../domain/command-check.ts'
 import { FIELD_KINDS } from '../types.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { membershipEffects } from './effects.ts'
 
 export async function fieldListHandler(ctx: Ctx, args: Record<string, unknown>) {

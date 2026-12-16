@@ -1,4 +1,4 @@
-import { batch, signal } from '@ketvietlab/ketjs-view'
+import { batch, signal } from '@faifoapp/ketjs-view'
 
 export type CollectionQuery = {
   q: string

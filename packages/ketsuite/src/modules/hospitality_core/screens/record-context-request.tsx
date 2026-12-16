@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { catalogueRecords } from '../records/config.ts'
 import { loadCatalogueRecordContext } from './catalogue-record-context.ts'
 

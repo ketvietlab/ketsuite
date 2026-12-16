@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, desc, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { appendContentChange } from '../content.ts'
 import { missingContentReasons } from './catalogue-readiness.ts'
 import { propertyAddressOptionsFunction, propertyAddressLookupFunction } from './property-address.ts'

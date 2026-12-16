@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 
 test('manufacturing skills HTTP: the grid saves people and levels whole, only for shop-floor members (#1931)', async (t) => {

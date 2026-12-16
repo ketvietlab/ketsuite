@@ -2,7 +2,7 @@ import { RecordForm } from 'faifo-design'
 import { relationControl, relationLabels } from '../../backend/relation-select.ts'
 import { adminPage, frontDeskScreen, text } from './request-shared.tsx'
 import type { Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import type { FrontDeskData } from './front-desk.tsx'
 
 export const hospitalityRequestFrontDesk: RouteEntry =

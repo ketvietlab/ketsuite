@@ -1,4 +1,4 @@
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { attributeRoutes } from './screens/attributes/routes.ts'
 import { categoryRoutes } from './screens/categories/routes.ts'
 import { comboRoutes } from './screens/combos/routes.ts'

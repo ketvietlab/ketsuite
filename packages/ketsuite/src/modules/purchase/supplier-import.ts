@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { csvRows, spreadsheetRows, priceImportColumns } from './import-file.ts'
 import { lockSupplierTemplate, supplierRowsKey, SupplierRefused } from './product-supplier-policy.ts'
 import { saveSupplierInfo } from './save-supplier-info.ts'

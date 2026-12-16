@@ -1,4 +1,4 @@
-import { html, signal } from '@ketvietlab/ketjs-view'
+import { html, signal } from '@faifoapp/ketjs-view'
 import { tr } from './i18n.mjs'
 import { FlowInput, FlowButton } from '@ketvietlab/flow-ui'
 import { FlowEntryPage, FlowHint, FlowSelectField, FlowTextarea } from '@ketvietlab/flow-ui/workspace'

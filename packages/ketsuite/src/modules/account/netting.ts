@@ -5,8 +5,8 @@ import { serviceCostReversalEffects } from './service-costing-source.ts'
 // on that document's own receivable or payable account, and each line is reconciled against its
 // document: the receivables close by credit, the payables by debit. The amount is spread over
 // each side due first and never exceeds the smaller side.
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountingDateText } from './date.ts'
 import { functions, insertDraftMove, ledgerOf, postMoveById } from './functions.ts'
 import { accountsById } from './ledger.ts'

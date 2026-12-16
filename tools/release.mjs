@@ -162,7 +162,8 @@ const verifyMetadata = () => {
       fail(`${workspace.name} is ${manifest.version}; all public packages must be ${version}`)
     if (manifest.private === true) fail(`${workspace.name} is private`)
     if (manifest.license !== 'MIT') fail(`${workspace.name} must declare the license MIT`)
-    if (manifest.engines?.node !== '>=24.0.0') fail(`${workspace.name} must retain the Node >=24 contract`)
+    if (manifest.engines?.node !== rootPackage.engines?.node)
+      fail(`${workspace.name} must match the workspace Node engine range`)
     if (manifest.publishConfig?.access !== 'public') fail(`${workspace.name} is not configured public`)
     if (manifest.publishConfig?.provenance !== true) fail(`${workspace.name} does not require provenance`)
     if (manifest.publishConfig?.registry !== 'https://registry.npmjs.org/')
@@ -201,7 +202,7 @@ const verifyMetadata = () => {
   const suiteScaffold = readFileSync(join(ROOT, 'packages/ketsuite/src/scaffold/index.ts'), 'utf8')
   if (!suiteScaffold.includes(`const VERSION = '${version}'`))
     fail(`ketsuite new does not scaffold the release version ${version}`)
-  const suiteKetjs = byName.get('@ketvietlab/ketsuite')?.dependencies?.['@ketvietlab/ketjs']
+  const suiteKetjs = byName.get('@ketvietlab/ketsuite')?.dependencies?.['@faifoapp/ketjs']
   if (!suiteScaffold.includes(`const KETJS_VERSION = '${suiteKetjs}'`))
     fail(`ketsuite new does not scaffold the KetJS version ${suiteKetjs} the package depends on`)
   const lock = readJson(join(ROOT, 'package-lock.json'))
@@ -290,7 +291,7 @@ const smoke = (tarballs, version, parent) => {
     [
       '--input-type=module',
       '--eval',
-      `await Promise.all([import('@ketvietlab/ketjs-view'), import('faifo-design'), import('faifo-design/contract'), import('faifo-design/catalogue'), import('@ketvietlab/ketspec'), import('@ketvietlab/ketjs'), import('@ketvietlab/ketjs/theme'), import('@ketvietlab/ketjs/testing'), import('@ketvietlab/ketsuite'), import('@ketvietlab/ketsuite/deployment'), import('@ketvietlab/ketsuite/ui'), import('@ketvietlab/ketsuite/record-client'), import('@ketvietlab/ketsuite/backend'), import('@ketvietlab/flow-ui'), import('@ketvietlab/flow-ui/workspace'), import('@ketvietlab/flow-ui/documents'), import('@ketvietlab/flow-client'), import('@ketvietlab/flow-client/server'), import('@ketvietlab/website-client'), import('@ketvietlab/website-client/server')])`,
+      `await Promise.all([import('@faifoapp/ketjs-view'), import('faifo-design'), import('faifo-design/contract'), import('faifo-design/catalogue'), import('@ketvietlab/ketspec'), import('@faifoapp/ketjs'), import('@faifoapp/ketjs/theme'), import('@faifoapp/ketjs/testing'), import('@ketvietlab/ketsuite'), import('@ketvietlab/ketsuite/deployment'), import('@ketvietlab/ketsuite/ui'), import('@ketvietlab/ketsuite/record-client'), import('@ketvietlab/ketsuite/backend'), import('@ketvietlab/flow-ui'), import('@ketvietlab/flow-ui/workspace'), import('@ketvietlab/flow-ui/documents'), import('@ketvietlab/flow-client'), import('@ketvietlab/flow-client/server'), import('@ketvietlab/website-client'), import('@ketvietlab/website-client/server')])`,
     ],
     { cwd: consumer },
   )
@@ -304,7 +305,7 @@ const smoke = (tarballs, version, parent) => {
       `
     import assert from 'node:assert/strict';
     import {createFlowWorkspace,routes} from '@ketvietlab/flow-client';
-    import {renderToStaticString} from '@ketvietlab/ketjs-view';
+    import {renderToStaticString} from '@faifoapp/ketjs-view';
     assert.equal(Object.keys(routes).length,80);
     for(const key of ['performance','workload','goals','github','atlas','gantt','automations','epic-map']) assert.equal(routes[key],undefined);
     assert.match(renderToStaticString(createFlowWorkspace({screen:'my-work'}).view()),/data-flow/);
@@ -347,6 +348,9 @@ const smoke = (tarballs, version, parent) => {
   ]) {
     if (!existsSync(join(specSite, path))) fail(`ketspec build did not write ${path}`)
   }
+  const specHtml = readFileSync(join(specSite, 'index.html'), 'utf8')
+  if (specHtml.includes('[object Object]') || !specHtml.includes('data-spec-region='))
+    fail('ketspec build did not render the Spec components in the clean consumer')
 
   const generatedSuite = join(parent, 'generated-suite')
   run(node, [
@@ -361,10 +365,11 @@ const smoke = (tarballs, version, parent) => {
     fail(
       `ketsuite new generated @ketvietlab/ketsuite dependency ${generatedSuitePackage.dependencies?.['@ketvietlab/ketsuite']}`,
     )
-  const suiteKetjs = readJson(join(ROOT, 'packages/ketsuite/package.json')).dependencies['@ketvietlab/ketjs']
-  if (generatedSuitePackage.dependencies?.['@ketvietlab/ketjs'] !== `^${suiteKetjs}`)
+  const suiteKetjs = readJson(join(ROOT, 'packages/ketsuite/package.json')).dependencies['@faifoapp/ketjs']
+  // New apps must use the same exact KetJS release as the KetSuite package.
+  if (generatedSuitePackage.dependencies?.['@faifoapp/ketjs'] !== suiteKetjs)
     fail(
-      `ketsuite new generated @ketvietlab/ketjs dependency ${generatedSuitePackage.dependencies?.['@ketvietlab/ketjs']}`,
+      `ketsuite new must pin @faifoapp/ketjs to ${suiteKetjs}, not ${generatedSuitePackage.dependencies?.['@faifoapp/ketjs']}`,
     )
   run(
     npm,
@@ -412,6 +417,17 @@ const publishedShasum = (name, version) => {
   fail(`could not inspect ${name}@${version} on npm`)
 }
 
+/** @param {string} tarball @param {string} version */
+export const npmPublishArgs = (tarball, version) => [
+  'publish',
+  tarball,
+  '--access',
+  'public',
+  '--provenance',
+  '--tag',
+  version.includes('-') ? 'next' : 'latest',
+]
+
 /** @param {Map<string, string>} tarballs @param {string} version */
 const publish = (tarballs, version) => {
   if (process.env.GITHUB_ACTIONS !== 'true') fail('publish is restricted to GitHub Actions')
@@ -430,23 +446,26 @@ const publish = (tarballs, version) => {
       console.log(`already published ${workspace.name}@${version} with matching contents; skipping`)
       continue
     }
-    run(npm, ['publish', tarball, '--access', 'public', '--provenance'])
+    run(npm, npmPublishArgs(tarball, version))
   }
 }
 
-if (!['check', 'pack', 'publish'].includes(command)) fail('usage: node tools/release.mjs check|pack|publish')
-const version = verifyMetadata()
-const temporary = mkdtempSync(join(tmpdir(), 'ketsuite-release-'))
-const destination = command === 'pack' ? join(ROOT, '.release') : join(temporary, 'tarballs')
-if (command === 'pack') {
-  rmSync(destination, { recursive: true, force: true })
-  mkdirSync(destination, { recursive: true })
-}
-try {
-  const tarballs = pack(destination, version)
-  if (command === 'publish') publish(tarballs, version)
-  else smoke(tarballs, version, temporary)
-  if (command === 'pack') console.log(`release tarballs are ready in ${destination}`)
-} finally {
-  rmSync(temporary, { recursive: true, force: true })
+if (import.meta.main) {
+  if (!['check', 'pack', 'publish'].includes(command))
+    fail('usage: node tools/release.mjs check|pack|publish')
+  const version = verifyMetadata()
+  const temporary = mkdtempSync(join(tmpdir(), 'ketsuite-release-'))
+  const destination = command === 'pack' ? join(ROOT, '.release') : join(temporary, 'tarballs')
+  if (command === 'pack') {
+    rmSync(destination, { recursive: true, force: true })
+    mkdirSync(destination, { recursive: true })
+  }
+  try {
+    const tarballs = pack(destination, version)
+    if (command === 'publish') publish(tarballs, version)
+    else smoke(tarballs, version, temporary)
+    if (command === 'pack') console.log(`release tarballs are ready in ${destination}`)
+  } finally {
+    rmSync(temporary, { recursive: true, force: true })
+  }
 }

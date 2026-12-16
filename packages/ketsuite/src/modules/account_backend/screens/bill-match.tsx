@@ -1,6 +1,6 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { Badge, Stack, Text } from 'faifo-design'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   dataTable,
   formatMoney,

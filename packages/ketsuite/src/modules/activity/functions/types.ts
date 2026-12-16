@@ -1,5 +1,5 @@
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { listTypes, validateActivityType } from '../activity-service.ts'
 import { typeShape } from './shared.ts'
 

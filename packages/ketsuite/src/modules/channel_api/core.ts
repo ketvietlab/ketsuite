@@ -1,6 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { BlockList, isIP } from 'node:net'
-import { json, text, withHeaders } from '@ketvietlab/ketjs'
+import { json, text, withHeaders } from '@faifoapp/ketjs'
 import type {
   HttpRouteContract,
   JsonSchema,
@@ -8,7 +8,7 @@ import type {
   RouteEntry,
   RouteResult,
   ServeContext,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 
 export const CHANNEL_API_VERSION = '1.0.0'
 export const CHANNEL_PROFILES = ['customer', 'staff', 'pos', 'integration'] as const

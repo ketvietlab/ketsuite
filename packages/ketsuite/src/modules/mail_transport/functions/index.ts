@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { templatesFunctions } from './templates.ts'
 import { outboxFunctions } from './outbox.ts'
 import { eventsFunctions } from './events.ts'

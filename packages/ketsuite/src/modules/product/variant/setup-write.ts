@@ -1,6 +1,6 @@
 // Writing a checked setup: attribute lines and values first, then the variants, in the caller's transaction.
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { deleteUnusedVariant } from './lifecycle.ts'
 import { claimBarcode, releaseBarcodeClaims } from '../identity/barcodes.ts'
 import { claimProductCodeRevision } from '../identity/codes.ts'

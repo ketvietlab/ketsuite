@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { and, deleteFrom, desc, eq, from, gt, inArray, isNull, lt, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, deleteFrom, desc, eq, from, gt, inArray, isNull, lt, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { advanceRevision, cas, hash, mutate, now, revision } from './command.ts'
 import type { NativeServerExtension } from './command.ts'
 import { authority, FlowRefusal, identity, owned, refuse, requireCapability, string } from './policy.ts'

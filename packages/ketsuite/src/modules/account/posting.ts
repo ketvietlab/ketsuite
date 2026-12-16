@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { claimDepreciationMove, settleDepreciationMove } from './asset-depreciation-ledger.ts'
 import { accountingDateText, fiscalYearKey } from './date.ts'
 import { minorText, MONEY_POLICY_VERSION, moneyMinor } from './money.ts'

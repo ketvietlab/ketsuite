@@ -1,5 +1,5 @@
-import { and, asc, eq, from, gt, gte, inArray, lt, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, gt, gte, inArray, lt, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { auditActorNames } from './audit-actors.ts'
 
 /** Earliest explicitly requested early arrival whose held room still needs attention. */

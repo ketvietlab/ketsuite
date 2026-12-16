@@ -1,6 +1,6 @@
-import { parseListState, validateListState } from '@ketvietlab/ketjs'
-import type { ListSearchShape, ListState, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import { parseListState, validateListState } from '@faifoapp/ketjs'
+import type { ListSearchShape, ListState, Route, ServeContext, Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import type { Frame } from '../../ui/index.ts'
 import { searchFilterRuleLabel } from 'faifo-design'
 import type {

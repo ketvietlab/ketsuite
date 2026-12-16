@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { formatNumber } from '../../../../ui/index.ts'
 import type { QuotationRow } from './types.ts'
 

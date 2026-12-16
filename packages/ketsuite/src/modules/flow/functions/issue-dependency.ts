@@ -1,8 +1,8 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { addDependency } from '../domain/issue-dependency.ts'
 import { readableRow } from '../membership.ts'
 import { invalid, issue } from '../domain/command.ts'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
 import { membershipEffects } from './effects.ts'
 
 export function issueDependencyAddHandler(ctx: Ctx, args: Record<string, unknown>) {

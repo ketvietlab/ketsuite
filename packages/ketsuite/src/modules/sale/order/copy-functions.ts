@@ -1,5 +1,5 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
-import { defineFn } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { copyOrder } from './copy-order.ts'
 import { ordersFunctions } from './orders-functions.ts'
 import { linesFunctions } from '../line/lines-functions.ts'

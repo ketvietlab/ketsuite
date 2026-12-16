@@ -1,4 +1,4 @@
-import { localDayRange, type Ctx } from '@ketvietlab/ketjs'
+import { localDayRange, type Ctx } from '@faifoapp/ketjs'
 
 /** Reading the company's calendar, for whoever checks a vendor price's validity. */
 export const SUPPLIER_VALIDITY_EFFECTS = ['read:company.Company'] as const

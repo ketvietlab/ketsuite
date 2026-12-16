@@ -1,4 +1,4 @@
-import type { ModuleSpec } from '@ketvietlab/ketjs'
+import type { ModuleSpec } from '@faifoapp/ketjs'
 
 /**
  * What one group of screens (customers, tags, quotations…) adds to the Sales module: its

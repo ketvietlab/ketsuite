@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, validateForm, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, validateForm, type TemplateResult } from '@faifoapp/ketjs-view'
 import { boot } from './fixtures/sale/commerce.ts'
 import type {
   ComboAnswer,

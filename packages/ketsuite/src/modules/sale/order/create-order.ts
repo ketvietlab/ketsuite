@@ -1,5 +1,5 @@
 import { companyTaxPriceMode } from '../../account/tax-price-policy.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { defaultPricelistId } from '../../pricing/defaults.ts'
 import { ours } from '../shared/scope.ts'
 import { deliveryPatch, deliverySchedule } from '../delivery/delivery-promise.ts'

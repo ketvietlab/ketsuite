@@ -1,5 +1,5 @@
-import { asc, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 import type { HospitalityCollectionDefinition } from './collection-search.ts'
 import { foldLookupText as fold } from './lookup-text.ts'

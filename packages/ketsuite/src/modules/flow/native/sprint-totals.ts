@@ -1,5 +1,5 @@
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Call only with the already authorized, bounded sprint records. No task rows
  * are materialized, and foreign-project links cannot contribute to a total. */

@@ -10,7 +10,7 @@ import {
   defineDeployment,
   namespacedStorage,
   storageFromConfig,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { address, company, partner, storage as storageModule } from '@ketvietlab/ketsuite'
 import sharp from 'sharp'
 

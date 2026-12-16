@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, html } from '@ketvietlab/ketjs-view'
+import { renderToString, html } from '@faifoapp/ketjs-view'
 import {
   templateDialogs,
   templateCommands,

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn, eq, from, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as stockFunctions } from '../stock/functions.ts'
 
 type Input = Record<string, unknown>

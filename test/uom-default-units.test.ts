@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { DEFAULT_UNITS, planDefaultUnits, product, uom } from '@ketvietlab/ketsuite'
 
 const manifest = compose([uom, product], { headless: true, companies: true })

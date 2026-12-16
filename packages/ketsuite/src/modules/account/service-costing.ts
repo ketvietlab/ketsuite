@@ -1,7 +1,7 @@
 /** Service allocation owns frozen evidence and proposals. Accounting owns every ledger write. */
 import { createHash } from 'node:crypto'
-import { defineFn, isDateText } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, isDateText } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { insertDraftMove, DraftMoveBoundaryError } from './draft-moves.ts'
 import { claimServiceCostFence, claimedServiceCostLines } from './service-costing-source.ts'
 import { ledgerOf, postedMoves, linesOfMoves } from './ledger.ts'

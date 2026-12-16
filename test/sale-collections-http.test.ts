@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { defineModule, type Row } from '@ketvietlab/ketjs'
+import { defineModule, type Row } from '@faifoapp/ketjs'
 import account from '../packages/ketsuite/src/modules/account/index.ts'
 import { withSaleInvoices } from '../packages/ketsuite/src/modules/sale/invoice/invoice-settlement.ts'
 import { setup } from './fixtures/sale/commerce.ts'

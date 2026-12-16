@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { createTestDeployment as boot } from '@ketvietlab/ketjs/testing'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { createTestDeployment as boot } from '@faifoapp/ketjs/testing'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 
 /** Each PostgreSQL HTTP test owns a scratch database; the default lane remains SQLite. */
 export async function createCommerceTestDeployment(...args: Parameters<typeof boot>) {

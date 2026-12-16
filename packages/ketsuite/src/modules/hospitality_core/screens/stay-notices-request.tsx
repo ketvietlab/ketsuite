@@ -9,7 +9,7 @@ import {
   text,
 } from './request-shared.tsx'
 import type { PropertyRow, Route, ServeContext, StayNoticeRow } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestStayNotices: RouteEntry =
   (ctx: ServeContext): Route =>

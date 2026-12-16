@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { coreRoutes } from '../packages/website-client/client/routes.ts'
 import { studioPaths } from '../packages/ketsuite/src/modules/website_backend/studio/paths.ts'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { transferModalDefinition } from '../packages/ketsuite/src/modules/stock_backend/modal/transfer-view.tsx'
 
 type Context = Parameters<NonNullable<typeof transferModalDefinition.actions>>[0]

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 /** Same normalized read on SQLite/PostgreSQL; includes every persisted rule field. */
 export function pricelistRevision(record: Row, items: Row[]) {
   const row = (value: Row) =>

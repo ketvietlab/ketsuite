@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { asc, eq, from, gt, inArray, isNull, ne } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, inArray, isNull, ne } from '@faifoapp/ketjs'
 import { validateCustomFields } from '@ketvietlab/flow-client/custom-fields.mjs'
 import {
   catalogColors,
@@ -8,7 +8,7 @@ import {
   statusKinds,
   taskTypeIcons,
 } from '@ketvietlab/flow-client/catalog-contract.mjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { cas, hash, mutate } from './command.ts'
 import type { NativeServerExtension } from './command.ts'
 import { authority, owned, refuse, requireCapability, string } from './policy.ts'

@@ -12,8 +12,8 @@ import {
 } from 'faifo-design'
 import type { FieldProps, RelationSelectConfig } from 'faifo-design'
 import { relationLabels } from '../../backend/relation-select.ts'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   badge,
   CardGrid,
@@ -1401,7 +1401,7 @@ export type PropertyAddressOptions = {
   divisions: Array<{ id: string; officialName: string }>
   installed: boolean
   provinceId?: string | null
-  controls?: Record<string, import('@ketvietlab/ketjs-view').JSXChild>
+  controls?: Record<string, import('@faifoapp/ketjs-view').JSXChild>
 }
 
 export const propertyFormRelationConfigs = (

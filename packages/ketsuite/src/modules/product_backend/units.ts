@@ -2,7 +2,7 @@
 // reference unit or counts `relativeFactor` of another (there are no categories); its family is
 // the reference unit at the top of that chain. The Units screen (screens/units/) reads them for
 // its list and its record modal, and the catalogue search reads them too, so they stay here.
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { fold } from '../product/search/text-fold.ts'
 
 export type UnitUsage = Record<string, { products: number; packagings: number }>

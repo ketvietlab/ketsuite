@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Optional extension: retain commercial preferences, never signature/payment results. */
 export async function copyQuotationPreferences(ctx: Ctx, source: Row, id: unknown) {

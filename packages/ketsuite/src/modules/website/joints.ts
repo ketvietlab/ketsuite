@@ -1,4 +1,4 @@
-import type { JointDef } from '@ketvietlab/ketjs'
+import type { JointDef } from '@faifoapp/ketjs'
 
 /** Anything a module wants on every page goes through one of these, or not at all. */
 export const joints: Record<string, JointDef> = {

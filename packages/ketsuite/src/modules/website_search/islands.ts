@@ -1,5 +1,5 @@
 // biome-ignore-all lint/plugin/no-markup-in-html: pending kit work — an island, so its markup is behaviour — needs kit primitives that take handlers
-import { defineIsland, html, signal } from '@ketvietlab/ketjs-view'
+import { defineIsland, html, signal } from '@faifoapp/ketjs-view'
 
 /**
  * The interactive half a theme is not allowed to write. The theme decides whether

@@ -3,6 +3,7 @@ import {
   partialDeliveryHandler,
   changeShipmentCodModeHandler,
   postShipmentCustody,
+  carrierCodModes,
   COD_MODES,
 } from '../cod-custody.ts'
 import { COLLECTION_EFFECTS, COLLECTION_READ_EFFECTS } from '../../sale/collection/collections-functions.ts'
@@ -11,7 +12,7 @@ import { collectionSignature, collectionAmount, fundOf } from '../../sale/collec
 import { collectionTotals } from '../../sale/collection/collections.ts'
 import { checkRecipient, recipientDivisions, RECIPIENT_FIELDS, RECIPIENT_INPUT } from '../recipient.ts'
 import { randomUUID } from 'node:crypto'
-import { and, defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { minorText } from '../../account/money.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
@@ -20,6 +21,7 @@ import { moneyMinor, postStockEntry, scaleFor, stockJournalSetting, VALUATION_EF
 import { completeDeliveryBelowZero, completePickingHandler, pickingsFunctions } from './pickings.ts'
 import { trackingOf } from '../stock-ledger.ts'
 import { carrierCollects, carryingFee, collectionFee, hundredths } from '../shipment-fees.ts'
+import { isSelfDeliveryCarrier } from '../self-delivery-carrier.ts'
 import { createReturnHandler, returnFunctions } from './returns.ts'
 import { shipmentClaimsOf } from './shipment-claims.ts'
 
@@ -96,6 +98,8 @@ export { carryingFee, collectionFee }
 const carrierView = (carrier: Row): Row => ({
   ...carrier,
   state: carrier.active === false ? 'archived' : 'active',
+  // The company's self-delivery carrier stays in use: its page offers no archive.
+  selfDelivery: isSelfDeliveryCarrier(carrier),
 })
 
 export async function listRecipientDivisionsHandler(_ctx: Ctx, args: Row) {
@@ -230,6 +234,8 @@ async function setCarrierActive(ctx: Ctx, args: Row, active: boolean) {
     const carrier = (await ours(ctx, 'stock.Carrier', { id: args.id }))[0]
     if (!carrier) throw refuse('id', 'carrierMissing')
     if ((carrier.active !== false) === active) return { ok: true, id: carrier.id }
+    // A company always keeps its self-delivery carrier, default or not.
+    if (!active && isSelfDeliveryCarrier(carrier)) throw refuse('id', 'carrierSelfDeliveryArchive')
     if (!active && carrier.isDefault === true) throw refuse('id', 'carrierDefaultArchive')
     const done = await ctx.db.compareAndSet(
       'stock.Carrier',
@@ -405,10 +411,7 @@ async function shipmentDefaults(
   const carrier = carrierId ? await activeCarrier(ctx, carrierId) : await defaultCarrier(ctx)
   if (!carrier) throw refuse('carrierId', 'shipmentCarrier')
   const cod = order?.onDelivery ? await codLimit(ctx, order, null, scale) : 0n
-  const policy = ctx.manifest.models['sale.CollectionPolicy']
-    ? (await ours(ctx, 'sale.CollectionPolicy'))[0]
-    : null
-  const preferred = String(policy?.codMode ?? 'carrier')
+  const preferred = await preferredCodMode(ctx)
   const codMode = codModeFor(carrier, preferred)
   const partner =
     picking.partnerId && ctx.manifest.models['partner.Partner']
@@ -449,6 +452,14 @@ async function shipmentDefaults(
       cod: minorText(cod, scale),
     },
   }
+}
+
+/** How the company prefers its parcels' cash collected (`sale.CollectionPolicy`), `carrier` without one. */
+async function preferredCodMode(ctx: Ctx) {
+  const policy = ctx.manifest.models['sale.CollectionPolicy']
+    ? (await ours(ctx, 'sale.CollectionPolicy'))[0]
+    : null
+  return String(policy?.codMode ?? 'carrier')
 }
 
 /** How a carrier collects a parcel's cash: the company's way when it does it, else its first. */
@@ -506,9 +517,17 @@ async function parcelValues(ctx: Ctx, row: Row, args: Row, scale: number) {
       : String(args.note ?? '')
           .trim()
           .slice(0, 500) || null
+  // A draft moved to another carrier collects as that carrier does, like a new parcel of it: the
+  // self-delivery carrier only has its employee hold the cash. The same carrier keeps the draft's mode
+  // while it still takes it.
+  const current = String(row.codMode ?? 'carrier')
+  const codMode =
+    carrier.id === row.carrierId && carrierCodModes(carrier).includes(current)
+      ? current
+      : codModeFor(carrier, await preferredCodMode(ctx))
   return {
     carrier,
-    values: { carrierId: carrier.id, weight: weightText(exact), cod: minorText(cod, scale), note },
+    values: { carrierId: carrier.id, weight: weightText(exact), cod: minorText(cod, scale), note, codMode },
   }
 }
 
@@ -979,7 +998,13 @@ export async function handOverShipmentHandler(
     const row = (await ours(ctx, 'stock.Shipment', { id: args.id }))[0]
     if (row?.state === 'shipping' && row.handedDate) return { ok: true, id: row.id }
     const booked = await shipmentIn(ctx, args.id, ['booked'], args.expectedRevision)
-    if (booked.codMode && booked.codMode !== 'carrier' && !booked.collectionFundId)
+    // A parcel that collects nothing posts no cash, so it needs no fund whoever would have held it.
+    if (
+      booked.codMode &&
+      booked.codMode !== 'carrier' &&
+      !booked.collectionFundId &&
+      moneyMinor(booked.cod, await scaleFor(ctx)) > 0n
+    )
       return { ok: false, errors: [{ field: 'collectionFundId', messageKey: 'sale.collection.error.fund' }] }
     // Always take the company collection gate before picking locks, including standalone
     // handover. A refusal must roll back stock completion together with the cash entry.

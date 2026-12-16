@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { createWebsiteStudio } from '../packages/website-client/client/studio.tsx'
 import type { Boot } from '../packages/website-client/client/types.ts'
 

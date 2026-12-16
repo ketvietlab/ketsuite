@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { civilDate } from '../company/civil-date.ts'
 import { ours } from './scope.ts'
 

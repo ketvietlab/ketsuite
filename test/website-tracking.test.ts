@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 
 test('commerce site tracking is live configuration, validated and absent in staff/preview', async (t) => {

@@ -1,5 +1,6 @@
 // biome-ignore-all lint/plugin/no-markup-in-html: pending kit work — the standalone Flow workspace writes its own document head and island bootstrap — needs a kit document for apps outside the admin shell
 import {
+  cspNonce,
   defineModule,
   document,
   isNavigationRequest,
@@ -7,9 +8,9 @@ import {
   navigablePage,
   text,
   withHeaders,
-} from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, Row, ServeContext } from '@ketvietlab/ketjs'
-import { defineIsland, html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs'
+import type { Route, RouteEntry, Row, ServeContext } from '@faifoapp/ketjs'
+import { defineIsland, html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import { createFlowWorkspace, routes } from '@ketvietlab/flow-client/workspace.mjs'
 import type { FlowWorkspaceProps } from '@ketvietlab/flow-client/workspace.mjs'
 import { normalizeFlowLocale, setFlowLocale } from '@ketvietlab/flow-client/i18n.mjs'
@@ -135,9 +136,9 @@ export function createFlowWorkspaceModule(options: FlowWorkspaceDeliveryOptions 
       })
       const shell = view(props, { initialShellData: chrome })
       const imports: Record<string, string> = {
-        '@ketvietlab/ketjs-view': '/_ket/view/index.js',
-        '@ketvietlab/ketjs-view/jsx-runtime': '/_ket/view/jsx-runtime.js',
-        '@ketvietlab/ketjs': `${base}vendor/ketjs-i18n.mjs`,
+        '@faifoapp/ketjs-view': '/_ket/view/index.js',
+        '@faifoapp/ketjs-view/jsx-runtime': '/_ket/view/jsx-runtime.js',
+        '@faifoapp/ketjs': `${base}vendor/ketjs-i18n.mjs`,
         '@ketvietlab/flow-client': `${base}workspace.mjs`,
         '@ketvietlab/flow-client/api': `${base}api.mjs`,
         '@ketvietlab/flow-client/': base,
@@ -157,6 +158,7 @@ export function createFlowWorkspaceModule(options: FlowWorkspaceDeliveryOptions 
         if (!Object.hasOwn(catalogues, catalogue)) throw new Error('Unknown Flow message catalogue')
         imports[moduleUrl] = `/flow/_messages/${catalogue}?locale=${lang}`
       }
+      const nonce = cspNonce(req) ?? ''
       try {
         const response = navigablePage(req, {
           title: 'Flow',
@@ -168,11 +170,11 @@ export function createFlowWorkspaceModule(options: FlowWorkspaceDeliveryOptions 
             document({
               lang,
               title: 'Flow',
-              head: html`${styles}<link rel="stylesheet" href=${`${base}brand/brand.css`}><link rel="icon" href=${`${base}brand/logo-flow-light-160.png`}>${trustedMarkup('<script type="importmap">' + scriptJSON({ imports }) + '</script>')}`,
+              head: html`${styles}<link rel="stylesheet" href=${`${base}brand/brand.css`}><link rel="icon" href=${`${base}brand/logo-flow-light-160.png`}><script type="importmap" nonce=${nonce}>${trustedMarkup(scriptJSON({ imports }))}</script>`,
               // Byte compression precedes KetJS's HTTP sender. Declare its
               // published bootstrap explicitly; compressed bytes cannot be
               // inspected by the sender's automatic string-HTML injection.
-              body: html`${shell.shellView(trustedMarkup(island))}<script type="module" src="/_ket/islands.js"></script>`,
+              body: html`${shell.shellView(trustedMarkup(island))}<script type="module" src="/_ket/islands.js" nonce=${nonce}></script>`,
             }),
         })
         return compressFlowDocument(

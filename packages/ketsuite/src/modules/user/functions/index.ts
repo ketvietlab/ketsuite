@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { roleFunctions } from '../roles.ts'
 import { roleModalContextFunctions } from '../role-modal-context.ts'
 import { userModalContextFunctions } from '../user-modal-context.ts'

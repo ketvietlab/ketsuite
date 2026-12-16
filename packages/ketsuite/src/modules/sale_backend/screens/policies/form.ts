@@ -5,7 +5,7 @@
 // rule again, because a request does not have to come from the modal. The schema lists
 // every key the command sends. An empty policy follows the company's sales settings.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const INVOICE_POLICY_CHOICES = ['order', 'delivery'] as const
 

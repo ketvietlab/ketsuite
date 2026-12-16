@@ -1,4 +1,4 @@
-import type { ListState, Translator } from '@ketvietlab/ketjs'
+import type { ListState, Translator } from '@faifoapp/ketjs'
 import { listSearchFilterConfig, type ListFavorite } from '../../backend/search-filter.ts'
 import { agingListSearch, moveAnalysisListSearch, moveHistoryListSearch } from '../search.ts'
 import type { StockReport } from './shared.ts'

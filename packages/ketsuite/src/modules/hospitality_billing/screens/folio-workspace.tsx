@@ -1,6 +1,6 @@
 import type { FieldProps } from 'faifo-design'
 import { randomUUID } from 'node:crypto'
-import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, ServeContext, Translator } from '@faifoapp/ketjs'
 import {
   ActionGroup,
   Dialog,

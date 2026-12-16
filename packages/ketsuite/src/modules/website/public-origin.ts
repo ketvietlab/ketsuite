@@ -1,5 +1,5 @@
-import { eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 /** Only persisted site domains may supply an emailed customer link. */
 export async function sitePublicOrigin(ctx: Ctx, siteId: string): Promise<string | null> {

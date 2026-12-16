@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderToStaticString, html } from '@ketvietlab/ketjs-view'
+import { renderToStaticString, html } from '@faifoapp/ketjs-view'
 import { FlowEntryPage, FlowChecklist } from '../src/workspace.mjs'
 import { FlowInput, FlowButton } from '../src/index.mjs'
 import { readFileSync } from 'node:fs'

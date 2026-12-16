@@ -1,8 +1,8 @@
 // What the tags and their products look like to the reads: every tag, and the active
 // products that carry each one.
 
-import type { Ctx } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 export const TAG_READ_EFFECTS = ['read:product.Tag', 'read:product.TemplateTag', 'read:product.Template']
 export const text = (value: unknown) => String(value ?? '')

@@ -19,7 +19,7 @@ import type {
   ServiceProductRow,
   StayRow,
 } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestServices: RouteEntry =
   (ctx: ServeContext): Route =>

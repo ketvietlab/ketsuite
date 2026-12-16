@@ -9,8 +9,8 @@ import {
   Icon,
 } from 'faifo-design'
 import { tr } from './i18n.ts'
-import { html, signal, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { html, signal, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { ListPageProps, RecordPageProps, WorkspacePageProps } from 'faifo-design'
 type ModalSheetProps = Parameters<typeof NativeModalSheet>[0]
 

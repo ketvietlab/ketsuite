@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 test('K-CONSU goods not kept in stock are delivered and received, and leave the stock ledger as it was', async (t) => {

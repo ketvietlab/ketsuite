@@ -1,4 +1,4 @@
-import type { RoleTemplateDef } from '@ketvietlab/ketjs'
+import type { RoleTemplateDef } from '@faifoapp/ketjs'
 
 const read = ['website_backend.view', 'website.view', 'website_menu.view', 'website_form.view']
 /** Editors arrange navigation and forms as well as content, as the Studio editors expect. */

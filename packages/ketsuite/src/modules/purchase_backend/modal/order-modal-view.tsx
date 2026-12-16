@@ -1,6 +1,6 @@
 import { ActionGroup, Badge, Button, DataTable, DescriptionList, Section, Stack } from 'faifo-design'
 import type { FieldProps } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { createRecordModal } from '../../../ui/client/record-runtime.tsx'
 import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import { RecordActionForm, RecordDialogTrigger, RecordFieldForm } from '../../../ui/client/record-form.tsx'

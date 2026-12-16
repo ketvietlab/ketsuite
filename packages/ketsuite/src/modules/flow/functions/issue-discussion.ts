@@ -1,6 +1,6 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { addComment, startFollowing, stopFollowing } from '../domain/issue-discussion.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { commentEffects, membershipEffects } from './effects.ts'
 
 export function issueCommentHandler(ctx: Ctx, args: Record<string, unknown>) {

@@ -1,5 +1,5 @@
-import { signal } from '@ketvietlab/ketjs-view'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import {
   Button,
   ContentCard,

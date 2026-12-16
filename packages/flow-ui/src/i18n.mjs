@@ -1,5 +1,5 @@
-import { signal, html, each } from '@ketvietlab/ketjs-view'
-import { translator, dateTimeFormatter } from '@ketvietlab/ketjs'
+import { signal, html, each } from '@faifoapp/ketjs-view'
+import { translator, dateTimeFormatter } from '@faifoapp/ketjs'
 import { flowMessages } from './messages.mjs'
 export { flowMessages } from './messages.mjs'
 
@@ -16,7 +16,7 @@ const prefixed = (/** @type {FlowCatalog} */ catalog) =>
 /** @type {{messages: FlowCatalog}} */
 const manifest = { messages: prefixed(flowMessages) }
 /** Kit messages plus every registered extension catalog. */
-export const flowMessageManifest = /** @type {import('@ketvietlab/ketjs').Manifest} */ (
+export const flowMessageManifest = /** @type {import('@faifoapp/ketjs').Manifest} */ (
   /** @type {unknown} */ (manifest)
 )
 const translators = new Map()

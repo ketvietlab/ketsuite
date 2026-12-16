@@ -148,6 +148,13 @@ export {
   defaultWarehouseId,
   planDefaultWarehouse,
 } from './modules/stock/default-warehouse.ts'
+export {
+  isSelfDeliveryCarrier,
+  planSelfDeliveryCarrier,
+  SELF_DELIVERY_CARRIER,
+  selfDeliveryCarrierId,
+} from './modules/stock/self-delivery-carrier.ts'
+export type { SelfDeliveryCarrierPlan } from './modules/stock/self-delivery-carrier.ts'
 export { default as stockBackend } from './modules/stock_backend/index.ts'
 export { stockBackendWith } from './modules/stock_backend/with-options.ts'
 export type { StockBackendOptions } from './modules/stock_backend/with-options.ts'
@@ -410,7 +417,8 @@ export { default as accountPartnerBackend } from './modules/account_partner_back
 export { default as company } from './modules/company/index.ts'
 export { default as companyBackend } from './modules/company_backend/index.ts'
 export { default as hr } from './modules/hr/index.ts'
-export { default as attendance } from './modules/attendance/index.ts'
+export { default as attendance, attendanceWithPunchClock } from './modules/attendance/index.ts'
+export type { AttendancePunchClock } from './modules/attendance/index.ts'
 export { default as hrBackend, hrBackendWithRosterAccessCheck } from './modules/hr_backend/index.ts'
 export { default as attendanceBackend } from './modules/attendance_backend/index.ts'
 export {

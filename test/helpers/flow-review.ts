@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import type { TestClient, TestDeployment } from '@ketvietlab/ketjs/testing'
+import type { TestClient, TestDeployment } from '@faifoapp/ketjs/testing'
 
 /** Authenticated native evidence transport. Test-only; never a production route. */
 export async function reviewFlow(app: TestDeployment, client: TestClient, route: string, port = 3696) {

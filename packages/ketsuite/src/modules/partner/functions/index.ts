@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { partnersFunctions } from './partners.ts'
 import { addressesFunctions } from './addresses.ts'
 import { rolesFunctions } from './roles.ts'

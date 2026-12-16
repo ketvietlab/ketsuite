@@ -1,6 +1,6 @@
 // The Variants list's table and its empty states. Pure views of the store's answer.
 
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { Badge, EmptyState, FaifoTable, LinkButton, Stack, Text, rowAnchorHref } from 'faifo-design'
 import { formatMoney } from '../../../../ui/money-format.ts'
 import { formatNumber } from '../../../../ui/number-format.ts'

@@ -1,5 +1,5 @@
 import { defineRecordModalIsland } from '../../../../ui/record-islands.tsx'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { AttributeProps } from './types.ts'
 import { attributeControls, attributeResults, attributeFooter } from './list.tsx'
 const props = { key: 'text', lang: 'text', source: 'text', query: 'json', labels: 'json' } as const

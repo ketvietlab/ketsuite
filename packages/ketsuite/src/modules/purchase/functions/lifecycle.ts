@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { invalid, n, PurchaseRefused, claimRevision } from './shared.ts'
 import { approvalConfirmEffects, approve, confirm } from '../fulfillment.ts'
 import { clearApprovals } from '../approval.ts'

@@ -1,6 +1,6 @@
 import * as ds from 'faifo-design'
-import * as view from '@ketvietlab/ketjs-view'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import * as view from '@faifoapp/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { createSalesIsland } from './sales/island.mjs'
 import { adminSalesRoutes } from './sales/routes.mjs'
 import { collectionIsland } from './import-collection.tsx'

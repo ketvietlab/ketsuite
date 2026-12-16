@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { json, text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { CHARGE_TYPES } from '../../hospitality_core/types.ts'
 import { HOSPITALITY_RECORD_LABELS } from '../../hospitality_core/records/config.ts'
 import { messages as coreMessages } from '../../hospitality_core/messages.ts'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defineModule } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 
 const API = '/api/customer/v1'

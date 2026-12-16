@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 test('global search requires authentication, keeps native URLs and enforces record permissions', async (t) => {

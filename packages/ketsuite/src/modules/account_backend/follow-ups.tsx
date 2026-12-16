@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry, Row } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry, Row } from '@faifoapp/ketjs'
 import { RecordPage, Stack, Section, Text, Notice } from 'faifo-design'
 import { ListPage, shell, RecordForm, dataTable, linkButton, formatMoney } from '../../ui/index.ts'
 import { type adminPage, inLocale, jointFor } from '../backend/screen.ts'

@@ -1,4 +1,4 @@
-import type { MenuDef } from '@ketvietlab/ketjs'
+import type { MenuDef } from '@faifoapp/ketjs'
 
 /**
  * Under the hotel app rather than under accounting.

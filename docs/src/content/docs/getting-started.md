@@ -7,7 +7,7 @@ sidebar:
 
 ## Requirements
 
-- Node.js 24 or later.
+- Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later for generating API documentation from the KetSuite workspace.
 - The npm version bundled with Node.js.
 
 ## Run locally

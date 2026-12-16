@@ -1,5 +1,5 @@
 /** Civil reporting windows shared by the accounting overview and its prototype. */
-import { isDateText } from '@ketvietlab/ketjs'
+import { isDateText } from '@faifoapp/ketjs'
 import { addCivilDays, civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE, periodKey } from '../account/date.ts'
 
 const DAY = 86_400_000

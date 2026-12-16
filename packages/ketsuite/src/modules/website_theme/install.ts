@@ -7,8 +7,8 @@ import {
   namespacedStorage,
   sqliteStore,
   storageFromConfig,
-} from '@ketvietlab/ketjs'
-import type { DeploymentSpec, Row, Storage } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { DeploymentSpec, Row, Storage } from '@faifoapp/ketjs'
 import { checkThemePackage } from './package.ts'
 import type { ThemeIssue } from './package.ts'
 

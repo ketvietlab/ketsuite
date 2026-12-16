@@ -9,8 +9,8 @@
 // and at least one of its variants is active and in the site's catalogue
 // (`CatalogItem`, the same row the cart checks). Everything else is a 404.
 
-import { asc, defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { VARIANT_PRICE_EFFECTS, variantSalePrice } from '../product/variant/price.ts'
 import { functions as pricingFunctions } from '../pricing/functions.ts'
 import { priceFor } from '../pricing/base-price.ts'

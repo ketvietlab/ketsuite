@@ -1,6 +1,6 @@
 // Shapes the Studio shares between its island, its screens and extension instances. Server
 // payloads are typed where they are read; these are only the ones every screen meets.
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import type { Tone } from 'faifo-design'
 
 export type { Tone }

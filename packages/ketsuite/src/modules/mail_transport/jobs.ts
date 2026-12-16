@@ -1,6 +1,6 @@
 import { dispatchNotification, NOTIFICATION_DELIVERY_EFFECTS } from './notification-delivery.ts'
-import { asc, eq, from, gt } from '@ketvietlab/ketjs'
-import type { JobContext, JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt } from '@faifoapp/ketjs'
+import type { JobContext, JobSpec, Row } from '@faifoapp/ketjs'
 import { deliveryEnvelope } from './delivery-service.ts'
 
 const notificationIds = async (ctx: JobContext, deliveryId: string): Promise<string[]> => {

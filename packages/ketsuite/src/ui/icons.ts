@@ -1,4 +1,4 @@
-import { trustedMarkup, type Markup } from '@ketvietlab/ketjs-view'
+import { trustedMarkup, type Markup } from '@faifoapp/ketjs-view'
 
 import { portoFaifoSymbols } from './porto-faifo.generated.ts'
 

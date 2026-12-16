@@ -3,8 +3,8 @@
 // Kept out of operations.ts, which is about issues, and out of functions.ts,
 // which is about exposing them.
 
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 const n = (value: unknown): number => Number(value ?? 0)
 

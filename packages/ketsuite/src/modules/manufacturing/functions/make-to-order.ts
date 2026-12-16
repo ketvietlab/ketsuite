@@ -1,5 +1,5 @@
-import { and, defineFn, deleteFrom, eq, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import type { ProductRecordSaveExtension } from '../../product/record/save-extension.ts'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { latestFirst, reportPeople } from './recording.ts'

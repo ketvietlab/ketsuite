@@ -2,7 +2,7 @@
 // charged it, and a line asking for the product's tax takes the one for its order's customer.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 async function seed(t: TestContext) {

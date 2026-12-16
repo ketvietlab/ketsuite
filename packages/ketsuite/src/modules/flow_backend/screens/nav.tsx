@@ -1,5 +1,5 @@
-import type { MenuNode } from '@ketvietlab/ketjs'
-import type { IslandProps, IslandView } from '@ketvietlab/ketjs-view'
+import type { MenuNode } from '@faifoapp/ketjs'
+import type { IslandProps, IslandView } from '@faifoapp/ketjs-view'
 import { NavGroup } from '../../../ui/index.ts'
 
 /**

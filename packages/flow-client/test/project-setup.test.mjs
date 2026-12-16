@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createOrganizationSession } from '../atlas/organization-store.mjs'
 import { createProjectSetup, workspaceInheritance } from '@ketvietlab/flow-client/project-setup.mjs'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 const read = (s) => s.call('flow.workspace.bootstrap', { companyId: 'demo' }).value
 // Grants as the server stores them; the bootstrap carries only the actor's own.
 const stored = (s) => structuredClone(s.sessions.get('demo').data.grants)

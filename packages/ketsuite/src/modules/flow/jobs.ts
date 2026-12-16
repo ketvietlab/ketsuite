@@ -19,8 +19,8 @@
 //
 // See FLW-DEC-018.
 
-import { defineJob, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { JobContext, JobSpec } from '@ketvietlab/ketjs'
+import { defineJob, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { JobContext, JobSpec } from '@faifoapp/ketjs'
 import { purgeThreadEffects, purgeThreads, threadsFor } from '../mail/collaboration.ts'
 import { purgeAttachmentEffects, purgeAttachments } from '../storage/jobs.ts'
 

@@ -1,7 +1,7 @@
 import { tr } from './i18n.mjs'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowIcon, FlowCheckbox, FlowFrame, FlowButton, FlowShellHeader } from './index.mjs'
-/** @typedef {import('@ketvietlab/ketjs-view').Renderable} Child */
+/** @typedef {import('@faifoapp/ketjs-view').Renderable} Child */
 /** @typedef {{id:string,type:string,text?:string,checked?:boolean,bold?:boolean,italic?:boolean,align?:string,rows?:string[][]}} FlowDocBlock */
 /** Product-owned tree splitter: pointer capture and keyboard arrows share bounds. */
 const FlowDocTreeResize = () => {

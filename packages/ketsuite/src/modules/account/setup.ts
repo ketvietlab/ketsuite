@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { DEFAULT_ACCOUNTING_TIMEZONE } from './date.ts'
 import { MONEY_POLICY_VERSION } from './money.ts'
 

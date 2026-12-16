@@ -1,5 +1,5 @@
-import { defineFn, sha256 } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, sha256 } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { compileReport } from './routes.ts'
 
 /**

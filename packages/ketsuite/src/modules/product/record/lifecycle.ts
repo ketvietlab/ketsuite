@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { desc, eq, from, inArray, KetError } from '@ketvietlab/ketjs'
+import { desc, eq, from, inArray, KetError } from '@faifoapp/ketjs'
 import { messages } from '../messages.ts'
 import { categoryFailure, lockCategories, requireActiveCategory } from '../category/policy.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { comboFailure, lockCombos } from '../combo/policy.ts'
 import { TEMPLATE_COMBO_EFFECTS, templateComboIds, validateTemplateCombos } from '../combo/template-combos.ts'
 

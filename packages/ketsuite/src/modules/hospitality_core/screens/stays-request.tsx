@@ -10,7 +10,7 @@ import {
   staysScreen,
 } from './request-shared.tsx'
 import type { Route, ServeContext, StayRow } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestStays: RouteEntry =
   (ctx: ServeContext): Route =>

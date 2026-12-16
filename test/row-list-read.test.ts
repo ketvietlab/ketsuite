@@ -3,7 +3,7 @@
 // the list shows, and nothing recorded yet told apart from nothing matching.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { ServeContext, Translator } from '@faifoapp/ketjs'
 import { rowListAnswer, rowListTarget } from '../packages/ketsuite/src/modules/backend/row-list-read.ts'
 import { roleListSearch } from '../packages/ketsuite/src/modules/user_backend/search.ts'
 

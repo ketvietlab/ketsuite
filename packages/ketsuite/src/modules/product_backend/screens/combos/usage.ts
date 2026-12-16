@@ -1,7 +1,7 @@
 // What the combos and their products look like to the reads: every combo with its items,
 // the active products that use each one, and the SKUs a combo may offer.
 
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 export const COMBO_READ_EFFECTS = [
   'read:product.Combo',

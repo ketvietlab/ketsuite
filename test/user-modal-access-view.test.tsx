@@ -5,14 +5,14 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import {
   userModalDefinition,
   userPageDefinition,
 } from '../packages/ketsuite/src/modules/user_backend/modal/user-modal-view.tsx'
 import type { UserModalData } from '../packages/ketsuite/src/modules/user_backend/modal/user-modal-view.tsx'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 
 /** A view returns any child; rendering one is what the runtime does with it. */
 const render = (node: JSXChild): string => renderToString(<>{node}</>)

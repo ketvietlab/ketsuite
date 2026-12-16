@@ -104,7 +104,7 @@ The explicit build also makes published package contents identical to what was
 tested locally.
 Browser islands follow the same rule. Their typed TS or TSX source is compiled by a scoped esbuild step
 into ESM under the owning module's asset root; those generated `.mjs` files are not authoring sources.
-The browser build keeps `@ketvietlab/ketjs-view` external and resolves it to the framework copy served at
+The browser build keeps `@faifoapp/ketjs-view` external and resolves it to the framework copy served at
 `/_ket/view/`, so islands share one renderer instead of bundling private copies.
 **Cost:** a compiler is a required development dependency and startup waits for an
 initial build. It remains absent from runtime dependencies.
@@ -784,8 +784,8 @@ ketjs, so a framework that reached for it would be a cycle. An app that wants it
 hands `serve.openStore` in. The dependency audit is what keeps this true rather
 than a comment — it failed this change twice and was right both times, once for
 importing the driver and once for scaffold templates whose *string literals*
-contained `from '@ketvietlab/ketjs'`. The templates are files now, which makes "this is data,
-not code" a shape instead of an exception.
+contained `from '@ketvietlab/ketjs'` (the npm scope at the time). The templates are files now,
+which makes "this is data, not code" a shape instead of an exception.
 
 **`install` replaced `autoInstall`, and gained the case that was missing.**
 A boolean could say "come along by yourself" but not "never arrive by yourself":
@@ -1097,6 +1097,8 @@ self-reference at build time. This is the argument for writing a vertical rather
 than more framework.
 
 ## D19 — Monorepo, so the fences become shapes
+This decision records the original npm package names. Current KetJS packages use the `@faifoapp` scope.
+
 **Chosen:** four packages — `@ketvietlab/ketjs-view`, `@ketvietlab/ketjs`, `@ketvietlab/ketjs-postgres`, `@ketvietlab/ketsuite` —
 in one repository under npm workspaces.
 
@@ -1298,8 +1300,8 @@ own, because that is the lego pillar, and Ecto never faces this. Deferred on pur
 until the query shape has run against real data.
 
 ## D10 — Name
-`Ket`, from *kết* — to join. npm `@ketvietlab/ketjs` is free; `ket` is held by a dead 2022
-package. Flagged: `ket` is UK slang for ketamine and bra-ket notation in physics.
+`Ket`, from *kết* — to join. The original npm name, `@ketvietlab/ketjs`, was available. The unscoped
+`ket` name was held by a package from 2022. Flagged: `ket` is UK slang for ketamine and bra-ket notation in physics.
 
 ## D42 — Menus are declared in the module, and hidden by permission
 **Where a menu lives.** the domain contract keeps menus as rows: `ir.ui.menu`, created by XML data

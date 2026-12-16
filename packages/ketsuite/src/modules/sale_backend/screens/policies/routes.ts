@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { policyContext } from './context.ts'
 import { POLICY_PATH } from './paths.ts'

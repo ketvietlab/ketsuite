@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { COMBO_PATH, COMBO_READ_FN } from './paths.ts'
 import { combosScreen } from './shell.tsx'

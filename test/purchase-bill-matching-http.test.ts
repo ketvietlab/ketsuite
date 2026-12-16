@@ -2,7 +2,7 @@
 // order when it is posted, over real HTTP on the Commerce deployment.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { createCommerceTestDeployment as createTestDeployment } from './commerce-test-deployment.ts'
 import { createCommerceDeployment } from '../packages/ketsuite/src/deployment.ts'
 import { openStore } from '../apps/ketsuite/config.ts'

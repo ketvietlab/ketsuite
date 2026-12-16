@@ -1,5 +1,5 @@
-import { defineJob } from '@ketvietlab/ketjs'
-import type { JobSpec } from '@ketvietlab/ketjs'
+import { defineJob } from '@faifoapp/ketjs'
+import type { JobSpec } from '@faifoapp/ketjs'
 import { formsWithRetention, purgeFormOnce } from './purge.ts'
 
 /** How many batches one run will do before handing the rest to another run. */

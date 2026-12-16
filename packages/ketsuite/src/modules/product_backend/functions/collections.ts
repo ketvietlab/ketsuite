@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { listSearchFilterFunctions } from '../../backend/search-filter-state.ts'
 import { readProductList } from '../screens/list/read.ts'
 import { PRODUCT_LIST_EFFECTS, PRODUCT_LIST_OUTPUT, productListShape } from '../screens/list/shape.ts'

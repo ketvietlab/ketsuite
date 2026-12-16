@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 export const models: Record<string, ModelDef> = {
   /** The one explicit polymorphic boundary; everything below uses ordinary refs. */

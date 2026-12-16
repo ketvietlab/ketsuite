@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 /** One policy for interactive routing and bulk import previews/workers. */
 export function selectAssignmentMember(team: Row, candidates: Row[]): Row | null {

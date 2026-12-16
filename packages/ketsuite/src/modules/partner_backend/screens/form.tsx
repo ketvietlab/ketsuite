@@ -1,8 +1,8 @@
 import { AppSwitcherHelp, Surface } from 'faifo-design'
 import { PartnerHelp } from './help.tsx'
 import { HELP } from '../../product_backend/screens/help-words.ts'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import {
   badge,
   button,

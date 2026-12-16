@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { insertMoveHandler } from '../../stock/functions/moves.ts'
 import { confirmPickingHandler } from '../../stock/functions/pickings.ts'

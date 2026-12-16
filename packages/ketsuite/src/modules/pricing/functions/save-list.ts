@@ -1,7 +1,7 @@
 import { writePricelistItems, recordWriteEffects, PricingRecordRefused } from '../record-writer.ts'
 import { dependencyEffects, lockPricing, validateActive } from '../dependency-policy.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { invalid } from '../validation.ts'
 import { categoryFailure, lockCategories, requireActiveCategory } from '../../product/category/policy.ts'
 

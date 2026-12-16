@@ -1,6 +1,6 @@
 // A stale or mistyped Flow link lands on a page that says so and leads back to work,
 // not on a raw JSON error. Atlas only: a deployment serves its own not-found page.
-import { html, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { html, renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowEmpty } from '@ketvietlab/flow-ui'
 import { setFlowLocale, tr } from '@ketvietlab/flow-client/i18n.mjs'
 

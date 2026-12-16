@@ -1,6 +1,6 @@
 import { operationErrors, randomUUID, readForm, renderStayDetail, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext, StayRow } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestStaysId: RouteEntry =
   (ctx: ServeContext): Route =>

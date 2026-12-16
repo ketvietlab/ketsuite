@@ -1,4 +1,4 @@
-import type { Row, Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Row, Route, ServeContext } from '@faifoapp/ketjs'
 import { stableHash, type PosIdentity } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { shell } from '../../../ui/index.ts'
 import { catalogueRecords } from '../records/config.ts'
 import { hospitalityAdminPage } from './hospitality-admin-page.tsx'

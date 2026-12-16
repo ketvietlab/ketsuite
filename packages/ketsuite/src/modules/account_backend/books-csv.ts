@@ -1,5 +1,5 @@
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { Translator } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { csvCell, safeFilename } from '../website_backend/csv.ts'
 
 type Row = Record<string, unknown>

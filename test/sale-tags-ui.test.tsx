@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, validateForm, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, validateForm, type TemplateResult } from '@faifoapp/ketjs-view'
 import { saleTagModalDefinition as definition } from '../packages/ketsuite/src/modules/sale_backend/screens/tags/modal.tsx'
 import { tagForm, TAG_NAME_MAX } from '../packages/ketsuite/src/modules/sale_backend/screens/tags/form.ts'
 import { tagQuery } from '../packages/ketsuite/src/modules/sale_backend/screens/tags/query.ts'

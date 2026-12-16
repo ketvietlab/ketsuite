@@ -8,7 +8,7 @@ import {
   schemaFromManifest,
   renderSql,
   type Row,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 import { legacyModules } from './fixtures/legacy-modules.ts'
 const free = {

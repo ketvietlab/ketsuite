@@ -8,11 +8,11 @@ import {
   tierListSearch,
   walletListSearch,
 } from './search.ts'
-import { parseListState } from '@ketvietlab/ketjs'
+import { parseListState } from '@faifoapp/ketjs'
 import { newProgramRoute, programWorkspaceRoute } from './program-workspace.tsx'
 import { randomUUID } from 'node:crypto'
-import { defineModule, text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { defineModule, text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import type { FormField, SearchMenu } from '../../ui/index.ts'
 import { formRefusal, readForm, seeOther } from '../backend/forms.ts'
 import { PAGE_SIZE, pageOf, pager, withParam } from '../backend/paging.ts'

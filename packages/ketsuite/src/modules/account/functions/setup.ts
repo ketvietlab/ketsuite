@@ -1,6 +1,6 @@
 import { companyTaxPriceMode, isTaxPriceMode } from '../tax-price-policy.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { recordChange } from '../audit.ts'
 import { ACCOUNT_SETUP_EFFECTS, ensureCompanyAccounting } from '../setup.ts'
 import { invalid } from '../validation.ts'

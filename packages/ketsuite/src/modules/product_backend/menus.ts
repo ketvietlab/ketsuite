@@ -5,7 +5,7 @@
 // function behind the screen, so an account that may not list templates is not
 // offered a screen that lists them.
 
-import type { MenuDef } from '@ketvietlab/ketjs'
+import type { MenuDef } from '@faifoapp/ketjs'
 
 export const menus: Record<string, MenuDef> = {
   'admin.product': { parent: 'admin', label: 'menu.app', icon: 'package', sequence: 20 },

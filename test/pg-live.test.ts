@@ -4,7 +4,7 @@ import { roomFixtureCall } from './helpers/hospitality-room-fixture.ts'
 // proven against a stand-in; this is the part only a live server can settle.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import {
   asc,
   callFn,
@@ -26,8 +26,8 @@ import {
   renderSql,
   schemaFromManifest,
   table,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import {
   account,
   catalog,

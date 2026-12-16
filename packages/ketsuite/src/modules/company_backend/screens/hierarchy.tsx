@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { badge, code, dataTable, emptyState, ListScreen, inline, LinkButton } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import type { CompanyRow } from './types.ts'

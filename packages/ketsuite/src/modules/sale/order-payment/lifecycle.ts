@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { reverseMoveFunction } from '../../account/functions/posting.ts'
 import { now } from '../functions/shared.ts'
 import { ours } from '../shared/scope.ts'

@@ -11,7 +11,7 @@ import type { NightAuditPreview, NightAuditRow, PropertyRow, Route, ServeContext
 import { randomUUID } from 'node:crypto'
 import { nightAuditWorkbench } from './night-audit-workbench.tsx'
 import type { NightAuditWorkbench } from './night-audit-workbench.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { hospitalityExecutionFields, hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestNightAudit: RouteEntry =

@@ -1,5 +1,5 @@
 import { tr } from './i18n.mjs'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowButton, FlowInput, FlowSelect, FlowIcon } from './index.mjs'
 
 /** Fixed palette shared by labels, statuses and their editors. */

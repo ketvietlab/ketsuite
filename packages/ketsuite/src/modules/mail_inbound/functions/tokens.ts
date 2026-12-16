@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { tokenDigest } from '../inbound-service.ts'
 import { actor } from './shared.ts'
 

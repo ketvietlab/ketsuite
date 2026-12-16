@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 import { collectionModels } from './collection/models.ts'
 import { orderPaymentModel } from './order-payment/model.ts'
 

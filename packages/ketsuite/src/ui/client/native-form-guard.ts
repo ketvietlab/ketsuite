@@ -1,4 +1,4 @@
-import type { BrowserNavigation } from '@ketvietlab/ketjs'
+import type { BrowserNavigation } from '@faifoapp/ketjs'
 import { confirmNativeDraft } from './native-draft-confirm.tsx'
 
 /** Full-page native forms: the server owns draft values and the host owns navigation. */

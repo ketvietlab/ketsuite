@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { rowAnchorHref } from 'faifo-design'
 import { recordModalHref } from '../../../ui/record-islands.tsx'
 import { hospitalityCollections, normalizeHospitalityCollectionQuery } from './collection-search.ts'

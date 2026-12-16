@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import type { PrintReport } from './types.ts'
 
 /** The sales order document, when it is installed and published. */

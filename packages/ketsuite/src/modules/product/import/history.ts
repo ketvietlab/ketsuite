@@ -1,6 +1,6 @@
-import { and, desc, eq, from, ilike, inArray, or } from '@ketvietlab/ketjs'
+import { and, desc, eq, from, ilike, inArray, or } from '@faifoapp/ketjs'
 import { importNameKey } from './format.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { holdsFunction } from '../functions/shared.ts'
 import { parseProductImport, exportProductImportCsv, productImportColumns } from './format.ts'
 const company = (ctx: Ctx) => ({ companyId: ctx.scope.company })

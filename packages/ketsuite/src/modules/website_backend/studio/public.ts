@@ -1,5 +1,5 @@
-import { page, withHeaders, tableNameFor } from '@ketvietlab/ketjs'
-import type { Row, RequestIdentityResolveContext, Scope } from '@ketvietlab/ketjs'
+import { page, withHeaders, tableNameFor } from '@faifoapp/ketjs'
+import type { Row, RequestIdentityResolveContext, Scope } from '@faifoapp/ketjs'
 import { documentHtml } from '../../../ui/client/live-doc-shell.tsx'
 import type { LiveDocBlock } from '../../../ui/client/live-doc-shell.tsx'
 import { websitePublicDocument } from '../../../ui/website-public.ts'
@@ -262,6 +262,8 @@ export function renderStudioPublic(scope: Record<string, unknown>) {
       ...(typeof scope.status === 'number' ? { status: scope.status } : {}),
       body: websitePublicDocument({
         locale,
+        customerScriptNonce:
+          typeof scope.customerScriptNonce === 'string' ? scope.customerScriptNonce : undefined,
         googleTagManagerId,
         visitConsent,
         head: {

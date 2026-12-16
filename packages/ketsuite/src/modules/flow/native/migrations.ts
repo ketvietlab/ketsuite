@@ -1,4 +1,4 @@
-import type { Adapter } from '@ketvietlab/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 
 /** Reuse an operator's outer transaction so a multi-backfill upgrade is atomic. */
 export function flowMigrationTransaction<T>(adapter: Adapter, work: (tx: Adapter) => Promise<T>) {

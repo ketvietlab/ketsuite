@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 test('K21 a sales delivery and its return keep their type, ends and products; their date and priority change', async (t) => {

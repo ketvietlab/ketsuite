@@ -4,7 +4,7 @@
 // when a write is refused, the user's draft with the fields to fix.
 import { createHash } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
-import type { Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Row, ServeContext } from '@faifoapp/ketjs'
 import { IMPORT_FIELDS, type ImportRow, ImportRefused, importIssues, parseSalesImport } from './import.ts'
 import { adminSalesRoutes } from './routes.mjs'
 import { DEFAULT_ZONE, SALES_INTAKE_SOURCES } from './state.ts'

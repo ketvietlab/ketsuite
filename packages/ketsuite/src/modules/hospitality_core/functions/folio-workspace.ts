@@ -1,6 +1,6 @@
 import { dateKeyIn } from '../calendar.ts'
-import { asc, defineFn, desc, eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 
 const project = (row: Row, fields: readonly string[]) =>

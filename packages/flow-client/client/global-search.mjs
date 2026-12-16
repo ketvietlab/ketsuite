@@ -1,4 +1,4 @@
-import { signal, batch } from '@ketvietlab/ketjs-view'
+import { signal, batch } from '@faifoapp/ketjs-view'
 import { FlowSearchTrigger, FlowSpotlight } from '@ketvietlab/flow-ui/workspace'
 import { syncFlowSearchTrigger } from '@ketvietlab/flow-ui/runtime'
 import { tr } from './i18n.mjs'

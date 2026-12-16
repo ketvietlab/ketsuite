@@ -1,4 +1,4 @@
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 // Messages of the order concern; the module's messages.ts spreads them into the catalogue.
 export const orderMessages: Record<'vi' | 'en', Record<string, Message>> = {

@@ -15,12 +15,12 @@ stay in your application.
 
 ```bash
 # Run from: your application root
-npm install @ketvietlab/flow-ui @ketvietlab/ketjs-view faifo-design
+npm install @ketvietlab/flow-ui@0.2.0-rc.0 @faifoapp/ketjs-view@1.1.0-rc.4 faifo-design@0.6.0-rc.0
 ```
 
 ```js
 // File: src/islands/tasks.mjs
-import { createRoot, domHost, html } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost, html } from '@faifoapp/ketjs-view'
 import { FlowButton, FlowStatus } from '@ketvietlab/flow-ui'
 import { attachFlowUI } from '@ketvietlab/flow-ui/runtime'
 import 'faifo-design/tokens.css'

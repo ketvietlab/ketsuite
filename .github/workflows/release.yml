@@ -56,7 +56,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '26'
+          node-version: '26.15.0'
           cache: npm
           registry-url: https://registry.npmjs.org
 
@@ -90,6 +90,14 @@ jobs:
       - uses: ./.github/actions/task-cache
         with:
           task: unit-cache
+
+      # The build above emits generated islands under packages/. A tag cut
+      # before one of them was listed in .gitignore leaves it untracked and
+      # not ignored, so the format check inside release:check would reject it.
+      # Tags are immutable, so the workflow removes such files here (no -x:
+      # ignored output stays) and the build inside verify regenerates them.
+      - name: remove untracked generated files under packages
+        run: git clean -fd -- packages
 
       - name: verify packages and clean-room scaffold
         run: npm run release:check

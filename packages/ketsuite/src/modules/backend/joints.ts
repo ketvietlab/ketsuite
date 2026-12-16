@@ -1,4 +1,4 @@
-import type { JointDef } from '@ketvietlab/ketjs'
+import type { JointDef } from '@faifoapp/ketjs'
 
 /**
  * What the backend screens let other modules into.

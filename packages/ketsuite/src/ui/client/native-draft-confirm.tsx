@@ -1,6 +1,6 @@
 import { ConfirmDialog, attachClientModalInteractions } from 'faifo-design'
-import { domHost, mount } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { domHost, mount } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { nativeDraftMessages } from './native-draft-messages.ts'
 
 const pending = new WeakMap<Document, Promise<boolean>>()

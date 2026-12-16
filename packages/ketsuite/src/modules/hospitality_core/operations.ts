@@ -26,8 +26,8 @@ import {
   runCommand,
 } from './functions/command.ts'
 import { GUARANTEE_READS, reservationGuaranteeValid } from './functions/guarantee-source.ts'
-import { asc, defineFn, eq, from, gt, gte, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gt, gte, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   addDecimals,
   canonicalDecimalText,

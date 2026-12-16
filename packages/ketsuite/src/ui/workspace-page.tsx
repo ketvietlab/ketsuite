@@ -2,7 +2,7 @@ import {
   WorkspacePage as DesignSystemWorkspacePage,
   type WorkspacePageProps as DesignSystemWorkspacePageProps,
 } from 'faifo-design'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { Frame } from './layout.tsx'
 
 type WorkspacePageFrame = Pick<Frame, 'menu' | 'viewer' | 'extras'>

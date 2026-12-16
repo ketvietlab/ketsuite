@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { KetError, asc, defineFn, eq, from, translator } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { KetError, asc, defineFn, eq, from, translator } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { recordChange } from '../audit.ts'
 import { narrowFolded } from '../querying.ts'
 import { canonicalDecimalText, compareDecimals, decimalSign } from '../money.ts'

@@ -11,8 +11,8 @@ import {
   Surface,
   Text,
 } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 export type NightAuditWorkbench = {
   businessDate: string
   propertyVersion: number

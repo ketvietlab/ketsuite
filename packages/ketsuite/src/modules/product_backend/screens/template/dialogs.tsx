@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { ActionGroup, Button, Field, FormGrid, Notice, Stack, Text } from 'faifo-design'
 import { RecordCloseTrigger, RecordFieldForm } from '../../../../ui/client/record-form.tsx'
 import { RECORD_COMMAND_FIELD, type RecordDialog } from '../../../../ui/client/record-runtime.tsx'

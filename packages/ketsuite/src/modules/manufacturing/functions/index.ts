@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { qualityTemplateFunctions } from '../quality.ts'
 import { bomFunctions } from './bom.ts'
 import { workCenterFunctions } from './work-centers.ts'

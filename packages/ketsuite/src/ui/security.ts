@@ -1,4 +1,4 @@
-import type { SecurityHeaders } from '@ketvietlab/ketjs'
+import type { SecurityHeaders } from '@faifoapp/ketjs'
 
 /**
  * The response headers every deployment serving the backend shell declares.

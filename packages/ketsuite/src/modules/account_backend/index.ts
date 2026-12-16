@@ -4,7 +4,7 @@ import { manualDocument } from '../account/functions/document-grid.ts'
 import { followUpRoutes } from './follow-ups.tsx'
 import { followUpMessages } from './follow-up-messages.ts'
 import { createHash, randomUUID } from 'node:crypto'
-import { defineModule, encodeListState, parseListState, text } from '@ketvietlab/ketjs'
+import { defineModule, encodeListState, parseListState, text } from '@faifoapp/ketjs'
 import { rowListSearch } from '../backend/row-list.ts'
 import { searchFilterFunctions } from './search-functions.ts'
 import {
@@ -22,7 +22,7 @@ import {
   taxListSearch,
   vendorBillListSearch,
 } from './search.ts'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import type { FormField, Frame } from '../../ui/index.ts'
 import { formatDateTime, formatMoney, modalWorkspace } from '../../ui/index.ts'
 import { readForm, seeOther } from '../backend/forms.ts'

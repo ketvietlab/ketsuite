@@ -8,7 +8,7 @@ import { recordMessages } from './record/messages.ts'
 import { tagMessages } from './tag/messages.ts'
 import { templateMessages } from './template/messages.ts'
 import { variantMessages } from './variant/messages.ts'
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 // Shared strings and the assembly of each concern's messages (kept beside its code).
 export const messages: Record<string, Record<string, Message>> = {

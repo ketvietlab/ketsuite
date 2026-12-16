@@ -2,9 +2,9 @@
 // share one canonical location trail instead of hand-writing breadcrumbs or
 // organisation context in every module.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
-import type { MenuNode } from '@ketvietlab/ketjs'
+import { each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
+import type { MenuNode } from '@faifoapp/ketjs'
 import { Breadcrumbs as DesignSystemBreadcrumbs } from 'faifo-design'
 import { icon } from './icons.ts'
 import type { Viewer } from './nav.tsx'

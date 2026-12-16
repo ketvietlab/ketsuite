@@ -1,4 +1,4 @@
-import type { Ctx, Row, SectionDef } from '@ketvietlab/ketjs'
+import type { Ctx, Row, SectionDef } from '@faifoapp/ketjs'
 import { nodes, publicBinding } from './helpers.ts'
 
 export const catalogSections: Record<string, SectionDef> = {

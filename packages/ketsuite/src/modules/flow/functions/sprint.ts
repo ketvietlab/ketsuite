@@ -1,10 +1,10 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { canReadProject, readableRow } from '../membership.ts'
 import { sprintTotals } from '../queries/progress.ts'
 import { command } from '../domain/command-check.ts'
 import { invalid, issue } from '../domain/command.ts'
 import { closeSprint, deleteSprint, startSprint } from '../domain/sprint-lifecycle.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { membershipEffects, timelineEntryEffects } from './effects.ts'
 
 export async function sprintListHandler(ctx: Ctx, args: Record<string, unknown>) {

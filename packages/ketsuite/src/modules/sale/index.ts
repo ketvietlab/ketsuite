@@ -2,7 +2,7 @@
 
 import { addLineCommandHandler } from './line/lines-functions.ts'
 import { lineEditFunctions } from './line/line-edit-functions.ts'
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { productSalesFunctions } from './pricing/product-sales.ts'
 import { functions } from './functions/index.ts'
 import { messages } from './messages.ts'

@@ -1,5 +1,5 @@
-import { deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { JobContext, JobSpec } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { JobContext, JobSpec } from '@faifoapp/ketjs'
 
 export const jobs: Record<string, JobSpec> = {
   retain: {

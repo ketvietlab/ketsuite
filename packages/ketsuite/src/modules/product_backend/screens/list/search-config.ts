@@ -1,4 +1,4 @@
-import type { FilterOperator, FilterRule, ListSearchSpec, ServeContext } from '@ketvietlab/ketjs'
+import type { FilterOperator, FilterRule, ListSearchSpec, ServeContext } from '@faifoapp/ketjs'
 
 /** The rule the filter dialog posts (`applyFilter=1&filterField=…`), as the list state holds it. */
 export const customRuleOf = (url: URL, spec: ListSearchSpec): FilterRule | null => {

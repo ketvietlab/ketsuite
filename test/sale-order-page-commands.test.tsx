@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import {
   saleOrderModalDefinition as definition,

@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { GUEST_LOYALTY_TIERS } from '../types.ts'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
 

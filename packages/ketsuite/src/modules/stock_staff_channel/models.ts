@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** Durable staff-owned work around the canonical stock aggregate. */
 export const models: Record<string, ModelDef> = {

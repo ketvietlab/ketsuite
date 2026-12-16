@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /** One eight-record deadline preview, independent of the bootstrap task window. */
 export function createDeadlinePreview(ctx) {

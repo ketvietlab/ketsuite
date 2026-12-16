@@ -4,7 +4,7 @@
 // derived only from known public thread targets; unknown and private targets stay
 // readable but cannot turn notification data into an arbitrary client route.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 
 type Req = Parameters<Route>[1]

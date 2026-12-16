@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { dateKeyIn, timeKeyIn } from '../calendar.ts'
 import { STAY_BOOK_VIEWS, foldText, stayBookQuery } from '../stay-book-query.ts'
 import type { StayBookQuery, StayBookSort, StayBookView } from '../stay-book-query.ts'

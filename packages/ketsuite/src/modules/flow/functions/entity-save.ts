@@ -1,8 +1,8 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { command } from '../domain/command-check.ts'
 import { invalid, issue } from '../domain/command.ts'
 import { addMember, canReadProject } from '../membership.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 
 /** Plain upsert for the entities with no CAS field — no concurrent editor to race against. */
 export const saveEntity = (

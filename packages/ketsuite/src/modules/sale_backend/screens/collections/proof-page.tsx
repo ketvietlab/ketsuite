@@ -1,6 +1,6 @@
 // The page that attaches a payment proof to one collection: one file, one save.
 
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { FileUpload, Notice, Stack } from 'faifo-design'
 import { RecordForm, RecordScreen, Surface } from '../../../../ui/index.ts'
 import type { Frame } from '../../../../ui/index.ts'

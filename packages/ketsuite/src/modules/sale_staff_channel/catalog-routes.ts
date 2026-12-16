@@ -7,7 +7,7 @@
 // the new grants. A separate operation leaves every existing client and role as it
 // was, and a chat client that offers products asks for what it needs.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, routesOf } from '../channel_api/core.ts'
 import { defaultWarehouseId } from '../stock/default-warehouse.ts'
 import { serveAttachment } from '../storage/routes.ts'

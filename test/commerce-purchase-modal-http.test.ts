@@ -1,9 +1,9 @@
 import { createCommerceTestDeployment as createTestDeployment } from './commerce-test-deployment.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defineDeployment } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { TestHttpError } from '@ketvietlab/ketjs/testing'
+import { defineDeployment } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { TestHttpError } from '@faifoapp/ketjs/testing'
 import { createCommerceDeployment } from '../packages/ketsuite/src/deployment.ts'
 import { openStore } from '../apps/ketsuite/config.ts'
 const ketsuite = createCommerceDeployment(openStore)

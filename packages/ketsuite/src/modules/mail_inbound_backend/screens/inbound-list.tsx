@@ -1,5 +1,5 @@
-import type { Row, Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Row, Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { badge, ContentCard, emptyState, inline, ListPage, shell, stack } from '../../../ui/index.ts'
 import type { Frame, Tone } from '../../../ui/index.ts'
 

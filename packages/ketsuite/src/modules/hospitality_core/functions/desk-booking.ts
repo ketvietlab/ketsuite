@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { asc, defineFn, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedDateTime } from '../calendar.ts'
 import { cancellationTerms, planReservation, reservationQuoteEffects } from '../operations.ts'
 import { earlyArrivalAmount, beforeArrivalTime } from './arrival-fee.ts'

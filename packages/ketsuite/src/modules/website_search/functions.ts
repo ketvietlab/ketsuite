@@ -1,6 +1,6 @@
-import { defineFn, desc, eq, from, like, likeLiteral } from '@ketvietlab/ketjs'
+import { defineFn, desc, eq, from, like, likeLiteral } from '@faifoapp/ketjs'
 import { indexEffects, isCurrent, rebuildPass, servedSite, stateFor } from './rebuild.ts'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 /**
  * Building and reading the index.

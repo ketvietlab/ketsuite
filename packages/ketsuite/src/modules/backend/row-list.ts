@@ -18,8 +18,8 @@ import type {
   ListState,
   Route,
   ServeContext,
-} from '@ketvietlab/ketjs'
-import { encodeListState } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
 import type { Frame, TableGroup } from '../../ui/index.ts'
 import { listSearchChrome } from './search-filter.ts'
 import type { ListSearchFilterOptions } from './search-filter.ts'

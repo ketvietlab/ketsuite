@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ours } from '../shared/scope.ts'
 import { claimRevision, invalid, SaleRefused } from '../functions/shared.ts'
 import { applyQuotationGrid, DEFAULT_TAX } from '../line/quotation-grid.ts'

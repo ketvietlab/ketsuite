@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { address, company, partner, pricing, product, stock, uom, user } from '@ketvietlab/ketsuite'
 
 const modules = [address, partner, company, user, uom, product, pricing, stock]

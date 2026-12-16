@@ -2,7 +2,7 @@
 // offer, what the viewer may do with it and the words the modal needs.
 
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../../../user/authorization.ts'
 import type { ComboModalData } from './types.ts'
 import { COMBO_READ_EFFECTS, comboData, text } from './usage.ts'

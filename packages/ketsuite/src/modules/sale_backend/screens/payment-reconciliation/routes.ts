@@ -1,4 +1,4 @@
-import { text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
+import { text, type Route, type Row, type ServeContext } from '@faifoapp/ketjs'
 import { formRefusal, readForm, seeOther } from '../../../backend/forms.ts'
 import { adminPage } from '../../../backend/screen.ts'
 import { PAYMENT_METHODS } from '../payment-methods/paths.ts'

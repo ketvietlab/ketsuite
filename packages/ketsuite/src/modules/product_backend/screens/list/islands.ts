@@ -1,5 +1,5 @@
 import { defineRecordModalIsland } from '../../../../ui/record-islands.tsx'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { productList, productListControls, productListFooter } from './list.tsx'
 import { PRODUCT_LIST_KEY } from './paths.ts'
 import type { ProductListProps } from './types.ts'

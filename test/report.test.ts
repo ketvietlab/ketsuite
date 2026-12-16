@@ -16,9 +16,9 @@ import {
   diffManifests,
   migrateOne,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { KetError } from '@ketvietlab/ketjs'
-import { compileReportTemplate, interFontUrl, renderPdf, renderReportHtml } from '@ketvietlab/ketjs/pdf'
+} from '@faifoapp/ketjs'
+import type { KetError } from '@faifoapp/ketjs'
+import { compileReportTemplate, interFontUrl, renderPdf, renderReportHtml } from '@faifoapp/ketjs/pdf'
 import {
   account,
   address,

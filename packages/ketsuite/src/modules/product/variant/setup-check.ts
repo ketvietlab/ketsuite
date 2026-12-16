@@ -3,7 +3,7 @@
 // `checkVariantSetup` resolves each submitted variant to its combination key and collects every
 // refusal; `prepareVariantSetupWrites` then runs the guards that read stock and code claims and
 // computes the code and barcode patches the write step applies. Neither writes a row of the setup.
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { VariantPolicyRefused } from './policy.ts'
 import { assertVariantCanRetire, nextVariantCode } from './lifecycle.ts'
 import { barcodeOf, requireFieldGroup } from '../functions/shared.ts'

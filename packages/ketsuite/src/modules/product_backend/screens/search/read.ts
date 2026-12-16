@@ -1,5 +1,5 @@
-import { from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../../../user/authorization.ts'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'
 import { readProductList } from '../list/read.ts'

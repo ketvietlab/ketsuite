@@ -1,5 +1,5 @@
-import { inArray } from '@ketvietlab/ketjs'
-import type { ListSearchSpec, Table } from '@ketvietlab/ketjs'
+import { inArray } from '@faifoapp/ketjs'
+import type { ListSearchSpec, Table } from '@faifoapp/ketjs'
 import { productListSearch } from '../../../product/search/search.ts'
 import { AUTHORIZATION_EFFECTS } from '../../../user/authorization.ts'
 

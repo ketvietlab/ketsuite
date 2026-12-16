@@ -1,8 +1,8 @@
 // The vendor prices the product page lists: this company's supplier prices for one
 // template (or one of its variants) that are valid today, cheapest first.
 
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { companyCalendar, SUPPLIER_VALIDITY_EFFECTS, supplierValidity } from './supplier-validity.ts'
 
 const LIMIT = 20

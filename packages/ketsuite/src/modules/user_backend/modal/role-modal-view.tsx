@@ -13,7 +13,7 @@
 
 import { Badge, Button, DataTable, DescriptionList, Notice, Section, Stack } from 'faifo-design'
 import type { FieldProps } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { CHECK_ALL, createRecordModal } from '../../../ui/client/record-runtime.tsx'
 import type { RecordContext, RecordDefinition } from '../../../ui/client/record-runtime.tsx'
 import { USER_RECORD_LABELS } from '../../user/modal-labels.ts'

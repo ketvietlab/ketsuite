@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { civilDateAt, moveAccountingDate } from './date.ts'
 import { ledgerOf } from './ledger.ts'
 import { minorText, moneyMinor } from './money.ts'

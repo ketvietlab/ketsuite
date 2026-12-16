@@ -1,4 +1,4 @@
-import { sha256 } from '@ketvietlab/ketjs'
+import { sha256 } from '@faifoapp/ketjs'
 
 /** Active/unknown content stays behind the application response-header boundary. */
 export const inlineTypes = new Set([

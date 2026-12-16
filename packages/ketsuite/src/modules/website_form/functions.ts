@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { asc, defineFn, desc, eq, from, isNotNull, isNull } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, isNotNull, isNull } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canAccessSite, canAdministerSite, canManageStructure } from '../website/access.ts'
 import { actorKeyOf, recordAccess } from './audit.ts'
 import { deliveryOnArrival, deliveryOutput, destinationsOf, MAX_DELIVERY_ATTEMPTS } from './delivery.ts'

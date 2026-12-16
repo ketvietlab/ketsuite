@@ -1,4 +1,4 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { COMBO_CONTEXT_EFFECTS, comboContextHandler } from '../screens/combos/context.ts'
 import { COMBO_READ_EFFECTS, searchCombosHandler } from '../screens/combos/read.ts'
 export const comboFunctions = {

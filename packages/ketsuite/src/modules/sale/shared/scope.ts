@@ -1,4 +1,4 @@
-import { eq, from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 
 /**
  * The company this operation writes to.

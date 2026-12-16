@@ -1,7 +1,7 @@
 import { outboxRows } from '../queries/outbox.ts'
 import { DELIVERY_STATES } from '../types.ts'
-import { defineFn, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { queueTemplate } from '../delivery-service.ts'
 import { queueEffects, actor } from './shared.ts'
 

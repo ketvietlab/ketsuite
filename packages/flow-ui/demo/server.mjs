@@ -4,10 +4,10 @@ import { dirname, resolve, sep, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const viewRoot = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs-view')))
-// Built by the root `npm run build`; the demo is repository-only, so it reads the sibling package directly.
-const tokenFile = fileURLToPath(
-  new URL('../../../node_modules/faifo-design/dist/foundations/tokens.css', import.meta.url),
+const viewRoot = dirname(fileURLToPath(import.meta.resolve('@faifoapp/ketjs-view')))
+// Expose the installed Faifo Design tokens and the fonts they reference, not the whole package.
+const designFoundations = fileURLToPath(
+  new URL('../../../node_modules/faifo-design/dist/foundations/', import.meta.url),
 )
 const port = Number(process.env.PORT ?? 4190)
 const types = {
@@ -32,20 +32,12 @@ const server = createServer(async (request, response) => {
       response.end(await readFile(resolve(root, 'demo/vendor/ketjs-i18n.mjs')))
       return
     }
-    if (pathname === '/design-system/tokens.css') {
-      response.writeHead(200, {
-        'Content-Type': 'text/css; charset=utf-8',
-        'Cache-Control': 'no-store',
-      })
-      response.end(await readFile(tokenFile))
-      return
-    }
-    const base = pathname.startsWith('/view/') ? viewRoot : root
-    const relative = pathname.startsWith('/view/')
-      ? pathname.slice(6)
-      : pathname === '/'
-        ? 'demo/index.html'
-        : pathname.slice(1)
+    const designAsset = /^\/design-system\/(tokens\.css|fonts\/[\w-]+\.woff2)$/.exec(pathname)
+    const viewAsset = pathname.startsWith('/view/')
+    const base = designAsset ? designFoundations : viewAsset ? viewRoot : root
+    const relative =
+      designAsset?.[1] ??
+      (viewAsset ? pathname.slice(6) : pathname === '/' ? 'demo/index.html' : pathname.slice(1))
     // Only demo assets and the public browser runtime are exposed, never the repo.
     if (base === root && !/^(demo|src)\//.test(relative)) throw new Error('Not found')
     const path = resolve(base, relative)

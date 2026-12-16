@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import type { FlowResult } from './command.ts'
 import { actorRequired, commandKey, invalid, issue, n, now } from './command.ts'
 import { ISSUE_PRIORITIES } from '../types.ts'
@@ -14,7 +14,7 @@ import {
   userExists,
 } from './issue-validation.ts'
 import { readableRow } from '../membership.ts'
-import { deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
 import { followIssue } from './issue-discussion.ts'
 import { ensureThread, postMessage } from '../../mail/index.ts'
 

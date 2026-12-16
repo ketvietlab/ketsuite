@@ -1,5 +1,5 @@
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { quoteTaxLine } from '../../account/functions.ts'
 import { BUYER_TAX_EFFECTS } from '../../account/buyer-tax.ts'
 import { compareDecimals } from '../../account/money.ts'

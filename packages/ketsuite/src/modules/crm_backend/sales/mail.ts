@@ -1,6 +1,6 @@
 // Email from a sales record. The message stays on the record; the mail goes out through mail_transport, under a
 // delivery named by the message, so the record reads its delivery and a retry finds it.
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addTimeline, canEditCase, invalid, issue } from '../../crm/index.ts'
 import { functions as transport, queueTemplate, writeTemplate } from '../../mail_transport/index.ts'
 import { quotationSendEffects, sendQuotationTo } from '../../sale/order/quotation-send.ts'

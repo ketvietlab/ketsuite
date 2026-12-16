@@ -1,11 +1,11 @@
 {
   "name": "faifosuite-monorepo",
   "private": true,
-  "version": "0.1.46",
+  "version": "0.2.0-rc.0",
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": "^24.22.3 || >=26.13.1"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "workspaces": [
     "packages/*"
@@ -75,18 +75,18 @@
     "test:design-system:browser": "npm run build --silent && node .build/tools/design-system-browser-e2e.js",
     "test:ketspec": "tsx --test test/ketspec-model.test.ts test/ketspec-page.test.ts",
     "test:ketspec:browser": "npm run build --silent && node .build/tools/ketspec-browser-e2e.js",
-    "start": "npm run build --silent && node node_modules/@ketvietlab/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
-    "start:pg": "npm run build --silent && DATABASE_URL=${DATABASE_URL:-postgres://dev:devpassword@127.0.0.1:5435/ketjs_dev} node node_modules/@ketvietlab/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
-    "ket": "npm run build --silent && node node_modules/@ketvietlab/ketjs/dist/cli.js",
+    "start": "npm run build --silent && node node_modules/@faifoapp/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
+    "start:pg": "npm run build --silent && DATABASE_URL=${DATABASE_URL:-postgres://dev:devpassword@127.0.0.1:5435/ketjs_dev} node node_modules/@faifoapp/ketjs/dist/cli.js serve --workspace .build/ket.workspace.js",
+    "ket": "npm run build --silent && node node_modules/@faifoapp/ketjs/dist/cli.js",
     "dev": "tsx watch --clear-screen=false --exclude \"packages/*/dist/**/*\" --include \"packages/*/src/**/*.css\" --include \"packages/*/src/**/*.ktl\" --include \"packages/*/src/**/*.tmpl\" tools/dev.mjs serve --workspace ket.workspace.ts",
     "test:one": "npm run build --silent && node tools/test-one.mjs",
     "ci:task": "node tools/ci-task-cache.mjs run"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
-    "@ketvietlab/ketjs": "1.0.0-rc.2",
-    "@ketvietlab/ketjs-postgres": "1.0.0-rc.2",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
+    "@faifoapp/ketjs": "1.1.0-rc.4",
+    "@faifoapp/ketjs-postgres": "1.1.0-rc.4",
+    "@faifoapp/ketjs-view": "1.1.0-rc.4",
     "@types/node": "^26.2.0",
     "marked": "18.1.0",
     "mermaid": "12.1.0",

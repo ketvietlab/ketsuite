@@ -24,7 +24,7 @@ import {
   Status,
 } from 'faifo-design'
 import type { TreeNode } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view/jsx-runtime'
+import type { JSXChild } from '@faifoapp/ketjs-view/jsx-runtime'
 import { CommandButton, fragments, icon } from '../ui.tsx'
 import { resourceSchemas, resourceValue } from '../resources.ts'
 import type { ResourceRecord } from '../resources.ts'

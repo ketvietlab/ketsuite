@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
 import { rowListSearch } from '../backend/row-list.ts'
 import { identityListSearch, providerListSearch } from './search.ts'
-import type { RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import type { RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { readForm, seeOther } from '../backend/forms.ts'
 import {
   identitiesScreen,

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn, isDateText } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, isDateText } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import { insertDraftMove, ledgerOf, postMoveById } from './functions.ts'
 import { minorText, moneyMinor } from './money.ts'
 

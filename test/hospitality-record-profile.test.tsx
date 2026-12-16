@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { RecordForm } from '@ketvietlab/ketsuite/ui'
 
 test('Hospitality profile identity uses a readonly submitted native input rather than disabling its value', () => {

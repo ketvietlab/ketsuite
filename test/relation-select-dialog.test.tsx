@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test, type TestContext } from 'node:test'
-import { countingHost, mount, type HostNode } from '@ketvietlab/ketjs-view'
+import { countingHost, mount, type HostNode } from '@faifoapp/ketjs-view'
 import { createRelationSelectView } from 'faifo-design'
 import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
 

@@ -1,8 +1,8 @@
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canReadProject, readableRow, visibleRows } from '../membership.ts'
 import { epicTotals } from '../queries/progress.ts'
 import { invalid, issue, n, normalized } from '../domain/command.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { membershipEffects } from './effects.ts'
 import { saveEntity } from './entity-save.ts'
 

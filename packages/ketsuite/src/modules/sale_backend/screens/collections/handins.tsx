@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { Inline } from 'faifo-design'
 import { Section } from '../../../../ui/client/kit.ts'
 import { str, type Tools } from './tools.tsx'

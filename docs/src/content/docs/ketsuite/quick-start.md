@@ -3,8 +3,8 @@ title: Local development
 description: Run, inspect, and test KetSuite from the monorepo or a standalone extension workspace.
 ---
 
-KetSuite requires Node.js 24 or newer and ESM. Suite modules use the same public KetJS and KetJS View
-package boundaries available to third-party modules.
+KetSuite 0.2.0-rc.0 requires Node.js 24.x (24.24.0 or later) or Node.js 26.15.0 or later and uses ESM.
+Suite modules use the same public KetJS and KetJS View package boundaries available to third-party modules.
 
 ## Work in the monorepo
 

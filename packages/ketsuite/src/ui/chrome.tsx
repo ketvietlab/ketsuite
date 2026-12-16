@@ -1,9 +1,9 @@
 // The one bar above a list: primary action, title, search, filters, paging and view.
 // Every state-changing navigation remains a link or a method=get form.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { BulkActions } from 'faifo-design'
 import { icon } from './icons.ts'
 import type { TableSelection } from './table.tsx'

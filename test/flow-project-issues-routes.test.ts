@@ -2,10 +2,10 @@ import { withoutGlobalSearchDialog } from './helpers/shell.ts'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import { tableNameFor } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { tableNameFor } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { FIELD_FILTER_MATCHES } from '../packages/ketsuite/src/modules/flow/index.ts'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const formHeaders = { 'content-type': 'application/x-www-form-urlencoded' }

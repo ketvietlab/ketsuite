@@ -1,6 +1,6 @@
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { reject } from '../../hospitality_core/functions/command.ts'
-import type { FnSpec, JobSpec } from '@ketvietlab/ketjs'
+import type { FnSpec, JobSpec } from '@faifoapp/ketjs'
 import { guardedOperationalFunctions } from '../../hospitality_core/functions/operational-commands.ts'
 import { GUARANTEE_READS } from '../../hospitality_core/functions/guarantee-source.ts'
 import {

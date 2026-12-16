@@ -1,4 +1,4 @@
-import { defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray } from '@faifoapp/ketjs'
 import { housekeeping } from '../housekeeping.ts'
 import { propertyAccess, readRecord, reject } from './command.ts'
 import { validateCleaningAssignee } from './operational-commands.ts'

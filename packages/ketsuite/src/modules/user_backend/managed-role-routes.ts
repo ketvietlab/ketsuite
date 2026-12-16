@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { adminPage, inLocale } from '../backend/screen.ts'
 import { rowListAnswer, rowListBar, rowListTarget } from '../backend/row-list-read.ts'
 import { rowListIslands, rowListReadRoute } from '../backend/row-list-islands.ts'

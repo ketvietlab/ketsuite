@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 export const dependencyEffects = ['read:pricing.Namespace', 'write:pricing.Namespace']
 export const pricingRefusal = (field: string, key: string) => ({
   ok: false,

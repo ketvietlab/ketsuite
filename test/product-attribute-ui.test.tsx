@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { ReorderList, HOOKS } from 'faifo-design'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 import { attributeModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/attributes/modal.tsx'
 import {
   ATTRIBUTE_DISPLAY_TYPES,

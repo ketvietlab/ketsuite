@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 import { Button, Notice, Section } from 'faifo-design'
 import { callRecordFunction } from './record-runtime.tsx'
 import { RecordFieldForm } from './record-form.tsx'

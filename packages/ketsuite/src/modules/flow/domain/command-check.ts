@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { actorRequired, commandKey, invalid, issue } from './command.ts'
 
 export const command = (ctx: Ctx, key: unknown) => {

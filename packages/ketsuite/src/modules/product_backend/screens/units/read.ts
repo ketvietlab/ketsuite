@@ -1,7 +1,7 @@
 // The paged list read: filter, count, group and slice the company's units. The domain
 // (../../units.ts) holds the rows and the page; this adds the list's address and the links.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'
 import { readUnitUsage, unitAnswer, unitRowsOf } from '../../units.ts'
 import { UNIT_KIND, UNIT_PATH } from './paths.ts'

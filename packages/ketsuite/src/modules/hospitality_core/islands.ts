@@ -1,7 +1,7 @@
 import { defineRecordPageIsland, defineRecordModalIsland } from '../../ui/record-islands.tsx'
 import { serviceUnit } from './records/service-unit.tsx'
 import { catalogueRecords } from './records/config.ts'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { HospitalityCollectionProps } from './collections/view.tsx'
 import {
   hospitalityCollectionControls,

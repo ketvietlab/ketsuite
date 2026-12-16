@@ -1,5 +1,5 @@
-import { defineFn, eq, from, inArray, isNotNull } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, inArray, isNotNull } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { claimVersion, propertyAccess, recordChange, reject, runCommand } from './command.ts'
 
 export async function propertyReadiness(ctx: Ctx, propertyId: unknown) {

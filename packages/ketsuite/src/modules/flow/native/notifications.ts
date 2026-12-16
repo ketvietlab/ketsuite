@@ -1,5 +1,5 @@
-import { asc, eq, from, gt, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, JobSpec, Row } from '@faifoapp/ketjs'
 import type { MailDeliveryGuard } from '../../mail_transport/jobs.ts'
 import { deliveryEnvelope, queueTemplate } from '../../mail_transport/delivery-service.ts'
 import { hash, now } from './command.ts'

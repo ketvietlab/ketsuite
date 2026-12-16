@@ -1,7 +1,7 @@
 // The period a screen reports on. The Design System owns the one implementation
 // (`data-operations/timeframe-filter`); this keeps the admin's original call shape.
 
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { TimeframeFilter } from 'faifo-design'
 import type { TimeframeFilterProps, TimeframeOption } from 'faifo-design'
 

@@ -1,5 +1,5 @@
 import { LinkButton, ListChrome, Menu } from 'faifo-design'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { IslandRegion } from '../../../../ui/client/island-markup.tsx'
 import { bulkBar, bulkConfirmDialog, bulkForm } from './bulk/bar.tsx'
 import { onBulkSubmit } from './bulk/submit.ts'

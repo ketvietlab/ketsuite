@@ -13,8 +13,8 @@
 // the stylesheet decides what that means, the same rule the client bundle
 // follows when it reads `--admin-chart-N` off the document.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { BarChart } from 'faifo-design'
 
 export const HOOKS = [

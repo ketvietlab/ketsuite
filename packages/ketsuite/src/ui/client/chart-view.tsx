@@ -30,7 +30,7 @@ import {
   Tooltip,
 } from 'chart.js'
 import type { ChartOptions, ChartType } from 'chart.js'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 
 Chart.register(
   ArcElement,

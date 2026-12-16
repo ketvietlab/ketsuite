@@ -1,4 +1,4 @@
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 // Messages of the tag concern; messages.ts spreads them into the module's catalogue.
 export const tagMessages: Record<'vi' | 'en', Record<string, Message>> = {

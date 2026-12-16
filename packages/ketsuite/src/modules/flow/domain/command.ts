@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { createHash, randomUUID } from 'node:crypto'
 
 export type FlowIssue = { field: string; code: string; params?: Record<string, unknown> }

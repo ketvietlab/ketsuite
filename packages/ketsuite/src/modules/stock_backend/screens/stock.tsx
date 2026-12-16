@@ -1,5 +1,5 @@
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { emptyState, ListScreen, stack } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { stockRowsTable } from './shared.tsx'

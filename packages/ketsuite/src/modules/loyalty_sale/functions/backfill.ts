@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { n } from '../../loyalty/engine.ts'
 import { finalizeOrderLoyalty } from '../../loyalty/order-functions.ts'
 import { ours } from '../../sale/shared/scope.ts'

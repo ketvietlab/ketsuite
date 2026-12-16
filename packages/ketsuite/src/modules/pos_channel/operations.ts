@@ -1,5 +1,5 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import {
   channelCommandId,
   channelError,

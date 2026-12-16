@@ -1,5 +1,5 @@
-import { page, json, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { cspNonce, page, json, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { buildHref, coreRoutes, catalogBuilderId } from '@ketvietlab/website-client'
 import { WebsiteStudioScreen } from './screens/index.ts'
 import { disabledAppsOf, suiteApplications } from '../../../ui/application-switcher.ts'
@@ -51,7 +51,7 @@ const screen =
     )
     return withHeaders(
       page({
-        body: await WebsiteStudioScreen(url, transport, applications),
+        body: await WebsiteStudioScreen(url, transport, applications, cspNonce(req)),
       }),
       { 'cache-control': 'no-store' },
     )

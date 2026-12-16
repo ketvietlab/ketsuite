@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { bootDeployment, callFn, defineDeployment, localStorage, namespacedStorage } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, defineDeployment, localStorage, namespacedStorage } from '@faifoapp/ketjs'
 import { address, company, partner, storage } from '@ketvietlab/ketsuite'
 
 test('private downloads honor resolved gateway identity, permission and company without a local cookie', async () => {

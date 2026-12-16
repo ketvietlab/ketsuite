@@ -1,4 +1,4 @@
-import { defineFormSchema, validateForm } from '@ketvietlab/ketjs-view'
+import { defineFormSchema, validateForm } from '@faifoapp/ketjs-view'
 import { tagFailure, templateTagIds, validateTemplateTags, writeTemplateTags } from '../tag/policy.ts'
 import { BARCODE_EFFECTS, barcodeFailure, claimBarcode } from '../identity/barcodes.ts'
 import { categoryFailure, requireActiveCategory } from '../category/policy.ts'
@@ -19,8 +19,8 @@ import {
   ilike,
   inArray,
   isNull,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, ListState, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, ListState, Row } from '@faifoapp/ketjs'
 import { PRODUCT_TYPES } from '../types.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { barcodeOf, requireFieldGroup } from '../functions/shared.ts'

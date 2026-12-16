@@ -1,6 +1,6 @@
 import { reservationEarlyBenefit } from './guest-benefits.ts'
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { moneyText, multiplyDecimals, moneyMinor, scaleOf } from '../../account/money.ts'
 import { postChargeInTransaction } from '../services.ts'
 import { dateKeyIn, zonedDateTime } from '../calendar.ts'

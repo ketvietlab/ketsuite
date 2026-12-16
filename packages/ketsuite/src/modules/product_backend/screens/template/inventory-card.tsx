@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import {
   ActionGroup,
   Badge,

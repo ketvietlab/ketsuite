@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 
 // Choices richer than a radio group's plain labels: a row of filter pills and, below it, cards that each carry
 // a figure, a name and a line of detail. Every choice is a native radio inside its label, so the form posts the

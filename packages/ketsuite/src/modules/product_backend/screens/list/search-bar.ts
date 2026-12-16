@@ -1,6 +1,6 @@
 import { searchFilterRuleLabel } from 'faifo-design'
 import type { SearchFacet, SearchFilterConfig, SearchFilterOperator, SearchGroupByOption } from 'faifo-design'
-import type { ListState } from '@ketvietlab/ketjs'
+import type { ListState } from '@faifoapp/ketjs'
 import type { ProductListFavorite } from './types.ts'
 
 const flatten = (options: readonly SearchGroupByOption[]): SearchGroupByOption[] =>

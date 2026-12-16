@@ -292,7 +292,9 @@
     border-inline-start: 1px solid var(--admin-divider-subtle);
     background: var(--admin-rail-bg);
   }
-  [data-ui="app-main"]:has(> [data-ket-slot="backend.topbar"] > [data-ui="topbar"] > *)
+  /* Topbar to content through a sibling, not a :has() on app-main: see lists.css (T-6). */
+  [data-ket-slot="backend.topbar"]:has(> [data-ui="topbar"] > *)
+    ~ [data-ui="content"]
     [data-ui="record-aside"] {
     max-block-size: calc(100dvh - var(--admin-topbar-height) - 2 * var(--admin-gap));
   }

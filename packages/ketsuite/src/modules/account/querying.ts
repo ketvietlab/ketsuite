@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { MOVE_TYPES, PAYMENT_STATES } from './vocabulary.ts'
 import { n } from './validation.ts'
 

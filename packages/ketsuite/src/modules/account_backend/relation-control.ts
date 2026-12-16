@@ -1,5 +1,5 @@
-import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Route, ServeContext, Translator } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { relationControl, relationLabels } from '../backend/relation-select.ts'
 import type { RelationOption } from '../backend/relation-select.ts'
 

@@ -1,5 +1,5 @@
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { shell, type Frame } from '../../../ui/index.ts'
 import type { RecordPageIslandProps } from '../../../ui/record-islands.tsx'
 import { expensePageIsland, expenseSettingsIsland } from '../record/island.ts'

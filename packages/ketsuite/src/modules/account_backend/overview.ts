@@ -12,8 +12,8 @@
  * already worked out, or it will disagree with the tables printed beside it.
  */
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { formatMoney } from '../../ui/index.ts'
 import type { ChartKey } from '../../ui/index.ts'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../account/date.ts'

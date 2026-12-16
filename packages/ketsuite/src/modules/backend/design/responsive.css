@@ -210,12 +210,12 @@
       flex: 1 0 100%;
     }
 
-    [data-ui="app-main"]:has(
-        > [data-ket-slot="backend.topbar"]
-          > [data-ui="topbar"]
-          [data-ui="list-chrome"][data-layout="catalogue"]
+    /* Topbar to content through a sibling, not a :has() on app-main: see lists.css (T-6). */
+    [data-ui="app-main"]
+      > [data-ket-slot="backend.topbar"]:has(
+        > [data-ui="topbar"] [data-ui="list-chrome"][data-layout="catalogue"]
       )
-      > [data-ui="content"] {
+      ~ [data-ui="content"] {
       padding: 0 var(--admin-gap) var(--admin-gap-lg);
     }
 

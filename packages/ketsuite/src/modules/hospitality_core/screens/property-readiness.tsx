@@ -1,5 +1,5 @@
 import { Badge, DescriptionList, Section, Stack, Surface, Text } from 'faifo-design'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import type { PropertyWorkbench, Readiness } from './property-workbench.tsx'
 import type { PropertyDetail } from './shared.tsx'
 

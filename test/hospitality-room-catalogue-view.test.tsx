@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { catalogueDefinition } from '../packages/ketsuite/src/modules/hospitality_core/records/catalogue-modal.tsx'
 import { catalogueRecords } from '../packages/ketsuite/src/modules/hospitality_core/records/config.ts'
 import { recordContextRequestHref } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'

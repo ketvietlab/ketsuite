@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { json, text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
+import { json, text, type Route, type Row, type ServeContext } from '@faifoapp/ketjs'
 import { adminPage } from '../backend/screen.ts'
 import { USER_RECORD_LABELS } from '../user/modal-labels.ts'
 import { promotionRecordScreen } from './screens/record.tsx'

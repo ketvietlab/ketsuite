@@ -1,4 +1,4 @@
-import type { IslandController, TemplateResult, Markup } from '@ketvietlab/ketjs-view'
+import type { IslandController, TemplateResult, Markup } from '@faifoapp/ketjs-view'
 export type FlowWorkspaceProps = Record<string, unknown>
 export type FlowWorkspaceController = IslandController<FlowWorkspaceProps> & {
   shellView(content: TemplateResult | Markup): TemplateResult

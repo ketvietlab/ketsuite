@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { compareDecimals, subtractDecimals } from '../../account/money.ts'
 const positive = (value: string) => (compareDecimals(value, '0') > 0 ? value : '0')
 export function invoiceQuantities(line: Row, policy: string) {

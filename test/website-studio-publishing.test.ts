@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
 test('Studio cancels only the expected entry schedule, preserves live content and enforces access', async () => {

@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { PAYMENT_METHOD_PATH, PAYMENT_METHODS } from './paths.ts'
 import { paymentMethodsScreen } from './page.tsx'

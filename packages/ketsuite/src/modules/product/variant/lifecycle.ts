@@ -1,5 +1,5 @@
-import { KetError, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { hasPhysicalStock, stockPositionEffects } from '../record/stock-policy.ts'
 import { productCodeOf, ProductCodeRefused } from '../identity/codes.ts'
 import { releaseBarcodeClaims } from '../identity/barcodes.ts'

@@ -21,8 +21,8 @@ import {
   or,
   lt,
   not,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { authority, owned, rank, refuse, requireCapability, string } from './policy.ts'
 import { hash, revision } from './command.ts'
 import type { NativeServerExtension } from './command.ts'

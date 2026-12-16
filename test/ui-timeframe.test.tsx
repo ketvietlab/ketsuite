@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { timeframeFilter } from '@ketvietlab/ketsuite/ui'
 
 const css = readFileSync('node_modules/faifo-design/dist/data-operations/timeframe-filter/styles.css', 'utf8')

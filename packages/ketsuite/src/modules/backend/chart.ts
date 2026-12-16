@@ -15,8 +15,8 @@
  * beside it.
  */
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import type { ChartDataset, ChartSpec } from '../../ui/client/chart-view.tsx'
 
 export type { ChartDataset, ChartSpec } from '../../ui/client/chart-view.tsx'

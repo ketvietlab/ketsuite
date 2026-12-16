@@ -1,5 +1,5 @@
 import { serviceCostingModels } from './service-costing-models.ts'
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 export const models: Record<string, ModelDef> = {
   ...serviceCostingModels,

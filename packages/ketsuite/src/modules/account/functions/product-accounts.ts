@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { ACCOUNT_RESOLUTION_EFFECTS, resolveAccounts } from '../account-resolution.ts'
 import { accountOf } from '../ledger.ts'
 import { invalid } from '../validation.ts'

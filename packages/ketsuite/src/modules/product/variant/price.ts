@@ -1,5 +1,5 @@
 import { lockVariantTemplate } from './lifecycle.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addDecimals, compareDecimals } from '../../account/money.ts'
 
 /** Effects a reader of `variantSalePrice` declares. */

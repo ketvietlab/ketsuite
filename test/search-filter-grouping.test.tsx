@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { createSearchFilterView } from '#faifo-design/interactions/search-filter/index.js'
 import { searchFilterDemoConfig } from '#faifo-design/interactions/search-filter/demo.js'
 

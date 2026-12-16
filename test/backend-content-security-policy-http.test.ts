@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 
 const directives = (policy: string): Map<string, string[]> =>

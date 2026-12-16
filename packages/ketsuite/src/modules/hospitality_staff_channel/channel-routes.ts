@@ -6,8 +6,8 @@
 // final authority. Commands without a matching atomic domain function are
 // rejected and never advertised as a successful operation.
 
-import { dateTimeFormatter } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { dateTimeFormatter } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf, sha256 } from '../channel_api/core.ts'
 import {
   BOOKING_TYPES,

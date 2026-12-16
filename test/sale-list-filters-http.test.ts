@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { encodeListState } from '@ketvietlab/ketjs'
-import type { FilterNode, ListState, Row } from '@ketvietlab/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
+import type { FilterNode, ListState, Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 const state = (filters: FilterNode[] = [], presets: string[] = []): ListState => ({

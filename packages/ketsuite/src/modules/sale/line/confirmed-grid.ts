@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { insertMoveHandler } from '../../stock/functions/moves.ts'
 import { InventoryRefused } from '../../stock/inventory-validation.ts'

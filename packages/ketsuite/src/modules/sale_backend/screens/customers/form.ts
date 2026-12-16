@@ -10,7 +10,7 @@
 // every key its command sends: the id, the revision the form was read at, and the fields.
 // A choice nobody made (no salesperson, no limit) is left out of the input, so it may be absent.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const CUSTOMER_KINDS = ['person', 'company'] as const
 export const BUYER_TAX_KINDS = ['standard', 'organisation'] as const

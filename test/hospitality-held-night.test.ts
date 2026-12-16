@@ -5,8 +5,8 @@ import {
 } from '../packages/ketsuite/src/modules/hospitality_core/functions/arrival-hold-expiry.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import {
   account,
   address,

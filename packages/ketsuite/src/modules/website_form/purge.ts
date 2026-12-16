@@ -1,5 +1,5 @@
-import { asc, eq, from, isNotNull, isNull, lte } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, isNotNull, isNull, lte } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { recordAccess } from './audit.ts'
 import { PURGE_BATCH, purgePatch, retentionCutoff } from './retention.ts'
 

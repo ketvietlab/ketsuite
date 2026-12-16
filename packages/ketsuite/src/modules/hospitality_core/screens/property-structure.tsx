@@ -1,6 +1,6 @@
 // biome-ignore-all lint/plugin/no-raw-jsx-tag: pending kit work — a #1044 workbench whose ConfirmDialog submits a hand-written hidden form — needs a kit confirm form
 import { randomUUID } from 'node:crypto'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import {
   Badge,
   ConfirmDialog,

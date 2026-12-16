@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { catalogueIdDetector, catalogueIdentityResolver } from '../product/company/migration.ts'
 import type { CatalogueCompanyProjection } from '../product/company/migration.ts'
 

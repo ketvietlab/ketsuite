@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { selectionLabel as resolveSelection } from '../../backend/screen.ts'
 
 export const pricingSelectionLabel = (_: Translator, group: string, value: unknown): string =>

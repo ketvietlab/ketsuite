@@ -9,8 +9,8 @@
 // pause pushes, later ones replace, so Back returns to the list as it was before the search.
 // A row opens the page of the product the SKU belongs to, with a way back that names the row.
 
-import { signal } from '@ketvietlab/ketjs-view'
-import type { IslandController } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
+import type { IslandController } from '@faifoapp/ketjs-view'
 import { Button, Notice, Stack, Text, rememberRowAnchor, restoreRowAnchor, takeRowAnchor } from 'faifo-design'
 import { IslandRegion, PoliteStatus } from '../../../../ui/client/island-markup.tsx'
 import { createPagedCollectionStore } from '../../../../ui/client/paged-collection-store.ts'

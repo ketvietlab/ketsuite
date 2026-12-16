@@ -1,5 +1,5 @@
-import { deleteFrom, defineFn, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, defineFn, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { inlineTypes, renderableTypes } from './policy.ts'
 
 const input = {

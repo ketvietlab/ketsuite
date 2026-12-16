@@ -11,7 +11,7 @@ import {
   renderIsland,
   renderToStaticString,
   trustedMarkup,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import { attachDesignSystemInteractions, ToastRegion } from 'faifo-design'
 import { WorkspacePage, withPageRegions, emptyRegion, createWebsiteRegion } from './page-regions.tsx'
 import type { StudioRegionProps } from './page-regions.tsx'

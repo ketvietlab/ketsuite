@@ -1,5 +1,5 @@
-import { bootRuntime, callFn, migrateOne, sqliteStore } from '@ketvietlab/ketjs'
-import type { DeploymentSpec } from '@ketvietlab/ketjs'
+import { bootRuntime, callFn, migrateOne, sqliteStore } from '@faifoapp/ketjs'
+import type { DeploymentSpec } from '@faifoapp/ketjs'
 import { ketsuite } from '../deployment.ts'
 import { seedPartners } from './partner.ts'
 import { seedProducts } from './product.ts'

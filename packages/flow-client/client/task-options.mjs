@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /** A composer owns one project read. Late responses cannot repopulate a closed
  * form, a different project, or a different Company's draft. */

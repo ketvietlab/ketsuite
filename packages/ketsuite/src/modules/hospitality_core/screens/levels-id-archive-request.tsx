@@ -1,6 +1,6 @@
 import { operationErrors, readForm, renderFloorDetail, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { hospitalityScopedHref } from './scoped-href.ts'
 
 export const hospitalityRequestLevelsIdArchive: RouteEntry =

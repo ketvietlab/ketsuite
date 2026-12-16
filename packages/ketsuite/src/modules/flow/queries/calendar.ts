@@ -1,5 +1,5 @@
-import type { Ctx } from '@ketvietlab/ketjs'
-import { dateBucket, isTimezone } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
+import { dateBucket, isTimezone } from '@faifoapp/ketjs'
 
 /**
  * The company's civil-date timezone, or UTC when it has none.

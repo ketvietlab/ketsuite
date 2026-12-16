@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 
 const modules = [...commerce.modules, ...(commerce.theme ? [commerce.theme] : []), ...(commerce.themes ?? [])]

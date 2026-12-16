@@ -1,5 +1,5 @@
 import { documentGridFunctions } from './document-grid.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { productAccountsFunctions } from './product-accounts.ts'
 import { taxesFunctions } from './taxes.ts'
 import { setupFunctions } from './setup.ts'

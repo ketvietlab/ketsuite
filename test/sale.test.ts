@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import {
   account,
   company,
@@ -651,7 +651,7 @@ test('sale: an invoice falls due on its payment term, not on the day it is raise
 })
 
 test('sale: a refused quotation line leaves no order behind', async (t) => {
-  const { createTestDeployment } = await import('@ketvietlab/ketjs/testing')
+  const { createTestDeployment } = await import('@faifoapp/ketjs/testing')
   const { ketsuite } = await import('../apps/ketsuite/deployment.ts')
   const app = await createTestDeployment(ketsuite, { worker: false })
   t.after(() => app.close())

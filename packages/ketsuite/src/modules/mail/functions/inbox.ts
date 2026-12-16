@@ -1,7 +1,7 @@
 import { INBOX_READ_EFFECTS, visibleInbox } from '../inbox-access.ts'
 import type { InboxTargetPolicy } from '../inbox-access.ts'
-import { defineFn, eq, from, isNull, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, isNull, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { NOTIFICATION_STATES } from '../types.ts'
 import { actor } from './shared.ts'
 

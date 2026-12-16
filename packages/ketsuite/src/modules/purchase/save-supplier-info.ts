@@ -5,7 +5,7 @@ import {
   supplierRows,
   touchSupplierTemplate,
 } from './product-supplier-policy.ts'
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { compareDecimals } from '../account/money.ts'
 import { invalid, n, inUnit } from './functions/shared.ts'
 

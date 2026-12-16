@@ -1,7 +1,7 @@
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
-import { withHeaders } from '@ketvietlab/ketjs'
+import { withHeaders } from '@faifoapp/ketjs'
 import type { IncomingMessage } from 'node:http'
-import type { RouteResult } from '@ketvietlab/ketjs'
+import type { RouteResult } from '@faifoapp/ketjs'
 
 /** Compress rendered documents/fragments; rendering stays synchronous and canonical. */
 export function compressFlowDocument(req: IncomingMessage, response: RouteResult): RouteResult {

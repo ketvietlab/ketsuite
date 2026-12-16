@@ -1,5 +1,5 @@
-import { eq, from, inArray, ne } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, ne } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { chargeRuleConfigured } from './accounting.ts'
 import { folioBalances } from './folio-balances.ts'

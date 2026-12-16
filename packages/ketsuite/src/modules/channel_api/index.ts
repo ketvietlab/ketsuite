@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { customerRoutes } from './customer.ts'
 import { staffRoutes } from './staff.ts'
 

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { compose, translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { compose, translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import backend, { formatDateTime, formatMoney } from '@ketvietlab/ketsuite/backend'
 import { customerInvoicesListScreen } from '../packages/ketsuite/src/modules/account_backend/screens/customer-invoices-list.tsx'
 import { roomTypesScreen } from '../packages/ketsuite/src/modules/hospitality_core/screens/index.ts'
@@ -118,7 +118,7 @@ test('date/time format: one client-safe formatter for server screens and page bu
   const source = readFileSync('packages/ketsuite/src/ui/date-format.ts', 'utf8')
   assert.doesNotMatch(source, /^\s*import\b/mu)
   const format = readFileSync('packages/ketsuite/src/ui/format.ts', 'utf8')
-  assert.doesNotMatch(format, /@ketvietlab\/ketjs/u, 'ui/format.ts re-exports the client-safe formatters')
+  assert.doesNotMatch(format, /@faifoapp\/ketjs/u, 'ui/format.ts re-exports the client-safe formatters')
   const at = '2026-09-02T09:23:45Z'
   const options = { timeStyle: 'short', dateStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh' } as const
   // The backend export is that formatter: it reads the same locales and values the same way.

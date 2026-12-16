@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 export const models: Record<string, ModelDef> = {
   Sequence: { scope: 'company', fields: { id: 'id', nextNumber: 'int' } },

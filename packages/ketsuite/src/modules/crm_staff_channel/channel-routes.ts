@@ -1,7 +1,7 @@
 // CRM pipeline projections and explicit commands for staff clients.
 
 import { createHash } from 'node:crypto'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
 import { CASE_KINDS, TERMINAL_STATES } from '../crm/types.ts'
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, migrateOne, schemaFromManifest, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest, type Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 const copy = async (r: Awaited<ReturnType<typeof setup>>, id = 'copy', sourceId = 'order') => {

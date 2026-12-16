@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { asc, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export type Issue = {
   field: string

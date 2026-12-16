@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, sqliteStore, verifyPhysicalSchema } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import { compose, sqliteStore, verifyPhysicalSchema } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import type { CatalogueCompanyProjection } from '../packages/ketsuite/src/company-migration.ts'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import {
   companyCatalogueModules,
   publicCatalogueOwnerPolicies,

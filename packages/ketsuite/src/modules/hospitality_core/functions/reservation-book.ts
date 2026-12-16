@@ -12,8 +12,8 @@ import {
   likeLiteral,
   lt,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../calendar.ts'
 import {
   RESERVATION_BOOK_STATUSES,

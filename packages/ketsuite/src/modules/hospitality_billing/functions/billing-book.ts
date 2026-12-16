@@ -1,5 +1,5 @@
-import { and, asc, defineFn, desc, eq, from, gte, inArray, isNull, ne, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, desc, eq, from, gte, inArray, isNull, ne, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../../hospitality_core/calendar.ts'
 import { readRecord } from '../../hospitality_core/functions/command.ts'

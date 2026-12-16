@@ -1,5 +1,5 @@
-import type { ServeContext } from '@ketvietlab/ketjs'
-import type { Route } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
+import type { Route } from '@faifoapp/ketjs'
 
 export async function propertyWorkbenchAction(
   ctx: ServeContext,

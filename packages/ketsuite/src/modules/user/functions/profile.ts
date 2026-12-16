@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, inArray, isTimezone, like, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, inArray, isTimezone, like, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { hashPassword, verifyPassword } from '../password.ts'
 import { reserveUserEmail, authorizationTransaction, abortAuthorization } from '../authorization.ts'
 import {

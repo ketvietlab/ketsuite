@@ -1,5 +1,5 @@
-import { KetError } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { holdsFunction } from '../functions/shared.ts'
 import { compareDecimals } from '../../account/money.ts'
 

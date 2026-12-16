@@ -1,7 +1,7 @@
 // URL-addressable modal workspace. The route owns whether it is open; this
 // component only provides the accessible overlay and sheet hierarchy.
 
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { icon } from './icons.ts'
 import { recordForm, type RecordFormOptions } from './form.tsx'
 import { shellWithModal } from './route-modal.ts'

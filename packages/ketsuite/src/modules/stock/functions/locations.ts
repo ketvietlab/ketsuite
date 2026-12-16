@@ -1,7 +1,7 @@
 import { LOCATION_USAGES } from '../types.ts'
 import { invalid } from '../inventory-validation.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { ours } from '../scope.ts'
 
 export async function listLocationsHandler(ctx: Ctx, args: Row) {

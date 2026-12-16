@@ -6,7 +6,7 @@
 // to come from the modal. The schema lists every key the command sends; the revision is
 // absent while a tag is created.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const TAG_NAME_MAX = 30
 
