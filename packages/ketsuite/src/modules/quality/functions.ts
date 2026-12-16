@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { deleteFrom, defineFn, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { deleteFrom, defineFn, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 const now = () => new Date().toISOString()
 const issue = (field: string, message: string) => ({ field, message })

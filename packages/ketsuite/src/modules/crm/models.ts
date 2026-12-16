@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 import { importModels } from './import-models.ts'
 
 export const models: Record<string, ModelDef> = {

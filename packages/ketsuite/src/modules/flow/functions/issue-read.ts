@@ -1,10 +1,10 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { groupIssues, issueBuckets, issueDetail, listIssues } from '../queries/issue-list.ts'
 import { canReadProject } from '../membership.ts'
 import { emptyIssueListState } from '../search.ts'
 import { n } from '../domain/command.ts'
 import { dependenciesFor } from '../queries/issue-dependencies.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { flowReadEffects, membershipEffects } from './effects.ts'
 
 export function issueListHandler(ctx: Ctx, args: Record<string, unknown>) {

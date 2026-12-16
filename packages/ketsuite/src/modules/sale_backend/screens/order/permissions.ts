@@ -2,7 +2,7 @@
 // company, branch and grant checks stay authoritative, and a module that is not composed grants
 // nothing.
 
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { orderWorkflowFunction } from '../../record/workflow.ts'
 import { optionalRead } from '../../../backend/optional-read.ts'
 import type { OrderRead } from './read.ts'

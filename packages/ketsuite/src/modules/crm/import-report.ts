@@ -1,6 +1,6 @@
 import { addDecimals } from '../account/money.ts'
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { audienceHolds, caseAudience } from './operations.ts'
 import { companyRows, objectOf } from './import-policy.ts'
 

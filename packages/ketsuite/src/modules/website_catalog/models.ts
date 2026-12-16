@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** Website merchandising never owns a second product identity. */
 export const models: Record<string, ModelDef> = {

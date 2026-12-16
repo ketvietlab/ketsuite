@@ -11,8 +11,8 @@ import {
   bucketEq,
   isNull,
   not,
-} from '@ketvietlab/ketjs'
-import type { Ctx, ListState, FilterNode, Expr } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, ListState, FilterNode, Expr } from '@faifoapp/ketjs'
 import { company } from '../shared/scope.ts'
 import { ordersTagged } from '../tag/tags.ts'
 import { ordersInTeams } from '../team/teams.ts'

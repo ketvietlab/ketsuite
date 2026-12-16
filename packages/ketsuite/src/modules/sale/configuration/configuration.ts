@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { companyKey, ours } from '../shared/scope.ts'
 
 export const configurationEffects = ['read:sale.Configuration', 'write:sale.Configuration'] as const

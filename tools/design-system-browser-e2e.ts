@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { NavigationItem, Checkbox, Tooltip, Button, Avatar } from 'faifo-design'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 
 type Json = Record<string, unknown>
 

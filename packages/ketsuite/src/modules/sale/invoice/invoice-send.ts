@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { formatMoney } from '../../../ui/format.ts'
 import { queueTemplate, templateKeys } from '../../mail_transport/index.ts'
 import { recipientFits } from '../order/quotation-send.ts'

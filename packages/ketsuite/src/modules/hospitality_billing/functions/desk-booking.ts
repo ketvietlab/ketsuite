@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, ilike, inArray, isNull, likeLiteral, not, or } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, ilike, inArray, isNull, likeLiteral, not, or } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { DESK_SEARCH_INPUT } from '../../hospitality_core/functions/desk-booking.ts'
 import {

@@ -1,5 +1,5 @@
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { issue, invalid, changeIssues } from './helpers.ts'
 
 export async function saveTermsHandler(ctx: Ctx, a: Row) {

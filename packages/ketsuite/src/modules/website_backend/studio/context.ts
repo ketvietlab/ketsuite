@@ -1,5 +1,5 @@
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 
 const object = (value: unknown): Row =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Row) : {}

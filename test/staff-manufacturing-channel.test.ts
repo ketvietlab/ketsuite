@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { dueWindow } from '../packages/ketsuite/src/modules/manufacturing_staff_channel/channel-routes.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 

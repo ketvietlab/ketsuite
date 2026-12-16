@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { FAIFO_GRID_NO_CHANGES } from 'faifo-design'
 import { postedPurchaseLines } from '../packages/ketsuite/src/modules/purchase_backend/modal/line-grid-draft.ts'
 import {

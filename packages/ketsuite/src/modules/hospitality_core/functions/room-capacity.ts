@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 /** Children use physical places; only a purchased extra bed expands adult capacity. */
 export function roomAdultCapacity(room: Row, type: Row, children: number) {

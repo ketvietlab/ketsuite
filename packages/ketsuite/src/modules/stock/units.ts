@@ -7,7 +7,7 @@
 // caller speaks — a purchase line's box, an orderpoint's pallet — is converted
 // at the door, and everything behind it stays a single number.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { convertQty, type Unit, UomError } from '../uom/convert.ts'
 
 const unitOf = async (ctx: Ctx, id: unknown): Promise<Unit | null> => {

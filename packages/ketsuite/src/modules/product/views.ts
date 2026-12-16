@@ -1,4 +1,4 @@
-import type { ViewDef } from '@ketvietlab/ketjs'
+import type { ViewDef } from '@faifoapp/ketjs'
 
 /** The only shape of a product a theme is ever handed. */
 export const views: Record<string, ViewDef> = {

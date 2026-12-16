@@ -7,8 +7,8 @@ import {
   planMigration,
   renderSql,
   schemaFromManifest,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { migrateProductionWithoutBom } from '../packages/ketsuite/src/modules/manufacturing/without-bom-migration.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 import { legacyModules } from './fixtures/legacy-modules.ts'

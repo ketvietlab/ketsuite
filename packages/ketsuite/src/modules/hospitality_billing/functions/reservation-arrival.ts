@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { checkInStay, operations } from '../../hospitality_core/operations.ts'
 import { claimVersion, readRecord, reject, runCommand } from '../../hospitality_core/functions/command.ts'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'

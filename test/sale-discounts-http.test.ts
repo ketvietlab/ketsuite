@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, type Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 async function prepared(t: TestContext, taxPriceMode?: 'included' | 'excluded') {
   const r = await setup(t, { taxPriceMode })

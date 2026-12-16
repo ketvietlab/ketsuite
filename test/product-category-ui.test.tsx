@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { categoryModalDefinition as definition } from '../packages/ketsuite/src/modules/product_backend/screens/categories/modal.tsx'
 import {
   categoryControls,
   categoryResults,
   categoryFooter,
 } from '../packages/ketsuite/src/modules/product_backend/screens/categories/list.tsx'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 import {
   categoryForm,
   CATEGORY_NAME_MAX,

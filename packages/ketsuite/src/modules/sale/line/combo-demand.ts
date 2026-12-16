@@ -1,5 +1,5 @@
 import { invoicedQuantity } from '../invoice/invoice-settlement.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { insertMoveHandler } from '../../stock/functions/moves.ts'

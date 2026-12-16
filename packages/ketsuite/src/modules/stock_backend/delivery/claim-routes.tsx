@@ -1,4 +1,4 @@
-import { text, type Row, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { text, type Row, type Route, type ServeContext } from '@faifoapp/ketjs'
 import { FileUpload, Notice, Stack } from 'faifo-design'
 import { RecordForm, RecordScreen, Surface } from '../../../ui/index.ts'
 import { adminPage, inLocale } from '../../backend/screen.ts'

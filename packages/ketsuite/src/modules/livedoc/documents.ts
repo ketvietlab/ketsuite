@@ -11,7 +11,7 @@
 
 import { createHash } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
-import type { ServeContext } from '@ketvietlab/ketjs'
+import type { ServeContext } from '@faifoapp/ketjs'
 import {
   type DocRef,
   applySnapshot,

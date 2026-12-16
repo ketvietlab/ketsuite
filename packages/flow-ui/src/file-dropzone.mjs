@@ -1,5 +1,5 @@
 import { tr, flowLocaleTag } from './i18n.mjs'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowButton, FlowIcon } from './index.mjs'
 /** @param {number} bytes */
 const fileSize = (bytes) =>
@@ -76,7 +76,7 @@ export function FlowFileDropzone(p) {
 /** Immediate drop target for an existing record: dropped or chosen files go straight to `onFiles`.
  * `children` (e.g. the files already attached) share the drop area. `pending` lists files that are
  * saving or failed to save; `onRetry`/`onDiscard` render when the consumer is idle.
- * @param {{id:string,disabled?:boolean,busy?:boolean,hint?:string,pending?:File[],onFiles:(files:File[])=>void,onRetry?:()=>void,onDiscard?:()=>void,children?:import('@ketvietlab/ketjs-view').Renderable}} p */
+ * @param {{id:string,disabled?:boolean,busy?:boolean,hint?:string,pending?:File[],onFiles:(files:File[])=>void,onRetry?:()=>void,onDiscard?:()=>void,children?:import('@faifoapp/ketjs-view').Renderable}} p */
 export function FlowFileDrop(p) {
   const off = p.disabled || p.busy
   /** @param {File[]} files */

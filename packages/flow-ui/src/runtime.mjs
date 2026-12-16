@@ -1,6 +1,6 @@
 import { attachDatePickers } from 'faifo-design/date-picker/runtime'
 import { attachHelpDrawers } from 'faifo-design/help/runtime'
-import { createRoot, domHost } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost } from '@faifoapp/ketjs-view'
 import { tr } from './i18n.mjs'
 import { attachTimelineDrag } from './timeline-drag.mjs'
 import { createDialogFocusReturn } from './dialog-focus.mjs'
@@ -8,7 +8,7 @@ import { createFormErrorFocus } from './form-error-focus.mjs'
 import { icons } from './icons.mjs'
 
 /** The host's live document editor, as far as mounting it needs.
- * @typedef {{view:()=>import('@ketvietlab/ketjs-view').TemplateResult,mountEditor:(content:HTMLElement)=>unknown,dispose:()=>void}} LiveEditor */
+ * @typedef {{view:()=>import('@faifoapp/ketjs-view').TemplateResult,mountEditor:(content:HTMLElement)=>unknown,dispose:()=>void}} LiveEditor */
 
 /** Reflect the command dialog's state on server-rendered launchers without replacing their DOM.
  * @param {ParentNode} root @param {{open:boolean,disabled:boolean,dialogId:string}} state */
@@ -561,9 +561,7 @@ export function attachFlowUI(root) {
                   }
                   const viewRoot = createRoot(
                     domHost(),
-                    /** @type {import("@ketvietlab/ketjs-view").HostNode} */ (
-                      /** @type {unknown} */ (target)
-                    ),
+                    /** @type {import("@faifoapp/ketjs-view").HostNode} */ (/** @type {unknown} */ (target)),
                   )
                   release = () => {
                     editor.dispose()

@@ -6,8 +6,8 @@
 // openable groups, the archived toggle, and a favourite that round-trips.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import type { Row } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 const PEOPLE = '/admin/users'

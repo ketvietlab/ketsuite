@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, migrateOne, schemaFromManifest, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest, type Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 test('D32 warnings are off by default and enabling them preserves existing configuration callers', async (t) => {

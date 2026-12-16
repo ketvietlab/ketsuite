@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 
 const manifest = compose([backend], { headless: true, companies: true })

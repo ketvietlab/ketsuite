@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import { supplierImportDefinition as definition } from '../packages/ketsuite/src/modules/purchase_backend/modal/import-view.tsx'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 test('supplier import owns its Help, retains drafts and never submits a changed source with an old preview', () => {

@@ -10,7 +10,7 @@
 // The schema validates the command's whole input, and a field it does not list is dropped, so
 // every key the command sends is listed here.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const ATTRIBUTE_DISPLAY_TYPES = ['radio', 'pills', 'select', 'color', 'multi'] as const
 export const ATTRIBUTE_VARIANT_POLICIES = ['always', 'no_variant'] as const

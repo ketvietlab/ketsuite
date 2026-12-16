@@ -1,4 +1,4 @@
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { DescriptionList, Field, FormGrid, Section, Stack } from 'faifo-design'
 import { factOf, formField } from './fields.tsx'
 import { editable, t } from './shared.ts'

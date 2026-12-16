@@ -5,8 +5,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bootDeployment, callFn } from '@ketvietlab/ketjs'
-import type { Scope } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn } from '@faifoapp/ketjs'
+import type { Scope } from '@faifoapp/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 import type { ProductListAnswer } from '../packages/ketsuite/src/modules/product_backend/screens/list/types.ts'
 

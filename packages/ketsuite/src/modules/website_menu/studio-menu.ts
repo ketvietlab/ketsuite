@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { asc, defineFn, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { canAccessSite, canManageStructure } from '../website/access.ts'
 import { validHref } from './href.ts'
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { company, oauth, partner, user } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

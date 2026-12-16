@@ -1,5 +1,5 @@
-import { and, asc, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { propertyReadScope } from './property-read-scope.ts'
 
 /** Only page-admitted stays/rooms supply display facts; legacy cross-property refs stay closed. */

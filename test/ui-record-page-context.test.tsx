@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { RecordPage } from '../packages/ketsuite/src/ui/record-page.tsx'
 
 test('records keep their frame breadcrumbs unless the screen supplies its own context', () => {

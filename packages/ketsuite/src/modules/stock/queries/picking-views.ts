@@ -1,6 +1,6 @@
-import { eq, from, inArray } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
 import { withoutCosts } from '../valuation.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { company } from '../scope.ts'
 
 export const pickingViewEffects = [

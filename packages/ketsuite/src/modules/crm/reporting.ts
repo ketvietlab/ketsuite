@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { addDecimals, multiplyDecimals } from '../account/money.ts'
 
 export const LOST_REASON_CODES = ['budget', 'fit', 'competitor', 'no_need', 'other'] as const

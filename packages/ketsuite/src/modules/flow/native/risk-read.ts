@@ -1,5 +1,5 @@
-import { asc, eq, from, gt, inArray, isNull, lt, not, or } from '@ketvietlab/ketjs'
-import type { Ctx, Query, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, gt, inArray, isNull, lt, not, or } from '@faifoapp/ketjs'
+import type { Ctx, Query, Row } from '@faifoapp/ketjs'
 import { hash, revision } from './command.ts'
 import { refuse, string } from './policy.ts'
 import { limitOf, summaryQuery, taskDTOs, visibleScope } from './queries.ts'

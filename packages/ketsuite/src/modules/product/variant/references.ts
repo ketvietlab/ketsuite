@@ -1,4 +1,4 @@
-import type { KetModule, ModelDef } from '@ketvietlab/ketjs'
+import type { KetModule, ModelDef } from '@faifoapp/ketjs'
 
 const lifecycleWriters = new Set([
   'configureAttributes',

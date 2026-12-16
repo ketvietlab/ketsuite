@@ -1,4 +1,4 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
 import { rateChangeDetails } from './rate-change-details.ts'
 

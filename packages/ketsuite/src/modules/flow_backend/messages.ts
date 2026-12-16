@@ -1,4 +1,4 @@
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 const vi = {
   'issue.description': 'Mô tả',

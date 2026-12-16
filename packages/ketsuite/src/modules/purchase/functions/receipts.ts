@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { functions as stockFunctions } from '../../stock/functions.ts'
 import { invalid, n, now, claimRevision, productContext } from './shared.ts'
 import { refreshBilled, refreshReceived, invoiceStatus, refreshInvoiceStatus } from '../order-amounts.ts'

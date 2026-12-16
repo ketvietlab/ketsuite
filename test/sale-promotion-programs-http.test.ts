@@ -1,6 +1,6 @@
 import { migrateSalePromotionPrograms } from '../packages/ketsuite/src/modules/loyalty_sale/program-migration.ts'
 import assert from 'node:assert/strict'
-import { compose, migrateOne, schemaFromManifest, renderSql, confirmManualMigration } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest, renderSql, confirmManualMigration } from '@faifoapp/ketjs'
 import { test } from 'node:test'
 import { setup } from './fixtures/sale/commerce.ts'
 import { permissions } from '../packages/ketsuite/src/permission-catalogue/loyalty_sale.ts'
@@ -22,6 +22,35 @@ test('D31c Sales program saves canonical records atomically without a placeholde
   assert.equal((await r.app.adapter!.all('SELECT * FROM loyalty_rule')).length, 1)
   assert.equal((await r.app.adapter!.all('SELECT * FROM loyalty_reward')).length, 1)
   assert.equal(Boolean((await r.app.adapter!.all('SELECT * FROM loyalty_program'))[0]!.availablePos), false)
+})
+test('D31c explicit create ID stays create-only', async (t) => {
+  const r = await setup(t)
+  const createId = 'fixed-sales-program'
+  const saved = await r.save('loyalty_sale.saveProgram', { createId, values })
+  assert.equal(saved.id, createId)
+  assert.equal(saved.revision, 1)
+  const original = await r.call('loyalty_sale.getProgram', { id: createId })
+  assert.equal(original.name, values.name)
+
+  const duplicate = await r.call('loyalty_sale.saveProgram', {
+    createId,
+    values: { ...values, name: 'Another promotion' },
+  })
+  assert.equal(duplicate.ok, false)
+  assert.deepEqual(duplicate.errors, [{ field: 'createId', code: 'loyalty_sale.error.duplicate' }])
+
+  const conflictingIds = await r.call('loyalty_sale.saveProgram', {
+    id: createId,
+    createId: 'unused-sales-program',
+    expectedRevision: saved.revision,
+    values: { ...values, name: 'Unintended edit' },
+  })
+  assert.equal(conflictingIds.ok, false)
+  assert.deepEqual(conflictingIds.errors, [{ field: 'createId', code: 'loyalty_sale.error.invalid' }])
+  assert.deepEqual(await r.call('loyalty_sale.getProgram', { id: createId }), original)
+  const programs = await r.app.adapter!.all('SELECT id FROM loyalty_program')
+  const programIds = programs.map((program) => program.id)
+  assert.deepEqual(programIds, [createId])
 })
 test('D31c revision conflict and invalid references roll back every configuration row', async (t) => {
   const r = await setup(t)

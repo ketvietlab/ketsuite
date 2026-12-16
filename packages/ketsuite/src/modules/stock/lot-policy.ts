@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 export const shelfLifeFields = ['shelfLifeMonths', 'bestBeforeDays', 'removalDays', 'alertDays'] as const
 export const shelfLifeInput = Object.fromEntries(shelfLifeFields.map((field) => [field, 'int?']))

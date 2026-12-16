@@ -1,20 +1,6 @@
 import { createHash } from 'node:crypto'
-import {
-  and,
-  asc,
-  defineFn,
-  desc,
-  eq,
-  from,
-  gt,
-  gte,
-  ilike,
-  inArray,
-  isNull,
-  lte,
-  or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec, Query, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, desc, eq, from, gt, gte, ilike, inArray, isNull, lte, or } from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec, Query, Row } from '@faifoapp/ketjs'
 import { canonicalDecimalText, minorText, moneyMinor, scaleOf } from '../account/money.ts'
 import { decimal, evaluate, invalid, issue, n, normalizeCode, now, snapshotOf } from './engine.ts'
 import {

@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { suppliersFunctions } from './suppliers.ts'
 import { importSupplierPrices, ImportRefused, supplierImportPlan } from '../supplier-import.ts'

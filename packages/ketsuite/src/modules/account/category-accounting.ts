@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { invalid } from './validation.ts'
 import { accountOf } from './ledger.ts'
 import { requireActiveCategory } from '../product/category/policy.ts'

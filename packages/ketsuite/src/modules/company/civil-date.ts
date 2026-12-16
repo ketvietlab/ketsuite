@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 
 export function civilDate(instant: Date | string, timezone = 'Asia/Ho_Chi_Minh'): string {
   const parts = new Intl.DateTimeFormat('en-US', {

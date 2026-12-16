@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { messages } from '../packages/ketsuite/src/modules/hospitality_core/messages.ts'
 import { nightAuditScreen } from '../packages/ketsuite/src/modules/hospitality_core/screens/night-audit.tsx'
 import {

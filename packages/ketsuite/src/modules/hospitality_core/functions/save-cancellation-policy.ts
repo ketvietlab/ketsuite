@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { CANCELLATION_POLICY_TYPES } from '../types.ts'
 import { recordPolicyChange } from './policy-history.ts'
 import {

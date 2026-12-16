@@ -1,5 +1,5 @@
-import { text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { bodyOf, CONSENT_GIVEN, sameOrigin } from '../../website_form/routes.ts'
 import { renderStudioPublic } from './public.ts'
 import { publicSiteOf } from './public-site.ts'

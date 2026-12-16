@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /**
  * Master data, declared shared: one catalogue across every company in the tenant.

@@ -1,6 +1,6 @@
 // Assembly only — each concern lives in its own file.
 
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { policyJobs } from './policy-jobs.ts'
 import { temporaryRoleFunctions, temporaryRoleJobs } from './temporary-roles.ts'
 import { models } from './models.ts'
@@ -8,7 +8,7 @@ import { relations } from './relations.ts'
 import { functions as accountFunctions } from './functions/index.ts'
 import { accessDenialFunctions } from './access-denial.ts'
 import { accessPolicyFunctions } from './access-policy.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { messages } from './messages.ts'
 import { routes } from './routes.ts'
 

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { sqliteStore } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { sqliteStore } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { analysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/body.tsx'
 import { productAnalysisBody } from '../packages/ketsuite/src/modules/sale_backend/screens/analysis/product-body.tsx'
 import type {

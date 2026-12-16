@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { bootWebsiteStudio } from './fixtures/website-studio.ts'
 
 const strip = async (response: Response) => (await response.text()).replace(/<!--.*?-->/g, '')
+
+function assertCustomerScriptNonce(response: Response, html: string) {
+  const scriptPolicy = response.headers
+    .get('content-security-policy')
+    ?.split(';')
+    .find((directive) => directive.trimStart().startsWith('script-src '))
+  const expected = scriptPolicy?.match(/'nonce-([^']+)'/)?.[1]
+  const script = html.match(
+    /<script\b[^>]*\bsrc="\/_ket\/asset\/website_backend\/customer-account\.mjs"[^>]*>/,
+  )
+  assert.ok(expected, `Missing CSP script nonce on ${response.url}`)
+  assert.ok(script, `Missing customer account script on ${response.url}`)
+  assert.equal(script[0].match(/\bnonce="([^"]+)"/)?.[1], expected, response.url)
+}
 
 /**
  * A visitor signs in to the customer account a Website site owns: from the header where the site
@@ -11,7 +25,7 @@ const strip = async (response: Response) => (await response.text()).replace(/<!-
  * session cookie. Signed in, a reload can still sign out, because the bootstrap hands the token back.
  */
 test('Studio customer sign-in: header choice, the sign-in page and a session that can end', async (t) => {
-  const { app, fixture } = await bootWebsiteStudio()
+  const { app, fixture } = await bootWebsiteStudio(undefined, { deployment: 'commerce' })
   t.after(() => app.close())
   await fixture('website.saveDomain', {
     id: 'signin-domain',
@@ -70,7 +84,7 @@ test('Studio customer sign-in: header choice, the sign-in page and a session tha
     /<button class="wt-public-signin__reveal" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">/,
   )
   assert.match(signin, /<input type="password" name="password"[^>]*autocomplete="current-password"/)
-  assert.match(signin, /customer-account\.mjs/)
+  assertCustomerScriptNonce(page, signin)
   assert.doesNotMatch(signin, /data-customer-account/, 'the sign-in needs no link to itself')
   for (const away of [
     'https://evil.test/',
@@ -120,6 +134,9 @@ test('Studio customer sign-in: header choice, the sign-in page and a session tha
   assert.equal(login.status, 200)
   const signedIn = ((await login.json()) as { data: { csrfToken: string; customer: Row } }).data
   assert.equal(signedIn.customer.displayName, 'Chị Cúc')
+  const account = await visitor.get('/account')
+  assert.equal(account.status, 200)
+  assertCustomerScriptNonce(account, await strip(account))
 
   // A reload has only the cookie; the bootstrap gives back the token sign-out needs.
   const after = ((await (await api('bootstrap')).json()) as { data: Row }).data

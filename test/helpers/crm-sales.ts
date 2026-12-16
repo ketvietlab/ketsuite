@@ -1,7 +1,7 @@
 // The CRM sales screens' test company: who works there, their teams and the records they hold.
 import type { TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import type { Row } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '../../apps/ketsuite/deployment.ts'
 
 export type Model = Row & {

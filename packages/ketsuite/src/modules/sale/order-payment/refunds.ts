@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { reconcileFunction } from '../../account/functions/payments.ts'
 import { ledgerOf } from '../../account/ledger.ts'
 import { companyCivilDate } from '../../company/civil-date.ts'

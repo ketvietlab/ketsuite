@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
-import type { KetModule, Row } from '@ketvietlab/ketjs'
+import type { KetModule, Row } from '@faifoapp/ketjs'
 import { setup } from '../sale/commerce.ts'
 import { sql } from './landed-costs.ts'
 

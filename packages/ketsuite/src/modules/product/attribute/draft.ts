@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
 import {
   attributePolicyIssue,
   lockAttributes,
@@ -7,7 +7,7 @@ import {
   attributePrice,
   attributeFailure,
 } from './policy.ts'
-import type { Ctx, Row, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, Row, FnSpec } from '@faifoapp/ketjs'
 
 const invalid = (field: string, reason: string) => ({
   ok: false,

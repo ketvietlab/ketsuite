@@ -1,5 +1,5 @@
 import { formatDateTime } from '../../../ui/format.ts'
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import type { SearchFilterConfig } from 'faifo-design'
 import type { RowListProps } from '../../../ui/client/row-list-island.tsx'
 import { rowListLabels } from '../../backend/row-list-islands.ts'

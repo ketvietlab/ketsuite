@@ -1,5 +1,5 @@
-import { defineFn, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { jsonValue } from '../template.ts'
 import { PROVIDER_EVENT_TYPES } from '../types.ts'
 import { actor } from './shared.ts'

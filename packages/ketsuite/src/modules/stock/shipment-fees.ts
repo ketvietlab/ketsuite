@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { moneyMinor, share } from './exact.ts'
 
 /**

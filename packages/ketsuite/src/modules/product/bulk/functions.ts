@@ -1,6 +1,6 @@
 import { readBulkEdits } from './history.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { writeBulkEdit, BulkEditRefused, bulkFieldLabels, type BulkField } from './edit.ts'
 import { recordFunctions } from '../record/functions.ts'
 

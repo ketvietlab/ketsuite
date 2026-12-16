@@ -12,8 +12,8 @@
 // reads the URL and writes nothing. A row opens either a record modal over the list, which the
 // shell's record runtime owns (a save there announces `faifo:records-changed` and the list reads
 // itself again), or a page that returns to the row.
-import { batch, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, JSXChild } from '@ketvietlab/ketjs-view'
+import { batch, signal } from '@faifoapp/ketjs-view'
+import type { IslandController, IslandProps, JSXChild } from '@faifoapp/ketjs-view'
 import {
   BULK_CLEAR_COMMAND,
   Button,

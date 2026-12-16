@@ -10,8 +10,8 @@ import {
   parseCookies,
   sqliteAdapter,
   SESSION_COOKIE,
-} from '@ketvietlab/ketjs'
-import type { SessionStore } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { SessionStore } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 
 /**

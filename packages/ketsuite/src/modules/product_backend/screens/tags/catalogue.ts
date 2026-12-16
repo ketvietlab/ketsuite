@@ -1,5 +1,5 @@
-import { inArray, not } from '@ketvietlab/ketjs'
-import type { Ctx, FilterRule } from '@ketvietlab/ketjs'
+import { inArray, not } from '@faifoapp/ketjs'
+import type { Ctx, FilterRule } from '@faifoapp/ketjs'
 import { fold } from '../../../product/search/text-fold.ts'
 
 /** Scoped tag assignments are shared by product and SKU search; archived links remain searchable. */

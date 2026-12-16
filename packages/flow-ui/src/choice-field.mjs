@@ -1,7 +1,7 @@
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowIcon, FlowButton, FlowInput } from './index.mjs'
 import { tr } from './i18n.mjs'
-/** @typedef {import('@ketvietlab/ketjs-view').Renderable} Child */
+/** @typedef {import('@faifoapp/ketjs-view').Renderable} Child */
 /** A single choice with rich selected/option content; consumer owns persistence.
  * With `menu`, the options are built only while the consumer reports the menu open
  * (one open menu per screen keeps long lists light); without it they are always built.

@@ -8,8 +8,8 @@ import {
   defineModule,
   migrateOne,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { ModelDef } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 import { address, company, partner, user } from '@ketvietlab/ketsuite'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 

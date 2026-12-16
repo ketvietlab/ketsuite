@@ -1,4 +1,4 @@
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { flowMigrationTransaction } from './migrations.ts'
 
 /** Additive native-only mirror; explicit Company, with tenant writers stopped. */

@@ -9,8 +9,8 @@
 // variant of the template in one transaction, at the warehouse's stock location.
 
 import { randomUUID } from 'node:crypto'
-import { and, defineFn, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { company, ours } from './scope.ts'
 
 const FIGURES = ['onHand', 'reserved', 'available', 'incoming', 'outgoing', 'forecasted'] as const

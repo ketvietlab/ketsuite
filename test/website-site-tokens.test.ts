@@ -9,8 +9,8 @@ import {
   partitionTokens,
   sqliteAdapter,
   tokensToCss,
-} from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 
 /**

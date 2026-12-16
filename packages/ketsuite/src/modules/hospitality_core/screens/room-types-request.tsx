@@ -1,7 +1,7 @@
 import { collectionPages, renderHospitalityCollection } from './collection-page.tsx'
 import { adminPage, roomTypesScreen, text } from './request-shared.tsx'
 import type { PropertyRow, RoomTypeRow, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestRoomTypes: RouteEntry =
   (ctx: ServeContext): Route =>

@@ -5,8 +5,8 @@ import {
   renderSql,
   schemaFromManifest,
   verifyPhysicalSchema,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 
 /** Explicit operator-owned migration; never invoked automatically by a request or module load. */
 export async function migrateSaleFreeLines(adapter: Adapter, manifest: Manifest) {

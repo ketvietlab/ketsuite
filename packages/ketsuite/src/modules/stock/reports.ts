@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, ReportDef, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, ReportDef, Row } from '@faifoapp/ketjs'
 import { minorText } from '../account/money.ts'
 import { civilDate } from '../company/civil-date.ts'
 import { defaultAddressFor, presentationOf } from '../partner/functions/helpers.ts'
@@ -151,7 +151,7 @@ async function data(ctx: Ctx, id: unknown, code: Code, valued: boolean) {
   let total = 0n
   const lines: Row[] = []
   for (const move of moves) {
-    const product = (await ours(ctx, 'product.Product', { id: move.productId }))[0]
+    const product = (await ctx.db.select('product.Product', { id: move.productId }))[0]
     const moveLines = await ours(ctx, 'stock.MoveLine', { moveId: move.id })
     const parts: Row[] = []
     for (const line of moveLines) {

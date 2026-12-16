@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { fefoTime } from './lot-policy.ts'
 import { ours } from './scope.ts'
 import { sourcesUnder, trackingOf } from './stock-ledger.ts'

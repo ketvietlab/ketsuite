@@ -11,9 +11,9 @@
 //
 // So it lives here, once, and a module says only which title and which body.
 
-import { isNavigationRequest, isTimezone } from '@ketvietlab/ketjs'
-import type { MenuNode, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { isNavigationRequest, isTimezone } from '@faifoapp/ketjs'
+import type { MenuNode, Route, ServeContext, Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   actionGroup,
   backendPage,

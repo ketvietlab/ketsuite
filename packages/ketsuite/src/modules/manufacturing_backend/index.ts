@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { routes } from './routes.ts'
 import { bomPageIsland } from './record/bom-routes.ts'
 import { searchFilterFunctions } from './search-functions.ts'

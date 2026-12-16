@@ -1,5 +1,5 @@
-import { defineFn, eq, from, lt, or, json, text, streamed, withHeaders } from '@ketvietlab/ketjs'
-import type { FnSpec, JobSpec, RouteEntry, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from, lt, or, json, text, streamed, withHeaders } from '@faifoapp/ketjs'
+import type { FnSpec, JobSpec, RouteEntry, Row } from '@faifoapp/ketjs'
 import { receiveAttachment } from '../storage/routes.ts'
 import type { Attachment } from '../storage/routes.ts'
 import { deleteRows, fail, readEffects, scoped, site, writeEffects } from './helpers.ts'

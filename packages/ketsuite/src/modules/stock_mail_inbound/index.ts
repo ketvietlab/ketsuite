@@ -1,5 +1,5 @@
-import { defineModule, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineModule, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { ensureThread } from '../mail/index.ts'
 import {
   inboundInput,

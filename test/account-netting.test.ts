@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import { callFn, compose, defineFn, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { account, address, company, partner, product, uom } from '@ketvietlab/ketsuite'
 
 const probe = defineModule({

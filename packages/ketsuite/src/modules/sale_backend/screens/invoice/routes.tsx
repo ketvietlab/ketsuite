@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry, Translator } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry, Translator } from '@faifoapp/ketjs'
 import { ActionGroup, ConfirmDialog, Link, LinkButton, Notice, Text } from 'faifo-design'
 import { readForm, seeOther } from '../../../backend/forms.ts'
 import { mayCall } from '../../../backend/optional-read.ts'

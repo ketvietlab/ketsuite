@@ -1,4 +1,4 @@
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { localeQuery } from '../../../backend/screen.ts'
 import type { PrintReport } from './types.ts'
 

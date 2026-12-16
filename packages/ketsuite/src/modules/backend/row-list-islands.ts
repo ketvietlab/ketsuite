@@ -5,10 +5,10 @@
 // The read is a module route rather than a `/_ket/fn` function: it answers with what the
 // list's own route may already call for this viewer (`user.listRoles`, say), so a list is
 // readable by exactly the people who could open its page, with no grant of its own.
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext, Translator } from '@ketvietlab/ketjs'
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, ServeContext, Translator } from '@faifoapp/ketjs'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { ROW_LIST_KEY, rowList, rowListControls, rowListFooter } from '../../ui/client/row-list-island.tsx'
 import type { RowListLabels, RowListProps } from '../../ui/client/row-list-island.tsx'
 import type { RowListAnswer } from './row-list-read.ts'

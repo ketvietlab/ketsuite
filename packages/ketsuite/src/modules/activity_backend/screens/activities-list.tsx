@@ -1,4 +1,4 @@
-import type { Row, Translator } from '@ketvietlab/ketjs'
+import type { Row, Translator } from '@faifoapp/ketjs'
 import type { Frame } from '../../../ui/index.ts'
 import { CommunicationScreen } from '../../../ui/communication-screen.tsx'
 import type { CommunicationScreenOptions } from '../../../ui/communication-screen.tsx'

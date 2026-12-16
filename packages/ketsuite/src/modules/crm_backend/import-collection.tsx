@@ -1,6 +1,6 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import * as ds from 'faifo-design'
-import * as view from '@ketvietlab/ketjs-view'
+import * as view from '@faifoapp/ketjs-view'
 import { createBook } from '../../ui/client/list-book.mjs'
 import type { ImportVm } from './screens/import-ui.tsx'
 import { href, records, say, statusLabels, Status, textValue } from './screens/import-ui.tsx'

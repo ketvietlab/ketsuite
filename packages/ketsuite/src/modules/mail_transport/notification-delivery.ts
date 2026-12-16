@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { queueTemplate } from './delivery-service.ts'
 
 export const NOTIFICATION_TEMPLATE_NAME = 'mail.notification'

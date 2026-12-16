@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { reachedModules, type WrappedModule } from '../../account/module-reach.ts'
 import { saveProductRecord, type ProductRecordSaveExtension } from './save.ts'
 

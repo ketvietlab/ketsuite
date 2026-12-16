@@ -15,7 +15,7 @@
 // Bump a template's `version` whenever its bundles change; roles built from the
 // previous version are brought up to date by the next sync.
 
-import type { RoleTemplateDef } from '@ketvietlab/ketjs'
+import type { RoleTemplateDef } from '@faifoapp/ketjs'
 
 const role = (
   en: string,

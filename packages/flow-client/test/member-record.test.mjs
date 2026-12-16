@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { createFlowWorkspace } from '@ketvietlab/flow-client/workspace.mjs'
 import { createFnClient } from '@ketvietlab/flow-client/api.mjs'
 import { createOrganizationSession } from '../atlas/organization-store.mjs'

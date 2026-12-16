@@ -1,5 +1,5 @@
 import { quoteTaxLine } from '../../account/tax-quote.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 /** Quotations may keep unselected lines; posting callers retain strictly positive quantities. */
 export const quoteSaleLine = (

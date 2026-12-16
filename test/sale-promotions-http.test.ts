@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, type Row, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { compose, migrateOne, type Row, type Route, type ServeContext } from '@faifoapp/ketjs'
 import { orderWorkflowFunction } from '../packages/ketsuite/src/modules/sale_backend/record/workflow.ts'
 import sale from '../packages/ketsuite/src/modules/sale/index.ts'
 import { saleWithLoyalty } from '../packages/ketsuite/src/modules/loyalty_sale/sale-with-loyalty.ts'

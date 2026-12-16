@@ -1,8 +1,8 @@
 // Measures business-domain hot paths separately from setup and migration.
 // The numbers are deliberately end-to-end through the public function boundary.
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { company, partner, pricing, product, stock, uom } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 

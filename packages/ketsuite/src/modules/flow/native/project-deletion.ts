@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { asc, defineJob, deleteFrom, eq, from, gt, inArray, ne } from '@ketvietlab/ketjs'
-import type { Ctx, JobContext, JobSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineJob, deleteFrom, eq, from, gt, inArray, ne } from '@faifoapp/ketjs'
+import type { Ctx, JobContext, JobSpec, Row } from '@faifoapp/ketjs'
 import { forget } from '../../livedoc/sync.ts'
 import { permittedFor } from '../../user/roles.ts'
 import { advanceRevision, cas, hash, lock, mutate, now, revision } from './command.ts'

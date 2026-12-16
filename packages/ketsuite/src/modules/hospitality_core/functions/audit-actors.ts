@@ -1,5 +1,5 @@
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 /** Resolve only the actors already referenced by this scoped history. */
 export async function auditActorNames(ctx: Ctx, rows: Row[]): Promise<Map<unknown, string>> {
   const ids = [...new Set(rows.map((row) => row.actorId).filter(Boolean))]

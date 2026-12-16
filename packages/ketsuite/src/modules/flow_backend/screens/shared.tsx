@@ -1,8 +1,8 @@
 // Small pieces every Flow screen reaches for: the empty state, the badges,
 // and the two formatters. Here rather than repeated, and here rather than in
 // the kit, because each one carries a Flow message key.
-import type { Translator } from '@ketvietlab/ketjs'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { badge, emptyState, Notice } from '../../../ui/index.ts'
 
 /** A row as a screen sees it: whatever the domain sent, read by key. */

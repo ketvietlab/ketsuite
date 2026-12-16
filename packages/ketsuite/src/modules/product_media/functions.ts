@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, eq, from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 const mediaOutput = {
   id: 'id',

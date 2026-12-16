@@ -1,4 +1,4 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { USER_RECORD_LABELS } from './modal-labels.ts'
 
 /** Resolve business labels and safe field refusals in every user record surface. */

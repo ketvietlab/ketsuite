@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, parseListState, validateListState } from '@ketvietlab/ketjs'
-import type { Ctx, Row, ListState } from '@ketvietlab/ketjs'
+import { defineFn, parseListState, validateListState } from '@faifoapp/ketjs'
+import type { Ctx, Row, ListState } from '@faifoapp/ketjs'
 import { readVisibleSearch, saveOwnedSearch, removeOwnedSearch } from '../../backend/saved-search-policy.ts'
 import { productListShape } from '../screens/list/shape.ts'
 import { variantListQuery } from '../screens/variants/read.ts'

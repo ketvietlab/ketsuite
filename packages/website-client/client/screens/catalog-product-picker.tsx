@@ -1,6 +1,6 @@
 import { ModalSheet } from '../page-regions.tsx'
-import { createRoot, domHost } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import {
   Button,
   Checkbox,

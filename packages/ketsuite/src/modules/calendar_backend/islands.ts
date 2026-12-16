@@ -1,4 +1,4 @@
-import { defineIsland, each, html, signal } from '@ketvietlab/ketjs-view'
+import { defineIsland, each, html, signal } from '@faifoapp/ketjs-view'
 import { createCalendarView } from '../../ui/client/calendar-view.mjs'
 
 const runtime = { each, html, signal }

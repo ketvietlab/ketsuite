@@ -1,5 +1,5 @@
-import { defineDeployment, sqliteStore } from '@ketvietlab/ketjs'
-import type { OpenStore } from '@ketvietlab/ketjs'
+import { defineDeployment, sqliteStore } from '@faifoapp/ketjs'
+import type { OpenStore } from '@faifoapp/ketjs'
 import * as suite from '../index.ts'
 import { officeRoleTemplates } from '../role-templates.ts'
 import { suiteMail } from './mail-targets.ts'

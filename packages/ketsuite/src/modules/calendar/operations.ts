@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { asc, deleteFrom, eq, from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, deleteFrom, eq, from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ensureThread, followThread, postMessage } from '../mail/index.ts'
 import {
   datePartsIn,

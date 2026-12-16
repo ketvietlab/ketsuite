@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { islands } from './islands.ts'
 import { routesWithHelp } from './routes.ts'
 import type { CommunicationHelpOptions } from '../../ui/communication-screen.tsx'

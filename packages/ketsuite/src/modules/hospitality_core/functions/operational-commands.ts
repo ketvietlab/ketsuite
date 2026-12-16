@@ -1,6 +1,6 @@
 import { GUARANTEE_READS, reservationGuaranteeValid } from './guarantee-source.ts'
-import { eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { dateKeyIn } from '../calendar.ts'
 import { AUTHORIZATION_READ_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import {

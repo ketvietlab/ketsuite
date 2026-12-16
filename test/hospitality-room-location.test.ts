@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, sqliteAdapter, type Row } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, sqliteAdapter, type Row } from '@faifoapp/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'
 

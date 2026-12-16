@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { Notice, Stack } from 'faifo-design'
 import { bankMatchesSection, bankSuggestionsSection } from './bank.tsx'
 import { advancesSection, handoversSection } from './cod.tsx'

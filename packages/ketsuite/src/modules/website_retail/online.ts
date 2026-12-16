@@ -13,8 +13,8 @@
 
 import { randomBytes, randomUUID } from 'node:crypto'
 import { VARIANT_PRICE_EFFECTS, variantSalePrice } from '../product/variant/price.ts'
-import { asc, defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as pricingFunctions } from '../pricing/functions.ts'
 import { functions as saleFunctions } from '../sale/functions/index.ts'
 import { canManageStructure } from '../website/access.ts'

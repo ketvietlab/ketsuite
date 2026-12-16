@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { eq, from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 import stock from '../stock/index.ts'
 import { createOrderpointFunctions } from '../stock/functions/orderpoints.ts'
 import { createScrapFunctions } from '../stock/functions/scraps.ts'

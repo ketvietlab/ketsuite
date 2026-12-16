@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, formatMissing, missingMessages, renderToString, translator } from '@ketvietlab/ketjs'
+import { compose, formatMissing, missingMessages, renderToString, translator } from '@faifoapp/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 import {
   account,

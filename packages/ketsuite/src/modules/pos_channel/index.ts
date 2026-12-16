@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { catalogFunctions, catalogRoutes } from './catalog.ts'
 import { operationRoutes } from './operations.ts'
 import { syncFunctions, syncModels, syncRoutes } from './sync.ts'

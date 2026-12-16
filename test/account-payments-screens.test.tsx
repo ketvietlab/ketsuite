@@ -1,8 +1,8 @@
 import { withoutGlobalSearchDialog } from './helpers/shell.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { paymentFormScreen } from '../packages/ketsuite/src/modules/account_backend/screens/payment-form.tsx'
 import { paymentsListScreen } from '../packages/ketsuite/src/modules/account_backend/screens/payments-list.tsx'
 

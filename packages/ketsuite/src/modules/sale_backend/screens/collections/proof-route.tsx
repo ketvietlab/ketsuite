@@ -1,4 +1,4 @@
-import { text, type Row, type Route, type ServeContext } from '@ketvietlab/ketjs'
+import { text, type Row, type Route, type ServeContext } from '@faifoapp/ketjs'
 import { adminPage, inLocale } from '../../../backend/screen.ts'
 import { seeOther } from '../../../backend/forms.ts'
 import { receiveAttachment } from '../../../storage/routes.ts'

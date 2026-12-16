@@ -10,7 +10,7 @@
 //
 // See FLW-DEC-019.
 
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
 import { emptyIssueListState } from '../flow/search.ts'
 import { commandRecordId } from '../flow/domain/command.ts'

@@ -1,4 +1,4 @@
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import { defineRecordPageIsland } from '../../../../ui/record-islands.tsx'
 import { CUSTOMER_KIND } from './paths.ts'
 import { customerControls, customerFooter, customerResults } from './list.tsx'

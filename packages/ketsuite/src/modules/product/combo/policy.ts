@@ -1,5 +1,5 @@
-import { KetError, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const MAX_COMBO_ITEMS = 20
 export const comboRefusal = (field: string, reason: string) => ({

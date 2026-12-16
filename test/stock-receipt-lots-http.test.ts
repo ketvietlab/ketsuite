@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { compose, migrateOne, schemaFromManifest, type Row } from '@ketvietlab/ketjs'
+import { compose, migrateOne, schemaFromManifest, type Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 async function seed(t: TestContext, shelfLifeMonths: number | null = 1) {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2030-01-31T05:00:00.000Z') })

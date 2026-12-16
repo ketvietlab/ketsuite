@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { sharedCache } from '../../../cache.ts'
 import { phoneKey } from '../../../phone.ts'
 import { resolveAddress, snapshotAddress } from '../../address/format.ts'

@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  bootDeployment,
-  callFn,
-  compose,
-  defineDeployment,
-  migrateOne,
-  sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, compose, defineDeployment, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
 import { address, paperTheme, partner, website } from '@ketvietlab/ketsuite'
 import { isReservedPath, reservedPrefixes } from '../packages/ketsuite/src/modules/website/paths.ts'
 

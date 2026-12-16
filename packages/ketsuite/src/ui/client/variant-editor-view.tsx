@@ -16,14 +16,14 @@
 // It lives in the kit because it writes markup (tools/ui-audit.ts); the product
 // module only supplies the setup, the labels and whether the viewer may save.
 
-import { each, effect, signal } from '@ketvietlab/ketjs-view'
+import { each, effect, signal } from '@faifoapp/ketjs-view'
 import type {
   IslandController,
   IslandElement,
   IslandProps,
   JSXChild,
   TemplateResult,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import { variantCombinationPreview } from './variant-combinations.ts'
 import {
   Badge,

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { lockSalesConfiguration } from '../configuration/configuration.ts'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { salespeople } from '../team/teams.ts'
 import { createOrder } from './create-order.ts'
 import { ours } from '../shared/scope.ts'

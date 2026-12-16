@@ -1,7 +1,7 @@
 // The Variants list's filters: the search, the status facets and the choice menus. Pure views
 // of the store's query and answer; the island in ./list.tsx owns the listeners.
 
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { LinkButton, ListChrome, Menu } from 'faifo-design'
 import { savedFilterMenu } from '../list/filters/menu.tsx'
 import { formatNumber } from '../../../../ui/number-format.ts'

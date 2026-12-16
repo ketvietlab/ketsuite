@@ -1,5 +1,5 @@
 import { CardGrid, ContentCard, Inline, LinkButton, ListChrome, Stack, Text, Thumbnail } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import { format } from './format.ts'
 import type { Wording } from './present.ts'
 import { statusBadge } from './row-parts.tsx'

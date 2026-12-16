@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { bootDeployment, defineDeployment, json } from '@ketvietlab/ketjs'
+import { bootDeployment, defineDeployment, json } from '@faifoapp/ketjs'
 import { address, company, partner } from '@ketvietlab/ketsuite'
 import { everyFunction } from './helpers/permissions.ts'
 

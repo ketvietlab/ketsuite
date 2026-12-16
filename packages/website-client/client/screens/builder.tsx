@@ -11,7 +11,7 @@ import { checkBuilderAccessibility } from '../builder-checks.ts'
 // Page builder: structure · canvas · inspector over the stored layout (`Placement[]`). The draft
 // lives in this island until saved; saving sends the revision it was based on, so a concurrent
 // edit is a conflict, never a silent overwrite. The canvas uses the public theme renderer.
-import { signal, each } from '@ketvietlab/ketjs-view'
+import { signal, each } from '@faifoapp/ketjs-view'
 import { LiveDescription } from '../live-description.tsx'
 import { GalleryEditor, galleryUploadPending } from '../gallery-editor.tsx'
 import {

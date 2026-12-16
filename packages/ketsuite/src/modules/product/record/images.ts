@@ -4,7 +4,7 @@
 // so these read its table only when the deployment composed it, the same way the
 // modal context asks whether `stock` or `account` are installed before touching them.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export type RecordImage = { mediaId: string; attachmentId: string; alt: string | null; primary: boolean }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 /** Most fields one change records; past this a configuration edit is a replacement, not an edit. */
 export const AUDIT_CHANGE_LIMIT = 30

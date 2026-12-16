@@ -1,5 +1,5 @@
-import { asc, defineFn, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { asc, defineFn, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { validatePlanStep } from '../activity-service.ts'
 
 export async function listPlansHandler(ctx: Ctx) {

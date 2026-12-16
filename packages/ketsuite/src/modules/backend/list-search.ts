@@ -1,4 +1,4 @@
-import { encodeListState } from '@ketvietlab/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
 import type {
   FilterOperator,
   FilterRule,
@@ -6,7 +6,7 @@ import type {
   ListState,
   Route,
   ServeContext,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import type { SearchMenu, TableGroup } from '../../ui/index.ts'
 
 type Translator = ReturnType<ServeContext['translate']>

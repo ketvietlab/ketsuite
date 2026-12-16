@@ -1,6 +1,6 @@
 import { permissions as sale_promotion_backend } from './permission-catalogue/sale_promotion_backend.ts'
 import { permissions as sale_template_backend } from './permission-catalogue/sale_template_backend.ts'
-import type { ModulePermissionsDef } from '@ketvietlab/ketjs'
+import type { ModulePermissionsDef } from '@faifoapp/ketjs'
 import { permissions as account } from './permission-catalogue/account.ts'
 import { permissions as account_backend } from './permission-catalogue/account_backend.ts'
 import { permissions as account_staff_channel } from './permission-catalogue/account_staff_channel.ts'

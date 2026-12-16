@@ -5,8 +5,8 @@
 // the business form several screens down. The module supplies meaning and data;
 // this component owns only that stable arrangement.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { Breadcrumb } from './navigation.tsx'
 
 export const HOOKS = [

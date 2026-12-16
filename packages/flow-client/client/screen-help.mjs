@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 import { flowHelpRoutes } from './help-routes.generated.mjs'
 import { FlowScreenHelp, FlowHelpTrigger } from '@ketvietlab/flow-ui/workspace'
 import { flowLocale, tr } from './i18n.mjs'

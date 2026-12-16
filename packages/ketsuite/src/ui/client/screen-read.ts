@@ -5,7 +5,7 @@
 // again under a new key. So the store reads once, offers a retry, and reads again when a record
 // it may count has changed; it holds no query of its own and nothing at module level.
 
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 export type ScreenPhase = 'loading' | 'ready' | 'failed' | 'offline' | 'denied'
 

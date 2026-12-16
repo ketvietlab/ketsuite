@@ -4,8 +4,8 @@
 // future module can add a record rail or forward-compatible field without
 // copying the Product screen's DOM and CSS contract.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { button, iconButton, linkButton } from './actions.tsx'
 import { icon } from './icons.ts'
 

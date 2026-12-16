@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 import { resizeMoveDemand } from '../packages/ketsuite/src/modules/stock/move-demand.ts'
 import { quantityText } from '../packages/ketsuite/src/modules/stock/quantity-text.ts'

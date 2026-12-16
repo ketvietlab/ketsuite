@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { messageTranslator } from '../packages/ketsuite/src/ui/client/message-translator.ts'
 import { overviewBody } from '../packages/ketsuite/src/modules/sale_backend/screens/overview/body.tsx'
 import { overviewShell } from '../packages/ketsuite/src/modules/sale_backend/screens/overview/shell.tsx'

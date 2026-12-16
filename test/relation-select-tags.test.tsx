@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { countingHost, mount, renderToStaticString } from '@ketvietlab/ketjs-view'
-import type { HostNode } from '@ketvietlab/ketjs-view'
+import { countingHost, mount, renderToStaticString } from '@faifoapp/ketjs-view'
+import type { HostNode } from '@faifoapp/ketjs-view'
 import { createRelationSelectView, Disclosure } from 'faifo-design'
 import { relationSelectDemoConfig } from '#faifo-design/interactions/relation-select/demo.js'
 

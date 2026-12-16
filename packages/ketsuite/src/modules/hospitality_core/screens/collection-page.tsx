@@ -6,8 +6,8 @@ import {
   CLEANING_TASK_TYPES,
   MEAL_PLANS,
 } from '../types.ts'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
-import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
+import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { HospitalityCollectionDefinition } from '../functions/collection-search.ts'
 import type { HospitalityCollectionProps } from '../collections/view.tsx'
 import { catalogueRecords } from '../records/config.ts'

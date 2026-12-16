@@ -2,7 +2,7 @@
 // viewer may do with it and the words the modal needs.
 
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { readProductImport } from '../../../product/import/history.ts'
 import { importTimezone, importPermissions } from './access.ts'
 import { IMPORT_EXPORT_PATH } from './paths.ts'

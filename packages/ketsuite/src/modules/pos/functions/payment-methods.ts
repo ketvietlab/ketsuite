@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { POS_PAYMENT_SETTLEMENT_KINDS, invalid } from './helpers.ts'
 
 export function listPaymentMethodsHandler(ctx: Ctx) {

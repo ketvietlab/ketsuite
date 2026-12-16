@@ -14,8 +14,8 @@
 // This file orders the steps: `setup-read` shows the stored setup, `setup-input` parses the
 // payload, `setup-check` refuses a bad one and `setup-write` stores a good one.
 
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 import { comboRefusal } from '../combo/policy.ts'
 import { lockAttributes } from '../attribute/policy.ts'

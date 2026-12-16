@@ -1,5 +1,5 @@
-import { json, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { json, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { bodyOf, sameOrigin } from '../../website_form/routes.ts'
 
 type Req = Parameters<Route>[1]

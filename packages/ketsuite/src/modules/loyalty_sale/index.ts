@@ -1,5 +1,5 @@
 import { quotationMessages } from './quotation-messages.ts'
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { functions } from './functions/index.ts'
 import { withOrderHistory } from '../sale/order/order-history.ts'
 

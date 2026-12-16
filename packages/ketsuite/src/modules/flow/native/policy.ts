@@ -1,5 +1,5 @@
-import { and, asc, eq, from, inArray, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, eq, from, inArray, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { permittedFor } from '../../user/roles.ts'
 import { AUTHORIZATION_READ_EFFECTS } from '../../user/authorization.ts'
 

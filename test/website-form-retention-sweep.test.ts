@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createQueue, defineDeployment } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createQueue, defineDeployment } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { address, paperTheme, partner, website, websiteForm } from '@ketvietlab/ketsuite'
 
 /**

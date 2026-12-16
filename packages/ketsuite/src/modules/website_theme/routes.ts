@@ -1,5 +1,5 @@
-import { raw, streamed, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { raw, streamed, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { themeBootModule } from './boot.ts'
 
 /**

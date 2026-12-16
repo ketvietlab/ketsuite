@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { normalizePhone } from '../../../phone.ts'
 import { savePartnerRecord } from '../../partner/functions/partners.ts'
 import { createReservationBooking, bookingEffects } from '../operations.ts'

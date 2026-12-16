@@ -1,5 +1,5 @@
 // The CRM function registry, assembled from one file per capability.
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { accessFunctions } from './access.ts'
 import { reportingFunctions } from './reporting.ts'
 import { caseFunctions } from './cases.ts'

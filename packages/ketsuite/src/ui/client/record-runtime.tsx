@@ -12,8 +12,8 @@
 
 import { softNavigate } from './soft-navigate.ts'
 import { guardedRecordNavigation } from './record-guarded-navigation.ts'
-import { each } from '@ketvietlab/ketjs-view'
-import { batch, signal, validateForm } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import { batch, signal, validateForm } from '@faifoapp/ketjs-view'
 import type {
   FormSchema,
   IslandController,
@@ -21,7 +21,7 @@ import type {
   JSXChild,
   TemplateResult,
   ValidationIssue,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import type { ActionVariant } from 'faifo-design'
 import {
   ActionGroup,

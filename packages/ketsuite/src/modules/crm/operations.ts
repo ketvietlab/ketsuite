@@ -17,8 +17,8 @@ import {
   ne,
   not,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, ListState, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, ListState, Row } from '@faifoapp/ketjs'
 import { phoneKey } from '../../phone.ts'
 import {
   addDays,

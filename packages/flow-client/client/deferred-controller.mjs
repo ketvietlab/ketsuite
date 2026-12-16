@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /** Load a screen controller at the route boundary, never from a render function.
  * The shell's route metadata remains synchronous and independent of this read. */

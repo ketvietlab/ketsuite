@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { WorkspacePage, type WorkspacePageProps } from './workspace-page.tsx'
 
 export type BoardPageProps = Omit<WorkspacePageProps, 'layout'>

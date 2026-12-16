@@ -1,5 +1,5 @@
 import { defineRecordModalIsland } from '../../../../ui/record-islands.tsx'
-import { defineIsland } from '@ketvietlab/ketjs-view'
+import { defineIsland } from '@faifoapp/ketjs-view'
 import type { TagProps } from './types.ts'
 import { tagControls, tagResults, tagFooter } from './list.tsx'
 import { TAG_KIND } from './paths.ts'

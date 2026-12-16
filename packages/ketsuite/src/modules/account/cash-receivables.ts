@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { accountingDateText, civilDateAt, moveAccountingDate } from './date.ts'
 import { functions as coreFunctions, ledgerOf } from './functions.ts'
 import { canonicalDecimalText, minorText, moneyMinor } from './money.ts'

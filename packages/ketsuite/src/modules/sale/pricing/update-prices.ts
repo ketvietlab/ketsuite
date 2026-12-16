@@ -1,4 +1,4 @@
-import { from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { ours } from '../shared/scope.ts'
 import { invalid, SaleRefused } from '../functions/shared.ts'

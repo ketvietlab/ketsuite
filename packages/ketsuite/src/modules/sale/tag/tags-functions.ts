@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { getOrderTags, listTags, saveTag, setOrderTags, setTagActive } from './tags.ts'
 import { saleRecordResult } from '../order/record-result.ts'
 

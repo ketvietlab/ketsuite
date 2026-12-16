@@ -1,8 +1,8 @@
-import type { Ctx } from '@ketvietlab/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { actorRequired, commandKey, invalid, issue, n, now } from './command.ts'
 import type { FlowResult } from './command.ts'
 import { readableRow } from '../membership.ts'
-import { deleteFrom, eq } from '@ketvietlab/ketjs'
+import { deleteFrom, eq } from '@faifoapp/ketjs'
 import { moved, trackIssueChange } from './issue-write.ts'
 
 /**

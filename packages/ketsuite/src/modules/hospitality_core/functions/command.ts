@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export type CommandIssue = { field: string; code: string; messageKey: string }
 export type CommandResult = { ok: boolean; errors?: unknown; [key: string]: unknown }

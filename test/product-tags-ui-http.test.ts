@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { encodeListState } from '@ketvietlab/ketjs'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
-import type { FilterNode, Row } from '@ketvietlab/ketjs'
+import { encodeListState } from '@faifoapp/ketjs'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
+import type { FilterNode, Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 import { emptyProductListState } from '../packages/ketsuite/src/modules/product/search/search.ts'
 import type {

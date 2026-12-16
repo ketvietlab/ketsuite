@@ -1,5 +1,5 @@
-import { asc, defineFn, desc, eq, from, gt, inArray, lt } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, gt, inArray, lt } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../calendar.ts'
 import { hasPropertyScope, readRecord } from './command.ts'
 import { currentRoomBlocks, effectiveRoomStatus, roomStatusDay } from './room-blocks.ts'

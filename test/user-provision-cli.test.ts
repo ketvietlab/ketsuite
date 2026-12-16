@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
-const cli = fileURLToPath(new URL('./cli.js', import.meta.resolve('@ketvietlab/ketjs')))
+const cli = fileURLToPath(new URL('./cli.js', import.meta.resolve('@faifoapp/ketjs')))
 const faifosuiteWorkspace = fileURLToPath(new URL('../ket.workspace.js', import.meta.url))
 
 const runCli = async (

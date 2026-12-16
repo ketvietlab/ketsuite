@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { leaderboardScreen } from '../packages/ketsuite/src/modules/crm_backend/screens/leaderboard.tsx'
 
 const messages: Record<string, string> = {

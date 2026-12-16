@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 import { quoteNet, quoteTax } from '../packages/ketsuite/src/modules/crm_backend/sales/dialogs.mjs'
 import {

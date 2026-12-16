@@ -1,12 +1,12 @@
 import { tr, flowLocale } from './i18n.mjs'
 import { DatePicker } from 'faifo-design/date-picker'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { taskDrag } from './task-drag.mjs'
 // Lucide glyphs, vendored like the design system: regenerate with tools/vendor-lucide.mjs.
 import { icons } from './icons.mjs'
 
-/** @typedef {import('@ketvietlab/ketjs-view').TemplateResult} View */
-/** @typedef {import('@ketvietlab/ketjs-view').Renderable} Child */
+/** @typedef {import('@faifoapp/ketjs-view').TemplateResult} View */
+/** @typedef {import('@faifoapp/ketjs-view').Renderable} Child */
 /** @typedef {'todo'|'progress'|'review'|'done'} Status */
 /** @typedef {'normal'|'high'|'urgent'} Priority */
 /** @typedef {{id:string, title:string, project:string, status:Status, priority:Priority, assignee:string, assignees?:{id:string,name:string,avatarUrl?:string}[], due:string,statusLabel?:string,statusColor?:string}} FlowTask */

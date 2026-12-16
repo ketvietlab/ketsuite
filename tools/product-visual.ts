@@ -1,5 +1,5 @@
 // Disposable local review of the real Product list and record routes.
-import { bootDeployment, callFn, type Scope } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, type Scope } from '@faifoapp/ketjs'
 import { commerce } from '../packages/ketsuite/src/deployment.ts'
 
 const port = Number(process.env.PORT ?? 4120)

@@ -12,9 +12,9 @@ import {
   schemaFromManifest,
   sqliteAdapter,
   table,
-} from '@ketvietlab/ketjs'
-import type { Adapter } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+} from '@faifoapp/ketjs'
+import type { Adapter } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { catalog, checkout, defaultTheme as theme, inventory } from '@ketvietlab/ketsuite'
 
 const mods = [catalog, inventory, checkout, theme]

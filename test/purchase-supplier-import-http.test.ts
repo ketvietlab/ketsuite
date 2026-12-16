@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { boot } from './fixtures/sale/commerce.ts'
 const header = 'vendor,product,minQty,price,lead,validFrom,validTo,vendorCode,id'
 const sheet = (...rows: string[]) => [header, ...rows].join('\n')

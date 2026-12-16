@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../account/money.ts'
 import { quoteTaxLine } from '../account/tax-quote.ts'
 import { saleRewardBases } from '../loyalty/sale-policy.ts'

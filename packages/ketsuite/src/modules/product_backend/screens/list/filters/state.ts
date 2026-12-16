@@ -1,4 +1,4 @@
-import type { ListState } from '@ketvietlab/ketjs'
+import type { ListState } from '@faifoapp/ketjs'
 export const PRODUCT_FILTERS = 'product.templates'
 export const VARIANT_FILTERS = 'product.variants'
 export type SavedFilter = {

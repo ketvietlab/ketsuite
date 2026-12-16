@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ours } from '../shared/scope.ts'
 import { invalid } from '../functions/shared.ts'
 

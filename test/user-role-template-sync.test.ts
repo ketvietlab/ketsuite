@@ -4,8 +4,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bootDeployment, callFn } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { faifosuiteRoleTemplates } from '../packages/ketsuite/src/role-templates.ts'
 import {

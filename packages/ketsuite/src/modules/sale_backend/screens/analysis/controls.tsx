@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { FilterBar, Select } from 'faifo-design'
 import { periodLabel } from '../period/format.ts'
 import { ANALYSIS_MEASURES } from './paths.ts'

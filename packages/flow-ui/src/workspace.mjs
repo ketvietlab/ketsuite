@@ -25,7 +25,7 @@ export {
   FlowMediaPreview,
   attachmentKind,
 } from './file-dropzone.mjs'
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { taskDrag } from './task-drag.mjs'
 import {
   FlowCheckbox,
@@ -37,7 +37,7 @@ import {
   FlowSelect,
   FlowDialog,
 } from './index.mjs'
-/** @typedef {import('@ketvietlab/ketjs-view').Renderable} Child */
+/** @typedef {import('@faifoapp/ketjs-view').Renderable} Child */
 /** @param {{label:string,href:string,icon?:Parameters<typeof FlowIcon>[0],active?:boolean,count?:string|number,onClick?:(e:Event)=>void}} p */
 export const FlowNavItem = (p) =>
   html`<a

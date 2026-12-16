@@ -1,5 +1,5 @@
-import { KetError, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 // A web catalogue carries up to 11 tags on a product today; 20 leaves room.
 export const MAX_PRODUCT_TAGS = 20
 export const tagRefusal = (field: string, reason: string) => ({

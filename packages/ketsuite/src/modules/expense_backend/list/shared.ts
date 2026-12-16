@@ -1,4 +1,4 @@
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import type { SearchFilterConfig, FaifoTableLabels, FaifoTableServerProps } from 'faifo-design'
 import type { PagedQuery, PagedAnswer } from '../../../ui/client/paged-collection-store.ts'
 type ExpenseRow = Record<string, unknown> & { id: string; detailHref: string }

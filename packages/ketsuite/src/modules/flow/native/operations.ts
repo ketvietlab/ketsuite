@@ -1,6 +1,6 @@
 import { listSavedViews, savedViewById } from './saved-views.ts'
-import { and, asc, desc, eq, from, inArray, isNull, lt, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, asc, desc, eq, from, inArray, isNull, lt, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { cas, hash, mutate, revision } from './command.ts'
 import type { NativeServerExtension } from './command.ts'
 import { authority, owned, refuse, requireCapability, string } from './policy.ts'

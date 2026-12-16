@@ -1,5 +1,5 @@
-import { streamed, text, withHeaders } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { streamed, text, withHeaders } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { inlineTypes } from '../../storage/policy.ts'
 
 export function fileRange(value: string, size: number): { start: number; end: number } | null {

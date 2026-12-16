@@ -5,8 +5,8 @@ import {
   soldInvoicePolicy,
 } from '../configuration/configuration.ts'
 import { expectedDeliveryDate, deliverySchedule } from '../delivery/delivery-promise.ts'
-import { from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { quoteSaleLine as quoteTaxLine } from '../pricing/tax-quote.ts'
 import { compareDecimals, minorText, scaleOf, sumMoneyMinor } from '../../account/money.ts'
 import { functions as stockFunctions } from '../../stock/functions.ts'

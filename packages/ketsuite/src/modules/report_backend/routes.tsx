@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
-import { bytes, interFontUrl, renderPdf, text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { bytes, interFontUrl, renderPdf, text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { readForm, seeOther } from '../backend/forms.ts'
 import { adminPage, inLocale } from '../backend/screen.ts'
 import type { AnyRow } from '../backend/screen.ts'

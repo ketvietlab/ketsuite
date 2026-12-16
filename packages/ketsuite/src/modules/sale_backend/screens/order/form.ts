@@ -9,7 +9,7 @@
 // every key the command sends. A choice nobody made (no pricelist, no term, no salesperson) is left
 // out of the input, so it may be absent.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const SHIPPING_POLICIES = ['direct', 'one'] as const
 

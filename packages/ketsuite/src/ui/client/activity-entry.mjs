@@ -1,4 +1,4 @@
-import { each, html, signal } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
 import { createActivityIndicatorView, createRecordActivityView } from './activity-view.mjs'
 const runtime = { each, html, signal }
 /** @param {Record<string, unknown>} props */

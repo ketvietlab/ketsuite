@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canAdministerSite } from '../../website/access.ts'
 import { frameTemplatesOf } from '../frame.ts'
 import { resolveThemeSettings } from '../package.ts'

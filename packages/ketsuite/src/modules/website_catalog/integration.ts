@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 import productMedia from '../product_media/index.ts'
 import { createProductMediaFunctions } from '../product_media/functions.ts'
 import { fail } from './helpers.ts'

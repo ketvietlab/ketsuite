@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 import { Button, Field, ImageDropZone, Stack, Text } from 'faifo-design'
 import { IMAGE_TYPES, validateImage } from './image-upload.tsx'
 import { safeImage } from './renderer.tsx'

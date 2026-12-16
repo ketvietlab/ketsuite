@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { channelRoutes } from './channel-routes.ts'
 
 export default defineModule({

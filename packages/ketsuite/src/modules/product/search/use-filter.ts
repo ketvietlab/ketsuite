@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 /** Legacy unset sale/purchase flags keep their enabled default; lot tracking must be explicit. */
 export function matchesProductUse(product: Row, use: unknown): boolean {

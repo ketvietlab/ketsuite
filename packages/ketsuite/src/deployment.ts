@@ -10,8 +10,8 @@
 // the test suite runs. It is not a product; if something only works there, it
 // does not work.
 
-import { defineDeployment, sqliteStore } from '@ketvietlab/ketjs'
-import type { OpenStore, RoleTemplateDef } from '@ketvietlab/ketjs'
+import { defineDeployment, sqliteStore } from '@faifoapp/ketjs'
+import type { OpenStore, RoleTemplateDef } from '@faifoapp/ketjs'
 import { productDefaults, productServe, productQueues } from './deployments/common.ts'
 import { createCommerceDeployment } from './deployments/commerce.ts'
 import { createHospitalityDeployment } from './deployments/hospitality.ts'

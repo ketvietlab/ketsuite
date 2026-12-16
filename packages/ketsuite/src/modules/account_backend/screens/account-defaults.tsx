@@ -1,6 +1,6 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { DescriptionList, Surface } from 'faifo-design'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import {
   badge,
   button,

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, KetError, from, eq, ne, deleteFrom, asc, gt } from '@ketvietlab/ketjs'
-import type { Ctx, JobContext, Row, ModelDef, FnSpec, JobSpec } from '@ketvietlab/ketjs'
+import { defineFn, KetError, from, eq, ne, deleteFrom, asc, gt } from '@faifoapp/ketjs'
+import type { Ctx, JobContext, Row, ModelDef, FnSpec, JobSpec } from '@faifoapp/ketjs'
 import { canEditEntry, canAccessSite, canAdministerSite, canManageStructure } from './access.ts'
 import { translationsOf } from './translations.ts'
 

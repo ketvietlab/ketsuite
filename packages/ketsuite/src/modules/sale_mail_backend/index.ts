@@ -1,5 +1,5 @@
-import { defineModule, eq, from, KetError } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { defineModule, eq, from, KetError } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { targetFunctions } from '../mail/index.ts'
 import { withDeliveryStatus } from '../mail_transport/index.ts'
 

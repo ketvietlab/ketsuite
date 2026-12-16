@@ -1,4 +1,4 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { UNIT_CONTEXT_EFFECTS, unitContextHandler } from '../screens/units/context.ts'
 import { UNIT_READ_EFFECTS, searchUnitsHandler } from '../screens/units/read.ts'
 

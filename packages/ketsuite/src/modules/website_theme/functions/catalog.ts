@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { canAdministerSite } from '../../website/access.ts'
 import { studioPresets } from '../../website/studio-style.ts'
 import type { ThemeManifest } from '../types.ts'

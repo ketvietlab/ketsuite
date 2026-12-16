@@ -1,5 +1,5 @@
-import { createStreams } from '@ketvietlab/ketjs'
-import type { Writer } from '@ketvietlab/ketjs'
+import { createStreams } from '@faifoapp/ketjs'
+import type { Writer } from '@faifoapp/ketjs'
 import * as Y from 'yjs'
 
 /**

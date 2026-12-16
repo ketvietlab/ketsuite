@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compose, defineModule, text, type JsonSchema } from '@ketvietlab/ketjs'
+import { compose, defineModule, text, type JsonSchema } from '@faifoapp/ketjs'
 import { defineChannelRoute, routesOf } from '../packages/ketsuite/src/modules/channel_api/core.ts'
 import { openApiDocument } from '../packages/ketsuite/src/modules/channel_api/openapi.ts'
 

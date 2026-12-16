@@ -8,8 +8,8 @@
 //
 // The production route reads persisted policies; Atlas supplies isolated fixtures.
 
-import type { Translator } from '@ketvietlab/ketjs'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import type { FaifoTableColumn, FaifoTableRow, SearchFilterConfig } from 'faifo-design'
 import { collectionActions, LinkButton, ListPage, shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'

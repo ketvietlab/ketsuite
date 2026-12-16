@@ -473,6 +473,23 @@ part of this flow.
   creates its partner (`<id>:partner`, kind company) and renaming renames it: the cash it holds and the fees
   it is owed are its debts and claims. An archived carrier is not offered and takes no new parcel; changed
   rates apply to parcels booked after.
+- **The self-delivery carrier**: every company keeps one carrier for the parcels its own people deliver.
+  `SELF_DELIVERY_CARRIER` and `planSelfDeliveryCarrier` (`stock/self-delivery-carrier.ts`) describe it: the
+  fixed id `stock-self-delivery-<companyId>`, "Shop tự giao" (code `TUGIAO`) or "Self delivery" (`SELF`) by the
+  tenant's locale, no fees, and `staff` as its only COD mode: the employee who delivers holds the cash and
+  hands it in to the branch fund (`sale.CollectionHandin`), so its parcels take that mode whatever the
+  company's default, and handing over one that collects needs the branch's fund and its custodian (one that
+  collects nothing needs no fund). A draft saved or booked with another carrier takes that carrier's mode the
+  way a new parcel does, so a parcel moved onto it is held by staff too. It is
+  saved through `saveCarrier`, so with no
+  other carrier it is the company's default. `archiveCarrier` refuses it (`carrierSelfDeliveryArchive`),
+  default or not; `listCarriers`/`getCarrier` mark it `selfDelivery: true` and its page offers no archive.
+  Its name, rates and modes stay editable and another carrier can become the default. The deployment's tool
+  (`apps/faifosuite/tools/tenant-bootstrap-carrier.ts`) gives it to the company provision creates and, on
+  every migration, to each active company without one (a tenant from before, a company added since). The
+  plan adds nothing to a company that has it (renamed or edited included) and reports a company where
+  another carrier, archived included, already has its code or name, so a carrier people set up is never
+  duplicated nor taken over.
 - **Parcels** (`stock.Shipment`, numbered `<warehouse code>/VD/NNNN`): one per open delivery to a customer
   (not a return) at a time (`openPickingId`, unique while not cancelled). `createShipment` (from a delivery)
   and `createShipments` (up to 100 ticked in the queue; skipped ones say `hasShipment` or `closed`) start a

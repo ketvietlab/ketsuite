@@ -40,7 +40,7 @@ type Rule = {
 const RULES: Record<string, Rule> = {
   // Spec renders with the design system's components and binds its runtime
   // (`faifo-design/runtime`) in the browser bundle.
-  ketspec: { allow: ['faifo-design', '@ketvietlab/ketjs-view'] },
+  ketspec: { allow: ['faifo-design', '@faifoapp/ketjs-view'] },
   // yjs, chart.js and ioredis are the accepted breaches of ketsuite's own
   // allowance, mirroring how ketjs-postgres is the framework's one accepted
   // breach of rule 1: named, narrow exceptions rather than an open door. yjs
@@ -72,8 +72,8 @@ const RULES: Record<string, Rule> = {
   ketsuite: {
     allow: [
       'faifo-design',
-      '@ketvietlab/ketjs',
-      '@ketvietlab/ketjs-view',
+      '@faifoapp/ketjs',
+      '@faifoapp/ketjs-view',
       // Native Website Studio uses the browser-safe public SSR frame contract.
       // publicOnly below still rejects private client implementation imports.
       '@ketvietlab/website-client',
@@ -96,12 +96,12 @@ const RULES: Record<string, Rule> = {
   // `setFlowLiveDocEditor`. Written as .mjs with JSDoc types, so its .mjs
   // sources are scanned.
   'flow-client': {
-    allow: ['faifo-design', '@ketvietlab/flow-ui', '@ketvietlab/ketjs', '@ketvietlab/ketjs-view'],
+    allow: ['faifo-design', '@ketvietlab/flow-ui', '@faifoapp/ketjs', '@faifoapp/ketjs-view'],
     javascript: true,
     sourceDirectory: 'client',
   },
   'flow-ui': {
-    allow: ['faifo-design', '@ketvietlab/ketjs', '@ketvietlab/ketjs-view'],
+    allow: ['faifo-design', '@faifoapp/ketjs', '@faifoapp/ketjs-view'],
     javascript: true,
   },
 }

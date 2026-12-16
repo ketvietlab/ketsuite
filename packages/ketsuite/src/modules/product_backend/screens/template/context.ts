@@ -9,8 +9,8 @@ import { countSetupOf, variantBomOf, type VariantManufacturing } from './variant
 // refusing the page. From the facts the page also gets the figures it leads with, the
 // problems worth acting on and how complete the product is.
 
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { RECORD_NEW_ID } from '../../../../ui/record-islands.tsx'
 import { mayCall } from '../../../backend/optional-read.ts'
 import { inLocale } from '../../../backend/screen.ts'

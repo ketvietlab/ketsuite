@@ -1,5 +1,5 @@
-import { asc, defineFn, desc, eq, from, ilike, inArray, likeLiteral, or } from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from, ilike, inArray, likeLiteral, or } from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec, Row } from '@faifoapp/ketjs'
 import { dateKeyIn } from '../calendar.ts'
 import { FOLIO_BOOK_VIEWS, folioBookQuery } from '../folio-book-query.ts'
 import type { FolioBookQuery, FolioBookSort } from '../folio-book-query.ts'

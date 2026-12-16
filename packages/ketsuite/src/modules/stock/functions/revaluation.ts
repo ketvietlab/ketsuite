@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { minorText } from '../../account/money.ts'
 import { InventoryRefused } from '../inventory-validation.ts'
 import { ours } from '../scope.ts'

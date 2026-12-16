@@ -1,4 +1,4 @@
-import type { Ctx, ListState, Row } from '@ketvietlab/ketjs'
+import type { Ctx, ListState, Row } from '@faifoapp/ketjs'
 import {
   asc,
   bucketEq,
@@ -13,7 +13,7 @@ import {
   lt,
   not,
   or,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { FIELD_FILTER_PREFIX, emptyIssueListState, issueListSearch } from '../search.ts'
 import { n } from '../domain/command.ts'
 import { restrictToVisible, visibleProjects } from '../membership.ts'

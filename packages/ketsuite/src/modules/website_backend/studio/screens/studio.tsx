@@ -7,6 +7,7 @@ export async function WebsiteStudioScreen(
   url: URL,
   transport: (name: string, input: Record<string, unknown>) => ReturnType<Call>,
   applications?: AppSwitcherProps,
+  nonce?: string,
 ) {
   const props = {
     path: url.pathname.replace(/^\/website\/?/, '') || 'overview',
@@ -24,6 +25,7 @@ export async function WebsiteStudioScreen(
       <WebsiteStudioDocument
         props={JSON.stringify({ ...props, bootstrap: frame.bootstrap, frameFallback: frame.fallback })}
         frame={frame.view}
+        nonce={nonce}
       />
     )
   } finally {

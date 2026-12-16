@@ -23,9 +23,9 @@ import {
 
 import { randomUUID } from 'node:crypto'
 
-import { dateTimeFormatter, text } from '@ketvietlab/ketjs'
+import { dateTimeFormatter, text } from '@faifoapp/ketjs'
 
-import type { Route, RouteEntry, ServeContext, Translator } from '@ketvietlab/ketjs'
+import type { Route, RouteEntry, ServeContext, Translator } from '@faifoapp/ketjs'
 
 import { readForm, seeOther } from '../../backend/forms.ts'
 

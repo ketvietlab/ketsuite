@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { buildInvoiceDraft, createInvoiceFunction } from './invoices.ts'
 import { DraftMoveBoundaryError, replaceDraftMove } from '../draft-moves.ts'
 import { invalid, refused } from '../validation.ts'

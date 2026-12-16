@@ -1,4 +1,4 @@
-import type { ModelDef } from '@ketvietlab/ketjs'
+import type { ModelDef } from '@faifoapp/ketjs'
 
 /** Custody is separate from a customer's payment and from the physical cash fund. */
 export const collectionModels: Record<string, ModelDef> = {

@@ -5,8 +5,8 @@ import { VARIANT_PRICE_EFFECTS } from '../../product/variant/price.ts'
 import { VARIANT_NAME_EFFECTS } from '../../product/variant/functions.ts'
 import { LINE_COST_EFFECTS } from './line-cost.ts'
 import { DELIVERED_COST_EFFECTS } from '../delivery/delivered-cost.ts'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { editSaleLine } from './line-edit.ts'
 
 export async function updateLine(ctx: Ctx, args: Row) {

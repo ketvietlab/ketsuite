@@ -11,8 +11,8 @@ import {
   defineDeployment,
   migrateOne,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { address, company, hospitalityCore, partner, product, storage, uom } from '@ketvietlab/ketsuite'
 import {
   addCalendarDays,

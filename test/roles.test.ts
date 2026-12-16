@@ -8,8 +8,8 @@ import {
   from,
   migrateOne,
   sqliteAdapter,
-} from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { legacyPermissionCatalogue, legacyPresetFunctions } from '@ketvietlab/ketsuite'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 

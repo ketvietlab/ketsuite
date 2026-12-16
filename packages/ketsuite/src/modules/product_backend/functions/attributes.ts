@@ -1,4 +1,4 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { ATTRIBUTE_READ_EFFECTS, searchAttributesHandler } from '../screens/attributes/read.ts'
 
 export const attributeFunctions = {

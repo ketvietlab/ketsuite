@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { addMoveLineHandler } from '../packages/ketsuite/src/modules/account/functions/moves.ts'
 import {
   cancelMoveHandler,

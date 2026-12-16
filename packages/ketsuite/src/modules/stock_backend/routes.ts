@@ -50,9 +50,9 @@ import {
 const QUEUE_LABELS = { incoming: 'receipts', outgoing: 'deliveries', internal: 'internalTransfers' } as const
 
 import { randomUUID } from 'node:crypto'
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
-import type { Translator } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { backendPage, formatDateTime, modalWorkspace } from '../../ui/index.ts'
 import { errorsOf, readForm, seeOther } from '../backend/forms.ts'
 import {

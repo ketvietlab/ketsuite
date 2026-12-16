@@ -14,8 +14,8 @@ import {
   sha256,
   storageFromConfig,
   withPublicStorage,
-} from '@ketvietlab/ketjs'
-import type { Storage } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Storage } from '@faifoapp/ketjs'
 import { address, company, partner, storage as storageModule } from '@ketvietlab/ketsuite'
 import { everyFunction } from './helpers/permissions.ts'
 

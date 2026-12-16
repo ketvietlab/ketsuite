@@ -10,7 +10,7 @@ import {
   defineDeployment,
   localStorage,
   namespacedStorage,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { company, partner, storage as storageModule } from '@ketvietlab/ketsuite'
 import { address } from '@ketvietlab/ketsuite'
 import { everyFunction } from './helpers/permissions.ts'

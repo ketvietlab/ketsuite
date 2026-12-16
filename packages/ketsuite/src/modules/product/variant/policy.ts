@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 
 export const VARIANT_LIMIT = 50
 export const variantLimitRefusal = (count: number, field = 'variants') => ({

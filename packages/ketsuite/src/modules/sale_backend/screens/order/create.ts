@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { readForm } from '../../../backend/forms.ts'
 import { optional } from '../../../backend/screen.ts'
 

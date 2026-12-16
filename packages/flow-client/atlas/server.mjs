@@ -5,7 +5,7 @@ import { brotliCompressSync, gzipSync, constants as zlib } from 'node:zlib'
 import { dirname, resolve, sep, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { randomUUID, createHash } from 'node:crypto'
-import { renderIsland, renderToString, trustedMarkup, html } from '@ketvietlab/ketjs-view'
+import { renderIsland, renderToString, trustedMarkup, html } from '@faifoapp/ketjs-view'
 import {
   createKetServer,
   compose,
@@ -13,7 +13,7 @@ import {
   navigablePage,
   isNavigationRequest,
   multipart,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { createFlowWorkspace, routes } from '@ketvietlab/flow-client/workspace.mjs'
 import { setFlowLocale, normalizeFlowLocale } from '@ketvietlab/flow-client/i18n.mjs'
 import { flowShellData } from '@ketvietlab/flow-client/shell-model.mjs'
@@ -29,7 +29,7 @@ import './build-vendor.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const ui = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/flow-ui')))
 const vendor = fileURLToPath(new URL('./vendor/', import.meta.url))
-const view = dirname(fileURLToPath(import.meta.resolve('@ketvietlab/ketjs-view')))
+const view = dirname(fileURLToPath(import.meta.resolve('@faifoapp/ketjs-view')))
 const tokens = fileURLToPath(import.meta.resolve('faifo-design/tokens.css'))
 const designSystem = dirname(fileURLToPath(import.meta.resolve('faifo-design')))
 // Seeded dates follow the browser's calendar (the client computes "overdue" from
@@ -113,9 +113,9 @@ export async function startAtlasServer({
   }
   const stylesheets = `<link rel="icon" type="image/png" href="/flow-client/brand/logo-flow-light-160.png"><link rel="stylesheet" href="/design-system/tokens.css"><link rel="stylesheet" href="/design-system/styles.css"><link rel="stylesheet" href="/flow-ui/styles.css">${extraStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('')}<link rel="stylesheet" href="/flow-client/brand/brand.css">`
   const imports = {
-    '@ketvietlab/ketjs-view/jsx-runtime': '/_ket/view/jsx-runtime.js',
-    '@ketvietlab/ketjs': '/flow-ketjs-i18n.mjs',
-    '@ketvietlab/ketjs-view': '/_ket/view/index.js',
+    '@faifoapp/ketjs-view/jsx-runtime': '/_ket/view/jsx-runtime.js',
+    '@faifoapp/ketjs': '/flow-ketjs-i18n.mjs',
+    '@faifoapp/ketjs-view': '/_ket/view/index.js',
     'faifo-design/date-picker': '/flow-client/vendor/date-picker.mjs',
     'faifo-design/date-picker/runtime': '/flow-client/vendor/date-picker-runtime.mjs',
     '@ketvietlab/flow-ui': '/flow-client/workspace.browser.mjs',

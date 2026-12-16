@@ -10,7 +10,7 @@ import {
   missingMessages,
   formatMissing,
   PSEUDO_LOCALE,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import backend from '@ketvietlab/ketsuite/backend'
 
 const shop = defineModule({

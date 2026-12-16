@@ -1,5 +1,5 @@
-import { asc, eq, from, inArray, isNull, or } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, inArray, isNull, or } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { owned, rank, refuse, requireCapability } from './policy.ts'
 
 /** Called only after the owner task's project-read guard. Never an organization scan. */

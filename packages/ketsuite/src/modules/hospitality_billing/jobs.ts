@@ -12,8 +12,8 @@
  * night audit.
  */
 
-import { and, asc, defineFn, defineJob, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, JobSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, defineJob, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, JobSpec, Row } from '@faifoapp/ketjs'
 import { functions } from './functions.ts'
 
 const BATCH = 50

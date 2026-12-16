@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ours } from '../shared/scope.ts'
 import { claimRevision, SaleRefused } from '../functions/shared.ts'
 import { linesFunctions, replaceQuotationLines } from './lines-functions.ts'

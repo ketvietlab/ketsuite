@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export const stockPositionEffects = ['read:stock.Quant', 'read:stock.Location']
 

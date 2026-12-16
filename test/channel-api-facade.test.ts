@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { defineDeployment, defineModule } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { defineDeployment, defineModule } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import channelApi from '../packages/ketsuite/src/modules/channel_api/index.ts'
 import {
   authorizedChannelCapabilities,

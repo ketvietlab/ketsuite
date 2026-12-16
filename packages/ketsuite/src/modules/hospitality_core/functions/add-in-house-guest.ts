@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { savePartnerRecord } from '../../partner/functions/partners.ts'
 import { compareDecimals, multiplyDecimals } from '../../account/money.ts'
 import { roomAdultCapacity, supportedExtraBeds, purchasedExtraBeds } from './room-capacity.ts'

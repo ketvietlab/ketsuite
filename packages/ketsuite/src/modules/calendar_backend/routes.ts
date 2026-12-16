@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { adminPage } from '../backend/screen.ts'
 import { calendarScreen } from './screens/index.ts'
 

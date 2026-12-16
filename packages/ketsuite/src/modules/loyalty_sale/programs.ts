@@ -2,7 +2,7 @@ import { rewardTerms } from './reward-summary.ts'
 import { ensureLoyaltyWallet } from '../loyalty/order-functions.ts'
 import { postDelta } from '../loyalty/ledger.ts'
 import { randomUUID } from 'node:crypto'
-import { deleteFrom, eq, isDateText, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, isDateText, type Ctx, type Row } from '@faifoapp/ketjs'
 import { canonicalDecimalText, compareDecimals } from '../account/money.ts'
 import { companyKey, ours } from '../sale/shared/scope.ts'
 import { SaleRefused } from '../sale/functions/shared.ts'
@@ -101,8 +101,12 @@ export async function saveProgram(ctx: Ctx, args: Row) {
   return loyaltyTransaction(ctx, async (tx) => {
     await claimSaleProgramNamespace(tx)
     const values = record(args.values)
+    if (args.id && args.createId) refuse('createId', 'invalid')
     const existing = args.id ? await claim(tx, String(args.id), args.expectedRevision) : null
-    const id = existing ? String(existing.id) : randomUUID()
+    const createId = args.createId ? String(args.createId) : null
+    if (createId && (await ours(tx, 'loyalty.Program', { id: createId })).length)
+      refuse('createId', 'duplicate')
+    const id = existing ? String(existing.id) : (createId ?? randomUUID())
     const kind = String(values.programType ?? 'promotion')
     if (!saleProgramKinds.includes(kind as (typeof saleProgramKinds)[number]))
       refuse('programType', 'invalid')
@@ -138,8 +142,8 @@ export async function saveProgram(ctx: Ctx, args: Row) {
     if ((code && !/^[A-Z0-9_-]{3,30}$/.test(code)) || (kind === 'promo_code' && !code)) refuse('code', 'code')
     const rule = existing ? (await ours(tx, 'loyalty.Rule', { programId: id }))[0] : null
     const reward = existing ? (await ours(tx, 'loyalty.Reward', { programId: id }))[0] : null
-    const ruleId = String(rule?.id ?? randomUUID()),
-      rewardId = String(reward?.id ?? randomUUID())
+    const ruleId = String(rule?.id ?? (createId ? createId + ':rule' : randomUUID())),
+      rewardId = String(reward?.id ?? (createId ? createId + ':reward' : randomUUID()))
     if (
       code &&
       ((await ours(tx, 'loyalty.Rule', { normalizedCode: code })).some((row) => row.id !== ruleId) ||

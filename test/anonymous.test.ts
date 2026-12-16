@@ -1,15 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  bootDeployment,
-  callFn,
-  compose,
-  defineDeployment,
-  defineModule,
-  json,
-  text,
-} from '@ketvietlab/ketjs'
-import type { Ctx, RouteEntry, ServeContext, Route } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, compose, defineDeployment, defineModule, json, text } from '@faifoapp/ketjs'
+import type { Ctx, RouteEntry, ServeContext, Route } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { everyFunction } from './helpers/permissions.ts'
 

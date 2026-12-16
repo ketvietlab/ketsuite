@@ -1,8 +1,8 @@
 import { withoutGlobalSearchDialog } from './helpers/shell.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Translator } from '@ketvietlab/ketjs'
-import { each, html, renderToString, signal } from '@ketvietlab/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
+import { each, html, renderToString, signal } from '@faifoapp/ketjs-view'
 import { createFlowMapView } from '../packages/ketsuite/src/ui/client/flow-map-view.mjs'
 import { mapScreen } from '../packages/ketsuite/src/modules/flow_backend/screens/map.tsx'
 

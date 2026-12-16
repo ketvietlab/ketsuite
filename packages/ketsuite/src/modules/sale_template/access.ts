@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { effectiveFunctionKeys, AUTHORIZATION_READ_EFFECTS } from '../user/authorization.ts'
 import { ours } from '../sale/shared/scope.ts'
 export const accessEffects = [...AUTHORIZATION_READ_EFFECTS, 'read:crm.Team', 'read:crm.TeamMember']

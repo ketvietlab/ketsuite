@@ -1,5 +1,5 @@
 import { claimSaleProgramNamespace } from './programs.ts'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { loyaltyTransaction } from './order-lifecycle.ts'
 import { ours } from '../sale/shared/scope.ts'
 import { saleRecordResult } from '../sale/order/record-result.ts'

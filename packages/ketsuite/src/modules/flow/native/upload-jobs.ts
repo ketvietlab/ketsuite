@@ -1,5 +1,5 @@
-import { defineJob, deleteFrom, eq, from } from '@ketvietlab/ketjs'
-import type { JobSpec } from '@ketvietlab/ketjs'
+import { defineJob, deleteFrom, eq, from } from '@faifoapp/ketjs'
+import type { JobSpec } from '@faifoapp/ketjs'
 import { now } from './command.ts'
 import { string } from './policy.ts'
 import { isExclusiveFlowBlob } from './blob-keys.ts'

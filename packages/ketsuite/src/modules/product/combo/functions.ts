@@ -1,7 +1,7 @@
-import { defineFormSchema, validateForm } from '@ketvietlab/ketjs-view'
+import { defineFormSchema, validateForm } from '@faifoapp/ketjs-view'
 import { randomUUID } from 'node:crypto'
-import { defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import {
   comboFailure,
   comboNameKey,

@@ -16,7 +16,7 @@ import {
   Surface,
   Tabs,
 } from 'faifo-design'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import type { ImportRules } from '../../crm/import-contract.ts'
 import { defaultImportRules } from '../../crm/import-contract.ts'
 import {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import type { Row } from '@ketvietlab/ketjs'
-import { compose, migrateOne, schemaFromManifest } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
+import { compose, migrateOne, schemaFromManifest } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 import { comboShares } from '../packages/ketsuite/src/modules/sale/line/combo-lines.ts'
 

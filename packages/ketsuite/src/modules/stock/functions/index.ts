@@ -1,7 +1,7 @@
 import { openingInventoryFunctions } from './opening-inventory.ts'
 import { receiptLotFunctions } from './receipt-lots.ts'
 import { orderpointFunctions } from './orderpoints.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { productsFunctions } from './products.ts'
 import { warehousesFunctions } from './warehouses.ts'
 import { locationsFunctions } from './locations.ts'

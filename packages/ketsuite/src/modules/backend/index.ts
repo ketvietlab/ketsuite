@@ -10,7 +10,7 @@ export { currentCompanyContext } from './current-company.ts'
 // What a third party — or a design team — does own here is the stylesheet and the
 // tokens. See design/HANDOFF.md.
 
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { messages } from './messages.ts'
 import { routes } from './routes.ts'
 import { joints } from './joints.ts'

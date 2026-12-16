@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { Readable } from 'node:stream'
 import * as Y from 'yjs'
 import type { IncomingMessage } from 'node:http'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { documentRoutes } from '../packages/ketsuite/src/modules/livedoc/routes.ts'
 import {
   forget,

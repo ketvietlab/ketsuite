@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { type Row, tableNameFor } from '@ketvietlab/ketjs'
+import { type Row, tableNameFor } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 /** Retail (first active) at a fixed 90, VIP at 20% off list price, and an archived list the order never picks. */

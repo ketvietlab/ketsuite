@@ -1,5 +1,5 @@
-import { asc, defineJob, eq, from, lte } from '@ketvietlab/ketjs'
-import type { JobSpec } from '@ketvietlab/ketjs'
+import { asc, defineJob, eq, from, lte } from '@faifoapp/ketjs'
+import type { JobSpec } from '@faifoapp/ketjs'
 
 /** How many overdue schedules one recovery run hands back to the queue. */
 const DUE_PER_RUN = 200

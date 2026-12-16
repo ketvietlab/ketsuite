@@ -1,5 +1,5 @@
-import { each, html, signal } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { createCalendarView } from './client/calendar-view.mjs'
 
 export const HOOKS = [

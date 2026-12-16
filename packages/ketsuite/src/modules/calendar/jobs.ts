@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { JobContext, JobSpec } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { JobContext, JobSpec } from '@faifoapp/ketjs'
 import { postMessage } from '../mail/index.ts'
 
 export const jobs: Record<string, JobSpec> = {

@@ -1,4 +1,4 @@
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { Inline, Link, LinkButton, Stack, Text } from 'faifo-design'
 import { Section, Surface } from '../../../../ui/client/kit.ts'
 import { recordForm as RecordForm } from '../../../../ui/form.tsx'

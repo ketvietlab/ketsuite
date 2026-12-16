@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { Row, RouteEntry, ServeContext, Route, Translator } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Row, RouteEntry, ServeContext, Route, Translator } from '@faifoapp/ketjs'
 import { accessPolicyListSearch } from './search.ts'
 import { adminPage, inLocale } from '../backend/screen.ts'
 import { recordModalCreateHref } from '../../ui/record-islands.tsx'

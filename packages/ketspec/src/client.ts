@@ -12,7 +12,7 @@ import {
   mount,
   renderToStaticString,
   signal,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import { attachClientModalInteractions } from 'faifo-design'
 import { specTranslator } from './messages.ts'
 import { findOperation, readSpec, type SpecModel, type SpecOperation } from './model.ts'

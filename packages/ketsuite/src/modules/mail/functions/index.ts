@@ -1,4 +1,4 @@
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { subtypesFunctions } from './subtypes.ts'
 import { inboxFunctions } from './inbox.ts'
 

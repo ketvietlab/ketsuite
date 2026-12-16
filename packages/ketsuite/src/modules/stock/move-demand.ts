@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { InventoryRefused, invalid } from './inventory-validation.ts'
 import { mutateTransferQuant, reserveEffects } from './stock-ledger.ts'
 import { quantityText } from './quantity-text.ts'

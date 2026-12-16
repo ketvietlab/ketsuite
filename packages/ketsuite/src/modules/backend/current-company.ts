@@ -1,5 +1,5 @@
-import { eq, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, Row, Query } from '@ketvietlab/ketjs'
+import { eq, KetError } from '@faifoapp/ketjs'
+import type { Ctx, Row, Query } from '@faifoapp/ketjs'
 
 /** A Commerce grant belongs to the active workplace, not to every company membership. */
 export const currentCompanyContext = (ctx: Ctx): Ctx => {

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { randomUUID } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { saveProductRecord } from '../record/save.ts'
 import { templateTagIds } from '../tag/policy.ts'

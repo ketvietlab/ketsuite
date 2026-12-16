@@ -1,6 +1,6 @@
 import { SupplierRefused } from '../product-supplier-policy.ts'
 import { saveSupplierInfo } from '../save-supplier-info.ts'
-import { defineFn, type Ctx, type FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec } from '@faifoapp/ketjs'
 import { PURCHASE_METHODS } from '../types.ts'
 import { invalid } from './shared.ts'
 import {

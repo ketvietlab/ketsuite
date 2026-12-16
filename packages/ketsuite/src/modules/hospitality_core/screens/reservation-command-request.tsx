@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { readForm } from '../../backend/forms.ts'
 import { commandIssue } from '../functions/command.ts'
 import { instantFromLocal } from './request-shared.tsx'

@@ -28,7 +28,7 @@ import type {
   Route,
   ServeContext,
 } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestReservations: RouteEntry =
   (ctx: ServeContext): Route =>

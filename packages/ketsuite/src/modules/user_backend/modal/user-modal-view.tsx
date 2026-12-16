@@ -23,7 +23,7 @@ import {
   Text,
 } from 'faifo-design'
 import type { FieldOption, FieldProps, RelationSelectConfig, RelationSelectLabels } from 'faifo-design'
-import type { JSXChild } from '@ketvietlab/ketjs-view'
+import type { JSXChild } from '@faifoapp/ketjs-view'
 import {
   createRecordModal,
   createRecordPage,

@@ -1,4 +1,4 @@
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 import { ACCOMMODATION_TYPES } from '../types.ts'
 
 /** Native form shape only. Scope, catalogue validity, CAS and receipts stay in saveProperty. */

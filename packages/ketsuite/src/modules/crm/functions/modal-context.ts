@@ -6,8 +6,8 @@
 // renders — the record or its defaults, the choices its form offers and what the
 // viewer may do — so the views never fetch.
 
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { AUTHORIZATION_EFFECTS, effectiveFunctionKeys } from '../../user/authorization.ts'
 import { CRM_RECORD_LABELS } from '../record-labels.ts'
 import { n } from '../operations.ts'

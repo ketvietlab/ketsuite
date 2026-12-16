@@ -6,7 +6,7 @@ import {
   type Route,
   type ServeContext,
   type Translator,
-} from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
 import { readForm } from '../../backend/forms.ts'
 import { searchFilterLabels } from '../../backend/search-filter.ts'
 import { formatDateTime } from '../../../ui/format.ts'

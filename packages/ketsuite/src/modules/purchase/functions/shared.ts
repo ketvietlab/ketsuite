@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { convertQty, type Unit, UomError } from '../../uom/convert.ts'
 
 export const invalid = (field: string, message: string) => ({ ok: false, errors: [{ field, message }] })

@@ -1,6 +1,6 @@
 import { contentSelection, seeOther, text } from './request-shared.tsx'
 import { hospitalityScopedHref } from './scoped-href.ts'
-import type { Route, ServeContext, RouteEntry } from '@ketvietlab/ketjs'
+import type { Route, ServeContext, RouteEntry } from '@faifoapp/ketjs'
 
 /** The property workbench owns content editing; preserve old saved links. */
 export const hospitalityRequestContent: RouteEntry =

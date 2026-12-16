@@ -12,8 +12,8 @@
 // exception to it.
 
 import { Icon } from 'faifo-design'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import type { Delta } from './live-doc-blocks.ts'
 
 /**

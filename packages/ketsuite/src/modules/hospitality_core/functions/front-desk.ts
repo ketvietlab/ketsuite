@@ -1,6 +1,6 @@
 import { frontDeskAttention } from './front-desk-attention.ts'
-import { asc, defineFn, eq, from, gt, gte, inArray, isNull, lt, or } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Query, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gt, gte, inArray, isNull, lt, or } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Query, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn, zonedMidnight } from '../calendar.ts'
 import { propertyAccess, readRecord, reject } from './command.ts'
 import { projectHospitalityCollectionRow, stayRowProjection as stayDefinition } from './collection-search.ts'

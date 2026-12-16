@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, eq, from } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, eq, from } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import {
   addDecimals,
   canonicalDecimalText,

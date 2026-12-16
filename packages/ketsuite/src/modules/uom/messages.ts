@@ -1,4 +1,4 @@
-import type { Message } from '@ketvietlab/ketjs'
+import type { Message } from '@faifoapp/ketjs'
 
 export const messages: Record<string, Record<string, Message>> = {
   vi: {

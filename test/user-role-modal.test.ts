@@ -6,8 +6,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bootDeployment, callFn, defineDeployment, defineModule } from '@ketvietlab/ketjs'
-import type { Row } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn, defineDeployment, defineModule } from '@faifoapp/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
 import { capabilityTone, permissionArea } from '../packages/ketsuite/src/modules/user/permission-areas.ts'
 import { faifosuitePermissionModules } from '../packages/ketsuite/src/permission-catalogue.ts'

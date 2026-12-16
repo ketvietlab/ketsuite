@@ -1,5 +1,5 @@
-import { and, eq, from, desc, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { and, eq, from, desc, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 export async function readBulkEdits(ctx: Ctx, args: Row) {
   const B = ctx.table('product.BulkEdit'),
     I = ctx.table('product.BulkEditItem')

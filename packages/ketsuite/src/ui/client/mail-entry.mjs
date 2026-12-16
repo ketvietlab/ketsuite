@@ -1,4 +1,4 @@
-import { each, html, signal } from '@ketvietlab/ketjs-view'
+import { each, html, signal } from '@faifoapp/ketjs-view'
 import { createChatterView, createInboxIndicatorView } from './mail-view.mjs'
 
 const runtime = { each, html, signal }

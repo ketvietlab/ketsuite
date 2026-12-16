@@ -8,7 +8,7 @@
 // There is nothing else here on purpose: `ket serve` does this from ket.workspace.ts,
 // and this file exists only so `node apps/ketsuite/serve.ts` keeps working.
 
-import { serveDeployment } from '@ketvietlab/ketjs'
+import { serveDeployment } from '@faifoapp/ketjs'
 import { ketsuite } from './deployment.ts'
 
 await serveDeployment(ketsuite)

@@ -10,8 +10,8 @@ import { temporaryRoleState } from './temporary-role-window.ts'
 // view never fetches anything else, so a reader sees one loading state and the
 // server stays the only place that decides what is allowed.
 
-import { and, defineFn, desc, eq, from, inArray, isNotNull } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, desc, eq, from, inArray, isNotNull } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   AUTHORIZATION_EFFECTS,
   authorizationRevisionOf,

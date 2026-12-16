@@ -1,7 +1,7 @@
 // The paged list read: filter, count, sort and slice the company's categories.
 // The public list and catalogue search share it.
 
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'
 import { fold } from '../../../product/search/text-fold.ts'
 import { CATEGORY_KIND, CATEGORY_PATH } from './paths.ts'

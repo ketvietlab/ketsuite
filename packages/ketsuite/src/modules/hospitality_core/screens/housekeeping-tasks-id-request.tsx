@@ -1,7 +1,7 @@
 import { cleaningTaskWorkspaceRequest } from './cleaning-task-workspace-request.tsx'
 import { operationErrors, readForm, renderCleaningTaskDetail, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestHousekeepingTasksId: RouteEntry =
   (ctx: ServeContext): Route =>

@@ -1,5 +1,5 @@
-import type { Row } from '@ketvietlab/ketjs'
-import type { IslandProps } from '@ketvietlab/ketjs-view'
+import type { Row } from '@faifoapp/ketjs'
+import type { IslandProps } from '@faifoapp/ketjs-view'
 import type { FaifoTableLabels } from 'faifo-design'
 import type { PagedAnswer, PagedQuery } from '../../../../ui/client/paged-collection-store.ts'
 import type { SEARCH_KINDS } from './paths.ts'

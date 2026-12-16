@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 import { customerDefinition } from '../packages/ketsuite/src/modules/sale_backend/screens/customers/page.tsx'
 import {
   customerCreditForm,

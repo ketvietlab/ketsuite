@@ -2,7 +2,7 @@ import { savedViewDestination } from './saved-view-state.mjs'
 import { tr, flowLocaleTag } from './i18n.mjs'
 import { taskAssigneeNames } from './task-assignees.mjs'
 import { taskColumns, isDone } from './project-catalogs.mjs'
-import { html, each, signal } from '@ketvietlab/ketjs-view'
+import { html, each, signal } from '@faifoapp/ketjs-view'
 import {
   FlowButton,
   FlowInput,

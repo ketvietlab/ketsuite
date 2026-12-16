@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { readForm } from '../../../backend/forms.ts'
 import { fold } from '../../../product/search/text-fold.ts'
 import { recordModalHref } from '../../../../ui/record-islands.tsx'

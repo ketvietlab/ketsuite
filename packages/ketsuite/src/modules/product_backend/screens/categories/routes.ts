@@ -1,5 +1,5 @@
-import { text } from '@ketvietlab/ketjs'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { adminPage } from '../../../backend/screen.ts'
 import { CATEGORY_PATH, CATEGORY_READ_FN } from './paths.ts'
 import { categoriesScreen } from './shell.tsx'

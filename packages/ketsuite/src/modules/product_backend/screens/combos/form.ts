@@ -6,7 +6,7 @@
 // to come from the modal. The items grid is not a plain field: its structure is read by
 // `postedComboItems` and every product and price is checked by the server.
 
-import { defineFormSchema } from '@ketvietlab/ketjs-view'
+import { defineFormSchema } from '@faifoapp/ketjs-view'
 
 export const COMBO_NAME_MAX = 40
 

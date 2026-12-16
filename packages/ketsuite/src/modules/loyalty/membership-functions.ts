@@ -1,5 +1,5 @@
-import { and, asc, defineFn, deleteFrom, desc, eq, from, gt, inArray, lte } from '@ketvietlab/ketjs'
-import type { Ctx, Expr, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, asc, defineFn, deleteFrom, desc, eq, from, gt, inArray, lte } from '@faifoapp/ketjs'
+import type { Ctx, Expr, FnSpec, Row } from '@faifoapp/ketjs'
 import { decimal, invalid, issue, n, now } from './engine.ts'
 
 const cutoffFor = (date: string, months: number): number => {

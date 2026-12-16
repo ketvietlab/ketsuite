@@ -1,4 +1,4 @@
-import { defineModule } from '@ketvietlab/ketjs'
+import { defineModule } from '@faifoapp/ketjs'
 import { routes } from './routes.ts'
 import { promotionPageIsland } from './record/island.ts'
 import { promotionIslands } from './list/islands.ts'

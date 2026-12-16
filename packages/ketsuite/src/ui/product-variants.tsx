@@ -4,8 +4,8 @@
 // table markup so responsive behaviour and action hit areas do not drift into a
 // one-off screen implementation.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import { button, iconButton, linkButton } from './actions.tsx'
 import { icon } from './icons.ts'
 import { badge, countBadge, inline } from './primitives.tsx'

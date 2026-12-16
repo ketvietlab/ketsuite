@@ -1,4 +1,4 @@
-import { signal } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
 
 /** Search a bounded server window; never filter only a truncated local catalog. */
 export function createPagedOptions({ scope, read, accept = () => {}, refused = () => {}, delay = 180 }) {

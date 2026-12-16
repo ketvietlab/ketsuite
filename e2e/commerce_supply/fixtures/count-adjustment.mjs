@@ -1,6 +1,6 @@
 // Isolated commerce fixture for #2014. Loopback only; never mounted in an application deployment.
 import { createServer } from 'node:http'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { createCommerceDeployment } from '../../../.build/packages/ketsuite/src/deployment.js'
 
 export async function countFixture(port = 4315) {

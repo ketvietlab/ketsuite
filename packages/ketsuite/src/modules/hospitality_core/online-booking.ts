@@ -1,5 +1,5 @@
-import { asc, defineFn, eq, from, gte, inArray, lte, localDateTimeToUtc } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, gte, inArray, lte, localDateTimeToUtc } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { addCalendarDays, dateKeyIn } from './calendar.ts'
 import { cancellationTerms } from './operations.ts'
 import {

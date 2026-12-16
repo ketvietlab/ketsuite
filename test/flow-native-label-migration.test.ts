@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sqliteAdapter } from '@ketvietlab/ketjs'
-import { postgresAdapter } from '@ketvietlab/ketjs-postgres'
+import { sqliteAdapter } from '@faifoapp/ketjs'
+import { postgresAdapter } from '@faifoapp/ketjs-postgres'
 import { backfillNativeFlowLabelScope } from '../packages/ketsuite/src/modules/flow/native/migrations.ts'
 
 test('label usage migration is Company fenced, idempotent and refuses orphan or cross-project labels atomically', async () => {

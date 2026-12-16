@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { eq, from, inArray, KetError } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, RouteEntry, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, KetError } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, RouteEntry, Row } from '@faifoapp/ketjs'
 import storage from '../../storage/index.ts'
 import { cas, mutate, now } from './command.ts'
 import type { NativeServerExtension } from './command.ts'

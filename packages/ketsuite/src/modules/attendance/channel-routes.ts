@@ -7,7 +7,7 @@
 // employee from the actor, so an operator can only ever punch their own clock.
 
 import { channelError, defineChannelRoute, idempotencyKey, routesOf } from '../channel_api/core.ts'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 
 type Req = Parameters<Route>[1]
 type Issue = { field?: string; code?: string }

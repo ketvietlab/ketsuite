@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, validateForm, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, validateForm, type TemplateResult } from '@faifoapp/ketjs-view'
 import { salePolicyModalDefinition as definition } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/modal.tsx'
 import { policyForm } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/form.ts'
 import { policyQuery } from '../packages/ketsuite/src/modules/sale_backend/screens/policies/query.ts'

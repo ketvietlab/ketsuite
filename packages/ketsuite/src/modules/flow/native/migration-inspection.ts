@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Adapter, Row } from '@ketvietlab/ketjs'
+import type { Adapter, Row } from '@faifoapp/ketjs'
 import { backfillNativeFlowSavedViewVisibility } from './view-migration.ts'
 import {
   backfillNativeFlowAssignmentOrder,

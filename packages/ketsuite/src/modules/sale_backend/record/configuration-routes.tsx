@@ -1,5 +1,5 @@
-import { json, text, type Route, type Row, type ServeContext } from '@ketvietlab/ketjs'
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { json, text, type Route, type Row, type ServeContext } from '@faifoapp/ketjs'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import { defineRecordPageIsland, type RecordPageIslandProps } from '../../../ui/record-islands.tsx'
 import { shell } from '../../../ui/index.ts'
 import { adminPage, inLocale } from '../../backend/screen.ts'

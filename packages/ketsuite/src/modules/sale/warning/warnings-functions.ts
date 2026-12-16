@@ -1,6 +1,6 @@
 import { salesConfiguration } from '../configuration/configuration.ts'
 import { orderSalesWarnings } from './warnings.ts'
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { partnerSalesWarning, savePartnerSalesWarning, warningReadEffects } from './warnings.ts'
 import { saleRecordResult } from '../order/record-result.ts'
 export async function getPartnerWarningHandler(ctx: Ctx, args: Row) {

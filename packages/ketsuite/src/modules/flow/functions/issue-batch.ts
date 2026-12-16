@@ -1,8 +1,8 @@
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { bulkIssues } from '../domain/issue-bulk.ts'
 import type { BulkAction } from '../domain/issue-bulk.ts'
 import { copyIssue, transferIssue } from '../domain/issue-transfer.ts'
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { membershipEffects } from './effects.ts'
 
 export function issueBulkHandler(ctx: Ctx, args: Record<string, unknown>) {

@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { ours } from '../shared/scope.ts'
 import { deliveryPatch, deliveryRefusal, expectedDeliveryDate, deliverySchedule } from './delivery-promise.ts'
 import { claimRevision, externalOrder, authorityRefusal, SaleRefused } from '../functions/shared.ts'

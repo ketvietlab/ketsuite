@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { defineFn } from '@ketvietlab/ketjs'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { canonicalDecimalText, compareDecimals } from '../../account/money.ts'
 import { dateKeyIn } from '../calendar.ts'
 import { MANUAL_CHARGE_TYPES } from '../types.ts'

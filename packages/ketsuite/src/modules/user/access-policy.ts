@@ -1,6 +1,6 @@
 import { userModalMessages } from './modal-messages.ts'
-import { defineFn, deleteFrom, eq, from, permissionDigest } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { defineFn, deleteFrom, eq, from, permissionDigest } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   AUTHORIZATION_EFFECTS,
   abortAuthorization,

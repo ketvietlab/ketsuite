@@ -1,6 +1,6 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { VARIANT_PRICE_EFFECTS } from '../product/variant/price.ts'
-import type { Ctx, FnSpec, Row, Route, ServeContext } from '@ketvietlab/ketjs'
+import type { Ctx, FnSpec, Row, Route, ServeContext } from '@faifoapp/ketjs'
 import { ledgerOf, quoteTaxLine } from '../account/functions.ts'
 import { functions as pricingFunctions } from '../pricing/functions.ts'
 import { sellableProduct } from '../product/variant/sellable.ts'

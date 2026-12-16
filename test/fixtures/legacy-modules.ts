@@ -1,4 +1,4 @@
-import type { KetModule } from '@ketvietlab/ketjs'
+import type { KetModule } from '@faifoapp/ketjs'
 
 type Effects = { effects?: string[] }
 

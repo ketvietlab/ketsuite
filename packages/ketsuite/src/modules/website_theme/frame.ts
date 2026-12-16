@@ -1,4 +1,4 @@
-import { compileKtl } from '@ketvietlab/ketjs'
+import { compileKtl } from '@faifoapp/ketjs'
 import { THEME_FRAME_FILES, THEME_LIMITS } from './types.ts'
 import type { SelectedTheme, ThemeFrameSlot, ThemeFrameTemplates } from './types.ts'
 

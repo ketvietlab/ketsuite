@@ -23,9 +23,9 @@ const settlementToday = dateKeyIn(new Date(), 'Asia/Ho_Chi_Minh')
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defineDeployment, defineFn, defineModule } from '@ketvietlab/ketjs'
-import type { Ctx, Row, Scope } from '@ketvietlab/ketjs'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { defineDeployment, defineFn, defineModule } from '@faifoapp/ketjs'
+import type { Ctx, Row, Scope } from '@faifoapp/ketjs'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import * as suite from '@ketvietlab/ketsuite'
 import { settleCancelledFolio } from '@ketvietlab/ketsuite'
 import backend from '@ketvietlab/ketsuite/backend'

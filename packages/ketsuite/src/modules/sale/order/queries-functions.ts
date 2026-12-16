@@ -20,8 +20,8 @@ import {
   localDayRange,
   lt,
   or,
-} from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, GroupRow, Row } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, GroupRow, Row } from '@faifoapp/ketjs'
 import { minorText, moneyMinor, scaleOf } from '../../account/money.ts'
 import { company, ours } from '../shared/scope.ts'
 import { depositsOf } from '../invoice/deposits-functions.ts'

@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type FnSpec, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type FnSpec, type Row } from '@faifoapp/ketjs'
 import { minorText, scaleOf } from '../../account/money.ts'
 import { defaultAddressFor, presentationOf } from '../../partner/functions/helpers.ts'
 import { ours } from '../scope.ts'

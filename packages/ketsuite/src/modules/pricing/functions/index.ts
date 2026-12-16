@@ -1,6 +1,6 @@
 import { packagingFunctions } from './packaging.ts'
 import { linePriceFunctions } from './line-price.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { listPricelistsFunctions } from './lists.ts'
 import { listPricelistItemsFunctions } from './items.ts'
 import { savePricelistFunctions } from './save-list.ts'

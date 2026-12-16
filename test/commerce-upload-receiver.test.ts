@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
-import { defineModule, json, type ServeContext } from '@ketvietlab/ketjs'
+import { defineModule, json, type ServeContext } from '@faifoapp/ketjs'
 import { receiveAttachment } from '../packages/ketsuite/src/modules/storage/routes.ts'
 import { boot } from './fixtures/sale/commerce.ts'
 

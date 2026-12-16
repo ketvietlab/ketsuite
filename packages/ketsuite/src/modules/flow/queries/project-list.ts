@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { visibleProjects } from '../membership.ts'
 import { projectsWithMyWork } from '../projects.ts'
 import { normalized } from '../domain/command.ts'

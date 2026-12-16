@@ -250,6 +250,7 @@ Các hãng công ty tự làm việc cùng, mỗi hãng có **mã** (2 đến 10
 - Mỗi hãng là một đối tác trên sổ: tiền thu hộ hãng giữ và phí hãng tính đều theo tên hãng.
 - **Ngừng dùng** thì hãng không nhận vận đơn mới và rời ô chọn; vận đơn đang giao và bảng đối soát của hãng vẫn làm tiếp. **Dùng lại** khi cần.
 - Biểu phí mới áp cho vận đơn đặt sau; vận đơn đã đặt giữ phí lúc đặt.
+- Mỗi công ty luôn có hãng **Shop tự giao** cho kiện người của công ty tự đi giao: hệ thống tạo sẵn, phí 0, tiền thu hộ do **nhân viên giao hàng giữ rồi nộp về quỹ chi nhánh** (bàn giao kiện có thu hộ cần chọn quỹ chi nhánh và người giữ tiền; kiện không thu hộ thì không cần quỹ). Chưa có hãng nào khác thì đây là hãng mặc định. Sửa được tên, biểu phí, cách thu hộ và chọn hãng khác làm mặc định, nhưng **không ngừng dùng** được.
 
 Quản lý kho và chủ doanh nghiệp sửa được; vai trò khác chỉ xem.`,
     en: `## Carriers
@@ -259,6 +260,7 @@ The carriers the company deals with itself, each with a **code** (2 to 10 letter
 - Each carrier is a partner on the books: the cash it holds and the fees it charges are under its name.
 - **Archive** takes it out of the choices and off new shipments; its shipments under way and its statements carry on. **Use again** when needed.
 - A new tariff applies to shipments booked after; booked ones keep their fees.
+- Every company always has a **Self delivery** carrier for parcels its own people deliver: the system adds it, it charges nothing, and the **employee who delivers holds** its cash on delivery **and hands it in to the branch fund** (handing over a parcel that collects needs the branch fund and who holds the cash; one that collects nothing needs no fund). With no other carrier it is the default. Its name, tariff and collection modes can be edited and another carrier can become the default, but it **cannot be archived**.
 
 Stock managers and the owner edit; other roles read.`,
   },

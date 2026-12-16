@@ -5,8 +5,8 @@ import {
   renderSql,
   schemaFromManifest,
   verifyPhysicalSchema,
-} from '@ketvietlab/ketjs'
-import type { Adapter, Manifest } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { Adapter, Manifest } from '@faifoapp/ketjs'
 
 /** A reviewed plan cannot safely apply to this database; runtime/I/O failures stay distinct. */
 export class ManufacturingMigrationRefusedError extends Error {}

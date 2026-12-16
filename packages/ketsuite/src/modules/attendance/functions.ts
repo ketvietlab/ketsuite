@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { dateTimeFormatter, defineFn, desc, eq, from, gte, localDateTimeToUtc, lt } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { dateTimeFormatter, defineFn, desc, eq, from, gte, localDateTimeToUtc, lt } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { hashPassword, verifyPassword } from '../user/password.ts'
 
 type Issue = { field: string; code: string; params?: Record<string, unknown> }
@@ -117,8 +117,14 @@ type ClockInput = {
   userAgent?: string
 }
 
-const clock = async (ctx: Ctx, input: ClockInput) => {
-  const occurredAt = now()
+export interface AttendancePunchClock {
+  occurredAt: string
+  punchId: string
+  sessionId: string
+}
+
+const clock = async (ctx: Ctx, input: ClockInput, source?: AttendancePunchClock) => {
+  const occurredAt = source?.occurredAt ?? now()
   if (!ctx.scope.branch || input.branchId !== ctx.scope.branch)
     return invalid(issue('branchId', 'attendance.error.branch'))
   if (await periodLockedAt(ctx, occurredAt))
@@ -136,12 +142,12 @@ const clock = async (ctx: Ctx, input: ClockInput) => {
       state = (await tx.db.select('attendance.ClockState', { id: stateId }))[0]
     }
     const version = Number(state.version)
-    const punchId = randomUUID()
+    const punchId = source?.punchId ?? randomUUID()
     const heading = state.openSessionId ? 'out' : 'in'
     if (input.expect && input.expect !== heading)
       return invalid(issue('expect', `attendance.error.already${heading === 'out' ? 'In' : 'Out'}`))
     if (!state.openSessionId) {
-      const sessionId = randomUUID()
+      const sessionId = source?.sessionId ?? randomUUID()
       const claimed = await tx.db.compareAndSet(
         'attendance.ClockState',
         { id: stateId },
@@ -308,6 +314,47 @@ const recompute = async (ctx: Ctx, period: Row) => {
   }
   return ctx.db.select('attendance.WorkEntry', { periodId: period.id })
 }
+
+export const selfPunch = (readClock?: () => AttendancePunchClock | undefined) =>
+  defineFn({
+    input: { expect: 'text?' },
+    output: {
+      ok: 'bool',
+      employeeId: 'id?',
+      kind: 'text?',
+      occurredAt: 'datetime?',
+      sessionId: 'id?',
+      errors: 'json?',
+    },
+    effects: [
+      'read:hr.Employee',
+      'read:attendance.Period',
+      'read:attendance.ClockState',
+      'write:attendance.ClockState',
+      'read:attendance.Session',
+      'write:attendance.Session',
+      'write:attendance.Punch',
+    ],
+    idempotent: true,
+    handler: async (ctx: Ctx, a) => {
+      const employee = await employeeForActor(ctx)
+      if (!employee) return invalid(issue('employeeId', 'attendance.error.employeeUser'))
+      const expect = a.expect == null ? undefined : String(a.expect)
+      if (expect !== undefined && expect !== 'in' && expect !== 'out')
+        return invalid(issue('expect', 'attendance.error.invalid'))
+      return clock(
+        ctx,
+        {
+          employee,
+          branchId: String(employee.homeBranchId),
+          source: 'account',
+          actorUserId: ctx.actor ?? undefined,
+          ...(expect ? { expect } : {}),
+        },
+        readClock?.(),
+      )
+    },
+  })
 
 export const functions: Record<string, FnSpec> = {
   'policy.save': defineFn({
@@ -515,41 +562,7 @@ export const functions: Record<string, FnSpec> = {
     },
   }),
 
-  'punch.self': defineFn({
-    input: { expect: 'text?' },
-    output: {
-      ok: 'bool',
-      employeeId: 'id?',
-      kind: 'text?',
-      occurredAt: 'datetime?',
-      sessionId: 'id?',
-      errors: 'json?',
-    },
-    effects: [
-      'read:hr.Employee',
-      'read:attendance.Period',
-      'read:attendance.ClockState',
-      'write:attendance.ClockState',
-      'read:attendance.Session',
-      'write:attendance.Session',
-      'write:attendance.Punch',
-    ],
-    idempotent: true,
-    handler: async (ctx: Ctx, a) => {
-      const employee = await employeeForActor(ctx)
-      if (!employee) return invalid(issue('employeeId', 'attendance.error.employeeUser'))
-      const expect = a.expect == null ? undefined : String(a.expect)
-      if (expect !== undefined && expect !== 'in' && expect !== 'out')
-        return invalid(issue('expect', 'attendance.error.invalid'))
-      return clock(ctx, {
-        employee,
-        branchId: String(employee.homeBranchId),
-        source: 'account',
-        actorUserId: ctx.actor ?? undefined,
-        ...(expect ? { expect } : {}),
-      })
-    },
-  }),
+  'punch.self': selfPunch(),
 
   /** Whether this employee is on the clock right now, and since when. */
   'clock.mine': defineFn({

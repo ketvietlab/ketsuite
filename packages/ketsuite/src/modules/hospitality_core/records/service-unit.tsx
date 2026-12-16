@@ -1,6 +1,6 @@
 import { Text } from 'faifo-design'
-import { signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 export function serviceUnit(props: IslandProps): IslandController {
   const value = signal(String(props.value ?? ''))
   const controller = new AbortController()

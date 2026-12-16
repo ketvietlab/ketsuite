@@ -1,6 +1,6 @@
-import { defineFn } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
 import { result } from './catalogue-shared.ts'
-import type { FnSpec } from '@ketvietlab/ketjs'
+import type { FnSpec } from '@faifoapp/ketjs'
 import { setStructureActive } from './structure-lifecycle.ts'
 
 export const archiveFloorHandler: FnSpec['handler'] = (ctx, args) => setStructureActive(ctx, args, 'Floor')

@@ -3,8 +3,8 @@
 import { suiteApplications, suiteMainMenu } from './application-switcher.ts'
 import { applicationIcon } from './brand.ts'
 import type { AppSwitcherProps } from 'faifo-design'
-import { each, html } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, html } from '@faifoapp/ketjs-view'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
 import {
   NAVIGATION_HEADER,
   NAVIGATION_TYPE,
@@ -14,8 +14,8 @@ import {
   isNavigationRequest,
   page,
   withHeaders,
-} from '@ketvietlab/ketjs'
-import type { MenuNode, Route, ServeContext, Translator } from '@ketvietlab/ketjs'
+} from '@faifoapp/ketjs'
+import type { MenuNode, Route, ServeContext, Translator } from '@faifoapp/ketjs'
 import {
   AppShell,
   AppSwitcherHelp,
@@ -24,8 +24,14 @@ import {
   RecordPage as DesignSystemRecordPage,
   WorkspacePage as DesignSystemWorkspacePage,
 } from 'faifo-design'
-import { sidebarMain, sidebarNavigationContent, sidebarFoot } from './nav.tsx'
-import type { Indicator, Viewer } from './nav.tsx'
+import {
+  sidebarMain,
+  sidebarNavigation,
+  sidebarNavigationContent,
+  sidebarNavigationSlot,
+  sidebarFoot,
+} from './nav.tsx'
+import type { Indicator, SidebarNavigation, Viewer } from './nav.tsx'
 import { listChrome } from './chrome.tsx'
 import type { ListChrome } from './chrome.tsx'
 import { viewerContext } from './navigation.tsx'
@@ -63,6 +69,8 @@ export type Frame = {
    */
   app?: string
   applications?: AppSwitcherProps
+  /** Replaces this app's ordinary menu, or omits the sidebar and keeps a mobile app switcher. */
+  sidebarNavigation?: SidebarNavigation | false
   globalSearchQuery?: string
   globalSearch?: { action: string; label: string }
   /** Server request URL for native collection controls; never browser state. */
@@ -123,7 +131,11 @@ const topbarRegion = (_: Translator, title: string, frame: Frame): JSXChild =>
 const locationBar = (_: Translator, frame: Frame): TemplateResult => (
   <AppTopbar
     location={frame.viewer ? viewerContext(frame.viewer, 'topbar') : null}
-    navigation={<NavigationToggle controls="backend-navigation-drawer" label={_('backend.nav.open')} />}
+    navigation={
+      frame.sidebarNavigation === false ? undefined : (
+        <NavigationToggle controls="backend-navigation-drawer" label={_('backend.nav.open')} />
+      )
+    }
     search={{
       action: frame.globalSearch?.action ?? '/admin/search',
       mode: frame.globalSearch ? 'link' : 'dialog',
@@ -191,15 +203,21 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
     ...(frame.applications ?? suiteApplications(menu, _, app)),
     helpSlot: 'backend.app-help',
   }
+  const hasSidebar = frame.sidebarNavigation !== false
+  if (!hasSidebar) delete applications.navigation
   if (frame.navigation)
     return (
       <ket-fragments data-title={title}>
         <template data-ket-slot="backend.app-help">
           {applications.helpLabel ? AppSwitcherHelp({ label: applications.helpLabel }) : ''}
         </template>
-        <template data-ket-slot="backend.sidebar-main">
-          {sidebarNavigationContent(_, sidebarOptions)}
-        </template>
+        {hasSidebar && (
+          <template data-ket-slot="backend.sidebar-main">
+            {frame.sidebarNavigation
+              ? sidebarNavigationSlot(frame.sidebarNavigation)
+              : sidebarNavigationContent(_, sidebarOptions)}
+          </template>
+        )}
         <template data-ket-slot="backend.topbar">{topbarRegion(_, title, frame)}</template>
         <template data-ket-slot="backend.global-topbar">{locationBar(_, frame)}</template>
         <template data-ket-slot="backend.content">{screenBody}</template>
@@ -222,7 +240,14 @@ const renderShell = (_: Translator, title: string, body: TemplateResult, frame: 
         applications,
         mode: 'viewport',
         location: <div data-ket-slot="backend.global-topbar">{locationBar(_, frame)}</div>,
-        sidebar: sidebarMain(_, sidebarOptions),
+        sidebar: hasSidebar
+          ? frame.sidebarNavigation
+            ? sidebarNavigation(_, frame.sidebarNavigation)
+            : sidebarMain(_, sidebarOptions)
+          : false,
+        mobileApplications: hasSidebar
+          ? undefined
+          : { openLabel: _('backend.nav.open'), closeLabel: _('backend.nav.close') },
         main: (
           <>
             <div data-ket-slot="backend.topbar">{topbarRegion(_, title, frame)}</div>

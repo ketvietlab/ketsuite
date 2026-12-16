@@ -1,5 +1,5 @@
 // What the editor shows for one template: its attribute lines, values and variants.
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { type RecordImage, variantImagesOf } from '../record/images.ts'
 import { decimalText } from './setup-shared.ts'
 

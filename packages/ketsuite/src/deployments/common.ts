@@ -7,14 +7,8 @@
 // release boundary here the same way it is there: its own datastore, its own
 // modules and its own roles.
 
-import { sqliteStore } from '@ketvietlab/ketjs'
-import type {
-  ModulePermissionsDef,
-  ModuleRef,
-  OpenStore,
-  RoleTemplateDef,
-  ServeSpec,
-} from '@ketvietlab/ketjs'
+import { sqliteStore } from '@faifoapp/ketjs'
+import type { ModulePermissionsDef, ModuleRef, OpenStore, RoleTemplateDef, ServeSpec } from '@faifoapp/ketjs'
 import * as suite from '../index.ts'
 import { suiteMail } from './mail-targets.ts'
 import type { MailTarget } from './mail-targets.ts'

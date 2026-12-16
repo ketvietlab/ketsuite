@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { formRefusal } from '../../backend/forms.ts'
 import { propertyProfileFormSchema } from '../functions/property-profile-form.ts'
 import type { PropertyFormValues } from './shared.tsx'

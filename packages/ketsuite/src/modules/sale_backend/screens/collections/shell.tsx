@@ -1,6 +1,6 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { Inline, LinkButton } from 'faifo-design'
-import { html, renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { html, renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import { WorkspacePage, shell } from '../../../../ui/index.ts'
 import type { Frame } from '../../../../ui/index.ts'
 import { HELP } from '../../../product_backend/screens/help-words.ts'

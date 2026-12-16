@@ -1,4 +1,4 @@
-import { defineFn, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { defineFn, type Ctx, type Row } from '@faifoapp/ketjs'
 import { civilDateAt, DEFAULT_ACCOUNTING_TIMEZONE } from '../../account/date.ts'
 import { ours } from '../../sale/shared/scope.ts'
 

@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks'
-import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, defineModule, migrateOne, sqliteAdapter } from '@faifoapp/ketjs'
 import { openApiDocument } from '@ketvietlab/ketsuite'
 import { ketsuite } from '@ketvietlab/ketsuite/deployment'
 

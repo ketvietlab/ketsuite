@@ -51,6 +51,6 @@
       "faifosuite/ui/icons": ["./packages/ketsuite/src/ui/icons.ts"]
     },
     "jsx": "react-jsx",
-    "jsxImportSource": "@ketvietlab/ketjs-view"
+    "jsxImportSource": "@faifoapp/ketjs-view"
   }
 }

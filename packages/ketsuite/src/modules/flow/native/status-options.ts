@@ -1,5 +1,5 @@
-import { asc, eq, from, inArray, isNull } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { asc, eq, from, inArray, isNull } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { owned, refuse, requireCapability } from './policy.ts'
 
 export async function statusOptions(ctx: Ctx, input: Row) {

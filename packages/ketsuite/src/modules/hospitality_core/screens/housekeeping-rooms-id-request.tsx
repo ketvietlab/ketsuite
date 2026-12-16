@@ -1,6 +1,6 @@
 import { operationErrors, readForm, renderHousekeepingRoomDetail, seeOther, text } from './request-shared.tsx'
 import type { OperationResult, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 import { addCalendarDays } from '../calendar.ts'
 
 export const hospitalityRequestHousekeepingRoomsId: RouteEntry =

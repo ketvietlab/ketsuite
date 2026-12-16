@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { callFn, compose, migrateOne, renderToString, sqliteAdapter } from '@ketvietlab/ketjs'
+import { callFn, compose, migrateOne, renderToString, sqliteAdapter } from '@faifoapp/ketjs'
 import {
   company,
   mediaPanel,

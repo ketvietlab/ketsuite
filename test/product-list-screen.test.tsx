@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { setMaxListeners } from 'node:events'
-import { effect, html, renderIsland, renderToString, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { ListState, Translator } from '@ketvietlab/ketjs'
+import { effect, html, renderIsland, renderToString, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { ListState, Translator } from '@faifoapp/ketjs'
 import type { SearchFilterConfig } from 'faifo-design'
 import { productsScreen } from '../packages/ketsuite/src/modules/product_backend/screens/list/shell.tsx'
 import {

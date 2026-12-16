@@ -1,4 +1,4 @@
-import { defineFn, type FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, type FnSpec } from '@faifoapp/ketjs'
 import { reverseMoveFunction } from '../../account/functions/posting.ts'
 import { COLLECTION_READ_EFFECTS } from '../collection/collections-functions.ts'
 import { depositsFunctions } from '../invoice/deposits-functions.ts'

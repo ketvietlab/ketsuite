@@ -1,4 +1,4 @@
-import type { Row, Translator } from '@ketvietlab/ketjs'
+import type { Row, Translator } from '@faifoapp/ketjs'
 import { formatMoney } from '../../ui/format.ts'
 import { formatNumber } from '../../ui/number-format.ts'
 

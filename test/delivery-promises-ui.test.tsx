@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { renderToString, type TemplateResult } from '@faifoapp/ketjs-view'
 import {
   saleOrderModalDefinition as definition,
   type SaleOrderModalData,
@@ -8,7 +8,7 @@ import {
 import { deliveryFields } from '../packages/ketsuite/src/modules/sale_backend/screens/order/fields.tsx'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import { deliveryLeadFormSchema } from '../packages/ketsuite/src/modules/product/template/functions.ts'
-import { validateForm } from '@ketvietlab/ketjs-view'
+import { validateForm } from '@faifoapp/ketjs-view'
 const context = (): RecordContext<SaleOrderModalData> => ({
   id: 'order',
   kind: 'sale.order',

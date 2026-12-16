@@ -1,4 +1,4 @@
-import type { Translator } from '@ketvietlab/ketjs'
+import type { Translator } from '@faifoapp/ketjs'
 import { ColumnChart } from 'faifo-design'
 import { BarChart, formatMoney, formatNumber } from '../../../../ui/client/kit.ts'
 import type { ChartBar } from '../../../../ui/client/kit.ts'

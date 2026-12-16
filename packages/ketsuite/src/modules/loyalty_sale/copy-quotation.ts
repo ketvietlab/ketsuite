@@ -1,4 +1,4 @@
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { copyOrderInTransaction } from '../sale/order/copy-order.ts'
 import { ours } from '../sale/shared/scope.ts'
 import { SaleRefused } from '../sale/functions/shared.ts'

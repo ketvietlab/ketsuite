@@ -1,4 +1,4 @@
-import type { TestClient, TestDeployment } from '@ketvietlab/ketjs/testing'
+import type { TestClient, TestDeployment } from '@faifoapp/ketjs/testing'
 export function countFixture(port?: number): Promise<{
   app: TestDeployment
   clients: Map<string, TestClient>

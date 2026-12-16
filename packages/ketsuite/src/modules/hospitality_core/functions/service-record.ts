@@ -1,7 +1,7 @@
 import { serviceSummaries, serviceSummaryReads } from './service-summary.ts'
 import { serviceTargetMatches } from './service-search.ts'
 import { readByIds } from './stay-book.ts'
-import { asc, defineFn, eq, from, ilike, inArray, likeLiteral } from '@ketvietlab/ketjs'
+import { asc, defineFn, eq, from, ilike, inArray, likeLiteral } from '@faifoapp/ketjs'
 import { hasPropertyScope, readRecord } from './command.ts'
 
 const bound = (value: unknown) => Math.min(100, Math.max(1, Math.trunc(Number(value) || 20)))

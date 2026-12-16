@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { defineFn, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec } from '@ketvietlab/ketjs'
+import { defineFn, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec } from '@faifoapp/ketjs'
 import { hashPassword } from '../password.ts'
 
 import { type Issue, issue, invalid, normalizeLogin, audit, lockSecurityGuard } from './shared.ts'

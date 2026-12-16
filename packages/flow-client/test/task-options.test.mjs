@@ -4,7 +4,7 @@ import { createTaskOptions } from '../client/task-options.mjs'
 import { createOrganizationSession } from '../atlas/organization-store.mjs'
 import { createTaskComposer, taskCreatePayload } from '@ketvietlab/flow-client/task-composer.mjs'
 import { taskFieldControl } from '../dist/task-field-control.mjs'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 const catalogs = (projectId) => ({
   projectId,

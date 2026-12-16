@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type Row, tableNameFor } from '@ketvietlab/ketjs'
+import { type Row, tableNameFor } from '@faifoapp/ketjs'
 import { setup } from './fixtures/sale/commerce.ts'
 
 type Run = Awaited<ReturnType<typeof setup>>

@@ -1,5 +1,5 @@
-import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { Translator } from '@ketvietlab/ketjs'
+import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
+import type { Translator } from '@faifoapp/ketjs'
 import { LinkButton, ListPage, shell } from '../../../ui/index.ts'
 import type { Frame } from '../../../ui/index.ts'
 import { TemplateHelp } from './help.tsx'

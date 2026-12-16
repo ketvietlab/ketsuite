@@ -1,5 +1,5 @@
-import { and, defineFn, deleteFrom, eq } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, deleteFrom, eq } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 
 /**
  * Quality templates (#1947): what a finished product's lots are checked for. A template is a set

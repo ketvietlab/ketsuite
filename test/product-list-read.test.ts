@@ -3,9 +3,9 @@
 
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { bootDeployment, callFn } from '@ketvietlab/ketjs'
+import { bootDeployment, callFn } from '@faifoapp/ketjs'
 import { ketsuite } from '../apps/ketsuite/deployment.ts'
-import type { Row } from '@ketvietlab/ketjs'
+import type { Row } from '@faifoapp/ketjs'
 import type {
   ProductListAnswer,
   ProductListGroup,

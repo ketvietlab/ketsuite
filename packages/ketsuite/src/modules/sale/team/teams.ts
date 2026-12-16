@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { KetError, deleteFrom, eq, from, inArray } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { KetError, deleteFrom, eq, from, inArray } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { fold } from '../../product/search/text-fold.ts'
 import { userNames } from '../customer/customers.ts'
 import { company, ours } from '../shared/scope.ts'

@@ -1,8 +1,8 @@
 import { propertyReadScope } from './functions/property-read-scope.ts'
 import { dateKeyIn } from './calendar.ts'
 import { readRecord } from './functions/command.ts'
-import { asc, defineFn, desc, eq, from } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { asc, defineFn, desc, eq, from } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import {
   addDecimals,
   canonicalDecimalText,

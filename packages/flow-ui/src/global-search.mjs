@@ -1,4 +1,4 @@
-import { html, each } from '@ketvietlab/ketjs-view'
+import { html, each } from '@faifoapp/ketjs-view'
 import { FlowIcon, FlowButton } from './index.mjs'
 import { tr } from './i18n.mjs'
 

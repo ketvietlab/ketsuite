@@ -10,7 +10,7 @@ import {
   selectedProperty,
 } from './request-shared.tsx'
 import type { FolioRow, Route, ServeContext } from './request-shared.tsx'
-import type { RouteEntry } from '@ketvietlab/ketjs'
+import type { RouteEntry } from '@faifoapp/ketjs'
 
 export const hospitalityRequestFolios: RouteEntry =
   (ctx: ServeContext): Route =>

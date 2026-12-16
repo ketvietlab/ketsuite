@@ -1,4 +1,4 @@
-import { deleteFrom, eq, from, inArray, type Ctx, type Row } from '@ketvietlab/ketjs'
+import { deleteFrom, eq, from, inArray, type Ctx, type Row } from '@faifoapp/ketjs'
 import { canonicalDecimalText, compareDecimals } from '../account/money.ts'
 
 /**

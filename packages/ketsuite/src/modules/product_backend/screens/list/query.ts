@@ -1,4 +1,4 @@
-import type { ListState } from '@ketvietlab/ketjs'
+import type { ListState } from '@faifoapp/ketjs'
 import { PRODUCT_LIST_PATH } from './paths.ts'
 
 /**

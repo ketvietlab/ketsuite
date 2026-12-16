@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { invoiceDialog } from '../packages/ketsuite/src/modules/sale_backend/screens/order/invoice-preview.tsx'
 import type { RecordContext } from '../packages/ketsuite/src/ui/client/record-runtime.tsx'
 import type { SaleOrderModalData } from '../packages/ketsuite/src/modules/sale_backend/screens/order/page.tsx'

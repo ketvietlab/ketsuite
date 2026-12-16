@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { assertTimezone, defineFn, deleteFrom, eq, from, localDateTimeToUtc } from '@ketvietlab/ketjs'
-import type { Ctx, FnSpec, Row } from '@ketvietlab/ketjs'
+import { assertTimezone, defineFn, deleteFrom, eq, from, localDateTimeToUtc } from '@faifoapp/ketjs'
+import type { Ctx, FnSpec, Row } from '@faifoapp/ketjs'
 import { functions as partnerFunctions } from '../partner/functions.ts'
 import { LEAVE_PORTIONS } from './types.ts'
 

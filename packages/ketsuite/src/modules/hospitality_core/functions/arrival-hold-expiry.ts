@@ -1,5 +1,5 @@
-import { asc, defineJob, eq, from, lte } from '@ketvietlab/ketjs'
-import type { Ctx, JobSpec } from '@ketvietlab/ketjs'
+import { asc, defineJob, eq, from, lte } from '@faifoapp/ketjs'
+import type { Ctx, JobSpec } from '@faifoapp/ketjs'
 import { applyNoShow } from '../operations.ts'
 import { nightAuditJobs } from '../night-audit.ts'
 import { claimVersion, propertyAccess, readRecord, recordChange } from './command.ts'

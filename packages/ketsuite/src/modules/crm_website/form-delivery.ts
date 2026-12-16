@@ -1,5 +1,5 @@
-import { defineJob } from '@ketvietlab/ketjs'
-import type { Ctx, JobSpec, Row } from '@ketvietlab/ketjs'
+import { defineJob } from '@faifoapp/ketjs'
+import type { Ctx, JobSpec, Row } from '@faifoapp/ketjs'
 import { caseWriteEffects } from '../crm/index.ts'
 import {
   DESTINATION_JOB,

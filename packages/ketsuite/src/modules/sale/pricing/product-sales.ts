@@ -3,8 +3,8 @@
 // untaxed. Orders are found through their (state, date) index first, so a long history
 // is not scanned line by line.
 
-import { and, defineFn, eq, from, gte, inArray } from '@ketvietlab/ketjs'
-import type { FnSpec, Row } from '@ketvietlab/ketjs'
+import { and, defineFn, eq, from, gte, inArray } from '@faifoapp/ketjs'
+import type { FnSpec, Row } from '@faifoapp/ketjs'
 
 const CONFIRMED = ['sale', 'done']
 const CHUNK = 500

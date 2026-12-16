@@ -1,7 +1,7 @@
 // One codebase, several deployments — the umbrella layout.
 // storefront and admin share the `main` datastore and the catalog module; only
 // storefront selects a theme, only admin composes checkout.
-import { defineDeployment, composeWorkspace } from '@ketvietlab/ketjs'
+import { defineDeployment, composeWorkspace } from '@faifoapp/ketjs'
 import { catalog, inventory, checkout, defaultTheme as theme } from '@ketvietlab/ketsuite'
 
 export const storefront = defineDeployment({

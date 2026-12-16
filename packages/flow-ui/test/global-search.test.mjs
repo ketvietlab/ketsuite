@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { FlowGlobalSearch } from '../src/global-search.mjs'
 import { FlowTaskRow } from '../src/index.mjs'
 import { FlowSearchTrigger, FlowSpotlight } from '../src/workspace.mjs'

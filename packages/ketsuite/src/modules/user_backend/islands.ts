@@ -1,4 +1,4 @@
-import type { IslandDefinition } from '@ketvietlab/ketjs-view'
+import type { IslandDefinition } from '@faifoapp/ketjs-view'
 import { defineRecordModalIsland, defineRecordPageIsland } from '../../ui/record-islands.tsx'
 
 /**

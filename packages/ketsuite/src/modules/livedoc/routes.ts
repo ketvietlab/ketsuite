@@ -7,9 +7,9 @@
 // behaviour; the owner spreads it into its `routes` under whatever base it
 // likes.
 
-import { json, streamed, text, withHeaders } from '@ketvietlab/ketjs'
+import { json, streamed, text, withHeaders } from '@faifoapp/ketjs'
 import type { IncomingMessage } from 'node:http'
-import type { Route, RouteEntry, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, RouteEntry, ServeContext } from '@faifoapp/ketjs'
 import { type DocumentOwner, flatten, hydrate, readable, storedSnapshot, writable } from './documents.ts'
 import {
   applySnapshotChanged,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { html, renderToString } from '@ketvietlab/ketjs-view'
+import { html, renderToString } from '@faifoapp/ketjs-view'
 import { faifoGridOptions } from '#faifo-design/interactions/faifo-grid/index.js'
 import { rulesGrid, postedRules } from '../packages/ketsuite/src/modules/pricing_backend/record/grid.tsx'
 import {

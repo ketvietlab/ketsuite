@@ -1,5 +1,5 @@
-import { eq, from } from '@ketvietlab/ketjs'
-import type { Ctx } from '@ketvietlab/ketjs'
+import { eq, from } from '@faifoapp/ketjs'
+import type { Ctx } from '@faifoapp/ketjs'
 import { claimVersion, propertyAccess, readRecord, recordChange, reject, runCommand } from './command.ts'
 
 /** The property claim serializes structure changes with room placement and catalogue edits. */

@@ -1,7 +1,7 @@
 // What one read of the order page shares: the request, the record, the viewer's permissions and
 // the words and dates in the viewer's language. Server only.
 
-import type { Route, Row, ServeContext } from '@ketvietlab/ketjs'
+import type { Route, Row, ServeContext } from '@faifoapp/ketjs'
 import { formatDateTime } from '../../../../ui/format.ts'
 import { optionalRead } from '../../../backend/optional-read.ts'
 

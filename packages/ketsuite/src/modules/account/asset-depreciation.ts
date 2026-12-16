@@ -1,5 +1,5 @@
-import { defineFn } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { defineFn } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { DraftMoveBoundaryError, insertDraftMove } from './draft-moves.ts'
 import { ledgerOf } from './ledger.ts'
 import { claimPostingPeriod } from './period.ts'

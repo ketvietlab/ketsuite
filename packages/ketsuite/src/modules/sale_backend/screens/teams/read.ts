@@ -1,5 +1,5 @@
-import { json, text } from '@ketvietlab/ketjs'
-import type { Route, Row, ServeContext, Translator } from '@ketvietlab/ketjs'
+import { json, text } from '@faifoapp/ketjs'
+import type { Route, Row, ServeContext, Translator } from '@faifoapp/ketjs'
 import { readForm } from '../../../backend/forms.ts'
 import { fold } from '../../../product/search/text-fold.ts'
 import { formatMoney } from '../../../../ui/format.ts'

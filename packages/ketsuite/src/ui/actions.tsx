@@ -5,8 +5,8 @@
 // form actions stay buttons, so keyboard, open-in-new-tab and no-JavaScript flows
 // keep their native behaviour.
 
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each } from '@faifoapp/ketjs-view'
+import type { TemplateResult } from '@faifoapp/ketjs-view'
 import { Spinner } from 'faifo-design'
 import { icon } from './icons.ts'
 

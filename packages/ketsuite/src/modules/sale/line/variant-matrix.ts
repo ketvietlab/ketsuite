@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 import { compareDecimals } from '../../account/money.ts'
 import { queryVariants } from '../../product/variant/functions.ts'
 import { lockVariantTemplate } from '../../product/variant/lifecycle.ts'

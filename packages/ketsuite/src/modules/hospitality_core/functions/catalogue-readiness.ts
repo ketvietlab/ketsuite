@@ -1,5 +1,5 @@
-import { eq, from, inArray, isNull } from '@ketvietlab/ketjs'
-import type { Ctx, Row } from '@ketvietlab/ketjs'
+import { eq, from, inArray, isNull } from '@faifoapp/ketjs'
+import type { Ctx, Row } from '@faifoapp/ketjs'
 
 export function missingContentReasons(input: {
   property: Row
