@@ -581,20 +581,27 @@ test('island: the server publishes a tenant-specific browser bootstrap and view 
 
     // A client view may hand the island host itself to `ket:islands-attach`. The
     // loader has to load that island's module too, not only the islands inside it.
-    const loaderSource = bootstrapSource.slice(
-      bootstrapSource.indexOf('const loadPlaced = '),
-      bootstrapSource.indexOf('\nawait loadPlaced(document)'),
-    )
+    // The loader is cut out of the bootstrap by its own definition, which ends at the
+    // first closing brace in column 0: the call after it changes between KetJS
+    // versions (1.1.0-rc.5 calls it with `deferIdle` for `load: 'idle'` islands).
+    const loaderStart = bootstrapSource.indexOf('const loadPlaced = ')
+    assert.ok(loaderStart >= 0, 'the bootstrap defines loadPlaced')
+    const loaderEnd = bootstrapSource.indexOf('\n}\n', loaderStart)
+    assert.ok(loaderEnd > loaderStart, 'the loadPlaced definition closes')
+    const loaderSource = bootstrapSource.slice(loaderStart, loaderEnd + 2)
     const loaded: string[] = []
     const loadPlaced = new Function(
       'ISLAND_SELECTOR',
       'knownIslands',
       'loadFactory',
+      'isIdle',
       `${loaderSource}\nreturn loadPlaced`,
-    )('ket-island', new Set(['website.search']), async (name: string) => loaded.push(name)) as (
-      root: unknown,
-      requireKnown?: boolean,
-    ) => Promise<void>
+    )(
+      'ket-island',
+      new Set(['website.search']),
+      async (name: string) => loaded.push(name),
+      () => false,
+    ) as (root: unknown, requireKnown?: boolean) => Promise<void>
     const host = {
       matches: (selector: string) => selector === 'ket-island',
       querySelectorAll: () => [],
