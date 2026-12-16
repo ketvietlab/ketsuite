@@ -17,6 +17,7 @@
   "exclude": [
     "packages/*/dist",
     "node_modules",
-    "packages/ketsuite/src/modules/backend/design/client/mermaid"
+    "packages/ketsuite/src/modules/backend/design/client/mermaid",
+    "packages/ketsuite/src/modules/backend/design/client/ket-chunk-*.mjs"
   ]
 }

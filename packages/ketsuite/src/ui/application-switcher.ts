@@ -1,5 +1,15 @@
 import type { AppSwitcherProps } from 'faifo-design'
 import type { MenuNode } from '@faifoapp/ketjs'
+import {
+  iconCalculator,
+  iconGitBranch,
+  iconGlobe,
+  iconHotel,
+  iconMegaphone,
+  iconMessageCircle,
+  iconPhone,
+  iconShoppingBag,
+} from 'faifo-design/icons'
 
 const destination = (node?: MenuNode): string | undefined =>
   node?.path ?? node?.children.map(destination).find(Boolean)
@@ -93,7 +103,7 @@ export const suiteApplications = (
       {
         id: 'sales',
         label: _('backend.apps.sales'),
-        icon: 'shopping-bag',
+        icon: iconShoppingBag,
         href: sale,
         // Returning from another app must replace its rail and sidebar with Sales chrome.
         sameTab: true,
@@ -102,7 +112,7 @@ export const suiteApplications = (
       {
         id: 'accounting',
         label: _('backend.apps.accounting'),
-        icon: 'calculator',
+        icon: iconCalculator,
         // Accounting is served inside this shell too, so it opens here like Phone.
         href: accounting,
         sameTab: true,
@@ -111,7 +121,7 @@ export const suiteApplications = (
       {
         id: 'website',
         label: _('backend.apps.website'),
-        icon: 'globe',
+        icon: iconGlobe,
         href: website,
         // Website Studio owns a separate document shell.
         sameTab: true,
@@ -120,7 +130,7 @@ export const suiteApplications = (
       {
         id: 'flow',
         label: _('backend.apps.flow'),
-        icon: 'git-branch',
+        icon: iconGitBranch,
         href: flow,
         // Native Flow owns its own shell and fragment slots.
         sameTab: true,
@@ -129,7 +139,7 @@ export const suiteApplications = (
       {
         id: 'phone',
         label: _('backend.apps.phone'),
-        icon: 'phone',
+        icon: iconPhone,
         // Phone needs its own rail and sidebar state.
         href: phone,
         sameTab: true,
@@ -142,7 +152,7 @@ export const suiteApplications = (
             {
               id: 'ads',
               label: _('backend.apps.ads'),
-              icon: 'megaphone' as const,
+              icon: iconMegaphone,
               // Served inside this shell, like Phone.
               href: ads,
               sameTab: true,
@@ -152,7 +162,7 @@ export const suiteApplications = (
       {
         id: 'chat',
         label: _('backend.apps.chat'),
-        icon: 'message-circle',
+        icon: iconMessageCircle,
         // A deployment composing the web inbox (menu root `chat`) serves it inside this shell, like
         // Phone; elsewhere, or for a viewer without its grant, Chat stays coming soon.
         href: chat,
@@ -199,15 +209,15 @@ export const placeholderApplications = (activeId = 'sales', locale = 'vi'): AppS
   },
   activeId,
   items: [
-    { id: 'sales', label: 'Sales', href: '#app-sales', icon: 'shopping-bag' },
-    { id: 'stay', label: 'Stay', href: '#app-stay', icon: 'hotel' },
-    { id: 'website', label: 'Website', href: '#app-website', icon: 'globe' },
-    { id: 'flow', label: 'Flow', href: '#app-flow', icon: 'git-branch' },
+    { id: 'sales', label: 'Sales', href: '#app-sales', icon: iconShoppingBag },
+    { id: 'stay', label: 'Stay', href: '#app-stay', icon: iconHotel },
+    { id: 'website', label: 'Website', href: '#app-website', icon: iconGlobe },
+    { id: 'flow', label: 'Flow', href: '#app-flow', icon: iconGitBranch },
     {
       id: 'accounting',
       label: locale === 'en' ? 'Accounting' : 'Kế toán',
       href: '#app-accounting',
-      icon: 'calculator',
+      icon: iconCalculator,
     },
   ],
 })

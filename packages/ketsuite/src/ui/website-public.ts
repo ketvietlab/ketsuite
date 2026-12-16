@@ -2,6 +2,7 @@ import { Icon } from 'faifo-design'
 import { applicationIcon } from './brand.ts'
 import { html, each, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { TemplateResult } from '@faifoapp/ketjs-view'
+import { iconEye, iconLock, iconPhone, iconUser } from 'faifo-design/icons'
 
 // The public website and the Studio page that edits it are whole documents, not admin screens:
 // a visitor's page has no backend frame; Studio serves its own frame with hydrated data regions.
@@ -137,9 +138,10 @@ const pager = ({ previous, next }: WebsitePublicPager, vi: boolean) =>
     ? html`<nav aria-label=${vi ? 'Phân trang' : 'Pagination'}>${previous ? html`<a rel="prev" href=${previous}>${vi ? 'Trang trước' : 'Previous page'}</a>` : html`<span></span>`}${next ? html`<a rel="next" href=${next}>${vi ? 'Trang sau' : 'Next page'}</a>` : null}</nav>`
     : null
 
-type SigninIcon = 'user' | 'phone' | 'lock' | 'eye'
+const signinIcons = { user: iconUser, phone: iconPhone, lock: iconLock, eye: iconEye }
+type SigninIcon = keyof typeof signinIcons
 const icon = (name: SigninIcon, size: 'small' | 'default' = 'default') =>
-  html`<span class="wt-public-signin__icon" aria-hidden="true">${Icon({ name, size })}</span>`
+  html`<span class="wt-public-signin__icon" aria-hidden="true">${Icon({ icon: signinIcons[name], size })}</span>`
 
 /** What the sign-in says, in the page's language; the script reads the words it shows from here. */
 const signinWords = (vi: boolean, site: string, selfSignup: boolean) =>

@@ -15,7 +15,7 @@ stay in your application.
 
 ```bash
 # Run from: your application root
-npm install @ketvietlab/flow-ui@0.2.0-rc.0 @faifoapp/ketjs-view@1.1.0-rc.4 faifo-design@0.6.0-rc.0
+npm install @ketvietlab/flow-ui@0.2.0-rc.1 @faifoapp/ketjs-view@1.1.0-rc.5 faifo-design@0.7.1
 ```
 
 ```js

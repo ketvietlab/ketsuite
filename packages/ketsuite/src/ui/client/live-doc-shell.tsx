@@ -15,6 +15,7 @@ import { Icon } from 'faifo-design'
 import { renderToStaticString } from '@faifoapp/ketjs-view'
 import type { TemplateResult } from '@faifoapp/ketjs-view'
 import type { Delta } from './live-doc-blocks.ts'
+import { iconCheck, iconImage, iconLink, iconTable } from 'faifo-design/icons'
 
 /**
  * One block as the serializer needs it: what kind, and the text it holds.
@@ -283,7 +284,7 @@ export function presenceHtml(people: LiveDocViewer[] | undefined, lang?: string 
     .join('')}`
 }
 
-const checkIcon = renderToStaticString(<Icon name="check" size="small" />)
+const checkIcon = renderToStaticString(<Icon icon={iconCheck} size="small" />)
 
 const checkMark = (block: LiveDocBlock, labels: Labels): string =>
   `<span data-ui="flow-editor-check" contenteditable="false" role="checkbox" aria-checked="${block.checked ? 'true' : 'false'}" aria-label="${escapeAttr(labels.check)}" tabindex="-1">${checkIcon}</span>`
@@ -460,9 +461,9 @@ export function liveDocShell(o: {
         {mark('italic', 'I', labels.italic)}
         {mark('strike', 'S', labels.strike)}
         {mark('code', '</>', labels.inlineCode)}
-        {mark('link', <Icon name="link" />, labels.link)}
-        {o.tables ? mark('table', <Icon name="table" />, labels.table) : null}
-        {o.images ? mark('image', <Icon name="image" />, labels.image) : null}
+        {mark('link', <Icon icon={iconLink} />, labels.link)}
+        {o.tables ? mark('table', <Icon icon={iconTable} />, labels.table) : null}
+        {o.images ? mark('image', <Icon icon={iconImage} />, labels.image) : null}
       </div>
       <div data-ui="flow-editor-presence" data-flow-editor-presence role="status" aria-live="polite" />
       {/* biome-ignore lint/a11y/useFocusableInteractive: `contenteditable` makes this natively focusable and tab-reachable, which the rule does not model; the explicit tabindex is there so it reads that way too. */}

@@ -370,6 +370,14 @@ words.ts       the message keys the context ships
 
 - `page.tsx` is what `tools/build-backend-client.mjs` bundles; nothing server-only may be imported
   from it or from a view. `form.ts`, `types.ts` and `paths.ts` are isomorphic and import no runtime.
+- `tools/build-backend-client.mjs` builds every admin entry in one graph with the KetJS client
+  compiler. What entries share (Faifo Design, the icons drawn, Markdown) is written once to
+  `ket-chunk-<hash>.mjs` in the backend module's `client/` assets, served immutable from
+  `/_ket/chunk/`. Add a new entry to that script's list; do not write another esbuild script, or the
+  entry carries its own copy of everything it imports.
+- A record modal island (`defineRecordModalIsland`) loads at idle: its bundle arrives after paint
+  or at the first interaction, so it must open the record from the URL when it mounts, as the
+  record runtime does, and never assume it was running when the link was followed.
 - A file holds one concern and stays readable in one sitting. Split by what a reader looks for
   (a card, the commands, the dialogs), not by line count; do not leave a re-export shim at the old
   path: move the importers.

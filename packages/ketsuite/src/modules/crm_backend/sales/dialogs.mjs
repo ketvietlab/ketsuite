@@ -1,6 +1,8 @@
 // @ts-nocheck Shared by the server render and the browser; its tests exercise it.
 // The CRM sales dialogs, drawn by the island from the address (`dialog=<name>`) and the screen's read.
 // Each is one native command form; a refusal reopens it with the draft, the reason and the fields to fix.
+import { iconPlus } from 'faifo-design/icons'
+
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0)
 const enteredAmount = (line) =>
   Math.round(
@@ -141,7 +143,7 @@ export const createSalesDialogs = ({ view, ds }) => {
                 type: 'button',
                 name: 'add-line',
                 variant: 'secondary',
-                icon: 'plus',
+                icon: iconPlus,
                 disabled: lines.length >= 20,
               }),
               DescriptionList({

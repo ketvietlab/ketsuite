@@ -1,5 +1,6 @@
 // @ts-nocheck Shared browser/SSR chatter; domain requests remain effect-checked.
 import { createRelationSelectView, Checkbox, Icon, TextArea } from 'faifo-design'
+import { iconMessageCircle } from 'faifo-design/icons'
 const LABELS = {
   vi: {
     title: 'Thảo luận',
@@ -429,7 +430,7 @@ export function createInboxIndicatorView(runtime, props, initialCount = null) {
   }
   return {
     view: () => html`<a data-ui="mail-indicator" data-state=${failed() ? 'error' : count() === null ? 'loading' : 'ready'} href=${String(props.lang).startsWith('en') ? '/admin/inbox?lang=en' : '/admin/inbox'} title=${failed() ? labels.unavailable : labels.inbox} aria-label=${failed() ? labels.unavailable : labels.inbox}>
-      <span data-ui="mail-indicator-icon" aria-hidden="true">${Icon({ name: 'message-circle', size: 'small' })}</span>
+      <span data-ui="mail-indicator-icon" aria-hidden="true">${Icon({ icon: iconMessageCircle, size: 'small' })}</span>
       ${failed() ? html`<span data-ui="mail-indicator-count">!</span>` : count() > 0 ? html`<span data-ui="mail-indicator-count">${count()}</span>` : ''}
     </a>`,
     mount: () => {
