@@ -460,7 +460,7 @@ Focused verification in the Cosmetic dependency boundary:
 node --test .build/test/crm-import-format.test.js .build/test/crm-import-domain.test.js
 KET_CRM_IMPORT_PG=1 node --test .build/test/crm-import-domain.test.js
 node .build/tools/zero-dep-audit.js && node .build/tools/ui-audit.js
-node --input-type=module -e "import {buildBackendClients} from './tools/build-backend-client.mjs'; await buildBackendClients({only:'crm-import'})"
+node tools/build-backend-client.mjs
 ```
 
 The PostgreSQL test variant creates and drops isolated temporary databases on the local server;

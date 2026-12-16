@@ -4,6 +4,7 @@ import { type Frame, ListPage, RecordForm, RecordScreen, Surface, shell } from '
 import { PAYMENT_METHODS } from '../payment-methods/paths.ts'
 import { paymentDay, paymentMoney } from '../order-payments/display.ts'
 import { orderLink, queuePath, RECONCILIATION_PATH } from './paths.ts'
+import { iconX } from 'faifo-design/icons'
 
 export type QueueRow = {
   id: string
@@ -143,7 +144,7 @@ export function paymentQueuePage(
                                 label={label('reject')}
                                 variant="tertiary"
                                 size="compact"
-                                icon="x"
+                                icon={iconX}
                               />
                             ) : null,
                           ]}

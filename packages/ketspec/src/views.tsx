@@ -66,6 +66,7 @@ import {
   tryParameters,
 } from './request.ts'
 import { MAX_SCHEMA_ROWS, type SchemaRow, schemaRows, typeLabel } from './schema.ts'
+import { iconGlobe, iconInfo, iconSearch, iconTriangleAlert } from 'faifo-design/icons'
 
 export type SpecRoute = { operation: string | null; group: string | null; q: string | null }
 
@@ -278,7 +279,7 @@ export const SpecNavigation = (props: SpecViewProps): TemplateResult => {
     id: 'overview',
     label: props.t('spec.navigation.overview'),
     // Shares the leading column with the groups' carets, so every top-level label aligns.
-    leading: <Icon name="info" size="small" />,
+    leading: <Icon icon={iconInfo} size="small" />,
     href: props.href(emptyRoute),
     active: model !== null && !props.route.operation && !props.route.group && !props.route.q,
   }
@@ -450,7 +451,7 @@ const SpecShell = (props: SpecViewProps): TemplateResult => (
         items: [{ id: 'settings', label: props.t('spec.nav.settings'), href: '#settings-spec' }],
       },
       activeId: 'spec',
-      items: [{ id: 'spec', label: props.t('spec.brand'), href: '#app-spec', icon: 'globe' }],
+      items: [{ id: 'spec', label: props.t('spec.brand'), href: '#app-spec', icon: iconGlobe }],
     }}
     location={
       <div data-spec-region="topbar">
@@ -516,7 +517,7 @@ const NotFoundPage = (props: SpecViewProps & { id: string }) => (
       <Surface
         body={
           <EmptyState
-            icon="search"
+            icon={iconSearch}
             title={props.t('spec.operation.notFoundTitle')}
             message={props.t('spec.operation.notFoundMessage', { id: props.id })}
             actions={
@@ -769,7 +770,7 @@ const SearchPage = (props: SpecViewProps & { model: SpecModel; query: string }) 
           <Surface
             body={
               <EmptyState
-                icon="search"
+                icon={iconSearch}
                 title={t('spec.search.emptyTitle')}
                 message={t('spec.search.emptyMessage', { query })}
                 actions={<LinkButton label={t('spec.search.clear')} href={props.href(emptyRoute)} />}
@@ -834,7 +835,7 @@ const OperationPage = (props: SpecViewProps & { model: SpecModel; operation: Spe
             <MethodBadge method={operation.method} t={t} />,
             <Code value={operation.path} />,
             ...(operation.deprecated
-              ? [<Badge label={t('spec.operation.deprecated')} tone="warning" icon="triangle-alert" />]
+              ? [<Badge label={t('spec.operation.deprecated')} tone="warning" icon={iconTriangleAlert} />]
               : []),
           ]}
         />

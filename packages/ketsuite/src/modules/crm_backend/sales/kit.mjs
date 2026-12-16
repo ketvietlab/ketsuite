@@ -11,6 +11,7 @@
 //   command            the path every command form posts to
 //   exportHref(query)  the CSV export of the records an address lists
 import { createSalesFormat, salesWords } from './format.mjs'
+import { iconChevronLeft } from 'faifo-design/icons'
 
 export const salesScreenIds = [
   'overview',
@@ -137,7 +138,7 @@ export const createSalesKit = ({ view, ds, routes }) => {
     const teamName = (id) => model?.teams.find((x) => x.id === id)?.name ?? ''
     const stageName = (id) => model?.stages.find((s) => s.id === id)?.name ?? id
     const back = (label, target) =>
-      LinkButton({ label, href: target, variant: 'secondary', icon: 'chevron-left' })
+      LinkButton({ label, href: target, variant: 'secondary', icon: iconChevronLeft })
 
     const response = model?.response ?? null,
       draft = response?.input ?? {},

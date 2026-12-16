@@ -34,6 +34,7 @@ import {
   variantPictureGrid,
 } from './variant-line.tsx'
 import { variantFieldGroups, variantOwnFieldNames } from './variant-fields.tsx'
+import { iconPlus, iconSettings } from 'faifo-design/icons'
 
 const valueName = (id: string) => `attributeValues.${id}`
 /** The card key of a combination: its value ids, sorted. The page form names its price `variantPrice.<key>`. */
@@ -183,7 +184,7 @@ export function TemplateVariantsCard({ context: c }: { context: Context }) {
         <Inline
           gap="tight"
           wrap={false}
-          items={[<Icon name="plus" size="small" />, t(c, 'p27.addAttribute')]}
+          items={[<Icon icon={iconPlus} size="small" />, t(c, 'p27.addAttribute')]}
         />
       }
       align="end"
@@ -211,7 +212,7 @@ export function TemplateVariantsCard({ context: c }: { context: Context }) {
               {
                 id: 'new',
                 label: t(c, 'p27.addAttributeNew'),
-                leading: <Icon name="plus" size="small" />,
+                leading: <Icon icon={iconPlus} size="small" />,
                 href: attributeHref(c, RECORD_NEW_ID),
               },
             ]
@@ -419,7 +420,7 @@ export function TemplateVariantsCard({ context: c }: { context: Context }) {
                                     manage ? (
                                       <LinkButton
                                         label={`${t(c, 'p27.editAttribute')}: ${line.name}`}
-                                        icon="settings"
+                                        icon={iconSettings}
                                         iconOnly
                                         variant="tertiary"
                                         href={attributeHref(c, line.attributeId)}

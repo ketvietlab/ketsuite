@@ -51,6 +51,7 @@ test('npm publish uses next for prereleases and latest for stable releases', asy
   const tarball = 'package.tgz'
   const args = ['publish', tarball, '--access', 'public', '--provenance', '--tag']
   assert.deepEqual(npmPublishArgs(tarball, '0.2.0-rc.0'), [...args, 'next'])
+  assert.deepEqual(npmPublishArgs(tarball, '0.2.0-rc.1'), [...args, 'next'])
   assert.deepEqual(npmPublishArgs(tarball, '0.2.0-beta.1'), [...args, 'next'])
   assert.deepEqual(npmPublishArgs(tarball, '0.2.0'), [...args, 'latest'])
 })
