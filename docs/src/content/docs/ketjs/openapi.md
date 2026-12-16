@@ -17,7 +17,7 @@ The object form of a route accepts an `HttpRouteContract`:
 
 ```ts
 // File: src/modules/catalogue_api/index.ts
-import { defineModule, json } from '@ketvietlab/ketjs'
+import { defineModule, json } from '@faifoapp/ketjs'
 
 export const catalogueApi = defineModule({
   name: 'catalogue_api',

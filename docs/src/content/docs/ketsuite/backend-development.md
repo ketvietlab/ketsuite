@@ -3,7 +3,7 @@ title: Backend UI development
 description: Build KetSuite admin routes, server-rendered screens, forms, menus, joints, and islands.
 ---
 
-KetSuite's backend is trusted first-party UI. It is server-rendered with `@ketvietlab/ketjs-view` and
+KetSuite's backend is trusted first-party UI. It is server-rendered with `@faifoapp/ketjs-view` and
 the shared component kit in `@ketvietlab/ketsuite/ui`; it is not a replaceable storefront theme.
 Client JavaScript is added through one of two explicit contracts: an island for a local rendered
 component, or a browser behavior for progressive enhancement spanning server-owned shell DOM.
@@ -90,8 +90,8 @@ screen. Keep business validation in the domain function.
 ```ts
 // File: packages/ketsuite/src/modules/example_backend/routes.ts
 import { randomUUID } from 'node:crypto'
-import { text } from '@ketvietlab/ketjs'
-import type { Route, ServeContext } from '@ketvietlab/ketjs'
+import { text } from '@faifoapp/ketjs'
+import type { Route, ServeContext } from '@faifoapp/ketjs'
 import { adminPage, inLocale, readForm, seeOther } from '@ketvietlab/ketsuite/backend'
 import { ExampleFormScreen } from './screens/index.ts'
 
@@ -211,7 +211,7 @@ export const islands = {
 
 Author non-trivial island views as typed TS or TSX beside the shared UI layer. A scoped build may emit
 their browser ESM into the owning module's declared asset root; generated `.mjs` files are deployment
-artifacts and must not be edited by hand. Keep `@ketvietlab/ketjs-view` external in that build and import
+artifacts and must not be edited by hand. Keep `@faifoapp/ketjs-view` external in that build and import
 the copy served at `/_ket/view/`, otherwise every island bundles a second renderer. A module can keep
 styles and generated browser entries under one asset root even when the authoring source lives in the
 UI layer.

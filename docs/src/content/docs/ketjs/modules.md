@@ -11,7 +11,7 @@ side effects; a `DeploymentSpec` explicitly selects which modules exist in a run
 
 ```ts
 // File: src/modules/inventory/index.ts
-import { defineModule, from } from '@ketvietlab/ketjs'
+import { defineModule, from } from '@faifoapp/ketjs'
 
 export const inventory = defineModule({
   name: 'inventory',
@@ -164,7 +164,7 @@ dependencies, and unpublished joints are composition errors.
 
 ```ts
 // File: src/deployment.ts
-import { compose } from '@ketvietlab/ketjs'
+import { compose } from '@faifoapp/ketjs'
 import { inventory } from './modules/inventory/index.ts'
 import { stockForecast } from './modules/stock_forecast/index.ts'
 
@@ -194,7 +194,7 @@ The authored module list is the runtime contract:
 
 ```ts
 // File: src/deployment.ts
-import { defineDeployment } from '@ketvietlab/ketjs'
+import { defineDeployment } from '@faifoapp/ketjs'
 
 export const business = defineDeployment({
   name: 'business',

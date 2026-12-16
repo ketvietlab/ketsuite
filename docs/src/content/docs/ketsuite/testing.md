@@ -56,7 +56,7 @@ Use framework fixtures only for setup; exercise the behavior under test through 
 // File: test/partner-e2e.test.ts
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestDeployment } from '@ketvietlab/ketjs/testing'
+import { createTestDeployment } from '@faifoapp/ketjs/testing'
 import { ketsuite } from '@ketvietlab/ketsuite/deployment'
 
 test('partner command crosses the staff HTTP boundary', async (t) => {

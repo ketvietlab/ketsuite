@@ -67,7 +67,7 @@ own role, so a memoised instance is closed by whichever shuts down first.
 
 ```ts
 // File: src/deployment.ts
-import { bufferedLog, consoleLog, defineDeployment, isolatedLog, multiLog } from '@ketvietlab/ketjs'
+import { bufferedLog, consoleLog, defineDeployment, isolatedLog, multiLog } from '@faifoapp/ketjs'
 
 export const app = defineDeployment({
   name: 'app',

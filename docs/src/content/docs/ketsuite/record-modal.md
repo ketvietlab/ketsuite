@@ -227,7 +227,7 @@ still ship the same keys in `messages`:
 ## Building the island
 
 Author the definition in TSX and bundle it with esbuild into the module's asset root. Keep
-`@ketvietlab/ketjs-view` external (it is served at `/_ket/view/`) and bundle
+`@faifoapp/ketjs-view` external (it is served at `/_ket/view/`) and bundle
 `faifo-design` and `@ketvietlab/ketsuite/ui` in, so the island shares the page's single
 renderer and renders the same markup the design-system CSS expects.
 

@@ -12,7 +12,7 @@ Declare reusable routes on the module that owns them:
 
 ```ts
 // File: src/modules/sales/index.ts
-import { defineModule, json } from '@ketvietlab/ketjs'
+import { defineModule, json } from '@faifoapp/ketjs'
 
 export const sales = defineModule({
   name: 'sales',
@@ -65,7 +65,7 @@ declared `anonymous: true`.
 
 ```ts
 // File: src/app.ts
-import { defineDeployment, json } from '@ketvietlab/ketjs'
+import { defineDeployment, json } from '@faifoapp/ketjs'
 
 const app = defineDeployment({
   name: 'orders_api',
@@ -139,12 +139,12 @@ types so binary APIs cannot accidentally become a markup escape hatch.
 
 ## Safe HTML
 
-Use `html` from `@ketvietlab/ketjs-view` and `page` or `fragment` from `@ketvietlab/ketjs`:
+Use `html` from `@faifoapp/ketjs-view` and `page` or `fragment` from `@faifoapp/ketjs`:
 
 ```ts
 // File: src/modules/order/routes.ts
-import { page } from '@ketvietlab/ketjs'
-import { html } from '@ketvietlab/ketjs-view'
+import { page } from '@faifoapp/ketjs'
+import { html } from '@faifoapp/ketjs-view'
 
 routes: {
   '/orders/{id}': (ctx) => async (url, request, params) => {
@@ -169,7 +169,7 @@ Use `navigablePage()` when one GET route can return either a complete document o
 
 ```ts
 // File: src/modules/order/routes.ts
-import { navigablePage } from '@ketvietlab/ketjs'
+import { navigablePage } from '@faifoapp/ketjs'
 
 return navigablePage(request, {
   title: 'Orders',
